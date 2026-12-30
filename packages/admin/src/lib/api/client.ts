@@ -6,18 +6,58 @@ import type { Element } from "@emdash-cms/blocks";
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, isApiPath, type ApiPath } from "../../api-path.js";
 import type { EditorDraftAccessDeclaration } from "../sandboxed-editor-extensions.js";
 
 export const API_BASE = "/_emdash/api";
 
+/** `API_BASE` as an `ApiPath`, for building paths with `apiPath`. */
+export const API_BASE_PATH: ApiPath = apiPath`/_emdash/api`;
+
+const forbiddenResponseListeners = new Set<() => void>();
+
 /**
- * Fetch wrapper that adds the X-EmDash-Request CSRF protection header
- * to all requests. All API calls should use this instead of raw fetch().
+ * Fetch wrapper for the admin's own requests. Adds the X-EmDash-Request CSRF protection
+ * header. The path must be built with `apiPath`, so each identifier in it is one segment.
+ * API routes answer directly, so a redirect is treated as a network error.
  */
-export function apiFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+export function apiFetch(path: ApiPath, init?: RequestInit): Promise<Response> {
+	return sendApiRequest(String(path), { ...init, redirect: "error" });
+}
+
+/**
+ * Fetch wrapper that adds the X-EmDash-Request CSRF protection header to all requests.
+ * Exported from the package as `apiFetch` for plugin and site code.
+ */
+export function publicApiFetch(
+	input: string | URL | Request | ApiPath,
+	init?: RequestInit,
+): Promise<Response> {
+	return sendApiRequest(isApiPath(input) ? String(input) : input, init);
+}
+
+async function sendApiRequest(
+	input: string | URL | Request,
+	init?: RequestInit,
+): Promise<Response> {
 	const headers = new Headers(init?.headers);
 	headers.set("X-EmDash-Request", "1");
-	return fetch(input, { ...init, headers });
+	const response = await fetch(input, { ...init, headers });
+	if (response.status === 403) {
+		for (const listener of forbiddenResponseListeners) listener();
+	}
+	return response;
+}
+
+/**
+ * Calls `listener` after every `apiFetch` request the server refuses with 403.
+ * Returns a function that removes the listener.
+ */
+export function onForbiddenResponse(listener: () => void): () => void {
+	forbiddenResponseListeners.add(listener);
+	return () => {
+		forbiddenResponseListeners.delete(listener);
+	};
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -34,6 +74,11 @@ export class ApiResponseError extends Error {
 		super(message);
 		this.name = "ApiResponseError";
 	}
+}
+
+/** A list a change was based on changed on the server, so the change needs a fresh read. */
+export function isListConflict(error: unknown): boolean {
+	return error instanceof ApiResponseError && error.code === "LIST_CONFLICT";
 }
 
 /**
@@ -108,12 +153,7 @@ export async function throwResponseError(res: Response, fallback: string): Promi
 		if (typeof error.code === "string") code = error.code;
 		if (isRecord(error.details)) details = error.details;
 	}
-	throw new ApiResponseError(
-		res.status,
-		code,
-		message || `${fallback}: ${res.statusText}`,
-		details,
-	);
+	throw new ApiResponseError(res.status, code, message || fallback, details);
 }
 
 /**
@@ -134,8 +174,12 @@ export interface FindManyResult<T> {
  */
 export interface AdminManifest {
 	version: string;
+	/** The commit EmDash was built from, when known. */
+	commit?: string;
 	/** Version of Astro the host is built with, when resolvable. */
 	astroVersion?: string;
+	/** Site title used for browser tab titles. */
+	siteTitle?: string;
 	/** IANA timezone used to interpret datetime-local editor values. */
 	timezone?: string;
 	hash: string;
@@ -144,6 +188,7 @@ export interface AdminManifest {
 		{
 			label: string;
 			labelSingular: string;
+			description?: string;
 			supports: string[];
 			hasSeo: boolean;
 			urlPattern?: string;
@@ -164,6 +209,8 @@ export interface AdminManifest {
 					/** Database row ID (ULID) for the field. Used to widen MIME allowlists on upload/media-list calls. */
 					id?: string;
 					kind: string;
+					/** Schema type; `slug` and `string` share the `string` kind. Absent for unsupported types. */
+					type?: string;
 					label?: string;
 					required?: boolean;
 					translatable?: boolean;
@@ -179,6 +226,8 @@ export interface AdminManifest {
 					blockTypeFingerprint?: string;
 					/** Value a new entry starts with. */
 					defaultValue?: unknown;
+					/** Set on `integer` fields, which share the `number` kind. */
+					integer?: boolean;
 				}
 			>;
 		}
@@ -203,6 +252,7 @@ export interface AdminManifest {
 				path: string;
 				label?: string;
 				icon?: string;
+				group?: string;
 			}>;
 			dashboardWidgets?: Array<{
 				id: string;
@@ -253,10 +303,23 @@ export interface AdminManifest {
 	 */
 	authMode: string;
 	/**
+	 * Whether the external auth provider replaces user names on every
+	 * authenticated request, so names cannot be edited in the admin.
+	 */
+	providerManagedName?: boolean;
+	/**
 	 * Whether self-signup is enabled (at least one allowed domain is active).
 	 * Used by the login page to conditionally show the "Sign up" link.
 	 */
 	signupEnabled?: boolean;
+	/** Whether the site is in staging (hidden from search engines). */
+	staging?: boolean;
+	/** Astro's `base` without its trailing slash, `""` at the root. Public site links start with it. */
+	basePath?: string;
+	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
+	coEditing?: boolean;
+	/** Whether requests that end in a 404 are recorded in the 404 log. */
+	notFoundLog?: boolean;
 	/**
 	 * i18n configuration. Present when multiple locales are configured.
 	 */
@@ -324,6 +387,8 @@ export interface AdminManifest {
 		logo?: string;
 		siteName?: string;
 		footerLabel?: string | false;
+		/** Built-in navigation entries hidden from the sidebar and command palette. */
+		hiddenNavItems?: string[];
 		favicon?: string;
 	};
 }
@@ -347,7 +412,7 @@ export async function parseApiResponse<T>(
  * Fetch admin manifest
  */
 export async function fetchManifest(): Promise<AdminManifest> {
-	const response = await apiFetch(`${API_BASE}/manifest`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/manifest`);
 	return parseApiResponse<AdminManifest>(response, i18n._(msg`Failed to fetch manifest`));
 }
 
@@ -360,7 +425,7 @@ export async function fetchAuthMode(): Promise<{
 	signupEnabled?: boolean;
 	providers?: Array<{ id: string; label: string }>;
 }> {
-	const response = await apiFetch(`${API_BASE}/auth/mode`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/mode`);
 	return parseApiResponse<{
 		authMode: string;
 		signupEnabled?: boolean;

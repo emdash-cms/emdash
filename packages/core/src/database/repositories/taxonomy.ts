@@ -1,7 +1,14 @@
-import { sql, type Kysely, type Selectable } from "kysely";
+import { sql, type Kysely, type RawBuilder, type Selectable, type SqlBool } from "kysely";
 import { ulid } from "ulidx";
 
-import { invalidateTaxonomyObjectCache } from "../../object-cache/index.js";
+import { getLocaleCandidates, getLocaleChainRank, getLocaleRank } from "../../i18n/config.js";
+import { localeMatches, localeOrder } from "../../i18n/query.js";
+import {
+	invalidateTaxonomyAssignmentsObjectCache,
+	invalidateTaxonomyObjectCache,
+} from "../../object-cache/index.js";
+import { hasRoomNotifier, notifyEntryGroups } from "../../rooms/notifications.js";
+import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { slugify } from "../../utils/slugify.js";
 import { withTransaction } from "../transaction.js";
 import type { Database, TaxonomyTable } from "../types.js";
@@ -19,7 +26,17 @@ export interface SiblingPosition {
  * statement inside D1's 100-parameter ceiling.
  */
 const GROUPS_PER_UPDATE = 32;
+/** Rows per `content_taxonomies` insert. Each row binds three parameters. */
+const ASSIGNMENTS_PER_INSERT = 32;
 const NUMERIC_SUFFIX_PATTERN = /^\d+$/;
+
+type SqlCondition = RawBuilder<SqlBool>;
+
+/** Holds while the entry is a draft, not in Trash, by `authorId`. */
+function draftByCondition(collection: string, entryId: string, authorId: string): SqlCondition {
+	validateIdentifier(collection, "collection type");
+	return sql<SqlBool>`EXISTS (SELECT 1 FROM ${sql.ref(`ec_${collection}`)} WHERE id = ${entryId} AND status = 'draft' AND author_id = ${authorId} AND deleted_at IS NULL)`;
+}
 
 /** Deal the listed groups back out over the slots they hold, in the order given. */
 function permuteWithinSlots(
@@ -252,25 +269,34 @@ export class TaxonomyRepository {
 			.selectAll()
 			.where("name", "=", name)
 			.where("slug", "=", slug);
-		if (locale !== undefined) query = query.where("locale", "=", locale);
-		const row = await query.orderBy("locale", "asc").executeTakeFirst();
+		if (locale !== undefined) query = query.where(localeMatches("locale", locale));
+		const row = await query
+			.orderBy(locale !== undefined ? localeOrder("locale", locale) : "locale", "asc")
+			.orderBy("id", "asc")
+			.executeTakeFirst();
 		return row ? this.rowToTaxonomy(row) : null;
 	}
 
 	/** Generate a locale-scoped term slug, adding a numeric suffix when needed. */
 	async generateUniqueSlug(name: string, text: string, locale?: string): Promise<string> {
 		const baseSlug = slugify(text);
+		const prefix = `${baseSlug}-`;
+		// A prefix comparison rather than LIKE: D1 rejects LIKE patterns over 50 bytes.
 		let query = this.db
 			.selectFrom("taxonomies")
 			.select("slug")
 			.where("name", "=", name)
-			.where((eb) => eb.or([eb("slug", "=", baseSlug), eb("slug", "like", `${baseSlug}-%`)]));
-		if (locale !== undefined) query = query.where("locale", "=", locale);
+			.where((eb) =>
+				eb.or([
+					eb("slug", "=", baseSlug),
+					sql<SqlBool>`substr(slug, 1, length(${prefix})) = ${prefix}`,
+				]),
+			);
+		if (locale !== undefined) query = query.where(localeMatches("locale", locale));
 		const candidates = await query.execute();
 		if (!candidates.some((candidate) => candidate.slug === baseSlug)) return baseSlug;
 
 		let maxSuffix = 0;
-		const prefix = `${baseSlug}-`;
 		for (const candidate of candidates) {
 			if (!candidate.slug.startsWith(prefix)) continue;
 			const suffix = candidate.slug.slice(prefix.length);
@@ -297,7 +323,7 @@ export class TaxonomyRepository {
 			.orderBy("label", "asc")
 			.orderBy("id", "asc");
 
-		if (options.locale !== undefined) query = query.where("locale", "=", options.locale);
+		if (options.locale !== undefined) query = query.where(localeMatches("locale", options.locale));
 
 		if (options.parentId !== undefined) {
 			if (options.parentId === null) {
@@ -321,7 +347,7 @@ export class TaxonomyRepository {
 			.selectFrom("taxonomies")
 			.selectAll()
 			.where("name", "=", name)
-			.where("locale", "in", locales)
+			.where((eb) => eb.or(locales.map((candidate) => localeMatches("locale", candidate))))
 			.orderBy("sort_order", "asc")
 			.orderBy("label", "asc")
 			.orderBy("id", "asc")
@@ -332,7 +358,13 @@ export class TaxonomyRepository {
 			const term = this.rowToTaxonomy(row);
 			const group = term.translationGroup ?? term.id;
 			const current = selected.get(group);
-			if (!current || term.locale === locale) selected.set(group, term);
+			if (
+				!current ||
+				getLocaleChainRank(term.locale, [locale, defaultLocale]) <
+					getLocaleChainRank(current.locale, [locale, defaultLocale])
+			) {
+				selected.set(group, term);
+			}
 		}
 		return [...selected.values()].toSorted(
 			(a, b) =>
@@ -344,7 +376,7 @@ export class TaxonomyRepository {
 		const limit = Math.max(1, Math.min(options.limit ?? 50, 100));
 		let query = this.db.selectFrom("taxonomies").selectAll().where("name", "=", name);
 
-		if (options.locale !== undefined) query = query.where("locale", "=", options.locale);
+		if (options.locale !== undefined) query = query.where(localeMatches("locale", options.locale));
 
 		if (options.parentId !== undefined) {
 			query =
@@ -394,7 +426,7 @@ export class TaxonomyRepository {
 			.orderBy("sort_order", "asc")
 			.orderBy("label", "asc")
 			.orderBy("id", "asc");
-		if (locale !== undefined) query = query.where("locale", "=", locale);
+		if (locale !== undefined) query = query.where(localeMatches("locale", locale));
 
 		const rows = await query.execute();
 		return rows.map((row) => this.rowToTaxonomy(row));
@@ -589,6 +621,7 @@ export class TaxonomyRepository {
 
 		// When deleting the last translation of a group the pivot rows that
 		// reference that translation_group become orphaned — purge them.
+		let unassigned: { collection: string; entry_id: string }[] = [];
 		if (term.translationGroup) {
 			const siblings = await this.db
 				.selectFrom("taxonomies")
@@ -597,6 +630,19 @@ export class TaxonomyRepository {
 				.where("id", "!=", id)
 				.execute();
 			if (siblings.length === 0) {
+				if (hasRoomNotifier()) {
+					// Only a collection that still exists has a table to find the entries in.
+					unassigned = await this.db
+						.selectFrom("content_taxonomies")
+						.innerJoin(
+							"_emdash_collections",
+							"_emdash_collections.slug",
+							"content_taxonomies.collection",
+						)
+						.select(["content_taxonomies.collection", "content_taxonomies.entry_id"])
+						.where("content_taxonomies.taxonomy_id", "=", term.translationGroup)
+						.execute();
+				}
 				await this.db
 					.deleteFrom("content_taxonomies")
 					.where("taxonomy_id", "=", term.translationGroup)
@@ -606,6 +652,16 @@ export class TaxonomyRepository {
 
 		const result = await this.db.deleteFrom("taxonomies").where("id", "=", id).executeTakeFirst();
 		invalidateTaxonomyObjectCache();
+		const groupsByCollection = new Map<string, string[]>();
+		for (const { collection, entry_id } of unassigned) {
+			const groups = groupsByCollection.get(collection);
+			if (groups) groups.push(entry_id);
+			else groupsByCollection.set(collection, [entry_id]);
+		}
+		for (const [collection, groups] of groupsByCollection) {
+			// oxlint-disable-next-line no-await-in-loop -- one table per collection
+			await this.notifyEntryGroups(collection, groups);
+		}
 		return (result.numDeletedRows ?? 0n) > 0n;
 	}
 
@@ -618,8 +674,8 @@ export class TaxonomyRepository {
 	}
 
 	/**
-	 * Attach already-resolved term translation groups in one insert and return
-	 * the number of assignments that did not already exist.
+	 * Attach already-resolved term translation groups and return the number of
+	 * assignments that did not already exist.
 	 */
 	async attachGroupsToEntry(
 		collection: string,
@@ -631,20 +687,80 @@ export class TaxonomyRepository {
 		const entryGroup = await this.resolveEntryTranslationGroup(collection, entryId);
 		if (!entryGroup) return 0;
 
-		const result = await this.db
-			.insertInto("content_taxonomies")
-			.values(
-				uniqueGroups.map((taxonomy_id) => ({
-					collection,
-					entry_id: entryGroup,
-					taxonomy_id,
-				})),
-			)
-			.onConflict((oc) => oc.doNothing())
-			.executeTakeFirst();
-		const inserted = Number(result.numInsertedOrUpdatedRows ?? 0n);
-		if (inserted > 0) invalidateTaxonomyObjectCache();
+		const inserted = await this.insertAssignments(collection, entryGroup, uniqueGroups);
+		if (inserted > 0) {
+			invalidateTaxonomyAssignmentsObjectCache();
+			await this.notifyEntryGroups(collection, [entryGroup]);
+		}
 		return inserted;
+	}
+
+	private async insertAssignments(
+		collection: string,
+		entryGroup: string,
+		taxonomyGroups: string[],
+		onlyIf?: SqlCondition,
+	): Promise<number> {
+		let inserted = 0;
+		try {
+			for (const batch of chunks(taxonomyGroups, ASSIGNMENTS_PER_INSERT)) {
+				const insert = this.db.insertInto("content_taxonomies");
+				// oxlint-disable-next-line no-await-in-loop -- one statement per D1-safe batch
+				const result = await (
+					onlyIf
+						? insert.columns(["collection", "entry_id", "taxonomy_id"]).expression(
+								this.db
+									.selectFrom("taxonomies")
+									.select([
+										sql<string>`CAST(${collection} AS TEXT)`.as("collection"),
+										sql<string>`CAST(${entryGroup} AS TEXT)`.as("entry_id"),
+										sql.ref<string>("translation_group").as("taxonomy_id"),
+									])
+									.distinct()
+									.where("translation_group", "in", batch)
+									.where(onlyIf),
+							)
+						: insert.values(
+								batch.map((taxonomy_id) => ({ collection, entry_id: entryGroup, taxonomy_id })),
+							)
+				)
+					.onConflict((oc) => oc.doNothing())
+					.executeTakeFirst();
+				inserted += Number(result.numInsertedOrUpdatedRows ?? 0n);
+			}
+		} catch (error) {
+			// Earlier batches are already written.
+			if (inserted > 0) invalidateTaxonomyAssignmentsObjectCache();
+			throw error;
+		}
+		return inserted;
+	}
+
+	private async deleteAssignments(
+		collection: string,
+		entryGroup: string,
+		taxonomyGroups: string[],
+		onlyIf?: SqlCondition,
+	): Promise<number> {
+		let removed = 0;
+		try {
+			for (const batch of chunks(taxonomyGroups, SQL_BATCH_SIZE)) {
+				let query = this.db
+					.deleteFrom("content_taxonomies")
+					.where("collection", "=", collection)
+					.where("entry_id", "=", entryGroup)
+					.where("taxonomy_id", "in", batch);
+				if (onlyIf) query = query.where(onlyIf);
+				// oxlint-disable-next-line no-await-in-loop -- one statement per D1-safe batch
+				const result = await query.executeTakeFirst();
+				removed += Number(result.numDeletedRows ?? 0n);
+			}
+		} catch (error) {
+			// Earlier batches are already deleted.
+			if (removed > 0) invalidateTaxonomyAssignmentsObjectCache();
+			throw error;
+		}
+		return removed;
 	}
 
 	async detachFromEntry(collection: string, entryId: string, taxonomyId: string): Promise<void> {
@@ -654,13 +770,14 @@ export class TaxonomyRepository {
 		]);
 		if (!entryGroup || !taxonomyGroup) return;
 
-		await this.db
+		const result = await this.db
 			.deleteFrom("content_taxonomies")
 			.where("collection", "=", collection)
 			.where("entry_id", "=", entryGroup)
 			.where("taxonomy_id", "=", taxonomyGroup)
-			.execute();
-		invalidateTaxonomyObjectCache();
+			.executeTakeFirst();
+		invalidateTaxonomyAssignmentsObjectCache();
+		if ((result.numDeletedRows ?? 0n) > 0n) await this.notifyEntryGroups(collection, [entryGroup]);
 	}
 
 	/** Remove already-resolved term groups without replacing concurrent assignments. */
@@ -674,14 +791,11 @@ export class TaxonomyRepository {
 		const entryGroup = await this.resolveEntryTranslationGroup(collection, entryId);
 		if (!entryGroup) return 0;
 
-		const result = await this.db
-			.deleteFrom("content_taxonomies")
-			.where("collection", "=", collection)
-			.where("entry_id", "=", entryGroup)
-			.where("taxonomy_id", "in", uniqueGroups)
-			.executeTakeFirst();
-		const removed = Number(result.numDeletedRows ?? 0n);
-		if (removed > 0) invalidateTaxonomyObjectCache();
+		const removed = await this.deleteAssignments(collection, entryGroup, uniqueGroups);
+		if (removed > 0) {
+			invalidateTaxonomyAssignmentsObjectCache();
+			await this.notifyEntryGroups(collection, [entryGroup]);
+		}
 		return removed;
 	}
 
@@ -707,10 +821,25 @@ export class TaxonomyRepository {
 			.where("content_taxonomies.entry_id", "=", entryGroup);
 
 		if (taxonomyName) query = query.where("taxonomies.name", "=", taxonomyName);
-		if (locale !== undefined) query = query.where("taxonomies.locale", "=", locale);
+		if (locale !== undefined) query = query.where(localeMatches("taxonomies.locale", locale));
 
 		const rows = await query.orderBy("taxonomies.locale", "asc").execute();
-		return rows.map((row) => this.rowToTaxonomy(row));
+		const terms = rows.map((row) => this.rowToTaxonomy(row));
+		if (locale === undefined) return terms;
+		const selected = new Map<string, Taxonomy>();
+		for (const term of terms) {
+			const group = term.translationGroup ?? term.id;
+			const current = selected.get(group);
+			if (
+				!current ||
+				getLocaleRank(term.locale, locale) < getLocaleRank(current.locale, locale) ||
+				(getLocaleRank(term.locale, locale) === getLocaleRank(current.locale, locale) &&
+					term.id < current.id)
+			) {
+				selected.set(group, term);
+			}
+		}
+		return [...selected.values()];
 	}
 
 	async getTermAssignmentsForEntry(
@@ -742,11 +871,18 @@ export class TaxonomyRepository {
 			byGroup.set(row.assignment_group, variants);
 		}
 
+		const chain = [locale, ...(defaultLocale !== locale ? [defaultLocale] : [])];
+		const chainLimit =
+			getLocaleChainRank(defaultLocale, chain) + getLocaleCandidates(defaultLocale).length;
 		return Array.from(byGroup, ([translationGroup, variants]) => {
-			const term =
-				variants.find((variant) => variant.locale === locale) ??
-				variants.find((variant) => variant.locale === defaultLocale) ??
-				null;
+			const candidates = variants
+				.filter((variant) => getLocaleChainRank(variant.locale, chain) < chainLimit)
+				.toSorted(
+					(a, b) =>
+						getLocaleChainRank(a.locale, chain) - getLocaleChainRank(b.locale, chain) ||
+						a.id.localeCompare(b.id),
+				);
+			const term = candidates[0] ?? null;
 			return {
 				translationGroup,
 				term,
@@ -761,62 +897,70 @@ export class TaxonomyRepository {
 	}
 
 	/**
-	 * Replace all assignments of a given taxonomy for one content entry.
-	 * Term ids OR translation_groups are accepted and normalised to groups.
+	 * Replace an entry's terms in one taxonomy. Term ids or translation groups are accepted and
+	 * normalised to groups. With `basedOn`, the terms the change was made from, only the change is
+	 * written, so a concurrent change to other terms stays. With `whileDraftBy`, each statement
+	 * writes only while the entry is a draft by that author, so a publish between statements
+	 * stops the rest of the change.
 	 */
 	async setTermsForEntry(
 		collection: string,
 		entryId: string,
 		taxonomyName: string,
 		termIds: string[],
+		basedOn?: string[],
+		options: { whileDraftBy?: string } = {},
 	): Promise<void> {
 		const entryGroup = await this.resolveEntryTranslationGroup(collection, entryId);
 		if (!entryGroup) return;
+		const onlyIf =
+			options.whileDraftBy === undefined
+				? undefined
+				: draftByCondition(collection, entryId, options.whileDraftBy);
 
-		const groups: string[] = [];
-		for (const id of termIds) {
-			const group = await this.resolveTranslationGroup(id);
-			if (group) groups.push(group);
-		}
-		const newGroups = new Set(groups);
-
-		const current = await this.db
-			.selectFrom("content_taxonomies")
-			.innerJoin("taxonomies", "taxonomies.translation_group", "content_taxonomies.taxonomy_id")
-			.select(["content_taxonomies.taxonomy_id as group"])
-			.distinct()
-			.where("content_taxonomies.collection", "=", collection)
-			.where("content_taxonomies.entry_id", "=", entryGroup)
-			.where("taxonomies.name", "=", taxonomyName)
-			.execute();
-		const currentGroups = new Set(current.map((r) => r.group));
+		const newGroups = await this.resolveTranslationGroups(termIds);
+		const currentGroups = basedOn
+			? await this.resolveTranslationGroups(basedOn)
+			: new Set(
+					(
+						await this.db
+							.selectFrom("content_taxonomies")
+							.innerJoin(
+								"taxonomies",
+								"taxonomies.translation_group",
+								"content_taxonomies.taxonomy_id",
+							)
+							.select(["content_taxonomies.taxonomy_id as group"])
+							.distinct()
+							.where("content_taxonomies.collection", "=", collection)
+							.where("content_taxonomies.entry_id", "=", entryGroup)
+							.where("taxonomies.name", "=", taxonomyName)
+							.execute()
+					).map((r) => r.group),
+				);
 
 		const toRemove = [...currentGroups].filter((g) => !newGroups.has(g));
-		if (toRemove.length > 0) {
-			await this.db
-				.deleteFrom("content_taxonomies")
-				.where("collection", "=", collection)
-				.where("entry_id", "=", entryGroup)
-				.where("taxonomy_id", "in", toRemove)
-				.execute();
-		}
-
 		const toAdd = [...newGroups].filter((g) => !currentGroups.has(g));
-		if (toAdd.length > 0) {
-			await this.db
-				.insertInto("content_taxonomies")
-				.values(
-					toAdd.map((taxonomy_id) => ({
-						collection,
-						entry_id: entryGroup,
-						taxonomy_id,
-					})),
-				)
-				.onConflict((oc) => oc.doNothing())
-				.execute();
+		try {
+			if (toRemove.length > 0)
+				await this.deleteAssignments(collection, entryGroup, toRemove, onlyIf);
+			if (toAdd.length > 0) await this.insertAssignments(collection, entryGroup, toAdd, onlyIf);
+		} finally {
+			if (toRemove.length > 0 || toAdd.length > 0) invalidateTaxonomyAssignmentsObjectCache();
 		}
+		if (toRemove.length > 0 || toAdd.length > 0) {
+			await this.notifyEntryGroups(collection, [entryGroup]);
+		}
+	}
 
-		if (toRemove.length > 0 || toAdd.length > 0) invalidateTaxonomyObjectCache();
+	private async resolveTranslationGroups(termIds: string[]): Promise<Set<string>> {
+		const groups = new Set<string>();
+		for (const id of termIds) {
+			// oxlint-disable-next-line no-await-in-loop -- few terms, each its own lookup
+			const group = await this.resolveTranslationGroup(id);
+			if (group) groups.add(group);
+		}
+		return groups;
 	}
 
 	async clearEntryTerms(collection: string, entryId: string): Promise<number> {
@@ -837,8 +981,16 @@ export class TaxonomyRepository {
 			.where("entry_id", "=", entryGroup)
 			.executeTakeFirst();
 		const removed = Number(result.numDeletedRows ?? 0);
-		if (removed > 0) invalidateTaxonomyObjectCache();
+		if (removed > 0) {
+			invalidateTaxonomyAssignmentsObjectCache();
+			await this.notifyEntryGroups(collection, [entryGroup]);
+		}
 		return removed;
+	}
+
+	/** Term assignments span a translation group, so every locale's room hears about them. */
+	private notifyEntryGroups(collection: string, entryGroups: string[]): Promise<void> {
+		return notifyEntryGroups(this.db, collection, entryGroups, ["terms"]);
 	}
 
 	private async resolveEntryTranslationGroup(
@@ -920,8 +1072,6 @@ export class TaxonomyRepository {
 	 */
 	async countEntriesForTerms(translationGroups: string[]): Promise<Map<string, number>> {
 		if (translationGroups.length === 0) return new Map();
-
-		const { chunks, SQL_BATCH_SIZE } = await import("../../utils/chunks.js");
 
 		const counts = new Map<string, number>();
 		for (const chunk of chunks(translationGroups, SQL_BATCH_SIZE)) {

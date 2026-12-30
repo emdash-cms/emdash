@@ -7,10 +7,11 @@
 // installation access token (valid ~1h, scoped to the installation's repos and
 // the app's permissions), and use that token for reads and for posting the
 // review. The app needs `pull_requests: write`, `checks: write`, and
-// `contents: read`.
+// `contents: read`, and `issues: read` for linked issues.
 
 import { limitUtf8Text } from "./byte-budget.js";
 import type { PullRequestRevision, ReviewHeadMove } from "./review-head.js";
+import { MAX_LINKED_ISSUES, type LinkedIssue } from "./review-linked-issues.js";
 import type { ReviewResult } from "./review-schema.js";
 
 const GITHUB_API = "https://api.github.com";
@@ -51,7 +52,7 @@ export interface GitHubRateLimitGate {
 	): Promise<void>;
 }
 
-class ExternalGitHubRateLimitGate implements GitHubRateLimitGate {
+class StubGitHubRateLimitGate implements GitHubRateLimitGate {
 	constructor(private readonly stub: DurableObjectStub) {}
 
 	async permit(category: string, consumer: string) {
@@ -100,7 +101,7 @@ class ExternalGitHubRateLimitGate implements GitHubRateLimitGate {
 }
 
 export function githubRateLimitGate(env: Env): GitHubRateLimitGate {
-	return new ExternalGitHubRateLimitGate(
+	return new StubGitHubRateLimitGate(
 		env.GITHUB_RATE_LIMIT.getByName(`installation:${env.GITHUB_APP_INSTALLATION_ID}`),
 	);
 }
@@ -611,6 +612,7 @@ export async function removePullRequestLabel(
 	repo: string,
 	prNumber: number,
 	label: string,
+	signal?: AbortSignal,
 ): Promise<void> {
 	const res = await coordinatedFetch(
 		token,
@@ -618,9 +620,48 @@ export async function removePullRequestLabel(
 		{
 			method: "DELETE",
 			headers: installationHeaders(token),
+			signal,
 		},
 	);
 	if (res.status !== 404) await requireGitHubResponse(res, "remove pull request label");
+}
+
+export async function getPullRequestLabels(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	prNumber: number,
+	signal?: AbortSignal,
+): Promise<string[]> {
+	const res = await coordinatedFetch(
+		token,
+		`${GITHUB_API}/repos/${owner}/${repo}/issues/${prNumber}/labels?per_page=100`,
+		{ headers: installationHeaders(token), signal },
+	);
+	await requireGitHubResponse(res, "get pull request labels");
+	const labels = await res.json<Array<{ name?: string }>>();
+	return labels.flatMap((label) => (label.name ? [label.name] : []));
+}
+
+export async function addPullRequestLabel(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	prNumber: number,
+	label: string,
+	signal?: AbortSignal,
+): Promise<void> {
+	const res = await coordinatedFetch(
+		token,
+		`${GITHUB_API}/repos/${owner}/${repo}/issues/${prNumber}/labels`,
+		{
+			method: "POST",
+			headers: installationHeaders(token),
+			body: JSON.stringify({ labels: [label] }),
+			signal,
+		},
+	);
+	await requireGitHubResponse(res, "add pull request label");
 }
 
 export async function fetchRepositoryTarball(
@@ -676,6 +717,54 @@ export async function fetchRepositoryTarball(
 	await requireGitHubResponse(download, "repository tarball download");
 	if (!download.body) throw new Error("repository tarball download had no body");
 	return download.body;
+}
+
+type ContentsEntry = {
+	type?: string;
+	encoding?: string;
+	content?: string;
+};
+
+/**
+ * Text files at `ref`, keyed by repo-relative path, with one request per path.
+ * A path missing at `ref`, or one that is not a regular file, is left out.
+ */
+export async function fetchRepositoryFiles(
+	owner: string,
+	repo: string,
+	ref: string,
+	paths: readonly string[],
+	token?: GitHubToken,
+): Promise<Map<string, string>> {
+	const files = new Map<string, string>();
+	const headers = token
+		? installationHeaders(token)
+		: {
+				accept: "application/vnd.github+json",
+				"user-agent": USER_AGENT,
+				"x-github-api-version": "2022-11-28",
+			};
+	for (const path of paths) {
+		const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+		const res = await githubFetch(
+			`${GITHUB_API}/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`,
+			{ headers },
+			token,
+		);
+		if (res.status === 404) {
+			await res.body?.cancel();
+			continue;
+		}
+		await requireGitHubResponse(res, "repository contents request");
+		const body = await res.json<ContentsEntry | ContentsEntry[]>();
+		if (Array.isArray(body) || body.type !== "file") continue;
+		if (body.encoding !== "base64" || typeof body.content !== "string") {
+			throw new Error(`repository contents for ${path} were not inline base64`);
+		}
+		const bytes = Uint8Array.from(atob(body.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+		files.set(path, new TextDecoder().decode(bytes));
+	}
+	return files;
 }
 
 /**
@@ -734,15 +823,23 @@ export async function fetchPullRequestRevision(
 
 interface ComparisonCommit {
 	author?: { login?: string; type?: string } | null;
+	committer?: { login?: string; type?: string } | null;
 	commit?: {
 		author?: { name?: string; email?: string } | null;
 		message?: string;
+		verification?: { verified?: boolean } | null;
 	};
 }
 
+// Git author fields and messages can be set by anyone who pushes, so a
+// formatter commit must also carry a signature GitHub verified and be
+// committed by the bot account.
 function isAutoFormatCommit(commit: ComparisonCommit): boolean {
 	return (
-		commit.commit?.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
+		commit.commit?.verification?.verified === true &&
+		commit.committer?.login === EMDASH_BOT_LOGIN &&
+		commit.committer.type === "Bot" &&
+		commit.commit.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
 		commit.author?.login === EMDASH_BOT_LOGIN &&
 		commit.author.type === "Bot" &&
 		commit.commit.author?.name === AUTO_FORMAT_NAME &&
@@ -780,6 +877,189 @@ export async function classifyPullRequestHeadMove(
 }
 
 const REVIEWER_LOGIN = "emdashbot[bot]";
+
+export type RereviewMove = ReviewHeadMove | "base_merge_only";
+
+const COMPARE_FILES_LIMIT = 300;
+
+async function pullRequestPatches(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	baseSha: string,
+	headSha: string,
+): Promise<Map<string, string> | undefined> {
+	const res = await coordinatedFetch(
+		token,
+		`${GITHUB_API}/repos/${owner}/${repo}/compare/${encodeURIComponent(baseSha)}...${encodeURIComponent(headSha)}`,
+		{ headers: installationHeaders(token) },
+	);
+	await requireGitHubResponse(res, "compare pull request changes");
+	const comparison = await res.json<{ files?: Array<{ filename?: string; patch?: string }> }>();
+	const files = comparison.files ?? [];
+	if (files.length >= COMPARE_FILES_LIMIT) return undefined;
+	const patches = new Map<string, string>();
+	for (const file of files) {
+		if (!file.filename || file.patch === undefined) return undefined;
+		patches.set(file.filename, file.patch);
+	}
+	return patches;
+}
+
+/**
+ * How the PR moved since the last reviewed head: only the bot's auto-format
+ * commits, only a merge of the base branch (the PR's own changes against its
+ * base are identical at both heads), or anything else.
+ */
+export async function classifyRereviewMove(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	baseSha: string,
+	fromHeadSha: string,
+	toHeadSha: string,
+): Promise<RereviewMove> {
+	if (
+		(await classifyPullRequestHeadMove(token, owner, repo, fromHeadSha, toHeadSha)) ===
+		"format_only"
+	) {
+		return "format_only";
+	}
+	const [before, after] = await Promise.all([
+		pullRequestPatches(token, owner, repo, baseSha, fromHeadSha),
+		pullRequestPatches(token, owner, repo, baseSha, toHeadSha),
+	]);
+	if (!before || !after || before.size !== after.size) return "substantive";
+	for (const [filename, patch] of after) {
+		if (before.get(filename) !== patch) return "substantive";
+	}
+	return "base_merge_only";
+}
+
+export interface PullRequestState {
+	state: string;
+	draft: boolean;
+	title: string;
+	body: string;
+	authorLogin: string;
+	headRef: string;
+	headSha: string;
+	baseRef: string;
+	baseSha: string;
+}
+
+export async function fetchPullRequestState(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	prNumber: number,
+): Promise<PullRequestState> {
+	const res = await coordinatedFetch(
+		token,
+		`${GITHUB_API}/repos/${owner}/${repo}/pulls/${prNumber}`,
+		{
+			headers: installationHeaders(token),
+		},
+	);
+	await requireGitHubResponse(res, "fetch pull request state");
+	const pull = await res.json<{
+		state?: string;
+		draft?: boolean;
+		title?: string;
+		body?: string | null;
+		user?: { login?: string };
+		head?: { ref?: string; sha?: string };
+		base?: { ref?: string; sha?: string };
+	}>();
+	if (!pull.head?.sha || !pull.head.ref || !pull.base?.sha || !pull.base.ref) {
+		throw new Error("Pull request response did not include base and head refs");
+	}
+	return {
+		state: pull.state ?? "unknown",
+		draft: pull.draft === true,
+		title: pull.title ?? "",
+		body: pull.body ?? "",
+		authorLogin: pull.user?.login ?? "",
+		headRef: pull.head.ref,
+		headSha: pull.head.sha,
+		baseRef: pull.base.ref,
+		baseSha: pull.base.sha,
+	};
+}
+
+const REVIEW_CHECK_NAME = "EmDashBot review";
+
+export interface HeadChecks {
+	/** Check runs on the head, other than this bot's own review checks. */
+	total: number;
+	incomplete: number;
+}
+
+export async function fetchHeadChecks(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	headSha: string,
+): Promise<HeadChecks> {
+	const res = await coordinatedFetch(
+		token,
+		`${GITHUB_API}/repos/${owner}/${repo}/commits/${encodeURIComponent(headSha)}/check-runs?filter=latest&per_page=100`,
+		{ headers: installationHeaders(token) },
+	);
+	await requireGitHubResponse(res, "list head check runs");
+	const body = await res.json<{ check_runs?: Array<{ name?: string; status?: string }> }>();
+	const runs = (body.check_runs ?? []).filter((run) => run.name !== REVIEW_CHECK_NAME);
+	return {
+		total: runs.length,
+		incomplete: runs.filter((run) => run.status !== "completed").length,
+	};
+}
+
+/** Whether any review of this head has been started, by any trigger. */
+export async function hasReviewCheck(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	headSha: string,
+): Promise<boolean> {
+	const query = new URLSearchParams({
+		check_name: REVIEW_CHECK_NAME,
+		filter: "all",
+		per_page: "1",
+	});
+	const res = await coordinatedFetch(
+		token,
+		`${GITHUB_API}/repos/${owner}/${repo}/commits/${encodeURIComponent(headSha)}/check-runs?${query.toString()}`,
+		{ headers: installationHeaders(token) },
+	);
+	await requireGitHubResponse(res, "find review checks");
+	const body = await res.json<{ total_count?: number }>();
+	return (body.total_count ?? 0) > 0;
+}
+
+/** The head SHA of the bot's most recent review of the PR, if it has reviewed it. */
+export async function fetchLastReviewedHead(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	prNumber: number,
+): Promise<string | undefined> {
+	const res = await coordinatedFetch(
+		token,
+		`${GITHUB_API}/repos/${owner}/${repo}/pulls/${prNumber}/reviews?per_page=100`,
+		{ headers: installationHeaders(token) },
+	);
+	await requireGitHubResponse(res, "list pull request reviews");
+	const reviews =
+		await res.json<
+			Array<{ user?: { login?: string }; commit_id?: string; submitted_at?: string }>
+		>();
+	return reviews
+		.filter((review) => review.user?.login === REVIEWER_LOGIN && review.commit_id)
+		.toSorted((a, b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? ""))
+		.at(-1)?.commit_id;
+}
+
 const PRIOR_FINDINGS_MAX_CHARS = 30_000;
 const PRIOR_COMMENT_MAX_BYTES = 4_000;
 const REVIEW_COMMENTS_PAGE_SIZE = 100;
@@ -927,6 +1207,122 @@ export async function fetchPriorReview(
 	}
 }
 
+const DESIGN_PR_LINK =
+	/New features link to their merged design PR:\s*https:\/\/github\.com\/([^/\s]+)\/([^/\s]+)\/pull\/(\d+)/i;
+const PROPOSAL_PATH = /^proposals\/(?!README\.md$)(?!.*-template\.md$)[^/]+\.md$/;
+
+export interface AcceptedDesign {
+	prNumber: number;
+	proposals: string[];
+}
+
+/**
+ * The proposals accepted by the merged design PR that a feature PR links in its
+ * template checklist. Undefined when there is no link to a merged design PR in
+ * this repository or the lookup fails: the review proceeds without it.
+ */
+export async function fetchAcceptedDesign(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	prBody: string,
+): Promise<AcceptedDesign | undefined> {
+	const link = prBody.match(DESIGN_PR_LINK);
+	if (
+		!link ||
+		link[1]?.toLowerCase() !== owner.toLowerCase() ||
+		link[2]?.toLowerCase() !== repo.toLowerCase()
+	) {
+		return undefined;
+	}
+	const prNumber = Number(link[3]);
+	const pullApiUrl = `${GITHUB_API}/repos/${owner}/${repo}/pulls/${prNumber}`;
+	try {
+		const pullRes = await coordinatedFetch(token, pullApiUrl, {
+			headers: installationHeaders(token),
+		});
+		if (!pullRes.ok) return undefined;
+		const pull = await pullRes.json<{ merged_at?: string | null }>();
+		if (!pull.merged_at) return undefined;
+
+		const filesRes = await coordinatedFetch(token, `${pullApiUrl}/files?per_page=100`, {
+			headers: installationHeaders(token),
+		});
+		if (!filesRes.ok) return undefined;
+		const files = await filesRes.json<Array<{ filename: string; status: string }>>();
+		const proposals = files
+			.filter((file) => file.status !== "removed" && PROPOSAL_PATH.test(file.filename))
+			.map((file) => file.filename);
+		return proposals.length > 0 ? { prNumber, proposals } : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+const LINKED_ISSUES_QUERY = `query($owner: String!, $repo: String!, $number: Int!, $first: Int!) {
+	repository(owner: $owner, name: $repo) {
+		pullRequest(number: $number) {
+			closingIssuesReferences(first: $first) {
+				nodes { number title body repository { nameWithOwner } }
+			}
+		}
+	}
+}`;
+
+interface ClosingIssuesResponse {
+	data?: {
+		repository?: {
+			pullRequest?: {
+				closingIssuesReferences?: {
+					nodes?: Array<{
+						number?: number;
+						title?: string;
+						body?: string | null;
+						repository?: { nameWithOwner?: string };
+					} | null>;
+				};
+			};
+		};
+	};
+}
+
+/**
+ * Title and body (no comments) of the issues in this repository that the PR
+ * says it closes. Empty when there are none or the lookup fails: the review
+ * proceeds without them.
+ */
+export async function fetchLinkedIssues(
+	token: GitHubToken,
+	owner: string,
+	repo: string,
+	prNumber: number,
+): Promise<LinkedIssue[]> {
+	try {
+		const res = await coordinatedFetch(token, `${GITHUB_API}/graphql`, {
+			method: "POST",
+			headers: installationHeaders(token),
+			body: JSON.stringify({
+				query: LINKED_ISSUES_QUERY,
+				variables: { owner, repo, number: prNumber, first: MAX_LINKED_ISSUES },
+			}),
+		});
+		if (!res.ok) return [];
+		const body = await res.json<ClosingIssuesResponse>();
+		const nodes = body.data?.repository?.pullRequest?.closingIssuesReferences?.nodes ?? [];
+		const sameRepo = `${owner}/${repo}`.toLowerCase();
+		return nodes.flatMap((node) =>
+			node &&
+			typeof node.number === "number" &&
+			typeof node.title === "string" &&
+			node.repository?.nameWithOwner?.toLowerCase() === sameRepo
+				? [{ number: node.number, title: node.title, body: node.body ?? "" }]
+				: [],
+		);
+	} catch {
+		return [];
+	}
+}
+
 /**
  * Add an 👀 reaction to the PR to signal "review in progress". Returns the
  * reaction id (to remove later) or undefined on failure. Non-fatal: a missing
@@ -1025,14 +1421,78 @@ const FALLBACK_SUMMARY = "Automated review completed.";
  * when GitHub can't anchor inline comments (a finding points outside the diff),
  * the findings still reach the PR in the review body instead of being dropped.
  */
-function renderFindingsMarkdown(findings: ReviewResult["findings"]): string {
+function renderFindingsMarkdown(findings: ReviewResult["findings"], heading = "Findings"): string {
 	if (findings.length === 0) return "";
 	const lines = findings.map((f) => {
 		const label = f.severity === "needs_fixing" ? "needs fixing" : "suggestion";
 		const range = f.startLine && f.startLine < f.line ? `${f.startLine}-${f.line}` : `${f.line}`;
 		return `- **[${label}]** \`${f.path}:${range}\`\n\n  ${f.body.replace(/\n/g, "\n  ")}`;
 	});
-	return `\n\n---\n\n### Findings\n\n${lines.join("\n\n")}`;
+	return `\n\n---\n\n### ${heading}\n\n${lines.join("\n\n")}`;
+}
+
+const DIFF_FILE_HEADER = /^diff --git a\/.+ b\/(.+)$/;
+const DIFF_HUNK_HEADER = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
+
+interface HunkRange {
+	readonly side: "LEFT" | "RIGHT";
+	readonly start: number;
+	readonly end: number;
+}
+
+/** Line ranges of each file's hunks: base-side for LEFT anchors, head-side for RIGHT. */
+function diffHunks(diff: string): Map<string, HunkRange[]> {
+	const hunks = new Map<string, HunkRange[]>();
+	let ranges: HunkRange[] | undefined;
+	for (const text of diff.split("\n")) {
+		const file = DIFF_FILE_HEADER.exec(text);
+		if (file?.[1]) {
+			ranges = hunks.get(file[1]) ?? [];
+			hunks.set(file[1], ranges);
+			continue;
+		}
+		const hunk = DIFF_HUNK_HEADER.exec(text);
+		if (!hunk || !ranges) continue;
+		const base = Number(hunk[1]);
+		const head = Number(hunk[3]);
+		ranges.push(
+			{ side: "LEFT", start: base, end: base + Number(hunk[2] ?? 1) - 1 },
+			{ side: "RIGHT", start: head, end: head + Number(hunk[4] ?? 1) - 1 },
+		);
+	}
+	return hunks;
+}
+
+/**
+ * Moves findings GitHub can't anchor inline (outside the diff's hunks) into the
+ * review body. GitHub rejects a review if any one comment is outside the diff,
+ * which would push every other finding out of its inline comment too.
+ */
+export function foldOffDiffFindings(
+	result: ReviewResult,
+	diff: string,
+): { result: ReviewResult; folded: number } {
+	const hunks = diffHunks(diff);
+	const inline: ReviewResult["findings"] = [];
+	const offDiff: ReviewResult["findings"] = [];
+	for (const finding of result.findings) {
+		const start = finding.startLine ?? finding.line;
+		const inHunk = hunks
+			.get(finding.path)
+			?.some(
+				(range) => range.side === finding.side && range.start <= start && finding.line <= range.end,
+			);
+		(inHunk ? inline : offDiff).push(finding);
+	}
+	if (offDiff.length === 0) return { result, folded: 0 };
+	return {
+		result: {
+			...result,
+			summary: result.summary + renderFindingsMarkdown(offDiff, "Findings outside the diff"),
+			findings: inline,
+		},
+		folded: offDiff.length,
+	};
 }
 
 type ReviewLookup =
@@ -1064,10 +1524,16 @@ async function reviewWasPosted(
 					error: new Error(`review marker inspection failed: ${res.status}`),
 				};
 			}
-			const reviews = await res.json<Array<{ body?: string; commit_id?: string }>>();
+			const reviews =
+				await res.json<
+					Array<{ user?: { login?: string } | null; body?: string; commit_id?: string }>
+				>();
 			if (
 				reviews.some(
-					(review) => review.commit_id === commitId && review.body?.includes(marker) === true,
+					(review) =>
+						review.user?.login === REVIEWER_LOGIN &&
+						review.commit_id === commitId &&
+						review.body?.includes(marker) === true,
 				)
 			) {
 				return { status: "present" };

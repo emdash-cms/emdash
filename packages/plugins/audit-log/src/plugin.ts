@@ -19,6 +19,8 @@ interface AuditEntry {
 	resourceId: string;
 	resourceType: "content" | "media";
 	userId?: string;
+	/** How the user made the change: the REST API (including the admin), MCP or the visual editor. */
+	source?: "api" | "mcp" | "visual-editor";
 	changes?: {
 		before?: Record<string, unknown>;
 		after?: Record<string, unknown>;
@@ -42,6 +44,11 @@ function stringifyId(value: unknown): string {
 	if (typeof value === "string") return value;
 	if (typeof value === "number" && Number.isFinite(value)) return String(value);
 	return "";
+}
+
+function actorFields(actor: { id: string; source?: AuditEntry["source"] } | undefined) {
+	if (!actor) return {};
+	return { userId: actor.id, ...(actor.source ? { source: actor.source } : {}) };
 }
 
 function isAuditEntry(value: unknown): value is AuditEntry {
@@ -122,7 +129,7 @@ export default {
 					collection: event.collection,
 					resourceId: contentId,
 					resourceType: "content",
-					...(event.actor ? { userId: event.actor.id } : {}),
+					...actorFields(event.actor),
 					changes:
 						beforeRecord || afterRecord ? { before: beforeRecord, after: afterRecord } : undefined,
 					metadata: { slug: event.content.slug, status: event.content.status },
@@ -168,6 +175,7 @@ export default {
 					collection: event.collection,
 					resourceId: event.id,
 					resourceType: "content",
+					...actorFields(event.actor),
 					changes: beforeRecord ? { before: beforeRecord } : undefined,
 				};
 
@@ -188,6 +196,7 @@ export default {
 					action: "media:upload",
 					resourceId: event.media.id,
 					resourceType: "media",
+					...actorFields(event.actor),
 				};
 
 				try {
@@ -209,7 +218,7 @@ export default {
 					type: string;
 					page?: string;
 					action_id?: string;
-					value?: string;
+					value?: { cursor?: string };
 				};
 
 				if (interaction.type === "page_load" && interaction.page === "/history") {
@@ -219,7 +228,7 @@ export default {
 					return buildRecentBlocks(ctx);
 				}
 				if (interaction.type === "block_action" && interaction.action_id === "load-page") {
-					return buildHistoryBlocks(ctx, interaction.value);
+					return buildHistoryBlocks(ctx, interaction.value?.cursor);
 				}
 				return { blocks: [] };
 			},
@@ -301,7 +310,7 @@ async function buildHistoryBlocks(ctx: PluginContext, cursor?: string) {
 				{ type: "divider" },
 				{
 					type: "table",
-					blockId: "history-table",
+					block_id: "history-table",
 					columns: [
 						{ key: "action", label: "Action", format: "badge" },
 						{ key: "resource", label: "Resource", format: "code" },
@@ -314,9 +323,9 @@ async function buildHistoryBlocks(ctx: PluginContext, cursor?: string) {
 						collection: e.collection ?? "-",
 						time: e.timestamp,
 					})),
-					pageActionId: "load-page",
-					nextCursor: result.cursor,
-					emptyText: "No audit entries yet",
+					page_action_id: "load-page",
+					next_cursor: result.cursor,
+					empty_text: "No audit entries yet",
 				},
 				{ type: "context", text: `Showing ${entries.length} entries` },
 			],

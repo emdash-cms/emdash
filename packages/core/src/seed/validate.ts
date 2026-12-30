@@ -14,8 +14,12 @@ import {
 	MAX_COLLECTION_GROUP_LENGTH,
 	MAX_COLLECTION_ICON_LENGTH,
 	MAX_COLLECTION_LIST_COLUMNS,
+	REPEATER_SUB_FIELD_TYPES,
+	RESERVED_COLLECTION_SLUGS,
+	RESERVED_FIELD_SLUGS,
 } from "../schema/types.js";
 import { compileUrlPattern } from "../schema/url-pattern.js";
+import { seedContentFields, validateSeedContentData } from "./content-validation.js";
 import type { SeedFile, SeedMenuItem, SeedTaxonomy, ValidationResult } from "./types.js";
 
 const COLLECTION_FIELD_SLUG_PATTERN = /^[a-z][a-z0-9_]*$/;
@@ -83,7 +87,13 @@ function declaresDifferentStructure(a: SeedTaxonomy, b: SeedTaxonomy): boolean {
  * @param data - Unknown data to validate as a seed file
  * @returns Validation result with errors and warnings
  */
-export function validateSeed(data: unknown): ValidationResult {
+export function validateSeed(
+	data: unknown,
+	options: {
+		validateContent?: boolean;
+	} = {},
+): ValidationResult {
+	const { validateContent = true } = options;
 	const errors: string[] = [];
 	const warnings: string[] = [];
 
@@ -185,6 +195,11 @@ export function validateSeed(data: unknown): ValidationResult {
 						errors.push(
 							`${prefix}.slug: must start with a letter and contain only lowercase letters, numbers, and underscores`,
 						);
+					}
+
+					// Reserved slugs pass the format check but are rejected by the schema registry on apply
+					if (RESERVED_COLLECTION_SLUGS.includes(collection.slug)) {
+						errors.push(`${prefix}.slug: collection slug "${collection.slug}" is reserved`);
 					}
 
 					// Check for duplicate slugs
@@ -294,6 +309,11 @@ export function validateSeed(data: unknown): ValidationResult {
 								);
 							}
 
+							// Reserved slugs pass the format check but are rejected by the schema registry on apply
+							if (RESERVED_FIELD_SLUGS.includes(field.slug)) {
+								errors.push(`${fieldPrefix}.slug: field slug "${field.slug}" is reserved`);
+							}
+
 							// Check for duplicate field slugs
 							if (fieldSlugs.has(field.slug)) {
 								errors.push(
@@ -332,6 +352,46 @@ export function validateSeed(data: unknown): ValidationResult {
 							errors.push(
 								`${fieldPrefix}.indexed: a reference field with a targetCollection stores no column to index`,
 							);
+						}
+
+						if (field.type === "repeater") {
+							const subFields = field.validation?.subFields;
+							if ("fields" in field) {
+								warnings.push(
+									`${fieldPrefix}.fields: repeater sub-fields must be defined in validation.subFields; these fields are ignored`,
+								);
+							} else if (!Array.isArray(subFields) || subFields.length === 0) {
+								warnings.push(
+									`${fieldPrefix}.validation.subFields: repeater needs a non-empty array of sub-fields, so its rows have nothing to edit`,
+								);
+							} else {
+								for (const [subIndex, subField] of subFields.entries()) {
+									if (subField?.darkVariant === undefined) continue;
+									const subPrefix = `${fieldPrefix}.validation.subFields[${subIndex}].darkVariant`;
+									if (subField.type !== "image") {
+										errors.push(`${subPrefix}: is not supported for type "${subField.type}"`);
+									} else if (typeof subField.darkVariant !== "boolean") {
+										errors.push(`${subPrefix}: must be a boolean`);
+									}
+								}
+							}
+							if (Array.isArray(subFields)) {
+								for (const [index, subField] of subFields.entries()) {
+									const subFieldPrefix = `${fieldPrefix}.validation.subFields[${index}]`;
+									if (!isRecord(subField)) {
+										errors.push(`${subFieldPrefix}: must be an object`);
+										continue;
+									}
+									if (
+										typeof subField.type !== "string" ||
+										!(REPEATER_SUB_FIELD_TYPES as readonly string[]).includes(subField.type)
+									) {
+										errors.push(
+											`${subFieldPrefix}.type: must be one of ${REPEATER_SUB_FIELD_TYPES.join(", ")}`,
+										);
+									}
+								}
+							}
 						}
 					}
 				}
@@ -859,9 +919,14 @@ export function validateSeed(data: unknown): ValidationResult {
 					errors.push(`content.${collectionSlug}: must be an array`);
 					continue;
 				}
-				const collectionRoutable =
-					seed.collections?.find((collection) => collection.slug === collectionSlug)?.routable !==
-					false;
+				const collection = Array.isArray(seed.collections)
+					? seed.collections.find((candidate) => candidate.slug === collectionSlug)
+					: undefined;
+				const collectionRoutable = collection?.routable !== false;
+				const fields =
+					validateContent && Array.isArray(collection?.fields)
+						? seedContentFields(collection.fields)
+						: undefined;
 
 				const entryIds = new Set<string>();
 
@@ -889,8 +954,18 @@ export function validateSeed(data: unknown): ValidationResult {
 						errors.push(`${prefix}: slug is required`);
 					}
 
-					if (!entry.data || typeof entry.data !== "object") {
+					if (!isRecord(entry.data)) {
 						errors.push(`${prefix}: data must be an object`);
+					} else if (validateContent && fields) {
+						errors.push(
+							...validateSeedContentData(
+								collectionSlug,
+								fields,
+								entry.data,
+								`${prefix}.data`,
+								seed.settings?.timezone ?? "UTC",
+							),
+						);
 					}
 
 					// Validate i18n fields

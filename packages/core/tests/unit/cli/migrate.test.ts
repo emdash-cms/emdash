@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
+import { runCommand } from "citty";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { MigrationSignal } from "../../../src/cli/commands/migrate.js";
@@ -9,6 +10,7 @@ import {
 	loadProjectMigrationExecutor,
 	loadProjectMigrationIdentity,
 	MIGRATE_EXIT_CODES,
+	migrateCommand,
 	readMigrationManifestFile,
 	runMigrateCommand,
 	type MigrateCommandDependencies,
@@ -386,11 +388,62 @@ describe("runMigrateCommand", () => {
 		);
 	});
 
+	it("confirms a lock take-over and applies under the confirmed lock id", async () => {
+		const context = await fixture({
+			interactive: true,
+			pending: [],
+			executed: ["001_initial"],
+		});
+
+		const exitCode = await runMigrateCommand(
+			{ takeOverLock: "1788264000000" },
+			context.dependencies,
+		);
+
+		expect(exitCode).toBe(MIGRATE_EXIT_CODES.success);
+		expect(context.dependencies.confirm).toHaveBeenCalledWith(
+			expect.stringContaining(
+				`Take over migration lock 1788264000000 on ${context.target.label} and apply EmDash migrations?`,
+			),
+		);
+		expect(context.execute).toHaveBeenCalledWith(
+			expect.objectContaining({ action: "take-over-lock", lockId: "1788264000000" }),
+		);
+		expect(context.stdout).toEqual(
+			expect.arrayContaining(["Took over migration lock 1788264000000.", "Executed: 001_initial"]),
+		);
+	});
+
+	it("requires confirmation or the target fingerprint before taking over a lock", async () => {
+		const declined = await fixture({ interactive: true });
+		declined.dependencies.confirm = vi.fn(async () => false);
+		const noninteractive = await fixture();
+
+		await expect(
+			runMigrateCommand({ takeOverLock: "1788264000000" }, declined.dependencies),
+		).resolves.toBe(MIGRATE_EXIT_CODES.confirmation);
+		await expect(
+			runMigrateCommand({ takeOverLock: "1788264000000" }, noninteractive.dependencies),
+		).resolves.toBe(MIGRATE_EXIT_CODES.confirmation);
+
+		expect(declined.execute).not.toHaveBeenCalled();
+		expect(declined.stderr).toContain("Lock take-over cancelled.");
+		expect(noninteractive.execute).not.toHaveBeenCalled();
+		expect(noninteractive.stderr.join("\n")).toContain(
+			"Noninteractive lock take-over requires --expected-target-fingerprint",
+		);
+	});
+
 	it.each([
 		[{ releaseLock: "" }],
 		[{ releaseLock: "abc" }],
 		[{ releaseLock: "1788264000000", status: true }],
 		[{ releaseLock: "1788264000000", check: true }],
+		[{ takeOverLock: "" }],
+		[{ takeOverLock: "abc" }],
+		[{ takeOverLock: "1788264000000", status: true }],
+		[{ takeOverLock: "1788264000000", check: true }],
+		[{ takeOverLock: "1788264000000", releaseLock: "1788264000000" }],
 	])("rejects %o before reading a manifest", async (options) => {
 		const context = await fixture();
 
@@ -584,6 +637,100 @@ describe("project-local migration module resolution", () => {
 			kind: "test",
 			label: `${root}/project.db`,
 			fingerprint: "c".repeat(64),
+		});
+	});
+
+	it("parses --cloudflare-config and --cloudflare-mode CLI flags into executor overrides", async () => {
+		const root = await mkdtemp(join(tmpdir(), "emdash-cli-cf-flags-"));
+		tempDirectories.push(root);
+		const identity = await createCoreMigrationIdentity("1.2.3", ["001_initial"]);
+		const modules = join(root, "node_modules");
+		const emdashPackage = join(modules, "emdash");
+		await writeFile(join(root, "package.json"), '{"type":"module"}');
+		await writeModule(
+			join(emdashPackage, "package.json"),
+			JSON.stringify({
+				name: "emdash",
+				type: "module",
+				exports: {
+					"./migrations": "./migrations.js",
+					"./project-executor": "./executor.js",
+				},
+			}),
+		);
+		await writeModule(join(emdashPackage, "identity.json"), JSON.stringify(identity));
+		await writeModule(
+			join(emdashPackage, "migrations.js"),
+			`import { readFile } from "node:fs/promises";
+export async function getCoreMigrationIdentity() {
+	return JSON.parse(await readFile(new URL("./identity.json", import.meta.url), "utf8"));
+}`,
+		);
+		await writeModule(
+			join(emdashPackage, "executor.js"),
+			`export async function createMigrationExecutor(_config, context) {
+				const target = {
+					kind: "d1",
+					label: String(context.overrides?.cloudflareConfig ?? "missing"),
+					environment: String(context.overrides?.cloudflareMode ?? "missing"),
+					fingerprint: "${"d".repeat(64)}",
+				};
+				return {
+					target,
+					async execute() {
+						return { target, knownApplied: ["001_initial"], pending: [], unknownApplied: [], executed: [] };
+					},
+				};
+			}`,
+		);
+		const manifestPath = join(root, ".emdash", "migrations.json");
+		await writeModule(
+			manifestPath,
+			JSON.stringify({
+				schemaVersion: 1,
+				emdashVersion: identity.emdashVersion,
+				migrationSet: { names: [...identity.names], fingerprint: identity.fingerprint },
+				i18n: null,
+				database: {
+					type: "sqlite",
+					executorEntrypoint: "emdash/project-executor",
+					executorConfig: { binding: "DB" },
+				},
+			}),
+		);
+
+		const previousCwd = process.cwd();
+		const previousExitCode = process.exitCode;
+		let stdout = "";
+		const writeSpy = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+			stdout += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+			return true;
+		});
+		const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+		try {
+			process.chdir(root);
+			await runCommand(migrateCommand, {
+				rawArgs: [
+					"--status",
+					"--json",
+					"--cloudflare-config",
+					"cloudflare.config.ts",
+					"--cloudflare-mode",
+					"staging",
+				],
+			});
+			expect(process.exitCode).toBe(MIGRATE_EXIT_CODES.success);
+		} finally {
+			writeSpy.mockRestore();
+			stderrSpy.mockRestore();
+			process.chdir(previousCwd);
+			process.exitCode = previousExitCode;
+		}
+		const report = JSON.parse(stdout);
+		expect(report.target).toMatchObject({
+			kind: "d1",
+			label: "cloudflare.config.ts",
+			environment: "staging",
 		});
 	});
 });

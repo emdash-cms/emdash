@@ -39,6 +39,36 @@ describe("validateSeed", () => {
 		});
 	});
 
+	describe("block type validation", () => {
+		const blockTypeSeed = (field: Record<string, unknown>): unknown => ({
+			version: "1",
+			blockTypes: [
+				{
+					slug: "rich_text",
+					label: "Rich text",
+					currentVersion: 1,
+					versions: [{ version: 1, fields: [{ slug: "body", label: "Body", ...field }] }],
+				},
+			],
+		});
+
+		it("accepts a dark variant on a rich text block field", () => {
+			const result = validateSeed(
+				blockTypeSeed({ type: "portableText", options: { darkVariant: true } }),
+			);
+			expect(result.errors).toEqual([]);
+			expect(result.valid).toBe(true);
+		});
+
+		it("rejects a dark variant on a block field that cannot hold images", () => {
+			const result = validateSeed(blockTypeSeed({ type: "text", options: { darkVariant: true } }));
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				expect.stringContaining("blockTypes[0].versions[0].fields[0].options"),
+			]);
+		});
+	});
+
 	describe("defaultLocale validation", () => {
 		it("should accept an omitted defaultLocale", () => {
 			const result = validateSeed({ version: "1" });
@@ -123,6 +153,15 @@ describe("validateSeed", () => {
 			});
 			expect(result.valid).toBe(false);
 			expect(result.errors).toContain('collections[1].slug: duplicate collection slug "posts"');
+		});
+
+		it("should reject a reserved collection slug", () => {
+			const result = validateSeed({
+				version: "1",
+				collections: [{ slug: "content", label: "Content", fields: [] }],
+			});
+			expect(result.valid).toBe(false);
+			expect(result.errors).toContain('collections[0].slug: collection slug "content" is reserved');
 		});
 
 		it("should reject a non-boolean routable value", () => {
@@ -319,6 +358,23 @@ describe("validateSeed", () => {
 			expect(result.errors[0]).toContain('duplicate field slug "title"');
 		});
 
+		it("should reject a reserved field slug", () => {
+			const result = validateSeed({
+				version: "1",
+				collections: [
+					{
+						slug: "plugins",
+						label: "Plugins",
+						fields: [{ slug: "version", label: "Version", type: "string" }],
+					},
+				],
+			});
+			expect(result.valid).toBe(false);
+			expect(result.errors).toContain(
+				'collections[0].fields[0].slug: field slug "version" is reserved',
+			);
+		});
+
 		it("should accept valid collection with fields", () => {
 			const result = validateSeed({
 				version: "1",
@@ -401,6 +457,170 @@ describe("validateSeed", () => {
 
 			expect(result.valid).toBe(false);
 			expect(result.errors).toContain("collections[0].admin.quickCreate: must be a boolean");
+		});
+
+		function seedWithRepeater(repeater: Record<string, unknown>) {
+			return validateSeed({
+				version: "1",
+				collections: [
+					{
+						slug: "home",
+						label: "Home",
+						fields: [{ slug: "services", label: "Services", type: "repeater", ...repeater }],
+					},
+				],
+			});
+		}
+
+		it("warns about repeater sub-fields declared as fields instead of validation.subFields", () => {
+			const result = seedWithRepeater({
+				fields: [
+					{ slug: "title", type: "string", required: true },
+					{ slug: "description", type: "text" },
+				],
+			});
+
+			expect(result.valid).toBe(true);
+			expect(result.warnings).toEqual([
+				"collections[0].fields[0].fields: repeater sub-fields must be defined in validation.subFields; these fields are ignored",
+			]);
+		});
+
+		it("warns about a repeater without a non-empty sub-field array", () => {
+			for (const repeater of [
+				{},
+				{ validation: { subFields: [] } },
+				{ validation: { subFields: "title" } },
+			]) {
+				expect(seedWithRepeater(repeater)).toEqual({
+					valid: true,
+					errors: [],
+					warnings: [
+						"collections[0].fields[0].validation.subFields: repeater needs a non-empty array of sub-fields, so its rows have nothing to edit",
+					],
+				});
+			}
+		});
+
+		it.each([
+			"bogus",
+			"repeater",
+			"reference",
+			"portableText",
+			"json",
+			"multiSelect",
+			"",
+			null,
+			42,
+			undefined,
+		])("rejects repeater sub-field type %s", (type) => {
+			const result = seedWithRepeater({
+				validation: { subFields: [{ slug: "text", label: "Bullet", type }] },
+			});
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				`collections[0].fields[0].validation.subFields[0].type: must be one of string, text, url, number, integer, boolean, datetime, select, image`,
+			]);
+		});
+
+		it.each([null, "text", 42, []])("rejects malformed repeater sub-field %s", (subField) => {
+			const result = seedWithRepeater({ validation: { subFields: [subField] } });
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				"collections[0].fields[0].validation.subFields[0]: must be an object",
+			]);
+		});
+
+		it("checks all declared sub-fields even when misplaced fields are also present", () => {
+			const result = seedWithRepeater({
+				fields: [{ slug: "ignored", label: "Ignored", type: "text" }],
+				validation: {
+					subFields: [
+						{ slug: "text", label: "Bullet", type: "text" },
+						{ slug: "bad", label: "Bad", type: "bogus" },
+					],
+				},
+			});
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				"collections[0].fields[0].validation.subFields[1].type: must be one of string, text, url, number, integer, boolean, datetime, select, image",
+			]);
+			expect(result.warnings).toHaveLength(1);
+		});
+
+		it.each([
+			"string",
+			"text",
+			"url",
+			"number",
+			"integer",
+			"boolean",
+			"datetime",
+			"select",
+			"image",
+		])("accepts supported repeater sub-field type %s", (type) => {
+			const result = seedWithRepeater({
+				validation: { subFields: [{ slug: "value", label: "Value", type, options: ["one"] }] },
+			});
+
+			expect(result).toEqual({ valid: true, errors: [], warnings: [] });
+		});
+
+		it("accepts a repeater with validation.subFields", () => {
+			const result = seedWithRepeater({
+				validation: { subFields: [{ slug: "title", label: "Title", type: "string" }] },
+			});
+
+			expect(result.valid).toBe(true);
+			expect(result.errors).toEqual([]);
+			expect(result.warnings).toEqual([]);
+		});
+
+		it("accepts darkVariant on an image sub-field", () => {
+			const result = seedWithRepeater({
+				validation: {
+					subFields: [{ slug: "logo", label: "Logo", type: "image", darkVariant: true }],
+				},
+			});
+
+			expect(result.errors).toEqual([]);
+		});
+
+		it("rejects darkVariant on a non-image sub-field or with a non-boolean value", () => {
+			const result = seedWithRepeater({
+				validation: {
+					subFields: [
+						{ slug: "name", label: "Name", type: "string", darkVariant: true },
+						{ slug: "logo", label: "Logo", type: "image", darkVariant: "yes" },
+					],
+				},
+			});
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				'collections[0].fields[0].validation.subFields[0].darkVariant: is not supported for type "string"',
+				"collections[0].fields[0].validation.subFields[1].darkVariant: must be a boolean",
+			]);
+		});
+
+		it("finds no repeater sub-field warnings in the repository's seeds", () => {
+			const root = resolve(import.meta.dirname, "../../../../..");
+			const seeds = ["templates", "demos", "infra", "fixtures"].flatMap((dir) =>
+				readdirSync(resolve(root, dir))
+					.map((name) => resolve(root, dir, name, "seed/seed.json"))
+					.filter((path) => existsSync(path)),
+			);
+			expect(seeds.length).toBeGreaterThan(0);
+			for (const path of seeds) {
+				const { warnings } = validateSeed(JSON.parse(readFileSync(path, "utf8")));
+				expect(
+					warnings.filter((warning) => /\.(?:fields|validation\.subFields): /.test(warning)),
+					path,
+				).toEqual([]);
+			}
 		});
 	});
 

@@ -1,5 +1,45 @@
 # @emdash-cms/registry-verification
 
+## 0.4.1
+
+### Patch Changes
+
+- [#5306](https://github.com/emdash-cms/emdash/pull/5306) [`85c6803`](https://github.com/emdash-cms/emdash/commit/85c68031d371fbea8a5404af4a39924f5fa6e81e) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes `verifyPackageReleaseRecords` and `inspectPackageReleaseRecords` so they fail with `RELEASE_EXTENSION_INVALID` when a release's `declaredAccess` contains an access category or operation that the release extension lexicon does not define. Unrecognized constraint keys inside a known operation are still accepted.
+
+## 0.4.0
+
+### Minor Changes
+
+- [#4914](https://github.com/emdash-cms/emdash/pull/4914) [`e7c8f19`](https://github.com/emdash-cms/emdash/commit/e7c8f19f560b5cb79a781f71cca6372d3acee317) Thanks [@ascorbic](https://github.com/ascorbic)! - Adds finding categories and an optional severity for assessments of a release's package code, so labelers can report code findings in the same shape as listing findings.
+  
+  `@emdash-cms/registry-moderation` exports `CODE_FINDING_CATEGORIES` (`malicious-code`, `vulnerability`, `reviewer-manipulation`, `package-integrity`, and `review-declined` for a reviewer model that refused to review the code), `FINDING_SEVERITIES`, and `AssessmentFindingSchema`, which accepts both listing and code findings. `ModerationCoverage` gains an optional `code` field. `NormalizedModerationFindingSchema` still accepts listing categories only, so existing model-output validation is unchanged.
+  
+  `@emdash-cms/registry-verification/bundle` now exports the bundle size and entry limits (`MAX_BUNDLE_COMPRESSED_BYTES`, `MAX_BUNDLE_DECOMPRESSED_BYTES`, `MAX_BUNDLE_FILE_BYTES`, `MAX_BUNDLE_FILE_COUNT`, `MAX_BUNDLE_SIZE`, `MAX_BUNDLE_TAR_ENTRY_COUNT`), so Workers code can apply the same limits without importing the Node entry point.
+
+### Patch Changes
+
+- [#4935](https://github.com/emdash-cms/emdash/pull/4935) [`6d0551b`](https://github.com/emdash-cms/emdash/commit/6d0551bdec7f776d3f77233f095342f3aefeb1ac) Thanks [@ascorbic](https://github.com/ascorbic)! - Types `fetchVerifiedResource()` bytes as `Uint8Array<ArrayBuffer>`, so they can be passed to `new Response()` without a type assertion.
+- Updated dependencies []:
+  - @emdash-cms/registry-lexicons@0.7.1
+
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`7d48e95`](https://github.com/emdash-cms/emdash/commit/7d48e95c8b3b0d5f53a48ebbe5ee9f005035c610), [`4e95f4f`](https://github.com/emdash-cms/emdash/commit/4e95f4f23d9efe288b255d5f94963f8f97dac27a)]:
+  - @emdash-cms/plugin-types@0.6.1
+  - @emdash-cms/registry-lexicons@0.7.1
+
+## 0.3.4
+
+### Patch Changes
+
+- [#3941](https://github.com/emdash-cms/emdash/pull/3941) [`8450114`](https://github.com/emdash-cms/emdash/commit/845011455d8badcede71d4a2c994b1c492b197be) Thanks [@swissky](https://github.com/swissky)! - Fixes installing and updating registry plugins whose releases were attested with `actions/attest-build-provenance` v3, including releases from the workflow that `emdash-plugin release setup` generates. These installs previously failed with "release provenance could not be verified". Provenance in both GitHub formats is now accepted, and releases built on self-hosted runners are still rejected.
+
+- [#3943](https://github.com/emdash-cms/emdash/pull/3943) [`f223ecd`](https://github.com/emdash-cms/emdash/commit/f223ecdc060038ffb75363a4e10ef341d065e5ca) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes publishing and installing registry plugins attested by a GitHub Actions reusable workflow in the same repository and ref as its calling workflow. These releases previously failed with `PROVENANCE_UNVERIFIABLE` because the caller and signer were treated as the same workflow.
+- Updated dependencies [[`2c8c12a`](https://github.com/emdash-cms/emdash/commit/2c8c12a6b84d7c790944aebd5e7e090514fccfd6), [`2210c2c`](https://github.com/emdash-cms/emdash/commit/2210c2c7688a8d407143dfe4d565898674470412)]:
+  - @emdash-cms/plugin-types@0.6.0
+
 ## 0.3.3
 
 ### Patch Changes

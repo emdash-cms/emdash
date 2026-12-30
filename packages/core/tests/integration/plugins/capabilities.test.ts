@@ -146,6 +146,7 @@ describe("Capability Enforcement Integration (v2)", () => {
 				scheduled_at TEXT,
 				deleted_at TEXT,
 				version INTEGER DEFAULT 1,
+				draft_revision_id TEXT,
 				locale TEXT NOT NULL DEFAULT 'en',
 				translation_group TEXT,
 				title TEXT,
@@ -232,6 +233,58 @@ describe("Capability Enforcement Integration (v2)", () => {
 				);
 				await new ContentRepository(db).update("articles", article.id, { status: "draft" });
 				expect(await access.getPublicUrl!("articles", article.id)).toBeNull();
+			});
+
+			it.each(["https://example.test", "https://example.test/site"])(
+				"puts the Astro base once into public URLs for site URL %s",
+				async (siteUrl) => {
+					vi.stubEnv("BASE_URL", "/site/");
+					await new SchemaRegistry(db).createCollection({
+						slug: "articles",
+						label: "Articles",
+						urlPattern: "/journal/{slug}",
+					});
+					const article = await new ContentRepository(db).create({
+						type: "articles",
+						slug: "hello",
+						status: "published",
+						data: {},
+					});
+					const access = createContentAccess(db, {
+						site: { name: "Test", url: siteUrl, locale: "en", trailingSlash: "ignore" },
+					});
+
+					expect(await access.getPublicUrl!("articles", article.id)).toBe(
+						"https://example.test/site/journal/hello",
+					);
+				},
+			);
+
+			it("uses the base the host passes in for public URLs", async () => {
+				await new SchemaRegistry(db).createCollection({
+					slug: "articles",
+					label: "Articles",
+					urlPattern: "/journal/{slug}",
+				});
+				const article = await new ContentRepository(db).create({
+					type: "articles",
+					slug: "hello",
+					status: "published",
+					data: {},
+				});
+				const access = createContentAccess(db, {
+					site: {
+						name: "Test",
+						url: "https://example.test",
+						locale: "en",
+						trailingSlash: "ignore",
+					},
+					basePath: "/site",
+				});
+
+				expect(await access.getPublicUrl!("articles", article.id)).toBe(
+					"https://example.test/site/journal/hello",
+				);
 			});
 
 			it("keeps revision history behind the separate access surface", async () => {

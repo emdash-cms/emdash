@@ -13,6 +13,7 @@ import { sql } from "kysely";
 import { ulid } from "ulidx";
 
 import type { Database } from "../database/types.js";
+import { isMissingTableError } from "../utils/db-errors.js";
 import type { CronAccess, CronEvent, CronTaskInfo } from "./types.js";
 
 /** Matches the Workers runtime, which always runs in UTC, so Node hosts fire at the same instant. */
@@ -80,7 +81,8 @@ export class CronExecutor {
 		const now = currentTime.toISOString();
 		let processed = 0;
 
-		// Claim overdue tasks atomically
+		// Recheck eligibility on the UPDATE target: PostgreSQL may wait on
+		// another claimant after the subquery has already selected its IDs.
 		const claimed = await sql<{
 			id: string;
 			plugin_id: string;
@@ -100,6 +102,9 @@ export class CronExecutor {
 				ORDER BY next_run_at ASC
 				LIMIT 10
 			)
+			AND status = 'idle'
+			AND next_run_at <= ${now}
+			AND enabled = 1
 			RETURNING id, plugin_id, task_name, schedule, is_oneshot, data, next_run_at
 		`.execute(this.db);
 
@@ -322,12 +327,14 @@ export class CronAccessImpl implements CronAccess {
 /**
  * Enable or disable all cron tasks for a plugin.
  * Called by admin disable/enable endpoints and PluginManager lifecycle.
- * Gracefully handles the cron table not existing yet (pre-migration).
+ * Best-effort by default. With throwOnError, only missing-table errors
+ * (pre-migration) are tolerated; other database errors propagate to the caller.
  */
 export async function setCronTasksEnabled(
 	db: Kysely<Database>,
 	pluginId: string,
 	enabled: boolean,
+	options: { throwOnError?: boolean } = {},
 ): Promise<void> {
 	try {
 		await sql`
@@ -335,8 +342,8 @@ export async function setCronTasksEnabled(
 			SET enabled = ${enabled ? 1 : 0}
 			WHERE plugin_id = ${pluginId}
 		`.execute(db);
-	} catch {
-		// Cron table may not exist yet (pre-migration). Non-fatal.
+	} catch (error) {
+		if (options.throwOnError && !isMissingTableError(error)) throw error;
 	}
 }
 

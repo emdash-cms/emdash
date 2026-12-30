@@ -6,6 +6,7 @@ uploads
 data.db
 data.db-*
 .wrangler
+.cloudflare
 
 # Environment / Wrangler secrets
 .env

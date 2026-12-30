@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { BlockRenderer } from "../src/renderer.js";
 import type { Block, BlockInteraction } from "../src/types.js";
@@ -13,6 +13,8 @@ const CollapsibleContext = React.createContext<{
 	open?: boolean;
 	onOpenChange?: (next: boolean) => void;
 }>({});
+// Lets the LayerDialog.Actions mock close its root the way Kumo's dismiss button does.
+const DialogContext = React.createContext<((open: boolean) => void) | undefined>(undefined);
 
 vi.mock("@cloudflare/kumo", () => ({
 	Button: ({ children, onClick, variant, type }: any) => (
@@ -107,9 +109,35 @@ vi.mock("@cloudflare/kumo", () => ({
 			/>
 		</div>
 	),
-	Dialog: ({ children }: any) => <div data-testid="dialog">{children}</div>,
-	DialogRoot: ({ children, open }: any) =>
-		open ? <div data-testid="dialog-root">{children}</div> : null,
+	LayerDialog: {
+		Root: ({ children, open, onOpenChange }: any) =>
+			open ? (
+				<DialogContext.Provider value={onOpenChange}>
+					<div data-testid="dialog-root">{children}</div>
+				</DialogContext.Provider>
+			) : null,
+		Content: ({ children }: any) => <div data-testid="dialog">{children}</div>,
+		Title: ({ children }: any) => <h2>{children}</h2>,
+		Description: ({ children }: any) => <p>{children}</p>,
+		Body: ({ children }: any) => <div>{children}</div>,
+		Actions: ({ children, dismissLabel }: any) => {
+			const onOpenChange = React.useContext(DialogContext);
+			return (
+				<div>
+					<button type="button" onClick={() => onOpenChange?.(false)}>
+						{dismissLabel}
+					</button>
+					{children}
+				</div>
+			);
+		},
+		Action: ({ children, onClick, variant }: any) => (
+			<button type="button" onClick={onClick} data-variant={variant}>
+				{children}
+			</button>
+		),
+	},
+	Text: ({ children }: any) => <p>{children}</p>,
 	Banner: ({ title, description, variant, icon }: any) => (
 		<div data-testid="banner" data-variant={variant}>
 			{icon}
@@ -122,11 +150,6 @@ vi.mock("@cloudflare/kumo", () => ({
 			<span>{label}</span>
 			{customValue && <span>{customValue}</span>}
 		</div>
-	),
-	CodeBlock: ({ code, lang }: any) => (
-		<pre data-testid="code-block" data-lang={lang}>
-			<code>{code}</code>
-		</pre>
 	),
 	Empty: ({ title, description, commandLine, size, contents, icon }: any) => (
 		<div data-testid="empty" data-size={size ?? "base"}>
@@ -252,7 +275,13 @@ vi.mock("@cloudflare/kumo/components/chart", () => ({
 	TimeseriesChart: (props: any) => (
 		<div data-testid="timeseries-chart" data-height={props.height} />
 	),
-	Chart: (props: any) => <div data-testid="custom-chart" data-height={props.height} />,
+	Chart: (props: any) => (
+		<div
+			data-testid="custom-chart"
+			data-height={props.height}
+			data-options={JSON.stringify(props.options)}
+		/>
+	),
 	ChartPalette: { color: (i: number) => `#color${i}` },
 }));
 
@@ -271,7 +300,9 @@ vi.mock("echarts/charts", () => ({
 vi.mock("echarts/components", () => ({
 	AriaComponent: {},
 	AxisPointerComponent: {},
+	BrushComponent: {},
 	GridComponent: {},
+	ToolboxComponent: {},
 	TooltipComponent: {},
 }));
 
@@ -634,6 +665,156 @@ describe("BlockRenderer", () => {
 		]);
 		const img = screen.getByAltText("A photo") as HTMLImageElement;
 		expect(img.src).toBe("https://example.com/photo.jpg");
+	});
+
+	it("chart block leaves toolbox, brush and dataZoom out of custom chart options", () => {
+		vi.stubGlobal("matchMedia", () => ({
+			matches: false,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		}));
+		onTestFinished(() => {
+			vi.unstubAllGlobals();
+		});
+		renderBlocks([
+			{
+				type: "chart",
+				config: {
+					chart_type: "custom",
+					options: {
+						toolbox: { show: true, feature: { restore: {} } },
+						brush: { xAxisIndex: 0 },
+						dataZoom: [{ type: "select", start: 50, end: 100 }],
+						baseOption: {
+							toolbox: { show: true },
+							series: [{ type: "pie", data: [{ name: "A", value: 1 }] }],
+						},
+					},
+				},
+			},
+		]);
+		const options = JSON.parse(screen.getByTestId("custom-chart").dataset.options!);
+		expect(options).not.toHaveProperty("toolbox");
+		expect(options).not.toHaveProperty("brush");
+		expect(options).not.toHaveProperty("dataZoom");
+		expect(options.baseOption).not.toHaveProperty("toolbox");
+		expect(options.baseOption.series).toEqual([{ type: "pie", data: [{ name: "A", value: 1 }] }]);
+	});
+
+	it("chart block keeps tooltips in richText mode wherever ECharts reads tooltip options", () => {
+		vi.stubGlobal("matchMedia", () => ({
+			matches: false,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		}));
+		onTestFinished(() => {
+			vi.unstubAllGlobals();
+		});
+		renderBlocks([
+			{
+				type: "chart",
+				config: {
+					chart_type: "custom",
+					options: {
+						tooltip: { trigger: "item", renderMode: "html", dangerousHtmlFormatter: "<{a}>" },
+						media: [{ option: { tooltip: { renderMode: "html" } } }],
+						options: [{ tooltip: { renderMode: "html" } }],
+						series: [{ type: "pie", data: [[{ tooltip: { formatter: "<b>" } }, "<b>"]] }],
+						baseOption: { tooltip: { trigger: "item", renderMode: "html" } },
+					},
+				},
+			},
+		]);
+		const options = JSON.parse(screen.getByTestId("custom-chart").dataset.options!);
+		expect(options.tooltip).toEqual({ trigger: "item", renderMode: "richText" });
+		expect(options.baseOption.tooltip).toEqual({ trigger: "item", renderMode: "richText" });
+		expect(options.media).toEqual([{ option: { tooltip: {} } }]);
+		expect(options.options).toEqual([{ tooltip: {} }]);
+		expect(options.series[0].data).toEqual([[{ tooltip: {} }, "&lt;b&gt;"]]);
+	});
+
+	it("chart block drops a baseOption that is not an object", () => {
+		vi.stubGlobal("matchMedia", () => ({
+			matches: false,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		}));
+		onTestFinished(() => {
+			vi.unstubAllGlobals();
+		});
+		renderBlocks([
+			{
+				type: "chart",
+				config: {
+					chart_type: "custom",
+					options: {
+						// ECharts would use the array as the base option and take the
+						// tooltip, in its default HTML mode, from the media option
+						baseOption: [],
+						media: [{ query: { minWidth: 1 }, option: { tooltip: { trigger: "item" } } }],
+					},
+				},
+			},
+		]);
+		const options = JSON.parse(screen.getByTestId("custom-chart").dataset.options!);
+		expect(options).not.toHaveProperty("baseOption");
+		expect(options.tooltip).toEqual({ renderMode: "richText" });
+	});
+
+	it("chart block forces the tooltip as an own property when options carry a __proto__ key", () => {
+		vi.stubGlobal("matchMedia", () => ({
+			matches: false,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		}));
+		onTestFinished(() => {
+			vi.unstubAllGlobals();
+		});
+		renderBlocks([
+			{
+				type: "chart",
+				config: {
+					chart_type: "custom",
+					// JSON.parse() makes `__proto__` an own key, as it is in a plugin's response
+					options: JSON.parse(
+						'{"__proto__":{"tooltip":{}},"baseOption":{"__proto__":{"tooltip":{}}}}',
+					),
+				},
+			},
+		]);
+		// JSON.stringify() in the Chart mock keeps own properties only, like Kumo and ECharts
+		const options = JSON.parse(screen.getByTestId("custom-chart").dataset.options!);
+		expect(options.tooltip).toEqual({ renderMode: "richText" });
+		expect(options.baseOption.tooltip).toEqual({ renderMode: "richText" });
+	});
+
+	it("chart block drops component ids that ECharts reserves for its own components", () => {
+		vi.stubGlobal("matchMedia", () => ({
+			matches: false,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		}));
+		onTestFinished(() => {
+			vi.unstubAllGlobals();
+		});
+		renderBlocks([
+			{
+				type: "chart",
+				config: {
+					chart_type: "custom",
+					options: {
+						tooltip: { id: "\0_ec_\0tip", trigger: "item" },
+						baseOption: { tooltip: { id: "\0_ec_\0tip" } },
+						media: [{ option: { tooltip: { trigger: "axis" } } }],
+						series: [{ id: "sales", type: "pie", data: [{ id: "\0x", value: 1 }] }],
+					},
+				},
+			},
+		]);
+		const options = JSON.parse(screen.getByTestId("custom-chart").dataset.options!);
+		expect(options.tooltip).toEqual({ trigger: "item", renderMode: "richText" });
+		expect(options.baseOption.tooltip).toEqual({ renderMode: "richText" });
+		expect(options.series).toEqual([{ id: "sales", type: "pie", data: [{ value: 1 }] }]);
 	});
 
 	it("context block renders small muted text", () => {

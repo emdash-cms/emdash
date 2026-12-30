@@ -84,6 +84,7 @@ import { parseWxrString } from "../../../src/cli/wxr/parser.js";
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import type { Database } from "../../../src/database/types.js";
 import { importReusableBlocksAsSections } from "../../../src/import/sections.js";
+import { readCreatedEntries } from "../../../src/import/wordpress-rewrite-scope.js";
 import { preImportWxrTaxonomies } from "../../../src/import/wxr-taxonomies.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import type { Storage } from "../../../src/storage/types.js";
@@ -187,6 +188,7 @@ describe("WordPress migration acceptance (#1691)", () => {
 		}
 
 		config = {
+			rewriteBatchId: "11111111-1111-4111-8111-111111111111",
 			postTypeMappings: {
 				post: { collection: "post", enabled: true },
 				page: { collection: "page", enabled: true },
@@ -212,6 +214,10 @@ describe("WordPress migration acceptance (#1691)", () => {
 			"en",
 			authorDisplayNames,
 			plan,
+			undefined,
+			undefined,
+			undefined,
+			"test-admin",
 		);
 
 		const sectionsResult = await importReusableBlocksAsSections(wxr.posts, db);
@@ -232,7 +238,15 @@ describe("WordPress migration acceptance (#1691)", () => {
 			() => {},
 		);
 
-		rewriteResult = await rewriteUrls(db, mediaResult.urlMap, () => undefined);
+		const { entries: importedEntries, rejected } = await readCreatedEntries(
+			db,
+			"test-admin",
+			importResult.rewriteTokens ?? [],
+			"11111111-1111-4111-8111-111111111111",
+		);
+		expect(rejected).toBe(0);
+		expect(importedEntries.size).toBe(9);
+		rewriteResult = await rewriteUrls(db, mediaResult.urlMap, { importedEntries });
 	});
 
 	afterAll(async () => {
@@ -243,9 +257,8 @@ describe("WordPress migration acceptance (#1691)", () => {
 		expect(importResult.errors).toEqual([]);
 		expect(importResult.imported).toBe(9);
 		expect(importResult.byCollection).toEqual({ post: 5, page: 2, book: 2 });
-		// The wp_block item is unmapped in postTypeMappings (it becomes a
-		// section instead of content).
-		expect(importResult.skipped).toBe(1);
+		// The unmapped wp_block becomes a section, not skipped content.
+		expect(importResult.skipped).toBe(0);
 	});
 
 	it("preserves WordPress slugs so permalinks map 1:1", async () => {
@@ -279,11 +292,12 @@ describe("WordPress migration acceptance (#1691)", () => {
 
 		const draft = await rowBySlug(db, "ec_post", "work-in-progress");
 		expect(draft.status).toBe("draft");
-		expect(draft.published_at).toBeNull();
+		expect(draft.published_at).toBe("2026-02-20T08:00:00.000Z");
 
 		// WP `pending` has no EmDash equivalent and degrades to draft.
 		const pending = await rowBySlug(db, "ec_post", "pending-review");
 		expect(pending.status).toBe("draft");
+		expect(pending.published_at).toBe("2026-02-25T08:00:00.000Z");
 	});
 
 	it("converts Gutenberg blocks to Portable Text", async () => {
@@ -382,7 +396,7 @@ describe("WordPress migration acceptance (#1691)", () => {
 		expect(media.map((m) => `${m.width}x${m.height}`).toSorted()).toEqual(["1x1", "4x4"]);
 	});
 
-	it("rewrites content and featured-image URLs to the imported media (URL behavior)", async () => {
+	it("rewrites image URLs and stores local media references with dimensions and placeholders", async () => {
 		expect(rewriteResult.errors).toEqual([]);
 		expect(rewriteResult.urlsRewritten).toBeGreaterThanOrEqual(3);
 
@@ -396,8 +410,30 @@ describe("WordPress migration acceptance (#1691)", () => {
 		const post = await rowBySlug(db, "ec_post", "building-for-the-long-term");
 		expect(String(post.content)).toContain(heroNewUrl);
 		expect(String(post.content)).not.toContain("wp-content/uploads");
-		expect(String(post.featured_image)).toContain(heroNewUrl);
-		expect(String(post.featured_image)).not.toContain("wp-content/uploads");
+		const hero = await db
+			.selectFrom("media")
+			.selectAll()
+			.where("filename", "=", "hero.jpg")
+			.executeTakeFirstOrThrow();
+		expect(JSON.parse(String(post.featured_image))).toMatchObject({
+			provider: "local",
+			id: hero.id,
+			width: 4,
+			height: 4,
+			blurhash: hero.blurhash,
+			dominantColor: hero.dominant_color,
+			meta: { storageKey: hero.storage_key },
+		});
+		expect(JSON.parse(String(post.content))).toContainEqual(
+			expect.objectContaining({
+				_type: "image",
+				asset: expect.objectContaining({ _ref: hero.id, url: heroNewUrl }),
+				width: 4,
+				height: 4,
+				blurhash: hero.blurhash,
+				dominantColor: hero.dominant_color,
+			}),
+		);
 
 		const cloudflare = await rowBySlug(db, "ec_post", "hello-cloudflare");
 		expect(String(cloudflare.content)).toContain(diagramNewUrl);
@@ -443,8 +479,7 @@ describe("WordPress migration acceptance (#1691)", () => {
 
 		expect(rerun.errors).toEqual([]);
 		expect(rerun.imported).toBe(0);
-		// 9 existing items + the unmapped wp_block.
-		expect(rerun.skipped).toBe(10);
+		expect(rerun.skipped).toBe(9);
 
 		const sectionsRerun = await importReusableBlocksAsSections(wxr.posts, db);
 		expect(sectionsRerun.sectionsCreated).toBe(0);

@@ -129,6 +129,7 @@ export type {
 	PortableTextLinkMark,
 	PortableTextTextBlock,
 	PortableTextImageBlock,
+	PortableTextImageDarkVariant,
 	PortableTextCodeBlock,
 	PortableTextHtmlBlock,
 	PortableTextIframeBlock,
@@ -187,7 +188,7 @@ export type {
 export { getRequestContext, runWithContext } from "./request-context.js";
 export type { EmDashRequestContext } from "./request-context.js";
 
-// Defer work past the response (waitUntil on workerd, fire-and-forget on Node)
+// Defer work past the response, using the host's waitUntil when there is one
 export { after } from "./after.js";
 export type { WaitUntilFn } from "./after.js";
 
@@ -256,6 +257,7 @@ export {
 	invalidateTaxonomyObjectCache,
 	invalidateBylineObjectCache,
 	invalidateMenuObjectCache,
+	invalidateWidgetObjectCache,
 	invalidateSchemaObjectCache,
 	invalidateCommentObjectCache,
 	contentNamespace,
@@ -445,6 +447,15 @@ export type {
 	CommentAccess,
 	CommentListOptions,
 	CommentCountOptions,
+
+	// Email hook types
+	EmailMessage,
+	EmailBeforeSendEvent,
+	EmailDeliverEvent,
+	EmailAfterSendEvent,
+	EmailBeforeSendHandler,
+	EmailDeliverHandler,
+	EmailAfterSendHandler,
 
 	// Scheduler types
 	CronScheduler,
@@ -714,6 +725,7 @@ export type {
 
 // Search
 export {
+	SearchUnavailableError,
 	SEARCH_TOKENIZERS,
 	FTSManager,
 	search,

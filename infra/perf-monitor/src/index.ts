@@ -8,7 +8,7 @@
  * - Cron (every 30 min): ambient baseline. Runs untagged; fills gaps between deploys
  *   and catches drift the queue might miss (subscription downtime, DLQ, etc).
  * - POST /api/trigger: ad-hoc manual measurement, tagged `source=manual`.
- *   Expected to be protected by a Cloudflare Access policy at the edge.
+ *   Requires a Cloudflare Access token; see `access.ts`.
  *
  * HTTP endpoints other than /api/trigger are read-only: JSON API at /api/* and
  * the static dashboard at /.

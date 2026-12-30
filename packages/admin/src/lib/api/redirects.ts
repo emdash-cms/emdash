@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, withQuery } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 export interface Redirect {
 	id: string;
@@ -72,40 +73,39 @@ export async function fetchRedirects(options?: RedirectListOptions): Promise<Red
 	if (options?.enabled !== undefined) params.set("enabled", String(options.enabled));
 	if (options?.auto !== undefined) params.set("auto", String(options.auto));
 
-	const url = params.toString() ? `${API_BASE}/redirects?${params}` : `${API_BASE}/redirects`;
-	const response = await apiFetch(url);
-	return parseApiResponse<RedirectListResult>(response, "Failed to fetch redirects");
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/redirects`, params));
+	return parseApiResponse<RedirectListResult>(response, i18n._(msg`Failed to fetch redirects`));
 }
 
 /**
  * Create a redirect
  */
 export async function createRedirect(input: CreateRedirectInput): Promise<Redirect> {
-	const response = await apiFetch(`${API_BASE}/redirects`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/redirects`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
-	return parseApiResponse<Redirect>(response, "Failed to create redirect");
+	return parseApiResponse<Redirect>(response, i18n._(msg`Failed to create redirect`));
 }
 
 /**
  * Update a redirect
  */
 export async function updateRedirect(id: string, input: UpdateRedirectInput): Promise<Redirect> {
-	const response = await apiFetch(`${API_BASE}/redirects/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/redirects/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
-	return parseApiResponse<Redirect>(response, "Failed to update redirect");
+	return parseApiResponse<Redirect>(response, i18n._(msg`Failed to update redirect`));
 }
 
 /**
  * Delete a redirect
  */
 export async function deleteRedirect(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/redirects/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/redirects/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete redirect`));
@@ -118,13 +118,12 @@ export async function fetch404Summary(limit?: number): Promise<NotFoundSummary[]
 	const params = new URLSearchParams();
 	if (limit != null) params.set("limit", String(limit));
 
-	const url = params.toString()
-		? `${API_BASE}/redirects/404s/summary?${params}`
-		: `${API_BASE}/redirects/404s/summary`;
-	const response = await apiFetch(url);
+	const response = await apiFetch(
+		withQuery(apiPath`${API_BASE_PATH}/redirects/404s/summary`, params),
+	);
 	const data = await parseApiResponse<{ items: NotFoundSummary[] }>(
 		response,
-		"Failed to fetch 404 summary",
+		i18n._(msg`Failed to fetch 404 summary`),
 	);
 	return data.items;
 }

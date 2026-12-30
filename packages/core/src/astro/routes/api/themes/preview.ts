@@ -17,7 +17,8 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess } from "#api/error.js";
-import { getPublicOrigin } from "#api/public-url.js";
+import { BodyTooLargeError, bodyTooLargeResponse, readRequestJson } from "#api/request-body.js";
+import { getSiteOrigin } from "#api/site-origin.js";
 import { resolveSecretsCached } from "#config/secrets.js";
 
 export const prerender = false;
@@ -38,8 +39,10 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 
 	let body: { previewUrl: string };
 	try {
-		body = await request.json();
-	} catch {
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the fields are checked below
+		body = (await readRequestJson(request)) as { previewUrl: string };
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return apiError("INVALID_REQUEST", "Invalid JSON body", 400);
 	}
 
@@ -59,7 +62,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 		return apiError("INVALID_REQUEST", "previewUrl must use HTTPS", 400);
 	}
 
-	const source = getPublicOrigin(url, emdash?.config);
+	const source = getSiteOrigin(url, emdash?.config);
 	const ttl = 3600; // 1 hour
 	const exp = Math.floor(Date.now() / 1000) + ttl;
 

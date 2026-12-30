@@ -5,8 +5,9 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, withQuery } from "../../api-path.js";
 import {
-	API_BASE,
+	API_BASE_PATH,
 	apiFetch,
 	parseApiResponse,
 	throwResponseError,
@@ -17,11 +18,14 @@ export const MEDIA_SEARCH_MAX_LENGTH = 200;
 
 export interface MediaUploadOptions {
 	signal?: AbortSignal;
+	folderId?: string | null;
+	deduplicate?: boolean;
 }
 
 export interface UploadMediaOptions extends MediaUploadOptions {
 	fieldId?: string;
-	deduplicate?: boolean;
+	blockType?: string;
+	blockVersion?: number;
 	ensureUniqueFilename?: boolean;
 	folderId?: string | null;
 }
@@ -54,6 +58,7 @@ export interface MediaUsageOccurrenceDetail {
 		| "file_field"
 		| "portable_text_image"
 		| "portable_text_video"
+		| "link"
 		| "unknown";
 }
 
@@ -115,6 +120,8 @@ export interface MediaItem {
 	status?: "pending" | "ready" | "failed";
 	/** Provider ID for external media (e.g., "cloudflare-images") */
 	provider?: string;
+	/** HTTPS URL of an embeddable hosted video player for the admin preview. */
+	playerUrl?: string;
 	/** Provider-specific metadata */
 	meta?: Record<string, unknown>;
 }
@@ -169,7 +176,7 @@ export async function fetchMediaList(options?: {
 		if (q) params.set("q", q);
 	}
 
-	const url = `${API_BASE}/media${params.toString() ? `?${params}` : ""}`;
+	const url = withQuery(apiPath`${API_BASE_PATH}/media`, params);
 	const response = await apiFetch(url);
 	return parseApiResponse<MediaListResult>(response, i18n._(msg`Failed to fetch media`));
 }
@@ -184,7 +191,7 @@ export async function fetchMediaItem(
 	id: string,
 	options?: MediaUploadOptions,
 ): Promise<LocalMediaItem> {
-	const response = await apiFetch(`${API_BASE}/media/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}`, {
 		signal: options?.signal,
 	});
 	const data = await parseApiResponse<{ item: LocalMediaItem }>(
@@ -202,10 +209,11 @@ export async function fetchMediaUsageDetails(
 	if (options?.cursor !== undefined) params.set("cursor", options.cursor);
 	if (options?.limit !== undefined) params.set("limit", String(options.limit));
 
-	const query = params.toString();
 	const response = await apiFetch(
-		`${API_BASE}/media/${encodeURIComponent(mediaId)}/usage${query ? `?${query}` : ""}`,
-		{ signal: options?.signal },
+		withQuery(apiPath`${API_BASE_PATH}/media/${mediaId}/usage`, params),
+		{
+			signal: options?.signal,
+		},
 	);
 	if (response.status === 401 || response.status === 403) {
 		throw new MediaUsageAccessDeniedError();
@@ -224,8 +232,7 @@ export async function fetchMediaFolders(
 	if (options.cursor !== undefined) params.set("cursor", options.cursor);
 	const search = normalizeMediaSearch(options.search);
 	if (search) params.set("q", search);
-	const query = params.toString();
-	const response = await apiFetch(`${API_BASE}/media/folders${query ? `?${query}` : ""}`);
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/media/folders`, params));
 	return parseApiResponse<MediaFolderListResult>(
 		response,
 		i18n._(msg`Failed to fetch media folders`),
@@ -233,7 +240,7 @@ export async function fetchMediaFolders(
 }
 
 export async function fetchMediaFolder(id: string): Promise<MediaFolder> {
-	const response = await apiFetch(`${API_BASE}/media/folders/${encodeURIComponent(id)}`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders/${id}`);
 	const data = await parseApiResponse<{ item: MediaFolder }>(
 		response,
 		i18n._(msg`Failed to fetch media folder`),
@@ -242,7 +249,7 @@ export async function fetchMediaFolder(id: string): Promise<MediaFolder> {
 }
 
 export async function createMediaFolder(name: string): Promise<MediaFolder> {
-	const response = await apiFetch(`${API_BASE}/media/folders`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ name }),
@@ -255,7 +262,7 @@ export async function createMediaFolder(name: string): Promise<MediaFolder> {
 }
 
 export async function renameMediaFolder(id: string, name: string): Promise<MediaFolder> {
-	const response = await apiFetch(`${API_BASE}/media/folders/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ name }),
@@ -268,7 +275,7 @@ export async function renameMediaFolder(id: string, name: string): Promise<Media
 }
 
 export async function deleteMediaFolder(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/media/folders/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete media folder`));
@@ -325,7 +332,7 @@ async function getUploadUrl(
 	try {
 		const contentHash =
 			opts?.deduplicate === false ? undefined : await computeContentHash(file, opts?.signal);
-		const response = await apiFetch(`${API_BASE}/media/upload-url`, {
+		const response = await apiFetch(apiPath`${API_BASE_PATH}/media/upload-url`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			signal: opts?.signal,
@@ -335,6 +342,8 @@ async function getUploadUrl(
 				size: file.size,
 				...(contentHash ? { contentHash } : {}),
 				...(opts?.fieldId ? { fieldId: opts.fieldId } : {}),
+				...(opts?.blockType ? { blockType: opts.blockType } : {}),
+				...(opts?.blockVersion !== undefined ? { blockVersion: opts.blockVersion } : {}),
 				...(opts?.deduplicate === false ? { deduplicate: false } : {}),
 				...(opts?.ensureUniqueFilename ? { ensureUniqueFilename: true } : {}),
 				...(opts?.folderId !== undefined ? { folderId: opts.folderId } : {}),
@@ -365,10 +374,15 @@ async function getUploadUrl(
  */
 async function confirmUpload(
 	mediaId: string,
-	metadata?: { width?: number; height?: number; size?: number },
+	metadata?: {
+		width?: number;
+		height?: number;
+		size?: number;
+		thumbnail?: { contentType: string; data: string };
+	},
 	options?: MediaUploadOptions,
 ): Promise<LocalMediaItem> {
-	const response = await apiFetch(`${API_BASE}/media/${mediaId}/confirm`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${mediaId}/confirm`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(metadata || {}),
@@ -402,6 +416,83 @@ async function uploadToSignedUrl(
 	});
 
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to upload file`));
+}
+
+const THUMBNAIL_MAX_DIMENSION = 64;
+
+/** Create a small browser-decoded thumbnail for server-side image metadata. */
+export async function createImageThumbnail(
+	file: File,
+	dimensions: { width: number; height: number },
+	options?: MediaUploadOptions,
+): Promise<Blob | null> {
+	options?.signal?.throwIfAborted();
+	if (!file.type.startsWith("image/") || !dimensions.width || !dimensions.height) return null;
+
+	return new Promise((resolve, reject) => {
+		const objectUrl = URL.createObjectURL(file);
+		const image = new Image();
+		const scale = Math.min(
+			1,
+			THUMBNAIL_MAX_DIMENSION / Math.max(dimensions.width, dimensions.height),
+		);
+		const width = Math.max(1, Math.round(dimensions.width * scale));
+		const height = Math.max(1, Math.round(dimensions.height * scale));
+		let settled = false;
+		const cleanup = () => {
+			image.onload = null;
+			image.onerror = null;
+			options?.signal?.removeEventListener("abort", handleAbort);
+			URL.revokeObjectURL(objectUrl);
+		};
+		const finish = (result: Blob | null) => {
+			if (settled) return;
+			settled = true;
+			cleanup();
+			resolve(result);
+		};
+		const handleAbort = () => {
+			if (settled) return;
+			settled = true;
+			cleanup();
+			reject(options?.signal?.reason);
+		};
+		image.onload = () => {
+			try {
+				const canvas = document.createElement("canvas");
+				canvas.width = width;
+				canvas.height = height;
+				const context = canvas.getContext("2d");
+				if (!context) {
+					finish(null);
+					return;
+				}
+				context.drawImage(image, 0, 0, width, height);
+				canvas.toBlob((blob) => finish(blob), "image/png");
+			} catch {
+				finish(null);
+			}
+		};
+		image.onerror = () => finish(null);
+		options?.signal?.addEventListener("abort", handleAbort, { once: true });
+		if (options?.signal?.aborted) {
+			handleAbort();
+			return;
+		}
+		image.src = objectUrl;
+	});
+}
+
+async function blobToBase64(blob: Blob, signal?: AbortSignal): Promise<string> {
+	signal?.throwIfAborted();
+	const bytes = new Uint8Array(await blob.arrayBuffer());
+	signal?.throwIfAborted();
+	let binary = "";
+	const chunkSize = 0x8000;
+	for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+		binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+	}
+	return btoa(binary);
 }
 
 /**
@@ -528,21 +619,29 @@ function getMediaDimensions(
  * Upload media file via direct upload (legacy/local storage)
  */
 async function uploadMediaDirect(file: File, opts?: UploadMediaOptions): Promise<LocalMediaItem> {
-	// Get media dimensions before upload
+	// Get media dimensions before upload. Thumbnail generation is best effort so
+	// unsupported browser formats do not prevent the original upload.
 	const dimensions = await getMediaDimensions(file, opts);
+	const thumbnail =
+		dimensions?.width && dimensions.height
+			? await createImageThumbnail(file, dimensions, opts)
+			: null;
 
 	const formData = new FormData();
 	formData.append("file", file);
 	// Send dimensions as form fields
 	if (dimensions?.width) formData.append("width", String(dimensions.width));
 	if (dimensions?.height) formData.append("height", String(dimensions.height));
+	if (thumbnail) formData.append("thumbnail", thumbnail, "thumbnail.png");
 	if (opts?.fieldId) formData.append("fieldId", opts.fieldId);
+	if (opts?.blockType) formData.append("blockType", opts.blockType);
+	if (opts?.blockVersion !== undefined) formData.append("blockVersion", String(opts.blockVersion));
 	if (opts?.deduplicate === false) formData.append("deduplicate", "false");
 	if (opts?.ensureUniqueFilename) formData.append("ensureUniqueFilename", "true");
 	if (opts?.folderId === null) formData.append("folderId", "unfiled");
 	else if (opts?.folderId !== undefined) formData.append("folderId", opts.folderId);
 
-	const response = await apiFetch(`${API_BASE}/media`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media`, {
 		method: "POST",
 		body: formData,
 		signal: opts?.signal,
@@ -576,8 +675,14 @@ export async function uploadMedia(file: File, opts?: UploadMediaOptions): Promis
 	// Upload directly to storage via signed URL
 	await uploadToSignedUrl(file, uploadInfo, opts);
 
-	// Get media dimensions for confirmation
+	// Get media dimensions for confirmation and send a decoded thumbnail when
+	// the browser can handle the image format.
 	const dimensions = await getMediaDimensions(file, opts);
+	const thumbnail =
+		dimensions?.width && dimensions.height
+			? await createImageThumbnail(file, dimensions, opts)
+			: null;
+	const thumbnailData = thumbnail ? await blobToBase64(thumbnail, opts?.signal) : undefined;
 
 	// Confirm the upload
 	return confirmUpload(
@@ -586,6 +691,9 @@ export async function uploadMedia(file: File, opts?: UploadMediaOptions): Promis
 			size: file.size,
 			width: dimensions?.width,
 			height: dimensions?.height,
+			...(thumbnailData
+				? { thumbnail: { contentType: thumbnail?.type || "image/png", data: thumbnailData } }
+				: {}),
 		},
 		opts,
 	);
@@ -601,7 +709,7 @@ export async function replaceMediaImage(
 	formData.append("file", file);
 	formData.append("width", String(dimensions.width));
 	formData.append("height", String(dimensions.height));
-	const response = await apiFetch(`${API_BASE}/media/${encodeURIComponent(id)}/replace`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}/replace`, {
 		method: "PUT",
 		body: formData,
 		signal: options?.signal,
@@ -617,7 +725,7 @@ export async function replaceMediaImage(
  * Delete media
  */
 export async function deleteMedia(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/media/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete media`));
@@ -637,7 +745,7 @@ export interface MediaUpdateInput {
 }
 
 export async function updateMedia(id: string, input: MediaUpdateInput): Promise<LocalMediaItem> {
-	const response = await apiFetch(`${API_BASE}/media/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -682,7 +790,10 @@ export interface MediaProviderItem {
 	/** LQIP dominant-color placeholder, as a CSS color (images only) */
 	dominantColor?: string;
 	alt?: string;
+	caption?: string;
 	previewUrl?: string;
+	/** HTTPS URL of an embeddable hosted video player for the admin preview (not a thumbnail). */
+	playerUrl?: string;
 	meta?: Record<string, unknown>;
 }
 
@@ -690,7 +801,7 @@ export interface MediaProviderItem {
  * Fetch all configured media providers
  */
 export async function fetchMediaProviders(): Promise<MediaProviderInfo[]> {
-	const response = await apiFetch(`${API_BASE}/media/providers`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/providers`);
 	const data = await parseApiResponse<{ items: MediaProviderInfo[] }>(
 		response,
 		i18n._(msg`Failed to fetch media providers`),
@@ -719,7 +830,7 @@ export async function fetchProviderMedia(
 		if (value) params.set("mimeType", value);
 	}
 
-	const url = `${API_BASE}/media/providers/${providerId}${params.toString() ? `?${params}` : ""}`;
+	const url = withQuery(apiPath`${API_BASE_PATH}/media/providers/${providerId}`, params);
 	const response = await apiFetch(url);
 	return parseApiResponse<FindManyResult<MediaProviderItem>>(
 		response,
@@ -741,7 +852,7 @@ export async function uploadToProvider(
 	formData.append("file", file);
 	if (alt) formData.append("alt", alt);
 
-	const response = await apiFetch(`${API_BASE}/media/providers/${providerId}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/providers/${providerId}`, {
 		method: "POST",
 		body: formData,
 		signal: options?.signal,
@@ -757,8 +868,11 @@ export async function uploadToProvider(
  * Delete media from a specific provider
  */
 export async function deleteFromProvider(providerId: string, itemId: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/media/providers/${providerId}/${itemId}`, {
-		method: "DELETE",
-	});
+	const response = await apiFetch(
+		apiPath`${API_BASE_PATH}/media/providers/${providerId}/${itemId}`,
+		{
+			method: "DELETE",
+		},
+	);
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete from provider`));
 }

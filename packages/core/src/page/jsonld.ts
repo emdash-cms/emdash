@@ -5,6 +5,7 @@
  * is serialized via safeJsonLdSerialize() and never hand-rolled in templates.
  */
 
+import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type { PublicPageContext } from "../plugins/types.js";
 
 /**
@@ -27,6 +28,25 @@ export function cleanJsonLd(obj: Record<string, unknown>): Record<string, unknow
 }
 
 /**
+ * Site origin to use for JSON-LD node identifiers.
+ *
+ * `page.siteUrl` wins over the site's origin for `page.url` so IDs stay
+ * stable when a theme overrides the public origin. Falls back to the raw
+ * canonical or URL only when neither parses as a URL.
+ */
+function siteOrigin(page: PublicPageContext, config?: SiteUrlConfig): string {
+	if (page.siteUrl) {
+		try {
+			return new URL(page.siteUrl).origin;
+		} catch {
+			return page.siteUrl;
+		}
+	}
+	if (URL.canParse(page.url)) return getSiteOrigin(new URL(page.url), config);
+	return page.canonical || page.url;
+}
+
+/**
  * Build a BlogPosting JSON-LD graph from page context.
  * Used for article-type content pages.
  *
@@ -34,10 +54,12 @@ export function cleanJsonLd(obj: Record<string, unknown>): Record<string, unknow
  * @param defaultOgImage - Optional site-wide fallback image URL, used when
  *   the page has no own OG image. Matches the fallback applied to `og:image`
  *   in `generateBaseSeoContributions`.
+ * @param config - The EmDash config, for its `siteUrl`.
  */
 export function buildBlogPostingJsonLd(
 	page: PublicPageContext,
 	defaultOgImage?: string | null,
+	config?: SiteUrlConfig,
 ): Record<string, unknown> | null {
 	if (page.pageType !== "article" || !page.canonical) return null;
 
@@ -52,6 +74,7 @@ export function buildBlogPostingJsonLd(
 	return cleanJsonLd({
 		"@context": "https://schema.org",
 		"@type": "BlogPosting",
+		"@id": `${page.canonical}#article`,
 		headline: ogTitle,
 		description,
 		image: ogImage || undefined,
@@ -67,6 +90,7 @@ export function buildBlogPostingJsonLd(
 		publisher: siteName
 			? {
 					"@type": "Organization",
+					"@id": `${siteOrigin(page, config)}/#organization`,
 					name: siteName,
 				}
 			: undefined,
@@ -81,25 +105,19 @@ export function buildBlogPostingJsonLd(
  * Build a WebSite JSON-LD graph from page context.
  * Used for non-article pages (homepage, listing pages, etc.)
  */
-export function buildWebSiteJsonLd(page: PublicPageContext): Record<string, unknown> | null {
+export function buildWebSiteJsonLd(
+	page: PublicPageContext,
+	config?: SiteUrlConfig,
+): Record<string, unknown> | null {
 	const siteName = page.siteName;
 	if (!siteName) return null;
 
-	// Use configured public origin, falling back to page URL origin
-	let siteUrl: string;
-	if (page.siteUrl) {
-		siteUrl = page.siteUrl;
-	} else {
-		try {
-			siteUrl = new URL(page.url).origin;
-		} catch {
-			siteUrl = page.canonical || page.url;
-		}
-	}
+	const siteUrl = siteOrigin(page, config);
 
 	return cleanJsonLd({
 		"@context": "https://schema.org",
 		"@type": "WebSite",
+		"@id": `${siteUrl}/#website`,
 		name: siteName,
 		url: siteUrl,
 	});

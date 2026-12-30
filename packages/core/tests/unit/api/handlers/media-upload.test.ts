@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { handleMediaUpload } from "../../../../src/api/handlers/media-upload.js";
 import type { Database } from "../../../../src/database/types.js";
+import { HookResultError } from "../../../../src/plugins/hook-contract.js";
 import type { Storage } from "../../../../src/storage/types.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../../utils/test-db.js";
 
@@ -193,5 +194,21 @@ describe("handleMediaUpload (#620)", () => {
 		});
 		expect(result.success).toBe(false);
 		if (!result.success) expect(result.error.code).toBe("PAYLOAD_TOO_LARGE");
+	});
+
+	it("reports an invalid media:beforeUpload result as a validation error", async () => {
+		const result = await handleMediaUpload(
+			db,
+			storage,
+			{ filename: "pixel.png", base64: PNG_BASE64, contentType: "image/png" },
+			{
+				beforeUpload: async () => {
+					throw new HookResultError("media:beforeUpload", "example-plugin");
+				},
+			},
+		);
+		expect(result.success).toBe(false);
+		if (!result.success) expect(result.error.code).toBe("VALIDATION_ERROR");
+		expect(storage.uploads.size).toBe(0);
 	});
 });

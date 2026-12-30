@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 /**
  * Inline editor image LQIP round-trip tests.
  *
@@ -9,12 +11,16 @@
  * a MediaValue asset instead of a reference and must keep their media reference.
  */
 
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
-	_pmToPortableText as pmToPortableText,
-	_portableTextToPM as portableTextToPM,
-} from "../../../src/components/InlinePortableTextEditor.js";
+	destroyInlineEditors,
+	inlineDocument as portableTextToPM,
+	topLevelNodes,
+	saveDocument as pmToPortableText,
+} from "../../utils/inline-portable-text.js";
+
+afterEach(destroyInlineEditors);
 
 describe("Image LQIP round-trip (inline editor seam)", () => {
 	it("preserves blurhash and dominantColor through PT → PM → PT (legacy asset.meta input)", () => {
@@ -176,7 +182,7 @@ describe("Image caption round-trip (inline editor seam)", () => {
 });
 
 describe("Image link and alignment round-trip (inline editor seam)", () => {
-	it("drops unknown alignments and empty links", () => {
+	it("keeps an alignment it doesn't know, as the admin editor does, and drops an empty link", () => {
 		const [restored] = pmToPortableText(
 			portableTextToPM([
 				{
@@ -189,8 +195,41 @@ describe("Image link and alignment round-trip (inline editor seam)", () => {
 			]),
 		) as Array<{ alignment?: unknown; link?: unknown }>;
 
-		expect(restored.alignment).toBeUndefined();
+		expect(restored.alignment).toBe("diagonal");
 		expect(restored.link).toBeUndefined();
+	});
+
+	it("keeps the key, size, alignment, link and blur placeholder of an image stored with only a URL", () => {
+		const [restored] = pmToPortableText(
+			portableTextToPM([
+				{
+					_type: "image",
+					_key: "legacy",
+					url: "/photo.jpg",
+					width: 1200,
+					height: 800,
+					alignment: "right",
+					displayWidth: 400,
+					displayHeight: 300,
+					link: { href: "/target" },
+					blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+					dominantColor: "#336699",
+				},
+			]),
+		);
+
+		expect(restored).toMatchObject({
+			_key: "legacy",
+			asset: { url: "/photo.jpg" },
+			width: 1200,
+			height: 800,
+			alignment: "right",
+			displayWidth: 400,
+			displayHeight: 300,
+			link: { href: "/target" },
+			blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+			dominantColor: "#336699",
+		});
 	});
 });
 
@@ -219,7 +258,7 @@ describe("Image media reference (inline editor seam)", () => {
 		];
 
 		const pm = portableTextToPM(seeded);
-		expect(pm.content?.map((node) => node.attrs)).toMatchObject([
+		expect(topLevelNodes(pm).map((node) => node.attrs)).toMatchObject([
 			{
 				src: "/_emdash/api/media/file/01M2QZRZR8HDNT3039QNQ95B9D.jpg",
 				mediaId: "01M2QZRZTZPBJ2WV8A3B61ZZX7",
@@ -247,5 +286,39 @@ describe("Image media reference (inline editor seam)", () => {
 				asset: { _ref: "01EXT", url: "https://example.com/photo.jpg", provider: "external" },
 			},
 		]);
+	});
+});
+
+describe("Image dark variant (inline editor seam)", () => {
+	it("keeps a stored dark variant through PT → PM → PT", () => {
+		const darkVariant = {
+			asset: { _ref: "01DARK", url: "/_emdash/api/media/file/01DARK.png" },
+			width: 1200,
+			height: 800,
+			dominantColor: "#0d0d0d",
+		};
+		const pt = pmToPortableText(
+			portableTextToPM([
+				{
+					_type: "image",
+					_key: "img-dark",
+					asset: { _ref: "01LIGHT", url: "/_emdash/api/media/file/01LIGHT.png" },
+					alt: "Diagram",
+					darkVariant,
+				},
+			]),
+		);
+
+		expect(pt[0]).toMatchObject({ _type: "image", alt: "Diagram", darkVariant });
+	});
+
+	it("adds no dark variant to an image without one", () => {
+		const pt = pmToPortableText(
+			portableTextToPM([
+				{ _type: "image", _key: "img-light", asset: { _ref: "01LIGHT", url: "/light.png" } },
+			]),
+		);
+
+		expect(pt[0]).not.toHaveProperty("darkVariant");
 	});
 });

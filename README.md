@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+  <img src="assets/banner-light.png" width="100%"
+       alt="EmDash. The CMS for you and your agent. EmDash is the modern successor to WordPress: an open source, agent-native, full-stack CMS for Astro.">
+</picture>
+
 # EmDash
 
 A full-stack TypeScript CMS built on [Astro](https://astro.build/). EmDash takes the ideas that made WordPress dominant -- extensibility, admin UX, a plugin ecosystem -- and rebuilds them on serverless, type-safe foundations. Plugins run in sandboxed Worker isolates, solving the fundamental security problem with WordPress's plugin architecture.
@@ -41,12 +47,12 @@ A classic blog with sidebar widgets, search, and RSS.
 
 <a href="assets/templates/marketing/latest/"><img src="assets/templates/marketing/latest/homepage-light-desktop.jpg" alt="Marketing template" width="100%"></a>
 
-A conversion-focused landing page with pricing and contact form.
+A photo-led landing page built from modular blocks.
 
-- Hero with CTAs
-- Feature grid
-- Pricing cards
-- FAQ and contact form
+- Hero with photo and CTAs
+- Logo wall, features and stats
+- Text and photo sections
+- Pricing, FAQ and closing CTA
 - Dark / light mode
 
 </td>
@@ -174,10 +180,9 @@ pnpm install
 pnpm build
 ```
 
-Run the demo (Node.js + SQLite, no Cloudflare account needed):
+Run the primary development demo (`demos/simple/`; Node.js + SQLite, no Cloudflare account needed):
 
 ```bash
-pnpm --filter emdash-demo seed
 pnpm --filter emdash-demo dev
 ```
 

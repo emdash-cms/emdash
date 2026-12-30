@@ -3,19 +3,29 @@ import { ulid } from "ulidx";
 
 import type { ContentFieldFilterValue, ContentFieldFilters } from "../../content-list-query.js";
 import { keepKnownFields, staleStoredKeys } from "../../content/known-fields.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { normalizeExplicitDatetime } from "../../datetime-normalization.js";
+import { getLocaleCandidates } from "../../i18n/config.js";
+import {
+	canonicalLocaleColumn,
+	defaultLocaleFirst,
+	localeMatches,
+	localeOrder,
+} from "../../i18n/query.js";
 import { invalidateCollectionCache } from "../../object-cache/index.js";
+import { notifyRoom } from "../../rooms/notifications.js";
+import type { OutsideValue } from "../../rooms/types.js";
 import { isIndexableFieldType, isStoragelessFieldRow, type FieldType } from "../../schema/types.js";
 import { buildFtsPrefixMatch, buildSlugGlobPrefix } from "../../search/match.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
 import { slugify } from "../../utils/slugify.js";
 import { ContentDatetimeNormalizer, type DatetimeContextCache } from "../content-datetime.js";
-import { executeAtomicBatchIfSupported, isPostgres } from "../dialect-helpers.js";
+import { executeAtomicBatchIfSupported, isPostgres, textPosition } from "../dialect-helpers.js";
 import { withTransaction } from "../transaction.js";
 import type { Database } from "../types.js";
 import { validateIdentifier } from "../validate.js";
-import { createRevisionId, RevisionRepository } from "./revision.js";
+import { createRevisionId, RevisionRepository, startingRevisionId } from "./revision.js";
 import type {
 	CreateContentInput,
 	UpdateContentInput,
@@ -28,6 +38,7 @@ import type {
 import {
 	ContentCollectionNotFoundError,
 	ContentMutationConflictError,
+	ContentSlugConflictError,
 	EmDashValidationError,
 	InvalidCursorError,
 	ScheduledNotDueError,
@@ -39,12 +50,15 @@ import {
 const ULID_PATTERN = /^[0-9A-Z]{26}$/;
 const SQLSTATE_PATTERN = /^[0-9A-Z]{5}$/;
 const MAX_DRAFT_STAGE_ATTEMPTS = 32;
+const D1_PATTERN_MAX_BYTES = 50;
 
-// LIKE wildcards that must be escaped so user search input is matched literally.
-const LIKE_WILDCARD_RE = /[\\%_]/g;
 const MAX_INDEXED_FIELD_FILTERS = 20;
 const MAX_IN_FILTER_VALUES = SQL_BATCH_SIZE;
 const MAX_FILTER_STRING_LENGTH = 2048;
+
+function readyToPublishCondition(now: string): RawBuilder<unknown> {
+	return sql`scheduled_at IS NOT NULL AND scheduled_at <= ${now} AND deleted_at IS NULL`;
+}
 
 type NormalizedFilterScalar = string | number;
 export type ContentRevisionPrecondition = Pick<ContentItem, "version" | "updatedAt">;
@@ -67,6 +81,17 @@ type ResolvedFieldFilter =
 			kind: "range";
 			bounds: Partial<Record<"gt" | "gte" | "lt" | "lte", NormalizedFilterScalar>>;
 	  };
+
+/** The values outside a room's document that an update writes. */
+function outsideValuesWritten(input: UpdateContentInput): OutsideValue[] {
+	const outside: OutsideValue[] = [];
+	if (input.authorId !== undefined) outside.push("author");
+	if (input.publishedAt !== undefined) outside.push("publishedAt");
+	return outside;
+}
+
+type DraftStagePrecondition = Pick<ContentItem, "version" | "liveRevisionId" | "draftRevisionId"> &
+	Partial<Pick<ContentItem, "updatedAt">>;
 
 function nullableColumnMatch(column: string, value: string | null): ReturnType<typeof sql> {
 	validateIdentifier(column, "content column");
@@ -203,9 +228,7 @@ function decodeNullableOrderCursor(
 
 /**
  * Keyset condition for the rows after (`value`, `cursorId`) in a sort by the
- * nullable `column`, then `id`. The ORDER BY keeps each dialect's own NULL
- * position, lowest on SQLite and highest on Postgres, so the condition follows
- * it.
+ * nullable `column`, then `id`, with the same NULL position as the ORDER BY.
  */
 function nullableOrderCondition(
 	db: Kysely<Database>,
@@ -213,11 +236,11 @@ function nullableOrderCondition(
 	direction: "ASC" | "DESC",
 	value: NullableOrderValue,
 	cursorId: string,
+	nullsFirst = (direction === "ASC") !== isPostgres(db),
 ): RawBuilder<boolean> {
 	const sort = sql.ref(column);
 	const id = sql.ref("id");
 	const cmp = direction === "ASC" ? sql.raw(">") : sql.raw("<");
-	const nullsFirst = (direction === "ASC") !== isPostgres(db);
 	if (value === null) {
 		return nullsFirst
 			? sql<boolean>`(${sort} IS NOT NULL OR ${id} ${cmp} ${cursorId})`
@@ -297,6 +320,76 @@ const SYSTEM_COLUMNS = new Set([
 function getTableName(type: string): string {
 	validateIdentifier(type, "collection type");
 	return `ec_${type}`;
+}
+
+/**
+ * Which of `types` have at least one entry `findReadyToPublish` would return
+ * at `currentTime`, ignoring its cursor and limit.
+ *
+ * One statement per `SQL_BATCH_SIZE` collections, one column each: every column
+ * binds `now` once, and D1 caps both bound parameters and result columns at 100.
+ */
+export async function findTypesWithDueContent(
+	db: Kysely<Database>,
+	types: string[],
+	currentTime: Date,
+): Promise<Set<string>> {
+	const now = currentTime.toISOString();
+	const due = new Set<string>();
+
+	for (const chunk of chunks(types, SQL_BATCH_SIZE)) {
+		const columns = chunk.map(
+			(type, index) => sql`CASE WHEN EXISTS (
+				SELECT 1 FROM ${sql.ref(getTableName(type))}
+				WHERE ${readyToPublishCondition(now)}
+			) THEN 1 ELSE 0 END AS ${sql.ref(`due_${index}`)}`,
+		);
+		const result = await sql<Record<string, unknown>>`SELECT ${sql.join(columns)}`.execute(db);
+		const row = result.rows[0];
+		if (!row) throw new Error("Due-content check returned no row");
+		for (const [index, type] of chunk.entries()) {
+			if (Number(row[`due_${index}`]) === 1) due.add(type);
+		}
+	}
+
+	return due;
+}
+
+/**
+ * Earliest `scheduled_at` across `types` that is after `after` and no later
+ * than `until`, or `null` when nothing is scheduled in that window.
+ */
+export async function findNextScheduledAt(
+	db: Kysely<Database>,
+	types: string[],
+	after: Date,
+	until: Date,
+): Promise<Date | null> {
+	const from = after.toISOString();
+	const to = until.toISOString();
+	let next: Date | null = null;
+
+	// Each subquery binds two values, so halve the chunk to stay within D1's bind limit.
+	for (const chunk of chunks(types, Math.floor(SQL_BATCH_SIZE / 2))) {
+		const columns = chunk.map(
+			(type, index) => sql`(
+				SELECT MIN(scheduled_at) FROM ${sql.ref(getTableName(type))}
+				WHERE scheduled_at > ${from} AND scheduled_at <= ${to} AND deleted_at IS NULL
+			) AS ${sql.ref(`next_${index}`)}`,
+		);
+		const result = await sql<Record<string, unknown>>`SELECT ${sql.join(columns)}`.execute(db);
+		const row = result.rows[0];
+		if (!row) throw new Error("Upcoming-content check returned no row");
+		for (const index of chunk.keys()) {
+			const value = row[`next_${index}`];
+			const scheduledAt =
+				value instanceof Date ? value : typeof value === "string" ? new Date(value) : null;
+			if (!scheduledAt || Number.isNaN(scheduledAt.getTime())) continue;
+			if (!next || scheduledAt < next) next = scheduledAt;
+		}
+	}
+
+	return next;
 }
 
 function assertPageOffset(offset: number | undefined, cursor: string | undefined): void {
@@ -381,6 +474,30 @@ export class ContentRepository {
 		this.datetimes = new ContentDatetimeNormalizer(db, datetimeContexts);
 	}
 
+	private async assertAliasAwareSlugAvailable(
+		type: string,
+		slug: string | null | undefined,
+		locale: string | undefined,
+		excludeId?: string,
+	): Promise<void> {
+		if (!slug || !locale || getLocaleCandidates(locale).length <= 1) return;
+
+		const tableName = getTableName(type);
+		const result = await sql<{ id: string }>`
+			SELECT id FROM ${sql.ref(tableName)}
+			WHERE slug = ${slug}
+			AND ${localeMatches("locale", locale)}
+			${
+				excludeId === undefined
+					? sql``
+					: sql`AND id <> ${excludeId}
+				AND coalesce((SELECT existing_row.slug FROM ${sql.ref(tableName)} AS existing_row WHERE existing_row.id = ${excludeId}), '') <> ${slug}`
+			}
+			LIMIT 1
+		`.execute(this.db);
+		if (result.rows.length > 0) throw new ContentSlugConflictError();
+	}
+
 	/**
 	 * Create a new content item
 	 */
@@ -415,6 +532,22 @@ export class ContentRepository {
 		}
 
 		const tableName = getTableName(type);
+		if (translationOf && getLocaleCandidates(locale ?? "en").length > 1) {
+			const existing = await sql<{ id: string }>`
+				SELECT sibling.id FROM ${sql.ref(tableName)} AS sibling
+				INNER JOIN ${sql.ref(tableName)} AS source
+					ON coalesce(source.translation_group, source.id) = sibling.translation_group
+				WHERE source.id = ${translationOf} AND source.deleted_at IS NULL
+					AND sibling.deleted_at IS NULL AND ${localeMatches("sibling.locale", locale ?? "en")}
+				LIMIT 1
+			`.execute(this.db);
+			if (existing.rows.length > 0) {
+				throw new ContentMutationConflictError(
+					`Translation already exists in locale "${locale ?? "en"}" for this content item`,
+				);
+			}
+		}
+		await this.assertAliasAwareSlugAvailable(type, slug, locale);
 
 		// Build column names and values
 		const columns: string[] = [
@@ -524,7 +657,7 @@ export class ContentRepository {
 			? await sql<{ slug: string }>`
 					SELECT slug FROM ${sql.ref(tableName)}
 					WHERE slug = ${baseSlug}
-					AND locale = ${locale}
+					AND ${localeMatches("locale", locale)}
 					LIMIT 1
 				`.execute(this.db)
 			: await sql<{ slug: string }>`
@@ -537,17 +670,17 @@ export class ContentRepository {
 			return baseSlug;
 		}
 
-		// Find all slugs matching the pattern `baseSlug` or `baseSlug-N`
-		const pattern = `${baseSlug}-%`;
+		// D1 caps LIKE patterns at 50 bytes; compare the literal prefix instead.
+		const prefix = `${baseSlug}-`;
 		const candidates = locale
 			? await sql<{ slug: string }>`
 					SELECT slug FROM ${sql.ref(tableName)}
-					WHERE (slug = ${baseSlug} OR slug LIKE ${pattern})
-					AND locale = ${locale}
+					WHERE (slug = ${baseSlug} OR substr(slug, 1, length(${prefix})) = ${prefix})
+					AND ${localeMatches("locale", locale)}
 				`.execute(this.db)
 			: await sql<{ slug: string }>`
 					SELECT slug FROM ${sql.ref(tableName)}
-					WHERE slug = ${baseSlug} OR slug LIKE ${pattern}
+					WHERE slug = ${baseSlug} OR substr(slug, 1, length(${prefix})) = ${prefix}
 				`.execute(this.db);
 
 		// Find the highest numeric suffix in use
@@ -655,20 +788,22 @@ export class ContentRepository {
 		type: string,
 		slugs: string[],
 		locale: string,
-		options: { includeTrashed?: boolean } = {},
+		options: { includeTrashed?: boolean; publishedOnly?: boolean } = {},
 	): Promise<Map<string, ContentItem>> {
 		const items = new Map<string, ContentItem>();
 		if (slugs.length === 0) return items;
 		const tableName = getTableName(type);
 		const deletedFilter = options.includeTrashed ? sql`` : sql`AND deleted_at IS NULL`;
+		const statusFilter = options.publishedOnly ? sql`AND status = ${"published"}` : sql``;
 		for (const batch of chunks([...new Set(slugs)], SQL_BATCH_SIZE)) {
 			const result = await sql<Record<string, unknown>>`
 				SELECT * FROM ${sql.ref(tableName)}
-				WHERE slug IN (${sql.join(batch)}) AND locale = ${locale} ${deletedFilter}
+				WHERE slug IN (${sql.join(batch)}) AND ${localeMatches("locale", locale)} ${deletedFilter} ${statusFilter}
+				ORDER BY ${localeOrder("locale", locale)}, id ASC
 			`.execute(this.db);
 			for (const row of result.rows) {
 				const item = this.mapRow(type, row);
-				if (item.slug !== null) items.set(item.slug, item);
+				if (item.slug !== null && !items.has(item.slug)) items.set(item.slug, item);
 			}
 		}
 		return items;
@@ -778,7 +913,8 @@ export class ContentRepository {
 	}
 
 	/**
-	 * Find content by slug
+	 * Find content by slug. Without a locale, a slug stored in several locales
+	 * resolves to the default locale's row, then the lowest locale code.
 	 */
 	async findBySlug(type: string, slug: string, locale?: string): Promise<ContentItem | null> {
 		const tableName = getTableName(type);
@@ -787,14 +923,15 @@ export class ContentRepository {
 			? await sql<Record<string, unknown>>`
 					SELECT * FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
-					AND locale = ${locale}
+					AND ${localeMatches("locale", locale)}
 					AND deleted_at IS NULL
+					ORDER BY ${localeOrder("locale", locale)}, id ASC
 				`.execute(this.db)
 			: await sql<Record<string, unknown>>`
 					SELECT * FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
 					AND deleted_at IS NULL
-					ORDER BY locale ASC
+					ORDER BY ${defaultLocaleFirst("locale")}, locale ASC, id ASC
 					LIMIT 1
 				`.execute(this.db);
 
@@ -806,9 +943,23 @@ export class ContentRepository {
 		return this.mapRow(type, row);
 	}
 
+	/** Locales of every row with `slug`, and whether each row is trashed. */
+	async findSlugLocales(
+		type: string,
+		slug: string,
+	): Promise<Array<{ locale: string; trashed: boolean }>> {
+		const tableName = getTableName(type);
+		const result = await sql<{ locale: string; deleted_at: string | null }>`
+			SELECT locale, deleted_at FROM ${sql.ref(tableName)}
+			WHERE slug = ${slug}
+		`.execute(this.db);
+		return result.rows.map((row) => ({ locale: row.locale, trashed: row.deleted_at !== null }));
+	}
+
 	/**
 	 * Find content by slug, including trashed (soft-deleted) items.
-	 * Used by restore/permanent-delete endpoints.
+	 * Used by restore/permanent-delete endpoints, so without a locale a trashed
+	 * row is preferred over a live one.
 	 */
 	async findBySlugIncludingTrashed(
 		type: string,
@@ -821,12 +972,14 @@ export class ContentRepository {
 			? await sql<Record<string, unknown>>`
 					SELECT * FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
-					AND locale = ${locale}
+					AND ${localeMatches("locale", locale)}
+					ORDER BY ${localeOrder("locale", locale)}, id ASC
 				`.execute(this.db)
 			: await sql<Record<string, unknown>>`
 					SELECT * FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
-					ORDER BY locale ASC
+					ORDER BY CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END,
+						${defaultLocaleFirst("locale")}, locale ASC, id ASC
 					LIMIT 1
 				`.execute(this.db);
 
@@ -882,7 +1035,7 @@ export class ContentRepository {
 		}
 
 		if (options.where?.locale) {
-			query = query.where("locale" as any, "=", options.where.locale);
+			query = query.where(localeMatches("locale", options.where.locale));
 		}
 
 		query = this.applySearchFilter(query, options.where, type);
@@ -926,7 +1079,14 @@ export class ContentRepository {
 					acceptPlain: true,
 				});
 				query = query.where(
-					nullableOrderCondition(this.db, dbField, safeOrderDirection, value, cursorId),
+					nullableOrderCondition(
+						this.db,
+						dbField,
+						safeOrderDirection,
+						value,
+						cursorId,
+						dbField === "published_at" ? safeOrderDirection === "DESC" : undefined,
+					),
 				);
 			} else {
 				const { orderValue, id: cursorId } = decodeCursor(options.cursor);
@@ -959,7 +1119,12 @@ export class ContentRepository {
 				safeOrderDirection === "ASC" ? "asc" : "desc",
 			);
 		}
-		if (indexedOrderFilter?.kind !== "null") {
+		if (dbField === "published_at") {
+			// Unpublished drafts first in newest-first lists on every dialect.
+			query = query.orderBy(dbField as any, (ob) =>
+				safeOrderDirection === "ASC" ? ob.asc().nullsLast() : ob.desc().nullsFirst(),
+			);
+		} else if (indexedOrderFilter?.kind !== "null") {
 			query = query.orderBy(dbField as any, safeOrderDirection === "ASC" ? "asc" : "desc");
 		}
 		query = query.orderBy("id", safeOrderDirection === "ASC" ? "asc" : "desc");
@@ -1023,9 +1188,16 @@ export class ContentRepository {
 	/**
 	 * Update content
 	 */
-	async update(type: string, id: string, input: UpdateContentInput): Promise<ContentItem> {
+	async update(
+		type: string,
+		id: string,
+		input: UpdateContentInput,
+		expectedRevision?: ContentRevisionPrecondition,
+	): Promise<ContentItem> {
 		const tableName = getTableName(type);
 		const now = new Date().toISOString();
+
+		await this.assertAliasAwareSlugAvailable(type, input.slug, input.locale, id);
 
 		// Every update advances the optimistic-concurrency version. updated_at
 		// advances only when a content-row column actually changes.
@@ -1073,16 +1245,30 @@ export class ContentRepository {
 		if (hasColumnWrites) {
 			updates.updated_at = now;
 		}
+		if (input.draftRevisionId === null) {
+			updates.draft_revision_id = null;
+		}
 		updates.version = sql`version + 1`;
 
-		await this.db
+		let query = this.db
 			.updateTable(tableName as keyof Database)
 			.set(updates)
 			.where("id", "=", id)
-			.where("deleted_at" as never, "is", null)
-			.execute();
+			.where("deleted_at" as never, "is", null);
+		if (expectedRevision) {
+			query = query
+				.where(sql<boolean>`version = ${expectedRevision.version}`)
+				.where(sql<boolean>`updated_at = ${expectedRevision.updatedAt}`);
+		}
+		const result = await query.executeTakeFirst();
+		if (expectedRevision && result.numUpdatedRows === 0n) {
+			throw new ContentMutationConflictError();
+		}
 
 		if (hasColumnWrites) invalidateCollectionCache(type);
+		if (result.numUpdatedRows > 0n) {
+			notifyRoom({ collection: type, id }, outsideValuesWritten(input));
+		}
 
 		const updated = await this.findById(type, id);
 		if (!updated) {
@@ -1193,6 +1379,7 @@ export class ContentRepository {
 		}
 
 		invalidateCollectionCache(type);
+		notifyRoom({ collection: type, id });
 		const item = await this.findById(type, id);
 		if (!item) throw new Error("Content not found");
 
@@ -1266,6 +1453,7 @@ export class ContentRepository {
 		}
 
 		invalidateCollectionCache(type);
+		notifyRoom({ collection: type, id });
 		await new RevisionRepository(this.db, this.datetimeContexts).queuePruning(type, id, revisionId);
 		return revisionId;
 	}
@@ -1298,7 +1486,8 @@ export class ContentRepository {
 		const supportsRaw = collectionRows[0]?.supports;
 		const supports: unknown = supportsRaw ? JSON.parse(supportsRaw) : [];
 		if (!Array.isArray(supports) || !supports.includes("revisions")) {
-			return this.update(type, id, { ...input, data });
+			// Reads show any draft revision over the columns this writes.
+			return this.update(type, id, { ...input, data, draftRevisionId: null });
 		}
 
 		const fieldSlugs = new Set(
@@ -1317,7 +1506,9 @@ export class ContentRepository {
 			let stored: Record<string, unknown> = existing.data ?? {};
 			if (existing.draftRevisionId) {
 				const draft = await revisionRepo.findById(existing.draftRevisionId);
-				if (draft?.data) stored = draft.data;
+				// A retired key may survive in the published row while the draft
+				// revision has already shed it, so the baseline has to cover both.
+				if (draft?.data) stored = { ...stored, ...draft.data };
 			}
 			const stale = staleStoredKeys(data, stored, fieldSlugs);
 			if (stale.length > 0) {
@@ -1340,6 +1531,7 @@ export class ContentRepository {
 
 			const mergedData = keepKnownFields({ ...baseData, ...incoming }, fieldSlugs);
 			if (stagedSlug !== undefined) mergedData._slug = stagedSlug;
+			await this.keepStartingRevision(revisionRepo, type, existing);
 			const revision = await revisionRepo.create({
 				collection: type,
 				entryId: id,
@@ -1371,6 +1563,41 @@ export class ContentRepository {
 
 		if (!existing) throw new Error("Content not found");
 		throw new ContentMutationConflictError();
+	}
+
+	/**
+	 * Keep an entry's starting content as a revision before any other revision of it is written.
+	 * Until then only the columns hold it, and publishing a later draft overwrites them. A save
+	 * writes it ahead of its own draft, and publishing an entry with no live or draft revision
+	 * publishes it. Neither removes it, so a save that finds any revision already there can skip
+	 * writing it. Returns its id while it is the entry's newest revision and holds the stored
+	 * content, otherwise null.
+	 */
+	async keepStartingRevision(
+		revisionRepo: RevisionRepository,
+		type: string,
+		existing: ContentItem,
+		extraData?: () => Promise<Record<string, unknown>>,
+	): Promise<string | null> {
+		if (existing.draftRevisionId || existing.liveRevisionId) return null;
+		const id = startingRevisionId(type, existing.id, existing.createdAt);
+		const latest = await revisionRepo.findLatest(type, existing.id);
+		if (latest) {
+			const holdsStoredContent =
+				latest.id === id &&
+				Object.entries(existing.data).every(([key, value]) =>
+					sameStoredValue(latest.data[key], value),
+				);
+			return holdsStoredContent ? id : null;
+		}
+		await revisionRepo.createIfMissing({
+			id,
+			collection: type,
+			entryId: existing.id,
+			data: { ...existing.data, ...(await extraData?.()) },
+			authorId: existing.authorId ?? undefined,
+		});
+		return id;
 	}
 
 	private async deleteUnstagedRevision(
@@ -1450,6 +1677,7 @@ export class ContentRepository {
 
 		const changed = (result.numAffectedRows ?? 0n) > 0n;
 		if (changed && liveMetadataChanged) invalidateCollectionCache(type);
+		if (changed) notifyRoom({ collection: type, id }, outsideValuesWritten(input));
 		return changed;
 	}
 
@@ -1603,7 +1831,10 @@ export class ContentRepository {
 				throw error;
 			}
 
-			if (synced) return true;
+			if (synced) {
+				notifyRoom({ collection: type, id: current.id });
+				return true;
+			}
 			await cleanUp();
 			sibling = await this.findByIdIncludingTrashed(type, current.id);
 		}
@@ -1629,6 +1860,7 @@ export class ContentRepository {
 		const changed = (result.numAffectedRows ?? 0n) > 0n;
 		if (changed) {
 			invalidateCollectionCache(type);
+			notifyRoom({ collection: type, id });
 		}
 		return changed;
 	}
@@ -1670,6 +1902,7 @@ export class ContentRepository {
 		if (!restored) throw new ContentMutationConflictError("Content changed while restoring");
 
 		invalidateCollectionCache(type);
+		notifyRoom({ collection: type, id: existing.id });
 		return this.mapRow(type, restored);
 	}
 
@@ -1696,7 +1929,10 @@ export class ContentRepository {
 		`.execute(this.db);
 
 		const changed = (result.numAffectedRows ?? 0n) > 0n;
-		if (changed) invalidateCollectionCache(type);
+		if (changed) {
+			invalidateCollectionCache(type);
+			notifyRoom({ collection: type, id });
+		}
 		return changed;
 	}
 
@@ -1724,7 +1960,7 @@ export class ContentRepository {
 			.where("deleted_at" as never, "is not", null);
 
 		if (options.where?.locale) {
-			query = query.where("locale" as any, "=", options.where.locale);
+			query = query.where(localeMatches("locale", options.where.locale));
 		}
 
 		// Handle cursor pagination — decodeCursor throws on invalid input.
@@ -1795,7 +2031,7 @@ export class ContentRepository {
 			.where("deleted_at" as never, "is not", null);
 
 		if (options.locale) {
-			query = query.where("locale" as any, "=", options.locale);
+			query = query.where(localeMatches("locale", options.locale));
 		}
 
 		const result = await query.executeTakeFirst();
@@ -1810,14 +2046,14 @@ export class ContentRepository {
 	 * covering the display columns; SQLite only), the filter is served from
 	 * the index: a token-prefix MATCH against `_emdash_fts_<slug>` OR'd with
 	 * an index-served `slug GLOB 'term*'` prefix (the slug is not in the FTS
-	 * index). Both sides are index-backed, so SQLite's OR optimization avoids
-	 * the full-table scan the LIKE fallback needs (#1517). The trade-off is
-	 * search semantics: token-prefix matching instead of arbitrary substring.
+	 * index). Patterns exceeding D1's 50-byte limit use a literal slug prefix
+	 * comparison instead. Short patterns keep both sides index-backed, avoiding
+	 * a full-table scan. The trade-off is search semantics: token-prefix
+	 * matching instead of arbitrary substring.
 	 *
-	 * Fallback (Postgres, search disabled, or no usable terms): case-
-	 * insensitive substring LIKE across the handler-resolved `searchColumns`
-	 * (OR'd). User input is treated literally (LIKE wildcards escaped) and
-	 * `lower()` is applied on both sides for SQLite/Postgres parity.
+	 * Fallback (Postgres, search disabled, or no usable terms): literal case-
+	 * insensitive substring matching across the handler-resolved `searchColumns`
+	 * (OR'd). `lower()` is applied on both sides for SQLite/Postgres parity.
 	 */
 	private applySearchFilter<QB extends { where: (cb: (eb: any) => unknown) => QB }>(
 		query: QB,
@@ -1833,25 +2069,31 @@ export class ContentRepository {
 			if (match) {
 				validateIdentifier(type, "collection slug");
 				const ftsTable = `_emdash_fts_${type}`;
-				const slugPrefix = buildSlugGlobPrefix(term);
+				const slugPrefix = term.toLowerCase();
+				const slugPattern = buildSlugGlobPrefix(term);
+				const slugFilter =
+					new TextEncoder().encode(slugPattern).byteLength <= D1_PATTERN_MAX_BYTES
+						? sql<boolean>`slug GLOB ${slugPattern}`
+						: sql<boolean>`substr(slug, 1, length(${slugPrefix})) = ${slugPrefix}`;
 				return query.where((eb) =>
 					eb.or([
 						sql<boolean>`id IN (SELECT id FROM ${sql.ref(ftsTable)} WHERE ${sql.ref(ftsTable)} MATCH ${match})`,
-						sql<boolean>`slug GLOB ${slugPrefix}`,
+						slugFilter,
 					]),
 				);
 			}
-			// No usable terms (e.g. quotes only) — fall through to LIKE.
+			// No usable terms — fall through to substring matching.
 		}
-
-		const escaped = term.replace(LIKE_WILDCARD_RE, (c) => `\\${c}`);
-		const pattern = `%${escaped}%`;
 
 		return query.where((eb) =>
 			eb.or(
 				columns.map((col) => {
 					validateIdentifier(col, "search column");
-					return sql<boolean>`lower(CAST(${sql.ref(col)} AS TEXT)) LIKE lower(${pattern}) ESCAPE '\\'`;
+					return eb(
+						textPosition(this.db, sql`lower(CAST(${sql.ref(col)} AS TEXT))`, sql`lower(${term})`),
+						">",
+						0,
+					);
 				}),
 			),
 		);
@@ -1921,8 +2163,10 @@ export class ContentRepository {
 				.where("cb.collection_slug", "=", type)
 				.whereRef("cb.content_id", "=", idColumn);
 			sub = filter.locale
-				? sub.where("b.locale", "=", filter.locale)
-				: sub.whereRef("b.locale", "=", localeColumn);
+				? sub.where(localeMatches("b.locale", filter.locale))
+				: sub.where(
+						sql<boolean>`${canonicalLocaleColumn("b.locale")} = ${canonicalLocaleColumn(localeColumn)}`,
+					);
 			if (bylineIds) sub = sub.where("cb.byline_id", "in", bylineIds);
 			return eb.exists(sub);
 		};
@@ -1954,8 +2198,10 @@ export class ContentRepository {
 				.select("b.id")
 				.whereRef("b.user_id", "=", authorColumn);
 			sub = filter.locale
-				? sub.where("b.locale", "=", filter.locale)
-				: sub.whereRef("b.locale", "=", localeColumn);
+				? sub.where(localeMatches("b.locale", filter.locale))
+				: sub.where(
+						sql<boolean>`${canonicalLocaleColumn("b.locale")} = ${canonicalLocaleColumn(localeColumn)}`,
+					);
 			if (bylineIds) sub = sub.where("b.translation_group", "in", bylineIds);
 			return eb.exists(sub);
 		};
@@ -2018,7 +2264,7 @@ export class ContentRepository {
 		}
 
 		if (where?.locale) {
-			query = query.where("locale" as any, "=", where.locale);
+			query = query.where(localeMatches("locale", where.locale));
 		}
 
 		query = this.applySearchFilter(query, where, type);
@@ -2064,16 +2310,23 @@ export class ContentRepository {
 		const tableName = getTableName(type);
 		const nowIso = now.toISOString();
 
+		// Keep the status aggregate covered by (deleted_at, status). Reading IDs or
+		// scheduled_at here forces a content-row lookup for every live entry on D1.
+		// Schedule counts use the smaller partial (deleted_at, scheduled_at) index.
+		const schedules = this.db
+			.selectFrom(tableName as keyof Database)
+			.select((eb) => eb.fn.countAll().as("count"))
+			.where("deleted_at" as never, "is", null)
+			.where("scheduled_at" as never, "is not", null);
+
 		const result = await this.db
 			.selectFrom(tableName as keyof Database)
 			.select((eb) => [
-				eb.fn.count("id").as("total"),
+				eb.fn.countAll().as("total"),
 				eb.fn.sum(eb.case().when("status", "=", "published").then(1).else(0).end()).as("published"),
 				eb.fn.sum(eb.case().when("status", "=", "draft").then(1).else(0).end()).as("draft"),
-				sql<number>`SUM(CASE WHEN scheduled_at IS NOT NULL THEN 1 ELSE 0 END)`.as("scheduled"),
-				sql<number>`SUM(CASE WHEN scheduled_at IS NOT NULL AND scheduled_at <= ${nowIso} THEN 1 ELSE 0 END)`.as(
-					"overdue_scheduled",
-				),
+				schedules.as("scheduled"),
+				schedules.where("scheduled_at" as never, "<=", nowIso as never).as("overdue_scheduled"),
 			])
 			.where("deleted_at" as never, "is", null)
 			.executeTakeFirst();
@@ -2137,6 +2390,7 @@ export class ContentRepository {
 		}
 
 		invalidateCollectionCache(type);
+		notifyRoom({ collection: type, id });
 
 		const updated = await this.findById(type, id);
 		if (!updated) {
@@ -2188,6 +2442,7 @@ export class ContentRepository {
 		}
 
 		invalidateCollectionCache(type);
+		if ((result.numAffectedRows ?? 0n) > 0n) notifyRoom({ collection: type, id });
 
 		const updated = await this.findById(type, id);
 		if (!updated) {
@@ -2230,9 +2485,7 @@ export class ContentRepository {
 
 		const result = await sql<Record<string, unknown>>`
 			SELECT * FROM ${sql.ref(tableName)}
-			WHERE scheduled_at IS NOT NULL
-			AND scheduled_at <= ${now}
-			AND deleted_at IS NULL
+			WHERE ${readyToPublishCondition(now)}
 			${afterClause}
 			ORDER BY scheduled_at ASC, id ASC
 			${limitClause}
@@ -2372,8 +2625,8 @@ export class ContentRepository {
 	 *
 	 * Resolution mirrors {@link findByIdOrSlug}: a ULID-shaped identifier prefers
 	 * the id match and falls back to slug; anything else prefers the slug match
-	 * and falls back to id. Slug matches collapse to the lowest-locale variant
-	 * (`ORDER BY locale ASC`), matching the slug-without-locale lookup.
+	 * and falls back to id. Slug matches collapse to one variant the same way
+	 * {@link findBySlug} does without a locale.
 	 */
 	async findManyByIdOrSlug(type: string, identifiers: string[]): Promise<Map<string, ContentItem>> {
 		const resolved = new Map<string, ContentItem>();
@@ -2400,11 +2653,11 @@ export class ContentRepository {
 					SELECT * FROM ${sql.ref(tableName)}
 					WHERE slug IN (${sql.join(chunk)})
 					AND deleted_at IS NULL
-					ORDER BY locale ASC
+					ORDER BY ${defaultLocaleFirst("locale")}, locale ASC, id ASC
 				`.execute(this.db);
 				for (const row of slugRows.rows) {
 					const item = this.mapRow(type, row);
-					// First write wins → lowest locale, matching findBySlug without a locale.
+					// First write wins, matching findBySlug without a locale.
 					if (item.slug != null && !bySlug.has(item.slug)) bySlug.set(item.slug, item);
 				}
 			}
@@ -2559,6 +2812,7 @@ export class ContentRepository {
 				}
 
 				invalidateCollectionCache(type);
+				notifyRoom({ collection: type, id }, ["publishedAt"]);
 				const updated = await this.findById(type, id);
 				if (!updated) throw new Error("Content not found");
 				return updated;
@@ -2580,7 +2834,10 @@ export class ContentRepository {
 		const revisionRepo = new RevisionRepository(this.db, this.datetimeContexts);
 		let provisionalRevisionId: string | null = null;
 		try {
-			let revisionToPublish = existing.draftRevisionId || existing.liveRevisionId;
+			let revisionToPublish =
+				existing.draftRevisionId ||
+				existing.liveRevisionId ||
+				(await this.keepStartingRevision(revisionRepo, type, existing));
 
 			if (!revisionToPublish) {
 				const revision = await revisionRepo.create({
@@ -2600,13 +2857,17 @@ export class ContentRepository {
 			const writableFieldSlugs = await this.datetimes.writableFieldSlugs(type);
 			const revisionData = keepKnownFields(revision.data, writableFieldSlugs);
 
-			const stagedSlug = typeof revision.data._slug === "string" ? revision.data._slug : null;
-			const intendedSlug = stagedSlug ?? existing.slug;
+			const stagedSlug = readStagedSlug(revision.data);
+			const intendedSlug = stagedSlug !== undefined ? stagedSlug : existing.slug;
 			if (requireSlug && !intendedSlug?.trim()) {
 				throw new EmDashValidationError("Cannot publish routable content without a slug");
 			}
 			const intendedPublishedAt = requestedPublishedAt ?? currentPublishedAt ?? now;
-			if (stagedSlug !== null && stagedSlug !== existing.slug && existing.locale !== null) {
+			if (
+				typeof stagedSlug === "string" &&
+				stagedSlug !== existing.slug &&
+				existing.locale !== null
+			) {
 				const conflict = await this.findBySlugIncludingTrashed(type, stagedSlug, existing.locale);
 				if (conflict && conflict.id !== id) {
 					throw new EmDashValidationError(
@@ -2618,7 +2879,7 @@ export class ContentRepository {
 			}
 
 			const assignments: ReturnType<typeof sql>[] = [];
-			if (stagedSlug !== null) assignments.push(sql`slug = ${stagedSlug}`);
+			if (stagedSlug !== undefined) assignments.push(sql`slug = ${stagedSlug}`);
 			for (const [key, value] of Object.entries(revisionData)) {
 				if (SYSTEM_COLUMNS.has(key) || key.startsWith("_")) continue;
 				validateIdentifier(key, "content field name");
@@ -2696,6 +2957,7 @@ export class ContentRepository {
 			}
 
 			invalidateCollectionCache(type);
+			notifyRoom({ collection: type, id }, ["publishedAt"]);
 			const updated = await this.findById(type, id);
 			if (!updated) {
 				throw new Error("Content not found");
@@ -2721,13 +2983,16 @@ export class ContentRepository {
 	 * Unpublish content
 	 *
 	 * Removes live pointer and cancels any pending schedule, but preserves the
-	 * draft and publication date. If no draft exists, creates one from the live
-	 * version so the content isn't lost.
+	 * draft and publication date. If no draft exists and `draftFromLive` is set,
+	 * creates one from the live version so the content isn't lost. Collections
+	 * without revisions save to the columns, and a draft revision would hide
+	 * those saves.
 	 */
 	async unpublish(
 		type: string,
 		id: string,
 		expectedRevision?: ContentRevisionPrecondition,
+		draftFromLive = true,
 	): Promise<ContentItem> {
 		const tableName = getTableName(type);
 		const now = new Date().toISOString();
@@ -2745,7 +3010,7 @@ export class ContentRepository {
 		let provisionalRevisionId: string | null = null;
 		try {
 			let draftRevisionId = existing.draftRevisionId;
-			if (!draftRevisionId && existing.liveRevisionId) {
+			if (draftFromLive && !draftRevisionId && existing.liveRevisionId) {
 				const liveRevision = await revisionRepo.findById(existing.liveRevisionId);
 				if (liveRevision) {
 					const draft = await revisionRepo.create({
@@ -2778,6 +3043,7 @@ export class ContentRepository {
 			if ((result.numAffectedRows ?? 0n) === 0n) throw new ContentMutationConflictError();
 
 			invalidateCollectionCache(type);
+			notifyRoom({ collection: type, id });
 			const updated = await this.findById(type, id);
 			if (!updated) throw new Error("Content not found");
 			return updated;
@@ -2832,16 +3098,36 @@ export class ContentRepository {
 		type: string,
 		id: string,
 		revisionId: string,
-		expected: Pick<ContentItem, "version" | "liveRevisionId" | "draftRevisionId">,
+		expected: DraftStagePrecondition,
 	): Promise<boolean> {
+		return (await this.stageDraftRevision(type, id, revisionId, expected)) !== null;
+	}
+
+	/**
+	 * `replaceDraftRevision`, returning the `version` and `updatedAt` the entry has after the
+	 * update, or null when the entry no longer matches `expected`. Scheduling moves `updatedAt`
+	 * without bumping `version`, so pass `expected.updatedAt` to also reject a schedule or
+	 * unschedule since the entry was read.
+	 */
+	async stageDraftRevision(
+		type: string,
+		id: string,
+		revisionId: string,
+		expected: DraftStagePrecondition,
+	): Promise<Pick<ContentItem, "version" | "updatedAt"> | null> {
 		const tableName = getTableName(type);
-		const result = await sql`
+		const updatedAtMatch =
+			expected.updatedAt === undefined
+				? sql``
+				: sql`AND ${nullableColumnMatch("updated_at", expected.updatedAt)}`;
+		const result = await sql<{ version: number; updated_at: string }>`
 			UPDATE ${sql.ref(tableName)}
 			SET draft_revision_id = ${revisionId},
 				version = version + 1
 			WHERE id = ${id}
 			AND deleted_at IS NULL
 			AND version = ${expected.version}
+			${updatedAtMatch}
 			AND ${nullableColumnMatch("live_revision_id", expected.liveRevisionId)}
 			AND ${nullableColumnMatch("draft_revision_id", expected.draftRevisionId)}
 			AND EXISTS (
@@ -2850,8 +3136,39 @@ export class ContentRepository {
 				AND revisions.collection = ${type}
 				AND revisions.entry_id = ${id}
 			)
+			RETURNING version, updated_at
 		`.execute(this.db);
-		return (result.numAffectedRows ?? 0n) > 0n;
+		const row = result.rows[0];
+		if (!row) return null;
+		notifyRoom({ collection: type, id });
+		return { version: row.version, updatedAt: row.updated_at };
+	}
+
+	/**
+	 * Marks the entry's draft revision kept if it is an autosave and the entry still has
+	 * `expected`'s `version` and `updatedAt`, in one statement. Changes neither. Resolves to
+	 * whether a revision was marked.
+	 */
+	async markDraftRevisionKept(
+		type: string,
+		id: string,
+		expected: Pick<ContentItem, "version" | "updatedAt">,
+	): Promise<boolean> {
+		const tableName = getTableName(type);
+		const result = await sql<{ id: string }>`
+			UPDATE revisions
+			SET kind = NULL
+			WHERE kind = 'autosave'
+			AND id = (
+				SELECT draft_revision_id FROM ${sql.ref(tableName)}
+				WHERE id = ${id}
+				AND deleted_at IS NULL
+				AND version = ${expected.version}
+				AND updated_at = ${expected.updatedAt}
+			)
+			RETURNING id
+		`.execute(this.db);
+		return result.rows.length > 0;
 	}
 
 	/**
@@ -2895,6 +3212,7 @@ export class ContentRepository {
 			AND ${nullableColumnMatch("scheduled_at", existing.scheduledAt)}
 		`.execute(this.db);
 		if ((result.numAffectedRows ?? 0n) === 0n) throw new ContentMutationConflictError();
+		notifyRoom({ collection: type, id });
 
 		const updated = await this.findById(type, id);
 		if (!updated) {

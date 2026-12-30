@@ -6,9 +6,10 @@
  * so Vite can properly resolve and bundle them.
  */
 
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
 import type { AuthProviderDescriptor } from "../../auth/types.js";
 import type { MediaProviderDescriptor } from "../../media/types.js";
@@ -74,6 +75,18 @@ export const RESOLVED_VIRTUAL_ENV_ID = "\0" + VIRTUAL_ENV_ID;
 
 export const VIRTUAL_BUILD_ID = "virtual:emdash/build";
 export const RESOLVED_VIRTUAL_BUILD_ID = "\0" + VIRTUAL_BUILD_ID;
+
+export const VIRTUAL_BUILD_TIME_ID = "virtual:emdash/build-time";
+export const RESOLVED_VIRTUAL_BUILD_TIME_ID = "\0" + VIRTUAL_BUILD_TIME_ID;
+
+export const VIRTUAL_ROOMS_ID = "virtual:emdash/rooms";
+export const RESOLVED_VIRTUAL_ROOMS_ID = "\0" + VIRTUAL_ROOMS_ID;
+
+export const VIRTUAL_ROOM_ENGINE_ID = "virtual:emdash/room-engine";
+export const RESOLVED_VIRTUAL_ROOM_ENGINE_ID = "\0" + VIRTUAL_ROOM_ENGINE_ID;
+
+export const VIRTUAL_STOCK_IMAGE_ENDPOINT_ID = "virtual:emdash/stock-image-endpoint";
+export const RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID = "\0" + VIRTUAL_STOCK_IMAGE_ENDPOINT_ID;
 
 /**
  * Generates the config virtual module.
@@ -250,10 +263,6 @@ ${entries.join("\n")}
  * between build time and runtime.
  */
 export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
-	if (descriptors.length === 0) {
-		return `export const plugins = [];`;
-	}
-
 	const imports: string[] = [];
 	const instantiations: string[] = [];
 
@@ -284,6 +293,8 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 			instantiations.push(
 				`adaptSandboxEntry(${varName}, ${JSON.stringify({
 					id: descriptor.id,
+					displayName: descriptor.displayName,
+					description: descriptor.description,
 					version: descriptor.version,
 					capabilities: descriptor.capabilities,
 					allowedHosts: descriptor.allowedHosts,
@@ -302,7 +313,12 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 			// Native format: import createPlugin and call with options
 			const varName = `createPlugin${index}`;
 			imports.push(`import { createPlugin as ${varName} } from "${descriptor.entrypoint}";`);
-			instantiations.push(`${varName}(${JSON.stringify(descriptor.options ?? {})})`);
+			instantiations.push(
+				`({ ...${varName}(${JSON.stringify(descriptor.options ?? {})}), ...${JSON.stringify({
+					displayName: descriptor.displayName,
+					description: descriptor.description,
+				})} })`,
+			);
 		}
 	});
 
@@ -310,16 +326,23 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 		? `import { adaptSandboxEntry } from "emdash/internal/plugins/adapt-sandbox-entry";\n`
 		: "";
 
+	// Share instances across duplicated SSR chunks, but not across plugin configurations.
+	const cacheId = createHash("sha256")
+		.update(adapterImport + imports.join("\n") + instantiations.join(",\n"))
+		.digest("hex");
+
 	return `
 // Auto-generated plugins module
-// Imports and instantiates all configured plugins at runtime
-
 ${adapterImport}${imports.join("\n")}
 
-/** Resolved plugins array */
-export const plugins = [
-  ${instantiations.join(",\n  ")}
-];
+// Defer factories and adaptation until the runtime's module graph has initialized.
+export function plugins() {
+  const key = Symbol.for("emdash:plugins");
+  const cache = globalThis[key] ??= {};
+  return cache["${cacheId}"] ??= [
+    ${instantiations.join(",\n    ")}
+  ];
+}
 `;
 }
 
@@ -478,18 +501,18 @@ export function generateBlockComponentsModule(descriptors: PluginDescriptor[]): 
  *
  * Under @astrojs/cloudflare, re-exports `waitUntil` from `cloudflare:workers`
  * so `after(fn)` in core can extend the worker's lifetime past the response
- * for deferred bookkeeping. For any other adapter, exports `undefined` —
- * Node's long-lived event loop keeps deferred promises running without a
- * lifetime extender.
+ * for deferred bookkeeping. For any other adapter, exports `undefined` so
+ * core can probe for workerd at runtime.
  *
- * Keeping the adapter check here — rather than in core — means core itself
- * has no Cloudflare-specific imports or code paths.
+ * `longLivedProcess` is true under @astrojs/node, whose event loop keeps
+ * deferred promises running without a lifetime extender.
  */
 export function generateWaitUntilModule(adapterName: string | undefined): string {
+	const longLived = `export const longLivedProcess = ${adapterName === "@astrojs/node"};`;
 	if (adapterName === "@astrojs/cloudflare") {
-		return `export { waitUntil } from "cloudflare:workers";`;
+		return `export { waitUntil } from "cloudflare:workers";\n${longLived}`;
 	}
-	return `export const waitUntil = undefined;`;
+	return `export const waitUntil = undefined;\n${longLived}`;
 }
 
 /**
@@ -499,10 +522,11 @@ export function generateWaitUntilModule(adapterName: string | undefined): string
  * routes can read Worker bindings/secrets without touching
  * `Astro.locals.runtime.env`, which Astro 6+ removed (accessing it throws
  * rather than returning undefined, so `locals.runtime?.env` optional-chaining
- * doesn't help -- see #1736). For any other adapter, exports `undefined` so
- * callers fall back to `import.meta.env`. Mirrors generateWaitUntilModule:
- * core stays adapter-agnostic, with no direct `cloudflare:workers` import
- * that would fail to resolve under a Node build.
+ * doesn't help). For any other adapter, exports `undefined`. Callers that
+ * need runtime secrets then prefer `process.env` over `import.meta.env`,
+ * which Vite replaces with the environment present at build time. Mirrors
+ * generateWaitUntilModule: core stays adapter-agnostic, with no direct
+ * `cloudflare:workers` import that would fail to resolve under a Node build.
  */
 export function generateEnvModule(adapterName: string | undefined): string {
 	if (adapterName === "@astrojs/cloudflare") {
@@ -512,52 +536,114 @@ export function generateEnvModule(adapterName: string | undefined): string {
 }
 
 /**
- * Generates the build virtual module.
- *
+ * `devServer` tells dev-only endpoints whether they are running under
+ * `astro dev`. `import.meta.env.DEV` cannot answer that: Vite derives it from
+ * the build process's `NODE_ENV`, so `NODE_ENV=test astro build` emits
+ * deployable output in which it is still `true`.
+ */
+export function generateBuildModule(devServer: boolean): string {
+	return `export const devServer = ${devServer};`;
+}
+
+/**
  * Content-hashed `/_astro/*` names make the response depend on the build, not
  * only on the content. Exposing the build timestamp lets the middleware fold
- * that dimension into the cache validator, so a code-only deploy stops
- * answering conditional requests with 304 while the assets the cached HTML
- * references are already gone.
+ * that dimension into the cache validator for on-demand routes that already
+ * have a content validator, so a forward code-only deploy stops answering
+ * conditional requests with 304 while the assets the cached HTML references
+ * are already gone.
  */
-export function generateBuildModule(buildTime: number): string {
+export function generateBuildTimeModule(buildTime: number): string {
 	return `export const buildTime = ${buildTime};`;
 }
+
+/**
+ * Generates the stock image endpoint virtual module.
+ *
+ * Re-exports the image endpoint that EmDash's Node wrapper
+ * (`emdash/internal/image-endpoint`) replaced, so the wrapper hands every
+ * non-EmDash image back to the endpoint the adapter chose. The stock endpoints
+ * load a relative `href` differently (`node` from the build output on disk,
+ * `generic` over HTTP), so they are not interchangeable.
+ *
+ * With no endpoint configured, mirrors Astro's own default: `dev` under
+ * `astro dev`, `generic` otherwise. `localImagesFromDisk` tells the wrapper
+ * whether the endpoint reads a relative `href` from disk; one that would fetch
+ * it from the request's origin is never given one.
+ */
+export function generateStockImageEndpointModule(
+	replacedEntrypoint: string | undefined,
+	isDev: boolean,
+): string {
+	const entrypoint =
+		replacedEntrypoint ?? (isDev ? "astro/assets/endpoint/dev" : "astro/assets/endpoint/generic");
+	const fromDisk = DISK_IMAGE_ENDPOINTS.has(entrypoint);
+	return `export { GET } from ${JSON.stringify(entrypoint)};\nexport const localImagesFromDisk = ${fromDisk};`;
+}
+
+const DISK_IMAGE_ENDPOINTS = new Set(["astro/assets/endpoint/node", "astro/assets/endpoint/dev"]);
 
 /**
  * Generates the scheduler virtual module.
  *
  * Decides — at build time, from the Astro adapter — whether the runtime gets a
- * long-lived timer heartbeat. A *production* Cloudflare build has no persistent
- * timers, so the Worker's `scheduled()` handler (a Cron Trigger) drives
- * `runScheduledTasks()` instead and this exports `null`. Every other case — any
- * other adapter (Node, Bun), and crucially local `astro dev` even under the
- * Cloudflare adapter (no Cron Trigger fires in dev) — gets a `NodeCronScheduler`
- * factory so plugin cron, scheduled publishing, and cleanup still run.
+ * long-lived timer heartbeat. Cloudflare Workers have no persistent timers, so
+ * the Worker's `scheduled()` handler drives `runScheduledTasks()` instead. In
+ * local dev the long-lived Vite host invokes an EmDash-owned route that runs
+ * the same maintenance inside workerd. Other adapters (Node, Bun) get a
+ * `NodeCronScheduler` factory.
  *
  * Keeping the adapter check here — rather than in core's runtime — means the
  * runtime has no Cloudflare-specific code path; it just calls `createScheduler`
  * if one was injected. Mirrors the wait-until module's approach.
  */
-export function generateSchedulerModule(
-	adapterName: string | undefined,
-	command: "build" | "serve" | undefined,
-): string {
-	// Only suppress the timer for an actual Cloudflare *build* — that artifact
-	// runs in workerd where a Cron Trigger drives scheduled work. In `serve`
-	// (local dev) nothing fires the Cron Trigger, so fall through to the timer.
-	if (adapterName === "@astrojs/cloudflare" && command !== "serve") {
-		return `// Serverless build: an external Cron Trigger drives scheduled work.
+export function generateSchedulerModule(adapterName: string | undefined): string {
+	if (adapterName === "@astrojs/cloudflare") {
+		return `// Cloudflare: an external platform event drives scheduled work.
 export const createScheduler = null;
 `;
 	}
-	return `// Long-lived runtime (or local dev): drive scheduled work from an in-process timer.
+	return `// Long-lived runtime: drive scheduled work from an in-process timer.
 import { NodeCronScheduler } from "emdash";
 
 export function createScheduler(executor) {
 	return new NodeCronScheduler(executor);
 }
 `;
+}
+
+/**
+ * Generates the rooms virtual module: with co-editing on, the in-process room
+ * host on `@astrojs/node` and the Durable Object host on `@astrojs/cloudflare`,
+ * and `null` otherwise, which gives every join single-editor mode. Only this
+ * module imports either host, so the Node.js host's code never reaches a
+ * Workers bundle.
+ *
+ * `@emdash-cms/cloudflare` isn't a dependency of `emdash`, so a Cloudflare site
+ * without it gets no room host rather than a failed build.
+ */
+export function generateRoomsModule(
+	adapterName: string | undefined,
+	coEditing: boolean,
+	cloudflareRoomsResolves: boolean,
+): string {
+	if (coEditing && adapterName === "@astrojs/node") {
+		return `export { createRoomHost } from "emdash/internal/co-editing/node";\n`;
+	}
+	if (coEditing && adapterName === "@astrojs/cloudflare" && cloudflareRoomsResolves) {
+		return `export { createRoomHost } from "@emdash-cms/cloudflare/internal/rooms";\n`;
+	}
+	return `export const createRoomHost = null;\n`;
+}
+
+/**
+ * Generates the module `EmDashRoom` imports the room engine through. With co-editing off it
+ * exports null, so the engine stays out of a Cloudflare site's upload.
+ */
+export function generateRoomEngineModule(coEditing: boolean): string {
+	return coEditing
+		? `export const loadRoomEngine = () => import("emdash/internal/co-editing/room");\n`
+		: `export const loadRoomEngine = null;\n`;
 }
 
 /**
@@ -578,8 +664,13 @@ export function createScheduler(executor) {
  * intentionally use the default seed (e.g. the blank template) don't
  * generate noisy logs.
  */
-export function generateSeedModule(projectRoot: string, warnOnFallback = false): string {
+export function generateSeedModule(
+	projectRoot: string,
+	warnOnFallback = false,
+	onMediaFile?: (path: string) => void,
+): string {
 	let userSeedJson: string | null = null;
+	let mediaBasePath: string | undefined;
 
 	// Try .emdash/seed.json
 	try {
@@ -587,6 +678,7 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 		const content = readFileSync(seedPath, "utf-8");
 		JSON.parse(content); // validate
 		userSeedJson = content;
+		mediaBasePath = dirname(seedPath);
 	} catch {
 		// Not found, try next
 	}
@@ -603,6 +695,7 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 				const content = readFileSync(seedPath, "utf-8");
 				JSON.parse(content); // validate
 				userSeedJson = content;
+				mediaBasePath = dirname(seedPath);
 			}
 		} catch {
 			// Not found
@@ -616,13 +709,20 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 			const content = readFileSync(seedPath, "utf-8");
 			JSON.parse(content); // validate
 			userSeedJson = content;
+			mediaBasePath = dirname(seedPath);
 		} catch {
 			// Not found
 		}
 	}
 
 	if (userSeedJson) {
-		return [`export const userSeed = ${userSeedJson};`, `export const seed = userSeed;`].join("\n");
+		const mediaFiles = embedSeedMedia(JSON.parse(userSeedJson), mediaBasePath!, onMediaFile);
+		return [
+			`export const userSeed = ${userSeedJson};`,
+			`export const seed = userSeed;`,
+			`export const mediaBasePath = ${JSON.stringify(mediaBasePath)};`,
+			`export const mediaFiles = JSON.parse(${JSON.stringify(JSON.stringify(mediaFiles))});`,
+		].join("\n");
 	}
 
 	// No user seed — inline the default. Caller (the Vite plugin) gates this
@@ -636,7 +736,57 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 	return [
 		`export const userSeed = null;`,
 		`export const seed = ${JSON.stringify(defaultSeed)};`,
+		`export const mediaBasePath = undefined;`,
+		`export const mediaFiles = {};`,
 	].join("\n");
+}
+
+/** Read referenced files on the build host, not in the request runtime (which may be workerd). */
+function embedSeedMedia(
+	seed: unknown,
+	basePath: string,
+	onMediaFile?: (path: string) => void,
+): Record<string, string> {
+	const files: Record<string, string> = Object.create(null);
+	const visited = new Set<string>();
+	let base: string | undefined;
+	const visit = (value: unknown): void => {
+		if (!value || typeof value !== "object") return;
+		const media = (value as { $media?: { file?: unknown; url?: unknown } }).$media;
+		if (
+			media &&
+			typeof media.file === "string" &&
+			media.file &&
+			media.url == null &&
+			!visited.has(media.file)
+		) {
+			const file = media.file;
+			visited.add(file);
+			try {
+				base ??= realpathSync(basePath);
+				const withinBase = (target: string) => {
+					const path = relative(base!, target);
+					return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+				};
+				const target = resolve(base, file);
+				if (isAbsolute(file) || !withinBase(target)) {
+					throw new Error(`$media.file must remain within the seed directory: ${file}`);
+				}
+				onMediaFile?.(target);
+				const realTarget = realpathSync(target);
+				if (!withinBase(realTarget)) {
+					throw new Error(`$media.file symlink must remain within the seed directory: ${file}`);
+				}
+				onMediaFile?.(realTarget);
+				files[file] = readFileSync(realTarget).toString("base64");
+			} catch (error) {
+				console.warn(`[emdash] Could not embed $media.file ${file}:`, error);
+			}
+		}
+		for (const child of Object.values(value)) visit(child);
+	};
+	visit(seed);
+	return files;
 }
 
 /**
@@ -694,6 +844,8 @@ export const sandboxedPlugins = [];
 		// Create the plugin entry with embedded code and sandbox config
 		pluginEntries.push(`{
     id: ${JSON.stringify(descriptor.id)},
+		displayName: ${JSON.stringify(descriptor.displayName)},
+		description: ${JSON.stringify(descriptor.description)},
     version: ${JSON.stringify(descriptor.version)},
     options: ${JSON.stringify(descriptor.options ?? {})},
     capabilities: ${JSON.stringify(descriptor.capabilities ?? [])},

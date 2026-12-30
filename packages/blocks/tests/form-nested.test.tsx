@@ -6,11 +6,6 @@ import type { Block } from "../src/types.js";
 
 afterEach(cleanup);
 
-// Uses the real Kumo components, not mocks: the fix relies on Button passing `type` and
-// `onClick` to the native <button>, and on Input keeping `min`/`max` for validation.
-
-// The admin renders plugin editor panels inside the content editor's own <form>,
-// so a Block Kit form there is nested in another form.
 const blocks: Block[] = [
 	{
 		type: "form",
@@ -29,12 +24,13 @@ describe("form block inside another form", () => {
 		const nativeSubmit = vi.fn();
 		document.addEventListener("submit", nativeSubmit, true);
 		try {
-			render(
+			const { container } = render(
 				<form onSubmit={outerSubmit}>
 					<BlockRenderer blocks={blocks} onAction={onAction} />
 				</form>,
 			);
 
+			expect(container.querySelector("form form")).toBeNull();
 			fireEvent.click(screen.getByRole("button", { name: "Save price" }));
 
 			expect(onAction).toHaveBeenCalledTimes(1);
@@ -77,5 +73,37 @@ describe("form block inside another form", () => {
 		fireEvent.change(input, { target: { value: "5" } });
 		fireEvent.click(button);
 		expect(onAction).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		{ value: "5.00", min: 0.01 },
+		{ value: "5.25", min: 0.01 },
+		{ value: "5.25", min: 0 },
+		{ value: "5.25", min: undefined },
+	])("submits $value with min=$min", ({ value, min }) => {
+		const onAction = vi.fn();
+		render(
+			<BlockRenderer
+				blocks={[
+					{
+						type: "form",
+						block_id: "plan",
+						fields: [{ type: "number_input", action_id: "price", label: "Price", min }],
+						submit: { label: "Save price", action_id: "save_price" },
+					},
+				]}
+				onAction={onAction}
+			/>,
+		);
+
+		fireEvent.change(screen.getByRole("spinbutton", { name: "Price" }), { target: { value } });
+		fireEvent.click(screen.getByRole("button", { name: "Save price" }));
+
+		expect(onAction).toHaveBeenCalledExactlyOnceWith({
+			type: "form_submit",
+			action_id: "save_price",
+			block_id: "plan",
+			values: { price: Number(value) },
+		});
 	});
 });

@@ -13,7 +13,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -89,7 +90,7 @@ export interface UpdateBylineFieldInput {
 // Requests
 // ---------------------------------------------------------------------------
 
-const BASE = `${API_BASE}/admin/byline-fields`;
+const BASE = apiPath`${API_BASE_PATH}/admin/byline-fields`;
 
 export async function listBylineFields(): Promise<{ items: BylineFieldDefinition[] }> {
 	const response = await apiFetch(BASE);
@@ -100,7 +101,7 @@ export async function listBylineFields(): Promise<{ items: BylineFieldDefinition
 }
 
 export async function getBylineFieldUsage(slug: string): Promise<BylineFieldUsage> {
-	const response = await apiFetch(`${BASE}/${encodeURIComponent(slug)}/usage`);
+	const response = await apiFetch(apiPath`${BASE}/${slug}/usage`);
 	return parseApiResponse<BylineFieldUsage>(
 		response,
 		i18n._(msg`Failed to read byline field usage`),
@@ -125,7 +126,7 @@ export async function updateBylineField(
 	slug: string,
 	input: UpdateBylineFieldInput,
 ): Promise<BylineFieldDefinition> {
-	const response = await apiFetch(`${BASE}/${encodeURIComponent(slug)}`, {
+	const response = await apiFetch(apiPath`${BASE}/${slug}`, {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -137,7 +138,7 @@ export async function updateBylineField(
 }
 
 export async function deleteBylineField(slug: string): Promise<void> {
-	const response = await apiFetch(`${BASE}/${encodeURIComponent(slug)}`, {
+	const response = await apiFetch(apiPath`${BASE}/${slug}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete byline field`));
@@ -146,7 +147,7 @@ export async function deleteBylineField(slug: string): Promise<void> {
 export async function reorderBylineFields(
 	slugs: string[],
 ): Promise<{ items: BylineFieldDefinition[] }> {
-	const response = await apiFetch(`${BASE}/reorder`, {
+	const response = await apiFetch(apiPath`${BASE}/reorder`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ slugs }),

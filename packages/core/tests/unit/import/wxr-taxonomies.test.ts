@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { WxrCategory, WxrPost, WxrTag, WxrTerm } from "../../../src/cli/wxr/parser.js";
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import type { Database } from "../../../src/database/types.js";
+import { setI18nConfig } from "../../../src/i18n/config.js";
 import {
 	attachPostTaxonomies,
 	preImportWxrTaxonomies,
@@ -93,6 +94,7 @@ describe("preImportWxrTaxonomies", () => {
 	});
 
 	afterEach(async () => {
+		setI18nConfig(null);
 		await teardownTestDatabase(db);
 	});
 
@@ -163,6 +165,36 @@ describe("preImportWxrTaxonomies", () => {
 		expect(rows).toHaveLength(1);
 	});
 
+	it("reuses a legacy locale code when importing a configured locale path", async () => {
+		setI18nConfig({
+			defaultLocale: "en",
+			locales: ["en"],
+			localeAliases: { "en-US": "en" },
+		});
+		const repo = new TaxonomyRepository(db);
+		await repo.create({
+			name: "category",
+			slug: "patents",
+			label: "Patents",
+			locale: "en-US",
+		});
+
+		const plan = await preImportWxrTaxonomies(
+			db,
+			[],
+			[{ id: 5, nicename: "patents", name: "Patents" }],
+			[],
+			[],
+			"en",
+		);
+
+		expect(plan.termsCreated.category).toBeUndefined();
+		expect(plan.termsReused.category).toBe(1);
+		expect(
+			await db.selectFrom("taxonomies").selectAll().where("slug", "=", "patents").execute(),
+		).toHaveLength(1);
+	});
+
 	it("backfills terms referenced only by per-item <category> assignments", async () => {
 		// Hand-edited WXR sometimes omits the top-level <wp:category> blocks
 		// but still has per-item <category nicename="…"> assignments.
@@ -210,6 +242,118 @@ describe("preImportWxrTaxonomies", () => {
 
 		expect(plan.termsCreated.genre).toBe(2);
 		expect(plan.missingTaxonomies).not.toContain("genre");
+	});
+
+	it("nests terms under their WordPress parents, whatever the order in the file", async () => {
+		await db
+			.insertInto("_emdash_taxonomy_defs")
+			.values({
+				id: "taxdef_region",
+				name: "region",
+				label: "Regions",
+				hierarchical: 1,
+				collections: JSON.stringify(["posts"]),
+			})
+			.execute();
+
+		const categories: WxrCategory[] = [
+			{ id: 7, nicename: "munich", name: "Munich", parent: "bavaria" },
+			{ id: 6, nicename: "bavaria", name: "Bavaria", parent: "germany" },
+			{ id: 5, nicename: "germany", name: "Germany" },
+			{ id: 8, nicename: "orphan", name: "Orphan", parent: "not-in-the-file" },
+			{ id: 11, nicename: "loop-a", name: "Loop A", parent: "loop-b" },
+			{ id: 12, nicename: "loop-b", name: "Loop B", parent: "loop-a" },
+		];
+		const terms: WxrTerm[] = [
+			{ id: 10, taxonomy: "region", slug: "alps", name: "Alps", parent: "europe" },
+			{ id: 9, taxonomy: "region", slug: "europe", name: "Europe" },
+		];
+
+		await preImportWxrTaxonomies(db, [], categories, [], terms, undefined);
+
+		const rows = await db
+			.selectFrom("taxonomies")
+			.select(["name", "slug", "parent_id", "translation_group"])
+			.execute();
+		const slugByGroup = new Map(rows.map((row) => [row.translation_group, row.slug]));
+		const parentOf = (name: string, slug: string) => {
+			const row = rows.find((r) => r.name === name && r.slug === slug);
+			return row?.parent_id ? (slugByGroup.get(row.parent_id) ?? null) : null;
+		};
+		expect(parentOf("category", "munich")).toBe("bavaria");
+		expect(parentOf("category", "bavaria")).toBe("germany");
+		expect(parentOf("category", "germany")).toBeNull();
+		expect(parentOf("category", "orphan")).toBeNull();
+		expect(parentOf("category", "loop-a")).toBe("loop-b");
+		expect(parentOf("category", "loop-b")).toBeNull();
+		expect(parentOf("region", "alps")).toBe("europe");
+	});
+
+	it("leaves terms flat when the EmDash taxonomy is not hierarchical", async () => {
+		await db
+			.insertInto("_emdash_taxonomy_defs")
+			.values({
+				id: "taxdef_region",
+				name: "region",
+				label: "Regions",
+				hierarchical: 0,
+				collections: JSON.stringify(["posts"]),
+			})
+			.execute();
+		await db
+			.updateTable("_emdash_taxonomy_def_groups")
+			.set({ hierarchical: 0 })
+			.where("name", "=", "category")
+			.execute();
+
+		const categories: WxrCategory[] = [
+			{ id: 5, nicename: "germany", name: "Germany" },
+			{ id: 6, nicename: "bavaria", name: "Bavaria", parent: "germany" },
+		];
+		const terms: WxrTerm[] = [
+			{ id: 9, taxonomy: "region", slug: "europe", name: "Europe" },
+			{ id: 10, taxonomy: "region", slug: "alps", name: "Alps", parent: "europe" },
+		];
+
+		await preImportWxrTaxonomies(db, [], categories, [], terms, undefined);
+
+		const rows = await db
+			.selectFrom("taxonomies")
+			.select(["slug", "parent_id"])
+			.where("slug", "in", ["germany", "bavaria", "europe", "alps"])
+			.execute();
+		expect(rows).toHaveLength(4);
+		expect(rows.every((row) => row.parent_id === null)).toBe(true);
+	});
+
+	it("keeps an existing term's parent when importing its translation", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "de"] });
+		const repo = new TaxonomyRepository(db);
+		await repo.create({ name: "category", slug: "munich", label: "Munich", locale: "en" });
+
+		await preImportWxrTaxonomies(
+			db,
+			[],
+			[
+				{ id: 7, nicename: "munich", name: "München", parent: "bavaria" },
+				{ id: 6, nicename: "bavaria", name: "Bayern" },
+			],
+			[],
+			[],
+			"de",
+		);
+
+		const munich = await db
+			.selectFrom("taxonomies")
+			.select(["locale", "parent_id"])
+			.where("name", "=", "category")
+			.where("slug", "=", "munich")
+			.orderBy("locale")
+			.execute();
+		expect(munich).toEqual([
+			{ locale: "de", parent_id: null },
+			{ locale: "en", parent_id: null },
+		]);
 	});
 
 	it("records (but does not auto-create) taxonomies that have no EmDash def", async () => {

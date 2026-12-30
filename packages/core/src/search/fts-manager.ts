@@ -10,6 +10,9 @@ import { sql } from "kysely";
 import { isSqlite, tableExists as dialectTableExists } from "../database/dialect-helpers.js";
 import type { Database } from "../database/types.js";
 import { validateIdentifier } from "../database/validate.js";
+import { isStoragelessFieldRow } from "../schema/types.js";
+import { chunks } from "../utils/chunks.js";
+import { normalizeSearchError } from "./errors.js";
 import { SEARCH_TOKENIZERS } from "./types.js";
 import type { SearchConfig, SearchTokenizer } from "./types.js";
 
@@ -25,6 +28,48 @@ function resolveSearchTokenizer(tokenize?: SearchTokenizer): SearchTokenizer {
 		throw new Error(`Unsupported FTS5 tokenizer: "${String(tokenize)}"`);
 	}
 	return tokenize;
+}
+
+export interface CollectionSearchMetadata {
+	urlPattern: string | null;
+	config: SearchConfig;
+	searchableFields: string[];
+	hasTitle: boolean;
+}
+
+function parseSearchConfig(searchConfig: string, titleField: string | null): SearchConfig | null {
+	try {
+		const parsed: unknown = JSON.parse(searchConfig);
+		if (
+			typeof parsed !== "object" ||
+			parsed === null ||
+			!("enabled" in parsed) ||
+			typeof parsed.enabled !== "boolean"
+		) {
+			return null;
+		}
+		const config: SearchConfig = { enabled: parsed.enabled };
+		if (titleField) config.titleField = titleField;
+		if ("weights" in parsed && typeof parsed.weights === "object" && parsed.weights !== null) {
+			// weights is a JSON-parsed object — safe to treat as Record<string, number>
+			const weights: Record<string, number> = {};
+			for (const [k, v] of Object.entries(parsed.weights)) {
+				if (typeof v === "number") {
+					weights[k] = v;
+				}
+			}
+			config.weights = weights;
+		}
+		if ("tokenize" in parsed) {
+			if (!isSearchTokenizer(parsed.tokenize)) {
+				return null;
+			}
+			config.tokenize = parsed.tokenize;
+		}
+		return config;
+	} catch {
+		return null;
+	}
 }
 
 /**
@@ -113,7 +158,10 @@ export class FTSManager {
 				tokenize='${tokenizer}'
 			)
 		`)
-			.execute(this.db);
+			.execute(this.db)
+			.catch((error: unknown) => {
+				throw normalizeSearchError(error);
+			});
 
 		// Create triggers for automatic sync
 		await this.createTriggers(collectionSlug, searchableFields);
@@ -280,11 +328,15 @@ export class FTSManager {
 		this.validateInputs(collectionSlug);
 		const ftsTable = this.getFtsTableName(collectionSlug);
 
-		// Drop triggers first
-		await this.dropTriggers(collectionSlug);
+		try {
+			// Drop triggers first
+			await this.dropTriggers(collectionSlug);
 
-		// Drop the FTS table
-		await sql.raw(`DROP TABLE IF EXISTS "${ftsTable}"`).execute(this.db);
+			// Drop the FTS table
+			await sql.raw(`DROP TABLE IF EXISTS "${ftsTable}"`).execute(this.db);
+		} catch (error) {
+			throw normalizeSearchError(error);
+		}
 	}
 
 	/**
@@ -394,38 +446,79 @@ export class FTSManager {
 			return null;
 		}
 
-		try {
-			const parsed: unknown = JSON.parse(result.search_config);
-			if (
-				typeof parsed !== "object" ||
-				parsed === null ||
-				!("enabled" in parsed) ||
-				typeof parsed.enabled !== "boolean"
-			) {
-				return null;
-			}
-			const config: SearchConfig = { enabled: parsed.enabled };
-			if (result.title_field) config.titleField = result.title_field;
-			if ("weights" in parsed && typeof parsed.weights === "object" && parsed.weights !== null) {
-				// weights is a JSON-parsed object — safe to treat as Record<string, number>
-				const weights: Record<string, number> = {};
-				for (const [k, v] of Object.entries(parsed.weights)) {
-					if (typeof v === "number") {
-						weights[k] = v;
-					}
-				}
-				config.weights = weights;
-			}
-			if ("tokenize" in parsed) {
-				if (!isSearchTokenizer(parsed.tokenize)) {
-					return null;
-				}
-				config.tokenize = parsed.tokenize;
-			}
-			return config;
-		} catch {
-			return null;
+		return parseSearchConfig(result.search_config, result.title_field);
+	}
+
+	/**
+	 * Load all metadata needed to search the requested collections in one round trip.
+	 * Omitted or empty slugs select all search-enabled collections.
+	 */
+	async getSearchMetadata(
+		collectionSlugs?: string[],
+	): Promise<Map<string, CollectionSearchMetadata>> {
+		if (!isSqlite(this.db)) return new Map();
+
+		let query = this.db
+			.selectFrom("_emdash_collections as c")
+			.select([
+				// SQLite resolves bm25 at prepare time even when no rows match.
+				// The unreachable branch probes FTS5 without invoking bm25 outside
+				// a MATCH query.
+				sql<null>`CASE WHEN 0 THEN bm25(NULL) END`.as("fts5_capability"),
+				"c.slug",
+				"c.search_config",
+				"c.title_field",
+				"c.url_pattern",
+				// bm25 weights are positional, so use the index's physical column order.
+				// Sort before aggregation: hosted libSQL rejects ORDER BY inside aggregates.
+				sql<string>`(
+					SELECT json_group_array(name) FROM (
+						SELECT name FROM pragma_table_info(${"_emdash_fts_"} || c.slug)
+						WHERE cid >= 2
+						ORDER BY cid
+					)
+				)`.as("searchable_fields"),
+				sql<number>`EXISTS (
+					SELECT 1 FROM _emdash_fields WHERE collection_id = c.id AND slug = 'title'
+				)`.as("has_title"),
+			])
+			.where("c.search_config", "is not", null).where(sql<boolean>`EXISTS (
+				SELECT 1 FROM sqlite_master
+				WHERE type = 'table' AND name = ${"_emdash_fts_"} || c.slug
+			)`);
+
+		if (collectionSlugs?.length) {
+			query = query.where(
+				"c.slug",
+				"in",
+				sql<string>`(SELECT value FROM json_each(${JSON.stringify(collectionSlugs)}))`,
+			);
 		}
+
+		const metadata = new Map<string, CollectionSearchMetadata>();
+		const rows = await query.execute().catch((error: unknown) => {
+			throw normalizeSearchError(error);
+		});
+		for (const row of rows) {
+			const config = row.search_config
+				? parseSearchConfig(row.search_config, row.title_field)
+				: null;
+			if (!config?.enabled) continue;
+			const searchableFields: unknown = JSON.parse(row.searchable_fields);
+			if (
+				!Array.isArray(searchableFields) ||
+				!searchableFields.every((field: unknown) => typeof field === "string")
+			) {
+				throw new Error("Invalid FTS field metadata");
+			}
+			metadata.set(row.slug, {
+				urlPattern: row.url_pattern,
+				config,
+				searchableFields,
+				hasTitle: Boolean(row.has_title),
+			});
+		}
+		return metadata;
 	}
 
 	/**
@@ -443,7 +536,8 @@ export class FTSManager {
 	}
 
 	/**
-	 * Get searchable fields for a collection
+	 * Get searchable fields for a collection. Fields that store no column (bound
+	 * reference fields) are left out: the index triggers read each field's column.
 	 */
 	async getSearchableFields(collectionSlug: string): Promise<string[]> {
 		const collection = await this.db
@@ -458,12 +552,12 @@ export class FTSManager {
 
 		const fields = await this.db
 			.selectFrom("_emdash_fields")
-			.select("slug")
+			.select(["slug", "type", "validation"])
 			.where("collection_id", "=", collection.id)
 			.where("searchable", "=", 1)
 			.execute();
 
-		return fields.map((f) => f.slug);
+		return fields.filter((f) => !isStoragelessFieldRow(f)).map((f) => f.slug);
 	}
 
 	/**
@@ -588,17 +682,16 @@ export class FTSManager {
 	/**
 	 * Verify FTS index integrity and rebuild if drift is detected.
 	 *
-	 * Cheap belt-and-braces check, run lazily on the first search request
-	 * per isolate. The expensive cases (corrupted indexes from pre-fix
-	 * EmDash versions, broken legacy triggers) are handled at boot time by
-	 * migration `039_fix_fts5_triggers`, not here. This routine sticks to:
-	 *
-	 *   1. FTS table missing while config says search is enabled -> rebuild.
-	 *   2. Row count mismatch between content table and FTS docsize -> rebuild.
+	 * Rebuilds missing or empty indexes and, by default, indexes whose row
+	 * counts differ from the content table. Request-path callers must disable
+	 * checkRowCounts: counting content and FTS rows scans entire tables on D1.
 	 *
 	 * Returns true if the index was rebuilt, false if it was healthy.
 	 */
-	async verifyAndRepairIndex(collectionSlug: string): Promise<boolean> {
+	async verifyAndRepairIndex(
+		collectionSlug: string,
+		options: { checkRowCounts?: boolean } = {},
+	): Promise<boolean> {
 		if (!isSqlite(this.db)) return false;
 		this.validateInputs(collectionSlug);
 		const ftsTable = this.getFtsTableName(collectionSlug);
@@ -615,6 +708,23 @@ export class FTSManager {
 			console.warn(`FTS index for "${collectionSlug}" is missing. Rebuilding.`);
 			await this.rebuildIndex(collectionSlug, fields, config.weights, config.tokenize);
 			return true;
+		}
+
+		if (options.checkRowCounts === false) {
+			// A rebuild can stop after creating the table but before its atomic
+			// populate statement completes. Probe the docsize table first; the
+			// live-content probe uses the content table's deleted_at index.
+			const emptyIndex = await sql<{ needsRepair: number }>`
+				SELECT EXISTS (
+					SELECT 1 FROM ${sql.ref(contentTable)} WHERE deleted_at IS NULL
+				) AS ${sql.ref("needsRepair")}
+				WHERE NOT EXISTS (SELECT 1 FROM ${sql.ref(ftsDocsizeTable)})
+			`.execute(this.db);
+			if (emptyIndex.rows[0]?.needsRepair && fields.length > 0) {
+				await this.rebuildIndex(collectionSlug, fields, config?.weights, config?.tokenize);
+				return true;
+			}
+			return false;
 		}
 
 		// Row count parity check against the docsize shadow table, which
@@ -647,25 +757,68 @@ export class FTSManager {
 	/**
 	 * Verify and repair FTS indexes for all search-enabled collections.
 	 *
-	 * Intended to run at startup to auto-heal any corruption from
-	 * previous process crashes.
+	 * Set checkRowCounts to false on request paths to repair only missing
+	 * or empty indexes without counting content or FTS rows.
 	 */
-	async verifyAndRepairAll(): Promise<number> {
+	async verifyAndRepairAll(options: { checkRowCounts?: boolean } = {}): Promise<number> {
 		if (!isSqlite(this.db)) return 0;
 
 		const collections = await this.db
-			.selectFrom("_emdash_collections")
-			.select("slug")
-			.where("search_config", "is not", null)
+			.selectFrom("_emdash_collections as c")
+			.select([
+				"c.slug",
+				"c.search_config",
+				"c.title_field",
+				sql<number>`EXISTS (
+					SELECT 1 FROM sqlite_master
+					WHERE type = 'table' AND name = ${"_emdash_fts_"} || c.slug
+				)`.as("has_index"),
+			])
+			.where("c.search_config", "is not", null)
 			.execute();
+		const enabled = collections.filter(
+			(row) => row.search_config && parseSearchConfig(row.search_config, row.title_field)?.enabled,
+		);
+		const healthy = new Set<string>();
+
+		// One result column per collection; stay well under D1's 100-column limit.
+		for (const batch of chunks(
+			enabled.filter((row) => row.has_index),
+			40,
+		)) {
+			try {
+				const probes = batch.map(({ slug }, index) => {
+					const content = sql.ref(this.getContentTableName(slug));
+					const docsize = sql.ref(`${this.getFtsTableName(slug)}_docsize`);
+					const needsRepair =
+						options.checkRowCounts === false
+							? sql`NOT EXISTS (SELECT 1 FROM ${docsize}) AND EXISTS (
+							SELECT 1 FROM ${content} WHERE deleted_at IS NULL
+						)`
+							: sql`(SELECT COUNT(*) FROM ${content} WHERE deleted_at IS NULL)
+							!= (SELECT COUNT(*) FROM ${docsize})`;
+					return needsRepair.as(`probe_${index}`);
+				});
+				const result = await sql<Record<string, number>>`SELECT ${sql.join(probes)}`.execute(
+					this.db,
+				);
+				const row = result.rows[0];
+				if (row) {
+					for (const [index, collection] of batch.entries()) {
+						if (row[`probe_${index}`] === 0) healthy.add(collection.slug);
+					}
+				}
+			} catch {
+				// A missing shadow/content table or concurrent schema change must
+				// not prevent other collections from being verified and repaired.
+			}
+		}
 
 		let repaired = 0;
-		for (const { slug } of collections) {
-			const config = await this.getSearchConfig(slug);
-			if (!config?.enabled) continue;
-
+		for (const { slug } of enabled) {
+			if (healthy.has(slug)) continue;
 			try {
-				const wasRepaired = await this.verifyAndRepairIndex(slug);
+				const wasRepaired = await this.verifyAndRepairIndex(slug, options);
 				if (wasRepaired) repaired++;
 			} catch (error) {
 				console.error(`Failed to verify/repair FTS index for "${slug}":`, error);

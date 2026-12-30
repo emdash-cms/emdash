@@ -1,5 +1,33 @@
 # @emdash-cms/registry-loader
 
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @emdash-cms/registry-client@0.7.3
+
+## 0.1.4
+
+### Patch Changes
+
+- [#4370](https://github.com/emdash-cms/emdash/pull/4370) [`4e95f4f`](https://github.com/emdash-cms/emdash/commit/4e95f4f23d9efe288b255d5f94963f8f97dac27a) Thanks [@danielmlr](https://github.com/danielmlr)! - Updates the registry search descriptions in the `searchPackages` lexicon, the `emdash-plugin search` help, and `RegistryCollectionFilter.q`: search also matches a package's slug and its publisher's handle without the domain ending (`meekmedia` for `meekmedia.bsky.social`), and matches the last word as a prefix.
+- Updated dependencies []:
+  - @emdash-cms/registry-client@0.7.2
+
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`af92bf7`](https://github.com/emdash-cms/emdash/commit/af92bf731e33f7d2d1b81b3c75fdf840c99067c8)]:
+  - @emdash-cms/registry-client@0.7.1
+
+## 0.1.2
+
+### Patch Changes
+
+- [#3548](https://github.com/emdash-cms/emdash/pull/3548) [`7541959`](https://github.com/emdash-cms/emdash/commit/7541959ff8b38a906eb928277d59d451a0b4cbbf) Thanks [@swissky](https://github.com/swissky)! - Adds an `includeLatestRelease` option to the collection filter, for example `getLiveCollection("plugins", { limit: 20, includeLatestRelease: true })`. Each entry then also carries its package's latest release as `latestRelease`, the same data `getLiveEntry` returns, so a listing can show release artifacts such as icons. It costs one extra registry request per package that has a published release. An entry whose release can't be loaded within 3 seconds is returned without it, and failures other than a missing release are logged as warnings.
+
 ## 0.1.1
 
 ### Patch Changes

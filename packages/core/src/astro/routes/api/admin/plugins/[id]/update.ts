@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleMarketplaceUpdate, rollbackPluginUpdate } from "#api/index.js";
+import { handleMarketplaceUpdate, rollbackPluginUpdate } from "#api/handlers/marketplace.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
 import { finalizePluginUpdate } from "#plugins/install-finalization.js";
 import { pluginPublicRouteAcknowledgementSchema } from "#plugins/routes.js";
@@ -69,7 +69,8 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 	await finalizePluginUpdate({
 		pluginId: id,
 		syncRuntime: () => emdash.syncMarketplacePlugins(),
-		runLifecycle: () => emdash.runPluginActivateLifecycle(id),
+		runLifecycle: () =>
+			previousState.status === "active" ? emdash.runPluginActivateLifecycle(id) : Promise.resolve(),
 		rollback: () =>
 			rollbackPluginUpdate(
 				emdash.db,

@@ -63,6 +63,7 @@ export function normalizePdsHost(value: string | null | undefined): string {
 }
 
 function xrpcUrl(pdsHost: string, method: string): string {
+	// oxlint-disable-next-line emdash/no-raw-url-path -- this package cannot import the path encoder
 	return `https://${normalizePdsHost(pdsHost)}/xrpc/${method}`;
 }
 

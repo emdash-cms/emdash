@@ -52,6 +52,7 @@ export interface MigrateCommandOptions extends MigrationTargetOverrides {
 	json?: boolean;
 	expectedTargetFingerprint?: string;
 	releaseLock?: string;
+	takeOverLock?: string;
 }
 
 export interface MigrateCommandDependencies {
@@ -207,22 +208,24 @@ function onProcessSignal(signal: MigrationSignal, handler: () => Promise<void>):
 	return () => process.removeListener(signal, listener);
 }
 
-const defaultDependencies: MigrateCommandDependencies = {
-	cwd: process.cwd(),
-	env: process.env,
-	interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
-	findProjectRoot,
-	readManifest: readMigrationManifestFile,
-	buildManifestFromConfig: (projectRoot, configFile) =>
-		buildMigrationManifestFromConfig({ projectRoot, configFile }),
-	loadProjectIdentity: loadProjectMigrationIdentity,
-	loadProjectExecutor: loadProjectMigrationExecutor,
-	confirm: confirmWithReadline,
-	writeStdout: (value) => process.stdout.write(`${value}\n`),
-	writeStderr: (value) => process.stderr.write(`${value}\n`),
-	onSignal: onProcessSignal,
-	cleanupTimeoutMs: 2_000,
-};
+function createDefaultDependencies(): MigrateCommandDependencies {
+	return {
+		cwd: process.cwd(),
+		env: process.env,
+		interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
+		findProjectRoot,
+		readManifest: readMigrationManifestFile,
+		buildManifestFromConfig: (projectRoot, configFile) =>
+			buildMigrationManifestFromConfig({ projectRoot, configFile }),
+		loadProjectIdentity: loadProjectMigrationIdentity,
+		loadProjectExecutor: loadProjectMigrationExecutor,
+		confirm: confirmWithReadline,
+		writeStdout: (value) => process.stdout.write(`${value}\n`),
+		writeStderr: (value) => process.stderr.write(`${value}\n`),
+		onSignal: onProcessSignal,
+		cleanupTimeoutMs: 2_000,
+	};
+}
 
 function validateOptions(options: MigrateCommandOptions): void {
 	if (options.manifest && options.fromConfig) {
@@ -240,6 +243,16 @@ function validateOptions(options: MigrateCommandOptions): void {
 		}
 		if (!LOCK_ID_PATTERN.test(options.releaseLock)) {
 			throw new MigrateCommandError("--release-lock requires the lock id shown by --status.");
+		}
+	}
+	if (options.takeOverLock !== undefined) {
+		if (options.check || options.status || options.releaseLock !== undefined) {
+			throw new MigrateCommandError(
+				"--take-over-lock cannot be used with --check, --status, or --release-lock.",
+			);
+		}
+		if (!LOCK_ID_PATTERN.test(options.takeOverLock)) {
+			throw new MigrateCommandError("--take-over-lock requires the lock id shown by --status.");
 		}
 	}
 	if (
@@ -389,6 +402,8 @@ function createOverrides(options: MigrateCommandOptions): MigrationTargetOverrid
 		accountId: options.accountId,
 		wranglerConfig: options.wranglerConfig,
 		wranglerEnv: options.wranglerEnv,
+		cloudflareConfig: options.cloudflareConfig,
+		cloudflareMode: options.cloudflareMode,
 	};
 }
 
@@ -464,7 +479,7 @@ function safeCommandMessage(
 
 export async function runMigrateCommand(
 	options: MigrateCommandOptions,
-	dependencies: MigrateCommandDependencies = defaultDependencies,
+	dependencies: MigrateCommandDependencies = createDefaultDependencies(),
 ): Promise<number> {
 	let executor: MigrationExecutor | undefined;
 	let disposePromise: Promise<void> | undefined;
@@ -515,12 +530,15 @@ export async function runMigrateCommand(
 			);
 
 			const releasing = options.releaseLock !== undefined;
+			const takingOver = options.takeOverLock !== undefined;
 			const applying = !options.check && !options.status && !releasing;
 			if (applying || releasing) {
-				const operation = releasing ? "lock release" : "apply";
+				const operation = releasing ? "lock release" : takingOver ? "lock take-over" : "apply";
 				const question = releasing
 					? `Release migration lock ${options.releaseLock} on ${target.label}? Release it only when no migration is running.`
-					: `Apply EmDash migrations to ${target.label}?`;
+					: takingOver
+						? `Take over migration lock ${options.takeOverLock} on ${target.label} and apply EmDash migrations? Take it over only when no migration is running.`
+						: `Apply EmDash migrations to ${target.label}?`;
 				if (options.expectedTargetFingerprint) {
 					if (options.expectedTargetFingerprint !== target.fingerprint) {
 						dependencies.writeStderr("Expected target fingerprint does not match the target.");
@@ -534,7 +552,13 @@ export async function runMigrateCommand(
 					exitCode = MIGRATE_EXIT_CODES.confirmation;
 					return exitCode;
 				} else if (!(await dependencies.confirm(question))) {
-					dependencies.writeStderr(releasing ? "Lock release cancelled." : "Migration cancelled.");
+					dependencies.writeStderr(
+						releasing
+							? "Lock release cancelled."
+							: takingOver
+								? "Lock take-over cancelled."
+								: "Migration cancelled.",
+					);
 					exitCode = MIGRATE_EXIT_CODES.confirmation;
 					return exitCode;
 				}
@@ -549,6 +573,10 @@ export async function runMigrateCommand(
 				},
 			};
 			if (applying) request.action = "apply";
+			if (takingOver) {
+				request.action = "take-over-lock";
+				request.lockId = options.takeOverLock;
+			}
 			if (releasing) {
 				request.action = "release-lock";
 				request.lockId = options.releaseLock;
@@ -563,6 +591,8 @@ export async function runMigrateCommand(
 				dependencies.writeStdout(JSON.stringify(report));
 			} else {
 				if (releasing) dependencies.writeStdout(`Released migration lock ${options.releaseLock}.`);
+				if (takingOver)
+					dependencies.writeStdout(`Took over migration lock ${options.takeOverLock}.`);
 				printHumanReport(report, dependencies.writeStdout);
 			}
 			exitCode = reportExitCode(options, report);
@@ -604,11 +634,16 @@ export const migrateCommand = defineCommand({
 		json: { type: "boolean", description: "Print the stable JSON report" },
 		"expected-target-fingerprint": {
 			type: "string",
-			description: "Required target fingerprint for noninteractive apply or lock release",
+			description:
+				"Required target fingerprint for noninteractive apply, lock release, or take-over",
 		},
 		"release-lock": {
 			type: "string",
 			description: "Release the migration lock with the id shown by --status",
+		},
+		"take-over-lock": {
+			type: "string",
+			description: "Apply migrations, taking over the migration lock with the id shown by --status",
 		},
 		database: { type: "string", description: "Override the SQLite database path" },
 		"database-url-env": {
@@ -618,7 +653,16 @@ export const migrateCommand = defineCommand({
 		d1: { type: "string", description: "Override the D1 database UUID or name" },
 		"account-id": { type: "string", description: "Override the Cloudflare account ID" },
 		"wrangler-config": { type: "string", description: "Override the Wrangler config path" },
-		"wrangler-env": { type: "string", description: "Override the Wrangler environment" },
+		"wrangler-env": {
+			type: "string",
+			description: "Override the Wrangler environment (requires --wrangler-config)",
+		},
+		"cloudflare-config": { type: "string", description: "Override the Cloudflare config path" },
+		"cloudflare-mode": {
+			type: "string",
+			description:
+				"Override the Cloudflare config mode (default: production; requires --cloudflare-config)",
+		},
 	},
 	async run({ args }) {
 		process.exitCode = await runMigrateCommand({
@@ -630,12 +674,15 @@ export const migrateCommand = defineCommand({
 			json: args.json,
 			expectedTargetFingerprint: args["expected-target-fingerprint"],
 			releaseLock: args["release-lock"],
+			takeOverLock: args["take-over-lock"],
 			database: args.database,
 			databaseUrlEnv: args["database-url-env"],
 			d1: args.d1,
 			accountId: args["account-id"],
 			wranglerConfig: args["wrangler-config"],
 			wranglerEnv: args["wrangler-env"],
+			cloudflareConfig: args["cloudflare-config"],
+			cloudflareMode: args["cloudflare-mode"],
 		});
 	},
 });

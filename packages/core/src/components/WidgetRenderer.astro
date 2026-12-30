@@ -1,4 +1,5 @@
 ---
+import type { PortableTextProps } from "astro-portabletext/types";
 import type { Widget } from "../widgets/types.js";
 import { getMenu } from "../menus/index.js";
 import { sanitizeHref } from "../utils/url.js";
@@ -10,10 +11,12 @@ import Search from "./widgets/Search.astro";
 import Archives from "./widgets/Archives.astro";
 
 interface Props {
+	/** Portable Text component overrides for content widgets. */
+	components?: PortableTextProps["components"];
 	widget: Widget;
 }
 
-const { widget } = Astro.props;
+const { widget, components } = Astro.props;
 
 // Component map for core widgets
 const componentMap = {
@@ -43,7 +46,7 @@ if (widget.type === "component" && widget.componentId) {
 	<div class="widget__content">
 		{
 			widget.type === "content" && widget.content && (
-				<PortableText value={widget.content} />
+				<PortableText value={widget.content} components={components} />
 			)
 		}
 

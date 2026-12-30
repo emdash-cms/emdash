@@ -23,13 +23,15 @@ import {
 	resolveCustomHeaders,
 	runCloudflaredLogin,
 } from "../../client/cf-access.js";
+import { connectionArgs, resolveBaseUrl } from "../client-factory.js";
 import {
 	getCredentials,
 	removeCredentials,
 	resolveCredentialKey,
 	saveCredentials,
 } from "../credentials.js";
-import { configureOutputMode } from "../output.js";
+import { openBrowser } from "../open-browser.js";
+import { configureOutputMode, escapeForTerminal } from "../output.js";
 
 // ---------------------------------------------------------------------------
 // Types for discovery + device flow responses
@@ -69,7 +71,20 @@ interface TokenResponse {
 // Device Flow polling
 // ---------------------------------------------------------------------------
 
-async function pollForToken(
+/** The origin a redirect response points to, when it is another origin. */
+function redirectTargetOrigin(res: Response, from: URL): string | null {
+	if (res.status < 300 || res.status >= 400) return null;
+	const location = res.headers.get("location");
+	if (!location) return null;
+	try {
+		const origin = new URL(location, from).origin;
+		return origin === from.origin ? null : origin;
+	} catch {
+		return null;
+	}
+}
+
+export async function pollForToken(
 	tokenEndpoint: string,
 	deviceCode: string,
 	interval: number,
@@ -96,29 +111,44 @@ async function pollForToken(
 			return body.data;
 		}
 
-		const body = (await res.json()) as { error?: string; interval?: number };
+		// Checked before reading the body: a proxy or WAF can answer 429 without JSON.
+		if (res.status === 429) {
+			const retryAfter = Number(res.headers.get("Retry-After"));
+			const waitSeconds =
+				Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : currentInterval;
+			await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+			continue;
+		}
 
-		if (body.error === "authorization_pending") {
+		// RFC 8628 errors are strings; EmDash API errors are { code, message } objects.
+		const body = (await res.json()) as {
+			error?: string | { code?: string; message?: string };
+			interval?: number;
+		};
+		const errorCode = typeof body.error === "string" ? body.error : body.error?.code;
+
+		if (errorCode === "authorization_pending") {
 			// Keep polling
 			continue;
 		}
 
-		if (body.error === "slow_down") {
+		if (errorCode === "slow_down") {
 			// Use server-provided interval, or fall back to incrementing by 5s
 			currentInterval = body.interval ?? currentInterval + 5;
 			continue;
 		}
 
-		if (body.error === "expired_token") {
+		if (errorCode === "expired_token") {
 			throw new Error("Device code expired. Please try again.");
 		}
 
-		if (body.error === "access_denied") {
+		if (errorCode === "access_denied") {
 			throw new Error("Authorization was denied.");
 		}
 
 		// Unknown error
-		throw new Error(`Token exchange failed: ${body.error || res.statusText}`);
+		const detail = typeof body.error === "string" ? body.error : body.error?.message || errorCode;
+		throw new Error(`Token exchange failed: ${detail || res.statusText}`);
 	}
 
 	throw new Error("Device code expired (timeout). Please try again.");
@@ -188,7 +218,6 @@ export const loginCommand = defineCommand({
 			type: "string",
 			alias: "u",
 			description: "EmDash instance URL",
-			default: "http://localhost:4321",
 		},
 		header: {
 			type: "string",
@@ -197,12 +226,14 @@ export const loginCommand = defineCommand({
 		},
 	},
 	async run({ args }) {
-		const baseUrl = args.url || "http://localhost:4321";
+		const baseUrl = resolveBaseUrl(args);
 		consola.start(`Connecting to ${baseUrl}...`);
 
 		// Resolve custom headers from --header flags and EMDASH_HEADERS env
 		const customHeaders = resolveCustomHeaders();
+		const hasUserHeaders = Object.keys(customHeaders).length > 0;
 		let headerFetch = createHeaderAwareFetch(customHeaders);
+		let accessViaCloudflared = false;
 
 		try {
 			// Step 1: Fetch auth discovery.
@@ -219,10 +250,18 @@ export const loginCommand = defineCommand({
 				// Add the Access token to our custom headers and rebuild the fetch wrapper
 				customHeaders["cf-access-token"] = accessToken;
 				headerFetch = createHeaderAwareFetch(customHeaders);
+				accessViaCloudflared = true;
 				res = await headerFetch(discoveryUrl);
 			} else if (res.status === 301 || res.status === 302) {
-				// Non-Access redirect — follow it normally
+				// Redirects are followed only within the same origin.
 				res = await headerFetch(discoveryUrl);
+			}
+
+			const redirectOrigin = redirectTargetOrigin(res, discoveryUrl);
+			if (redirectOrigin) {
+				const target = escapeForTerminal(redirectOrigin);
+				consola.error(`${baseUrl} redirects to ${target}. Run: emdash login --url ${target}`);
+				process.exit(2);
 			}
 
 			if (!res.ok) {
@@ -235,6 +274,10 @@ export const loginCommand = defineCommand({
 						});
 						if (bypassRes.status === 302 || bypassRes.ok) {
 							consola.success("Dev bypass available. Client will authenticate automatically.");
+						} else if (bypassRes.status === 409) {
+							consola.error(
+								"Setup is required. Finish setup at /_emdash/admin/setup, or explicitly skip it at /_emdash/api/setup/dev-bypass?content=0.",
+							);
 						} else {
 							consola.error("Could not authenticate. Is the dev server running?");
 						}
@@ -243,12 +286,14 @@ export const loginCommand = defineCommand({
 					}
 					return;
 				}
-				consola.error(`Discovery failed: ${res.status} ${res.statusText}`);
+				consola.error(`Discovery failed: ${res.status} ${escapeForTerminal(res.statusText)}`);
 				process.exit(2);
 			}
 
 			const discovery = (await res.json()) as DiscoveryResponse;
-			consola.success(`Connected to ${discovery.instance?.name || "EmDash"}`);
+			consola.success(
+				`Connected to ${escapeForTerminal(String(discovery.instance?.name || "EmDash"))}`,
+			);
 
 			const deviceFlow = discovery.auth?.methods?.device_flow;
 
@@ -256,7 +301,19 @@ export const loginCommand = defineCommand({
 				// No device flow available (external auth mode)
 				consola.info("Device Flow is not available for this instance.");
 				consola.info("Generate an API token in Settings > API Tokens");
-				consola.info(`Then run: ${pc.cyan(`emdash --token <token> --url ${baseUrl}`)}`);
+				consola.info(
+					`Then pass it to each command, for example: ${pc.cyan(`emdash schema list --url ${baseUrl} --token <token>`)}`,
+				);
+				consola.info("Or set EMDASH_URL and EMDASH_TOKEN instead of passing the flags.");
+				if (hasUserHeaders) {
+					consola.info("Pass the same --header flags or EMDASH_HEADERS with each command as well.");
+				}
+				if (accessViaCloudflared) {
+					const origin = new URL(baseUrl).origin;
+					consola.info(
+						`Add the Cloudflare Access token to each command too: ${pc.cyan(`-H "cf-access-token: $(cloudflared access token -app ${origin})"`)}`,
+					);
+				}
 				return;
 			}
 
@@ -285,24 +342,13 @@ export const loginCommand = defineCommand({
 			// Step 3: Display instructions
 			console.log();
 			consola.info(`Open your browser to:`);
-			console.log(`  ${pc.cyan(pc.bold(deviceCode.verification_uri))}`);
+			console.log(`  ${pc.cyan(pc.bold(escapeForTerminal(deviceCode.verification_uri)))}`);
 			console.log();
-			consola.info(`Enter code: ${pc.yellow(pc.bold(deviceCode.user_code))}`);
+			consola.info(`Enter code: ${pc.yellow(pc.bold(escapeForTerminal(deviceCode.user_code)))}`);
 			console.log();
 
 			// Try to open browser (best-effort)
-			try {
-				const { execFile } = await import("node:child_process");
-				if (process.platform === "darwin") {
-					execFile("open", [deviceCode.verification_uri]);
-				} else if (process.platform === "win32") {
-					execFile("cmd", ["/c", "start", "", deviceCode.verification_uri]);
-				} else {
-					execFile("xdg-open", [deviceCode.verification_uri]);
-				}
-			} catch {
-				// Ignore — user can open manually
-			}
+			openBrowser(deviceCode.verification_uri);
 
 			// Step 4: Poll for token
 			consola.start("Waiting for authorization...");
@@ -354,7 +400,9 @@ export const loginCommand = defineCommand({
 				user: { email: userEmail, role: userRole },
 			});
 
-			consola.success(`Logged in as ${pc.bold(userEmail)} (${userRole})`);
+			consola.success(
+				`Logged in as ${pc.bold(escapeForTerminal(String(userEmail)))} (${userRole})`,
+			);
 			consola.info(`Token saved to ${pc.dim(resolveCredentialKey(baseUrl))}`);
 		} catch (error) {
 			consola.error(error instanceof Error ? error.message : "Login failed");
@@ -370,11 +418,10 @@ export const logoutCommand = defineCommand({
 			type: "string",
 			alias: "u",
 			description: "EmDash instance URL",
-			default: "http://localhost:4321",
 		},
 	},
 	async run({ args }) {
-		const baseUrl = args.url || "http://localhost:4321";
+		const baseUrl = resolveBaseUrl(args);
 
 		// Get stored credentials
 		const cred = getCredentials(baseUrl);
@@ -409,42 +456,27 @@ export const whoamiCommand = defineCommand({
 		name: "whoami",
 		description: "Show current user and auth method",
 	},
-	args: {
-		url: {
-			type: "string",
-			alias: "u",
-			description: "EmDash instance URL",
-			default: "http://localhost:4321",
-		},
-		token: {
-			type: "string",
-			alias: "t",
-			description: "Auth token",
-		},
-		json: {
-			type: "boolean",
-			description: "Output as JSON",
-		},
-	},
+	args: { ...connectionArgs },
 	async run({ args }) {
 		configureOutputMode(args);
-		const baseUrl = args.url || "http://localhost:4321";
+		const baseUrl = resolveBaseUrl(args);
 
 		// Resolve token: --token flag > EMDASH_TOKEN env > stored credentials
 		let token = args.token || process.env["EMDASH_TOKEN"];
 		let authMethod = token ? "token" : "none";
-		let storedHeaders: Record<string, string> = {};
+		const cred = token ? null : getCredentials(baseUrl);
+		const headerFetch = createHeaderAwareFetch({
+			...cred?.customHeaders,
+			...resolveCustomHeaders(),
+		});
 
 		if (!token) {
-			const cred = getCredentials(baseUrl);
 			if (cred) {
 				token = cred.accessToken;
 				authMethod = "stored";
-				storedHeaders = cred.customHeaders ?? {};
 
 				// Check if expired
 				if (new Date(cred.expiresAt) < new Date()) {
-					const headerFetch = createHeaderAwareFetch(storedHeaders);
 					// Try to refresh
 					try {
 						const refreshRes = await headerFetch(
@@ -490,40 +522,52 @@ export const whoamiCommand = defineCommand({
 			const isLocal = baseUrl.includes("localhost") || baseUrl.includes("127.0.0.1");
 			if (isLocal) {
 				authMethod = "dev-bypass";
-				consola.info(`Auth method: ${pc.cyan("dev-bypass")}`);
-				consola.info("No stored credentials. Client will use dev bypass for localhost.");
-				return;
+			} else {
+				consola.error("Not logged in. Run: emdash login");
+				process.exit(2);
 			}
-
-			consola.error("Not logged in. Run: emdash login");
-			process.exit(2);
 		}
 
-		const headerFetch = createHeaderAwareFetch(storedHeaders);
-
 		try {
-			const meRes = await headerFetch(new URL("/_emdash/api/auth/me", baseUrl), {
-				headers: { Authorization: `Bearer ${token}` },
-			});
+			const meRes = token
+				? await headerFetch(new URL("/_emdash/api/auth/me", baseUrl), {
+						headers: { Authorization: `Bearer ${token}` },
+					})
+				: await headerFetch(new URL("/_emdash/api/auth/dev-bypass", baseUrl), {
+						redirect: "manual",
+					});
 
 			if (!meRes.ok) {
-				if (meRes.status === 401) {
+				if (token && meRes.status === 401) {
 					consola.error("Token is invalid or expired. Run: emdash login");
+					process.exit(1);
+				}
+				if (!token && meRes.status === 403) {
+					consola.error("The dev bypass only works under `astro dev`. Run: emdash login");
+					process.exit(1);
+				}
+				if (!token && meRes.status === 404) {
+					consola.error("The dev bypass is not available on this site. Run: emdash login");
+					process.exit(1);
+				}
+				if (!token && meRes.status === 409) {
+					consola.error(
+						"Setup is required. Finish setup at /_emdash/admin/setup, or explicitly skip it at /_emdash/api/setup/dev-bypass?content=0.",
+					);
 					process.exit(1);
 				}
 				consola.error(`Failed to fetch user info: ${meRes.status}`);
 				process.exit(1);
 			}
 
-			const raw = (await meRes.json()) as {
-				data: {
-					id: string;
-					email: string;
-					name: string | null;
-					role: number;
-				};
-			};
-			const me = raw.data;
+			interface Me {
+				id: string;
+				email: string;
+				name: string | null;
+				role: number;
+			}
+			const raw = (await meRes.json()) as { data: Me | { user: Me } };
+			const me = "user" in raw.data ? raw.data.user : raw.data;
 
 			const roleNames: Record<number, string> = {
 				10: "subscriber",
@@ -545,9 +589,11 @@ export const whoamiCommand = defineCommand({
 					}),
 				);
 			} else {
-				consola.info(`Email: ${pc.bold(me.email)}`);
-				if (me.name) consola.info(`Name:  ${me.name}`);
-				consola.info(`Role:  ${pc.cyan(roleNames[me.role] || `unknown (${me.role})`)}`);
+				consola.info(`Email: ${pc.bold(escapeForTerminal(String(me.email)))}`);
+				if (me.name) consola.info(`Name:  ${escapeForTerminal(String(me.name))}`);
+				consola.info(
+					`Role:  ${pc.cyan(roleNames[me.role] || `unknown (${escapeForTerminal(String(me.role))})`)}`,
+				);
 				consola.info(`Auth:  ${pc.dim(authMethod)}`);
 				consola.info(`URL:   ${pc.dim(baseUrl)}`);
 			}

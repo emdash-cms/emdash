@@ -7,7 +7,7 @@
  * server never returns their values, only whether one is set.
  */
 
-import { Button, Input, InputArea, Select, Switch, Toast } from "@cloudflare/kumo";
+import { Button, Input, InputArea, Select, Switch, useKumoToastManager } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import { FloppyDisk } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,9 +19,8 @@ import {
 	updatePluginSettings,
 	type SettingField,
 } from "../lib/api/plugins.js";
-import { ArrowPrev } from "./ArrowIcons.js";
+import { useBreadcrumbLabel } from "./AdminBreadcrumbs.js";
 import { EditorHeader } from "./EditorHeader";
-import { RouterLinkButton } from "./RouterLinkButton.js";
 
 export interface PluginSettingsProps {
 	pluginId: string;
@@ -30,12 +29,13 @@ export interface PluginSettingsProps {
 export function PluginSettings({ pluginId }: PluginSettingsProps) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
-	const toastManager = Toast.useToastManager();
+	const toastManager = useKumoToastManager();
 
-	const { data: plugin } = useQuery({
+	const { data: plugin, isLoading: pluginLoading } = useQuery({
 		queryKey: ["plugins", pluginId],
 		queryFn: () => fetchPlugin(pluginId),
 	});
+	useBreadcrumbLabel(plugin?.name ?? (pluginLoading ? undefined : t`Plugin Settings`));
 
 	const {
 		data: settings,
@@ -73,7 +73,7 @@ export function PluginSettings({ pluginId }: PluginSettingsProps) {
 			toastManager.add({
 				title: t`Failed to save settings`,
 				description: err instanceof Error ? err.message : t`An error occurred`,
-				type: "error",
+				variant: "error",
 				timeout: 5000,
 			});
 		},
@@ -98,8 +98,11 @@ export function PluginSettings({ pluginId }: PluginSettingsProps) {
 			// the server deletes the stored value. Sending "" would persist
 			// an empty string and shadow the default; skipping the key would
 			// leave the old stored value in place. Never-set fields also send
-			// null — deleting a missing key is a no-op.
-			const cleared = value === null || value === undefined || value === "";
+			// null — deleting a missing key is a no-op. An empty select option
+			// is a real value, not a cleared field.
+			const hasEmptyOption =
+				field.type === "select" && field.options.some((option) => option.value === "");
+			const cleared = value === null || value === undefined || (value === "" && !hasEmptyOption);
 			updates[key] = cleared ? null : value;
 		}
 		saveMutation.mutate(updates);
@@ -110,23 +113,11 @@ export function PluginSettings({ pluginId }: PluginSettingsProps) {
 	};
 
 	const pluginName = plugin?.name ?? pluginId;
-	const backLink = (
-		<RouterLinkButton
-			to="/plugins-manager"
-			variant="ghost"
-			shape="square"
-			aria-label={t`Back to plugins`}
-			icon={<ArrowPrev />}
-		/>
-	);
 
 	if (isLoading) {
 		return (
 			<div className="space-y-6">
-				<div className="flex items-center gap-3">
-					{backLink}
-					<h1 className="text-2xl font-semibold leading-tight">{t`${pluginName} Settings`}</h1>
-				</div>
+				<h1 className="text-2xl font-semibold leading-tight">{t`${pluginName} Settings`}</h1>
 				<div className="rounded-lg border bg-kumo-base p-6">
 					<p className="text-kumo-subtle">{t`Loading settings...`}</p>
 				</div>
@@ -137,10 +128,7 @@ export function PluginSettings({ pluginId }: PluginSettingsProps) {
 	if (error || !settings) {
 		return (
 			<div className="space-y-6">
-				<div className="flex items-center gap-3">
-					{backLink}
-					<h1 className="text-2xl font-semibold leading-tight">{t`${pluginName} Settings`}</h1>
-				</div>
+				<h1 className="text-2xl font-semibold leading-tight">{t`${pluginName} Settings`}</h1>
 				<div className="rounded-lg border bg-kumo-base p-6">
 					<p className="text-kumo-danger">
 						{error instanceof Error ? error.message : t`Failed to load plugin settings`}
@@ -155,7 +143,6 @@ export function PluginSettings({ pluginId }: PluginSettingsProps) {
 	return (
 		<div className="space-y-6">
 			<EditorHeader
-				leading={backLink}
 				actions={
 					<Button
 						type="submit"
@@ -226,6 +213,12 @@ interface SettingFieldInputProps {
 	onSecretClear: () => void;
 }
 
+// Base UI treats "" as a placeholder. Prefix every value so empty
+// options stay selected without colliding with plugin-defined values.
+function toSelectValue(value: string) {
+	return `select:${value}`;
+}
+
 function SettingFieldInput({
 	fieldKey,
 	field,
@@ -264,6 +257,7 @@ function SettingFieldInput({
 			return (
 				<Input
 					type={field.type}
+					dir="ltr"
 					label={field.label}
 					description={field.description}
 					placeholder={field.placeholder}
@@ -304,20 +298,26 @@ function SettingFieldInput({
 			);
 
 		case "select": {
+			const selectedValue =
+				typeof value === "string"
+					? value
+					: (field.default ??
+						(field.options.some((option) => option.value === "") ? "" : undefined));
 			// Kumo Select.items is a value->label record, not {value,label}[].
 			const items: Record<string, string> = {};
 			for (const option of field.options) {
-				items[option.value] = option.label;
+				items[toSelectValue(option.value)] = option.label;
 			}
 			return (
 				<Select
 					label={field.label}
-					value={typeof value === "string" ? value : (field.default ?? "")}
-					onValueChange={(v) => v !== null && onChange(v)}
+					description={field.description}
+					value={selectedValue === undefined ? null : toSelectValue(selectedValue)}
+					onValueChange={(v) => v !== null && onChange(v.slice("select:".length))}
 					items={items}
 				>
 					{field.options.map((option) => (
-						<Select.Option key={option.value} value={option.value}>
+						<Select.Option key={option.value} value={toSelectValue(option.value)}>
 							{option.label}
 						</Select.Option>
 					))}

@@ -3,7 +3,8 @@
  *
  * For each `RecordsJob` from the Records Queue:
  *
- *   1. `delete` operations short-circuit to a tombstone / hard-delete write.
+ *   1. `delete` operations check that the publisher's PDS no longer serves a
+ *      verifiable copy of the record, then write a tombstone / hard delete.
  *   2. `create` / `update` go through the verification pipeline:
  *      a. Resolve publisher's PDS endpoint + signing key (cached in
  *         `known_publishers`).
@@ -21,14 +22,25 @@
  * Error policy:
  *   - Verification failure (signature, MST, lexicon, structural): write a
  *     `dead_letters` row with the structured reason + payload, ack the message.
- *     Never retry — these are malicious or broken upstream.
+ *     Never retry — these are malicious or broken upstream. A failure to fetch
+ *     or verify the record at the PDS is first checked once more against a
+ *     freshly resolved identity, since the cached PDS and signing key go stale
+ *     when the publisher migrates PDS or rotates keys.
  *   - Transient PDS failure (network, timeout, 5xx): `retry()` so Cloudflare
  *     Queues backs off and retries. After `max_retries` (5) it lands in the
  *     configured DLQ.
+ *   - Identity resolution failure (PLC directory or did:web host down):
+ *     `retry()`, same path as a transient PDS failure.
  *   - Unexpected programming errors: log loud, write a `dead_letters` row,
  *     ack the message. Never crash the worker — that would block the queue.
  */
 
+import {
+	DocumentNotFoundError,
+	FailedDocumentResolutionError,
+	ImproperDidError,
+	UnsupportedDidMethodError,
+} from "@atcute/identity-resolver";
 import { safeParse } from "@atcute/lexicons/validations";
 import {
 	NSID,
@@ -41,7 +53,7 @@ import {
 } from "@emdash-cms/registry-lexicons";
 import { canonicalizeRepositoryUrl } from "@emdash-cms/registry-verification/repository";
 
-import { createProductionDidResolver, DidResolver } from "./did-resolver.js";
+import { createProductionDidResolver, DidResolver, type ResolvedDidDoc } from "./did-resolver.js";
 import type { RecordsJob } from "./env.js";
 import {
 	fetchAndVerifyRecord,
@@ -50,7 +62,7 @@ import {
 	type VerificationFailureReason,
 	type VerifiedPdsRecord,
 } from "./pds-verify.js";
-import { boundFetch, isPlainObject, parseSignatureMetadataCid } from "./utils.js";
+import { isPlainObject, parseSignatureMetadataCid, publicFetch } from "./utils.js";
 
 /**
  * Deps the consumer needs at runtime. Constructed once per `processBatch` call
@@ -58,8 +70,8 @@ import { boundFetch, isPlainObject, parseSignatureMetadataCid } from "./utils.js
  */
 export interface ConsumerDeps {
 	db: D1Database;
-	resolver: DidResolver;
-	fetch?: typeof fetch;
+	resolver: Pick<DidResolver, "resolve" | "resolveFresh">;
+	fetch?: typeof globalThis.fetch;
 	now?: () => Date;
 	/**
 	 * Optional override for the PDS-verification step. Used by tests to inject
@@ -74,7 +86,7 @@ export interface ConsumerDeps {
 		collection: string;
 		rkey: string;
 		publicKey: import("@atcute/crypto").PublicKey;
-		fetch?: typeof fetch;
+		fetch?: typeof globalThis.fetch;
 	}) => Promise<VerifiedPdsRecord>;
 }
 
@@ -117,6 +129,33 @@ export type DeadLetterReason =
  */
 export class MissingDependencyError extends Error {
 	override readonly name = "MissingDependencyError";
+}
+
+class IdentityResolutionError extends Error {
+	override readonly name = "IdentityResolutionError";
+	constructor(
+		message: string,
+		/** The DID has no document at all, as opposed to a resolver outage. */
+		readonly didNotFound: boolean,
+	) {
+		super(message);
+	}
+}
+
+function isDidNotFound(err: unknown): boolean {
+	if (
+		err instanceof DocumentNotFoundError ||
+		err instanceof UnsupportedDidMethodError ||
+		err instanceof ImproperDidError
+	) {
+		return true;
+	}
+	// The PLC directory answers 410 Gone for a tombstoned DID.
+	return (
+		err instanceof FailedDocumentResolutionError &&
+		isPlainObject(err.cause) &&
+		err.cause["status"] === 410
+	);
 }
 
 /** Thrown by writers and structural checks. Carries the reason for the
@@ -215,6 +254,15 @@ export async function processMessage(
 
 	if (job.operation === "delete") {
 		try {
+			if (await isRecordStillServed(job, deps)) {
+				console.warn("[aggregator] delete ignored: record still verifies at the PDS", {
+					did: job.did,
+					collection: job.collection,
+					rkey: job.rkey,
+				});
+				controller.ack();
+				return;
+			}
 			await applyDelete(deps.db, job, now());
 			controller.ack();
 		} catch (err) {
@@ -284,6 +332,16 @@ export async function processMessage(
 			controller.retry();
 			return;
 		}
+		if (err instanceof IdentityResolutionError) {
+			console.warn("[aggregator] publisher identity resolution failed, retrying", {
+				did: job.did,
+				collection: job.collection,
+				rkey: job.rkey,
+				reason: err.message,
+			});
+			controller.retry();
+			return;
+		}
 		// Unexpected — log loud, dead-letter, ack so the queue isn't blocked.
 		// We don't retry because we have no evidence the next attempt will
 		// succeed and unbounded retries on a poison message stall the slot.
@@ -305,16 +363,13 @@ export async function processMessage(
 }
 
 async function verifyAndIngest(job: RecordsJob, deps: ConsumerDeps): Promise<void> {
-	const resolved = await deps.resolver.resolve(job.did);
-	const verifyFn = deps.verify ?? fetchAndVerifyRecord;
-	const verified = await verifyFn({
-		pds: resolved.pds,
-		did: job.did,
-		collection: job.collection,
-		rkey: job.rkey,
-		publicKey: resolved.publicKey,
-		fetch: deps.fetch,
-	});
+	let verified: VerifiedPdsRecord;
+	try {
+		verified = await resolveAndVerify(job, deps, false);
+	} catch (err) {
+		if (!(err instanceof PdsVerificationError) || isTransient(err.reason, err.status)) throw err;
+		verified = await resolveAndVerify(job, deps, true);
+	}
 
 	// Cross-check vs Jetstream copy intentionally omitted: the verified PDS
 	// copy is canonical and always wins, so the comparison is a monitoring
@@ -342,6 +397,67 @@ async function verifyAndIngest(job: RecordsJob, deps: ConsumerDeps): Promise<voi
 				job.collection,
 			);
 	}
+}
+
+/**
+ * A delete event is only a hint: the record is removed locally only once the
+ * publisher's PDS definitely no longer has it, or the publisher's DID no
+ * longer resolves at all. Any other failure propagates so the delete is
+ * retried rather than applied. A permanent failure with the cached identity
+ * is re-checked with a freshly resolved one, since the publisher may have
+ * moved PDS or rotated keys.
+ */
+async function isRecordStillServed(job: RecordsJob, deps: ConsumerDeps): Promise<boolean> {
+	try {
+		await resolveAndVerify(job, deps, false);
+		return true;
+	} catch (err) {
+		if (err instanceof IdentityResolutionError && err.didNotFound) return false;
+		if (!(err instanceof PdsVerificationError) || isTransient(err.reason, err.status)) throw err;
+	}
+	try {
+		await resolveAndVerify(job, deps, true);
+		return true;
+	} catch (err) {
+		if (err instanceof IdentityResolutionError && err.didNotFound) return false;
+		if (err instanceof PdsVerificationError && RECORD_ABSENT_REASONS.has(err.reason)) {
+			return false;
+		}
+		throw err;
+	}
+}
+
+/** Failures that mean the PDS does not hold a verifiable copy of the record. */
+const RECORD_ABSENT_REASONS: ReadonlySet<VerificationFailureReason> = new Set([
+	"RECORD_NOT_FOUND",
+	"INVALID_PROOF",
+]);
+
+async function resolveAndVerify(
+	job: RecordsJob,
+	deps: ConsumerDeps,
+	refreshIdentity: boolean,
+): Promise<VerifiedPdsRecord> {
+	let resolved: ResolvedDidDoc;
+	try {
+		resolved = await (refreshIdentity
+			? deps.resolver.resolveFresh(job.did)
+			: deps.resolver.resolve(job.did));
+	} catch (err) {
+		throw new IdentityResolutionError(
+			`could not resolve ${job.did}: ${err instanceof Error ? err.message : String(err)}`,
+			isDidNotFound(err),
+		);
+	}
+	const verifyFn = deps.verify ?? fetchAndVerifyRecord;
+	return await verifyFn({
+		pds: resolved.pds,
+		did: job.did,
+		collection: job.collection,
+		rkey: job.rkey,
+		publicKey: resolved.publicKey,
+		fetch: deps.fetch,
+	});
 }
 
 // ─── Writers ────────────────────────────────────────────────────────────────
@@ -1160,11 +1276,8 @@ function createProductionDeps(env: Env): ConsumerDeps {
 	return {
 		db: env.DB,
 		resolver: createProductionDidResolver(env),
-		// PDS verify uses this fetch for the CAR fetch. workerd's `fetch`
-		// rejects calls made through a stored reference, so we hand off
-		// the bound wrapper rather than letting `pds-verify.ts` fall
-		// back to bare global `fetch`.
-		fetch: boundFetch,
+		// PDS verify uses this fetch for the CAR fetch.
+		fetch: publicFetch,
 	};
 }
 

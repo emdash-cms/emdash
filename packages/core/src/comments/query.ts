@@ -78,22 +78,34 @@ export async function getCommentsWithDb(
 ): Promise<GetCommentsResult> {
 	const repo = new CommentRepository(db);
 
-	const total = await repo.countByContent(options.collection, options.contentId, "approved");
-
 	// Server-rendered: fetch all comments (capped for safety).
 	// The API route handles paginated access; this is for full-page renders.
+	// `findByContent` clamps each page to its own maximum, so walk the cursor
+	// until the thread is complete or the safety cap is reached.
 	const MAX_COMMENTS = 500;
+	const comments = [];
+	let cursor: string | undefined;
+	do {
+		const result = await repo.findByContent(options.collection, options.contentId, {
+			status: "approved",
+			limit: MAX_COMMENTS - comments.length,
+			cursor,
+		});
+		comments.push(...result.items);
+		cursor = result.nextCursor;
+	} while (cursor && comments.length < MAX_COMMENTS);
 
-	const result = await repo.findByContent(options.collection, options.contentId, {
-		status: "approved",
-		limit: MAX_COMMENTS,
-	});
+	// When the list is not truncated, the total is available from the rows
+	// themselves and we can skip the separate COUNT query. Fall back only when
+	// cursor pagination signals there are more rows past MAX_COMMENTS.
+	const total =
+		cursor === undefined
+			? comments.length
+			: await repo.countByContent(options.collection, options.contentId, "approved");
 
 	const items: PublicComment[] = options.threaded
-		? CommentRepository.assembleThreads(result.items).map((c) =>
-				CommentRepository.toPublicComment(c),
-			)
-		: result.items.map((c) => CommentRepository.toPublicComment(c));
+		? CommentRepository.assembleThreads(comments).map((c) => CommentRepository.toPublicComment(c))
+		: comments.map((c) => CommentRepository.toPublicComment(c));
 
 	// `best` sort needs reaction data, so it implies reactions.
 	if (options.reactions || options.sort === "best") {

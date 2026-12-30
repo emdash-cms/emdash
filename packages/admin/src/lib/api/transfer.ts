@@ -5,9 +5,10 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, pathSegments, tryPath, withQuery, type ApiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
-const TRANSFER_BASE = `${API_BASE}/admin/transfer`;
+const TRANSFER_BASE = apiPath`${API_BASE_PATH}/admin/transfer`;
 
 // =============================================================================
 // Types
@@ -68,6 +69,13 @@ export interface TransferOperation {
 
 export type PortableDomainBlocker =
 	| { code: "table_not_empty"; table: string }
+	| {
+			code: "collection_deletion_unfinished";
+			id: string;
+			slug: string;
+			state: "failed";
+			phase: string;
+	  }
 	| { code: "collection_not_seeded"; id: string; slug: string }
 	| { code: "block_type_not_seeded"; id: string; slug: string }
 	| { code: "collection_has_entries"; id: string; slug: string }
@@ -249,23 +257,22 @@ export const TRANSFER_EXPORTS_QUERY_KEY = ["transfer", "exports"] as const;
 export const TRANSFER_IMPORTS_QUERY_KEY = ["transfer", "imports"] as const;
 export const TRANSFER_APPROVALS_QUERY_KEY = ["transfer", "approvals"] as const;
 
-function pageQuery(options: { cursor?: string; limit?: number } = {}): string {
+function pageQuery(options: { cursor?: string; limit?: number } = {}): URLSearchParams {
 	const params = new URLSearchParams();
 	if (options.cursor) params.set("cursor", options.cursor);
 	if (options.limit) params.set("limit", String(options.limit));
-	const query = params.toString();
-	return query ? `?${query}` : "";
+	return params;
 }
 
-function operationUrl(kind: "exports" | "imports", id: string, suffix = ""): string {
-	return `${TRANSFER_BASE}/${kind}/${encodeURIComponent(id)}${suffix}`;
+function operationUrl(
+	kind: "exports" | "imports",
+	id: string,
+	suffix: ApiPath = apiPath``,
+): ApiPath {
+	return apiPath`${TRANSFER_BASE}/${kind}/${id}${suffix}`;
 }
 
-function encodePackagePath(path: string): string {
-	return path.split("/").map(encodeURIComponent).join("/");
-}
-
-function postJson(url: string, body?: unknown, headers?: Record<string, string>) {
+function postJson(url: ApiPath, body?: unknown, headers?: Record<string, string>) {
 	return apiFetch(url, {
 		method: "POST",
 		headers: { "Content-Type": "application/json", ...headers },
@@ -278,7 +285,7 @@ function postJson(url: string, body?: unknown, headers?: Record<string, string>)
 // =============================================================================
 
 export async function fetchTransferCapabilities(): Promise<TransferCapabilities> {
-	const res = await apiFetch(`${TRANSFER_BASE}/capabilities`);
+	const res = await apiFetch(apiPath`${TRANSFER_BASE}/capabilities`);
 	return parseApiResponse<TransferCapabilities>(
 		res,
 		i18n._(msg`Failed to load transfer capabilities`),
@@ -292,7 +299,7 @@ export async function fetchTransferCapabilities(): Promise<TransferCapabilities>
 export async function fetchTransferExports(
 	options: { cursor?: string; limit?: number } = {},
 ): Promise<TransferPage<TransferOperation>> {
-	const res = await apiFetch(`${TRANSFER_BASE}/exports${pageQuery(options)}`);
+	const res = await apiFetch(withQuery(apiPath`${TRANSFER_BASE}/exports`, pageQuery(options)));
 	return parseApiResponse<TransferPage<TransferOperation>>(
 		res,
 		i18n._(msg`Failed to load exports`),
@@ -308,7 +315,7 @@ export async function createTransferExport(options: {
 	idempotencyKey: string;
 }): Promise<TransferOperation> {
 	const res = await postJson(
-		`${TRANSFER_BASE}/exports`,
+		apiPath`${TRANSFER_BASE}/exports`,
 		{ comments: options.comments },
 		{ "Idempotency-Key": options.idempotencyKey },
 	);
@@ -320,18 +327,18 @@ export async function createTransferExport(options: {
 }
 
 export async function advanceTransferExport(id: string): Promise<AdvanceResult> {
-	const res = await apiFetch(operationUrl("exports", id, "/advance"), { method: "POST" });
+	const res = await apiFetch(operationUrl("exports", id, apiPath`/advance`), { method: "POST" });
 	return parseApiResponse<AdvanceResult>(res, i18n._(msg`Failed to continue export`));
 }
 
 export async function fetchTransferExportManifest(id: string): Promise<SitePackageManifestSummary> {
-	const res = await apiFetch(operationUrl("exports", id, "/manifest"));
+	const res = await apiFetch(operationUrl("exports", id, apiPath`/manifest`));
 	if (!res.ok) await throwResponseError(res, i18n._(msg`Failed to load export manifest`));
 	const manifest: SitePackageManifestSummary = await res.json();
 	return manifest;
 }
 
-async function fetchBytes(url: string, fallback: string, signal?: AbortSignal) {
+async function fetchBytes(url: ApiPath, fallback: string, signal?: AbortSignal) {
 	const res = await apiFetch(url, { signal });
 	if (!res.ok) await throwResponseError(res, fallback);
 	return new Uint8Array(await res.arrayBuffer());
@@ -343,7 +350,7 @@ export function fetchTransferExportManifestBytes(
 	signal?: AbortSignal,
 ): Promise<Uint8Array<ArrayBuffer>> {
 	return fetchBytes(
-		operationUrl("exports", id, "/manifest"),
+		operationUrl("exports", id, apiPath`/manifest`),
 		i18n._(msg`Failed to load export manifest`),
 		signal,
 	);
@@ -356,15 +363,18 @@ export function fetchTransferExportFile(
 	signal?: AbortSignal,
 ): Promise<Uint8Array<ArrayBuffer>> {
 	return fetchBytes(
-		operationUrl("exports", id, `/files/${encodePackagePath(path)}`),
+		operationUrl("exports", id, apiPath`/files/${pathSegments(path)}`),
 		i18n._(msg`Failed to download a package file`),
 		signal,
 	);
 }
 
-/** Plain GET with the session cookie; the response is an attachment. */
-export function transferExportArchiveUrl(id: string): string {
-	return operationUrl("exports", id, "/archive");
+/**
+ * Plain GET with the session cookie; the response is an attachment. `undefined` if the ID
+ * cannot be a path segment.
+ */
+export function transferExportArchiveUrl(id: string): string | undefined {
+	return tryPath(() => operationUrl("exports", id, apiPath`/archive`));
 }
 
 // =============================================================================
@@ -374,7 +384,7 @@ export function transferExportArchiveUrl(id: string): string {
 export async function fetchTransferImports(
 	options: { cursor?: string; limit?: number } = {},
 ): Promise<TransferPage<TransferOperation>> {
-	const res = await apiFetch(`${TRANSFER_BASE}/imports${pageQuery(options)}`);
+	const res = await apiFetch(withQuery(apiPath`${TRANSFER_BASE}/imports`, pageQuery(options)));
 	return parseApiResponse<TransferPage<TransferOperation>>(
 		res,
 		i18n._(msg`Failed to load imports`),
@@ -397,7 +407,7 @@ export async function createTransferImport(
 	manifest: Uint8Array<ArrayBuffer>,
 	idempotencyKey: string,
 ): Promise<CreateImportResult> {
-	const res = await apiFetch(`${TRANSFER_BASE}/imports`, {
+	const res = await apiFetch(apiPath`${TRANSFER_BASE}/imports`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
 		body: new Blob([manifest], { type: "application/json" }),
@@ -409,7 +419,9 @@ export async function fetchTransferImportMissing(
 	id: string,
 	options: { cursor?: string; limit?: number } = {},
 ): Promise<TransferPage<MissingFile>> {
-	const res = await apiFetch(operationUrl("imports", id, `/missing${pageQuery(options)}`));
+	const res = await apiFetch(
+		withQuery(operationUrl("imports", id, apiPath`/missing`), pageQuery(options)),
+	);
 	return parseApiResponse<TransferPage<MissingFile>>(
 		res,
 		i18n._(msg`Failed to list files to upload`),
@@ -422,7 +434,7 @@ export async function uploadTransferImportFile(
 	body: Uint8Array<ArrayBuffer>,
 	signal?: AbortSignal,
 ): Promise<{ path: string; bytes: number; alreadyVerified: boolean; remaining: number }> {
-	const res = await apiFetch(operationUrl("imports", id, `/files/${encodePackagePath(path)}`), {
+	const res = await apiFetch(operationUrl("imports", id, apiPath`/files/${pathSegments(path)}`), {
 		method: "PUT",
 		headers: { "Content-Type": "application/octet-stream" },
 		body: new Blob([body]),
@@ -436,7 +448,7 @@ export async function analyzeTransferImport(
 	decisions?: SiteImportDecisions,
 ): Promise<AnalyzeResult> {
 	const res = await postJson(
-		operationUrl("imports", id, "/analyze"),
+		operationUrl("imports", id, apiPath`/analyze`),
 		decisions ? { decisions } : {},
 	);
 	return parseApiResponse<AnalyzeResult>(res, i18n._(msg`Failed to analyze import`));
@@ -445,7 +457,7 @@ export async function analyzeTransferImport(
 export async function fetchTransferImportPlan(
 	id: string,
 ): Promise<{ plan: SiteImportPlan; planDigest: Sha256Digest }> {
-	const res = await apiFetch(operationUrl("imports", id, "/plan"));
+	const res = await apiFetch(operationUrl("imports", id, apiPath`/plan`));
 	return parseApiResponse(res, i18n._(msg`Failed to load import plan`));
 }
 
@@ -453,7 +465,7 @@ export async function executeTransferImport(
 	id: string,
 	digests: { packageDigest: Sha256Digest; planDigest: Sha256Digest },
 ): Promise<TransferOperation> {
-	const res = await postJson(operationUrl("imports", id, "/execute"), digests);
+	const res = await postJson(operationUrl("imports", id, apiPath`/execute`), digests);
 	const data = await parseApiResponse<{ operation: TransferOperation }>(
 		res,
 		i18n._(msg`Failed to start import`),
@@ -462,12 +474,12 @@ export async function executeTransferImport(
 }
 
 export async function advanceTransferImport(id: string): Promise<AdvanceResult> {
-	const res = await apiFetch(operationUrl("imports", id, "/advance"), { method: "POST" });
+	const res = await apiFetch(operationUrl("imports", id, apiPath`/advance`), { method: "POST" });
 	return parseApiResponse<AdvanceResult>(res, i18n._(msg`Failed to continue import`));
 }
 
 export async function fetchTransferImportReceipt(id: string): Promise<SiteImportReceipt> {
-	const res = await apiFetch(operationUrl("imports", id, "/receipt"));
+	const res = await apiFetch(operationUrl("imports", id, apiPath`/receipt`));
 	const data = await parseApiResponse<{ receipt: SiteImportReceipt }>(
 		res,
 		i18n._(msg`Failed to load import receipt`),
@@ -476,7 +488,7 @@ export async function fetchTransferImportReceipt(id: string): Promise<SiteImport
 }
 
 export async function cancelTransferImport(id: string): Promise<TransferOperation> {
-	const res = await apiFetch(operationUrl("imports", id, "/cancel"), { method: "POST" });
+	const res = await apiFetch(operationUrl("imports", id, apiPath`/cancel`), { method: "POST" });
 	const data = await parseApiResponse<{ operation: TransferOperation }>(
 		res,
 		i18n._(msg`Failed to cancel import`),
@@ -485,7 +497,7 @@ export async function cancelTransferImport(id: string): Promise<TransferOperatio
 }
 
 export async function abandonTransferImport(id: string): Promise<TransferOperation> {
-	const res = await apiFetch(operationUrl("imports", id, "/abandon"), { method: "POST" });
+	const res = await apiFetch(operationUrl("imports", id, apiPath`/abandon`), { method: "POST" });
 	const data = await parseApiResponse<{ operation: TransferOperation }>(
 		res,
 		i18n._(msg`Failed to abandon import`),
@@ -504,8 +516,7 @@ export async function fetchTransferApprovals(
 	if (options.status) params.set("status", options.status);
 	if (options.cursor) params.set("cursor", options.cursor);
 	if (options.limit) params.set("limit", String(options.limit));
-	const query = params.toString();
-	const res = await apiFetch(`${TRANSFER_BASE}/approvals${query ? `?${query}` : ""}`);
+	const res = await apiFetch(withQuery(apiPath`${TRANSFER_BASE}/approvals`, params));
 	return parseApiResponse<TransferPage<TransferApproval>>(
 		res,
 		i18n._(msg`Failed to load approval requests`),
@@ -516,7 +527,7 @@ export async function decideTransferApproval(
 	id: string,
 	decision: "approve" | "deny",
 ): Promise<TransferApproval> {
-	const res = await apiFetch(`${TRANSFER_BASE}/approvals/${encodeURIComponent(id)}/${decision}`, {
+	const res = await apiFetch(apiPath`${TRANSFER_BASE}/approvals/${id}/${decision}`, {
 		method: "POST",
 	});
 	const data = await parseApiResponse<{ approval: TransferApproval }>(

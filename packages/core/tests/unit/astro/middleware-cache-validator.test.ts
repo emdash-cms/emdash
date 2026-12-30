@@ -32,10 +32,21 @@ const { BUILD_TIME, MOCK_RUNTIME } = vi.hoisted(() => {
 	};
 });
 
-vi.mock("virtual:emdash/build", () => ({ buildTime: BUILD_TIME }), { virtual: true });
+vi.mock("virtual:emdash/build", () => ({ devServer: true }), {
+	virtual: true,
+});
+vi.mock("virtual:emdash/build-time", () => ({ buildTime: BUILD_TIME }), {
+	virtual: true,
+});
 vi.mock(
 	"virtual:emdash/config",
-	() => ({ default: { database: { config: { binding: "DB" } }, auth: { mode: "none" } } }),
+	() => ({
+		default: {
+			database: { config: { binding: "DB" } },
+			auth: { mode: "none" },
+			imageRoute: "/_image",
+		},
+	}),
 	{ virtual: true },
 );
 vi.mock(
@@ -117,7 +128,7 @@ function anonymousPublicPageContext(cache: TestCache) {
 	return {
 		request: new Request("https://example.com/posts/hello"),
 		url: new URL("https://example.com/posts/hello"),
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals: {} as Record<string, unknown>,
 		redirect: vi.fn(),
 		isPrerendered: false,
@@ -209,5 +220,147 @@ describe("astro middleware cache validator", () => {
 		);
 
 		expect(cache.options.lastModified).toBeUndefined();
+	});
+});
+
+describe("astro middleware route cache sharing", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("keeps an anonymous page with a route rule cacheable", async () => {
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+
+		await onRequest(
+			anonymousPublicPageContext(cache) as Parameters<typeof onRequest>[0],
+			pageSetting(cache, { tags: ["posts"] }),
+		);
+
+		expect(cache.disabled).toBe(false);
+	});
+
+	it("keeps a page rendered for a signed-in user out of the shared cache", async () => {
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.cookies = {
+			get: vi.fn((name: string) => (name === "astro-session" ? { value: "s1" } : undefined)),
+			set: vi.fn(),
+			headers: () => [],
+		};
+		const locals = context.locals as Record<string, unknown>;
+		const renderPage = pageSetting(cache, { tags: ["posts"] });
+
+		await onRequest(context as Parameters<typeof onRequest>[0], async () => {
+			locals.user = { id: "u1", role: 10 };
+			return renderPage();
+		});
+
+		expect(cache.disabled).toBe(true);
+	});
+
+	it("keeps a public media file requested anonymously cacheable", async () => {
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request("https://example.com/_emdash/api/media/file/photo.jpg");
+		context.url = new URL("https://example.com/_emdash/api/media/file/photo.jpg");
+
+		await onRequest(
+			context as Parameters<typeof onRequest>[0],
+			async () =>
+				new Response("image", {
+					headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000" },
+				}),
+		);
+
+		expect(cache.disabled).toBe(false);
+	});
+
+	it.each([
+		["the media file route", "https://example.com/_emdash/api/media/file/photo.jpg"],
+		[
+			"an image rendition",
+			"https://example.com/_image?href=/_emdash/api/media/file/photo.jpg&w=32",
+		],
+		["a page", "https://example.com/posts/hello"],
+	])("keeps a not-modified answer from %s out of the shared cache", async (_label, url) => {
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request(url, { headers: { "If-None-Match": "*" } });
+		context.url = new URL(url);
+
+		await onRequest(
+			context as Parameters<typeof onRequest>[0],
+			async () =>
+				new Response(null, {
+					status: 304,
+					headers: { "Cache-Control": "public, max-age=0, must-revalidate", ETag: '"v1"' },
+				}),
+		);
+
+		expect(cache.disabled).toBe(true);
+	});
+
+	it.each([
+		[404, "Not Found"],
+		[500, "Internal Server Error"],
+	])("keeps a %i image rendition out of the shared cache", async (status, body) => {
+		const url = "https://example.com/_image?href=/_emdash/api/media/file/missing.jpg&w=32";
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request(url);
+		context.url = new URL(url);
+		context.routePattern = "/_image";
+
+		await onRequest(
+			context as Parameters<typeof onRequest>[0],
+			async () => new Response(body, { status }),
+		);
+
+		expect(cache.disabled).toBe(true);
+	});
+
+	it("keeps an image rendition cacheable", async () => {
+		const url = "https://example.com/_image?href=/_emdash/api/media/file/photo.jpg&w=32";
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request(url);
+		context.url = new URL(url);
+		context.routePattern = "/_image";
+
+		await onRequest(
+			context as Parameters<typeof onRequest>[0],
+			async () =>
+				new Response("image", {
+					headers: {
+						"Content-Type": "image/webp",
+						"Cache-Control": "public, max-age=0, must-revalidate",
+					},
+				}),
+		);
+
+		expect(cache.disabled).toBe(false);
+	});
+
+	it("keeps a private response out of the shared cache when a route rule matches it", async () => {
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request("https://example.com/_emdash/api/content/posts");
+		context.url = new URL("https://example.com/_emdash/api/content/posts");
+
+		await onRequest(context as Parameters<typeof onRequest>[0], async () =>
+			Response.json(
+				{ success: false, error: { code: "NOT_AUTHENTICATED", message: "" } },
+				{ status: 401, headers: { "Cache-Control": "private, no-store" } },
+			),
+		);
+
+		expect(cache.disabled).toBe(true);
 	});
 });

@@ -208,9 +208,11 @@ export function ExportSection() {
 								>
 									{t`Download package`}
 								</Button>
-								<LinkButton href={transferExportArchiveUrl(latest.id)} variant="ghost" size="sm">
-									{t`Download as one file`}
-								</LinkButton>
+								{transferExportArchiveUrl(latest.id) && (
+									<LinkButton href={transferExportArchiveUrl(latest.id)} variant="ghost" size="sm">
+										{t`Download as one file`}
+									</LinkButton>
+								)}
 							</div>
 						</div>
 						<p className="max-w-2xl text-sm leading-5 text-pretty text-kumo-subtle">

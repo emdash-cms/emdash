@@ -21,8 +21,19 @@ function fakeCtx(): PluginContext {
 	return { log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } } as unknown as PluginContext;
 }
 
-function fakeEnv(sendImpl?: () => Promise<{ messageId?: string }>) {
-	const send = vi.fn(sendImpl ?? (async () => ({ messageId: "msg-1" })));
+function fakeEnv(sendImpl?: (msg: { from: unknown }) => Promise<{ messageId?: string }>) {
+	const send = vi.fn(
+		sendImpl ??
+			(async (msg: { from: unknown }) => {
+				if (typeof msg.from !== "string") {
+					const addr = msg.from as { email?: unknown; name?: unknown } | null;
+					if (!addr || typeof addr.email !== "string" || typeof addr.name !== "string") {
+						throw new TypeError("EmailAddress requires both email and name strings");
+					}
+				}
+				return { messageId: "msg-1" };
+			}),
+	);
 	return { env: { EMAIL: { send } }, send };
 }
 
@@ -104,7 +115,7 @@ describe("createCloudflareEmailDeliver()", () => {
 		});
 	});
 
-	it("accepts a bare string from and omits optional fields", async () => {
+	it("passes a bare string from directly to the binding and omits optional fields", async () => {
 		const { env, send } = fakeEnv();
 		const deliver = createCloudflareEmailDeliver(
 			{ from: "cms@mails.example.com" },
@@ -114,11 +125,35 @@ describe("createCloudflareEmailDeliver()", () => {
 		await deliver(event, fakeCtx());
 
 		expect(send).toHaveBeenCalledWith({
-			from: { email: "cms@mails.example.com" },
+			from: "cms@mails.example.com",
 			to: "user@example.com",
 			subject: "Your magic link",
 			text: "Click here",
 		});
+	});
+
+	it("falls back to a bare email string when from is an object without a non-empty name", async () => {
+		const { env, send } = fakeEnv();
+		const withoutName = createCloudflareEmailDeliver(
+			{ from: { email: "cms@mails.example.com" } },
+			async () => env,
+		);
+		const blankName = createCloudflareEmailDeliver(
+			{ from: { email: "cms@mails.example.com", name: "   " } },
+			async () => env,
+		);
+
+		await withoutName(event, fakeCtx());
+		await blankName(event, fakeCtx());
+
+		expect(send).toHaveBeenNthCalledWith(
+			1,
+			expect.objectContaining({ from: "cms@mails.example.com" }),
+		);
+		expect(send).toHaveBeenNthCalledWith(
+			2,
+			expect.objectContaining({ from: "cms@mails.example.com" }),
+		);
 	});
 
 	it("passes html through when present", async () => {

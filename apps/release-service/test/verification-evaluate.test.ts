@@ -1,4 +1,8 @@
-import type { PackageProfile, PackageRelease } from "@emdash-cms/registry-lexicons";
+import type {
+	PackageProfile,
+	PackageRelease,
+	PackageReleaseExtension,
+} from "@emdash-cms/registry-lexicons";
 import { describe, expect, it } from "vitest";
 
 import profileFixture from "../../../packages/registry-verification/fixtures/records/profile.json";
@@ -78,7 +82,7 @@ function proposedRelease() {
 	const release = structuredClone(releaseFixture) as PackageRelease.Main & {
 		extensions: Record<
 			string,
-			{ declaredAccess: Record<string, unknown>; provenance?: typeof PROVENANCE }
+			{ declaredAccess: Record<string, unknown>; provenance?: PackageReleaseExtension.Provenance }
 		>;
 	};
 	release.artifacts.package.checksum = ARTIFACT_CHECKSUM;
@@ -254,6 +258,66 @@ describe("verification evaluation", () => {
 		).resolves.toMatchObject({ success: true });
 	});
 
+	it.each(["https://github.com/Example/Gallery", PROVENANCE.sourceRepository] as const)(
+		"accepts mixed-case verified provenance with a lowercase profile and reference %s",
+		async (sourceRepository) => {
+			const identity = structuredClone(WORKLOAD_IDENTITY);
+			identity.workflow.ref = "Example/Gallery/.github/workflows/release.yml@refs/heads/main";
+			const report = verifierReport();
+			if (!report.success) throw new Error("Expected successful fixture");
+			report.value.provenance.sourceRepository = "https://github.com/Example/Gallery";
+			report.value.provenance.builderId = `https://github.com/${identity.workflow.ref}`;
+			report.value.provenance.invocationId =
+				"https://github.com/Example/Gallery/actions/runs/100/attempts/1";
+			const release = proposedRelease();
+			release.extensions["com.emdashcms.experimental.package.releaseExtension"]!.provenance = {
+				...PROVENANCE,
+				sourceRepository,
+				builderId: `https://github.com/${identity.workflow.ref}`,
+			};
+
+			await expect(
+				evaluateVerifiedRelease(
+					PUBLISHER_DID,
+					await intent(release, identity),
+					snapshot(),
+					WORKLOAD_POLICY,
+					report,
+				),
+			).resolves.toMatchObject({ success: true, value: { requiresApproval: false } });
+		},
+	);
+
+	it.each(["profile", "reference"])(
+		"rejects a different %s repository despite matching attestation",
+		async (source) => {
+			const profile = structuredClone(profileFixture);
+			const release = proposedRelease();
+			if (source === "profile") {
+				profile.extensions["com.emdashcms.experimental.package.profileExtension"].repository =
+					"https://github.com/other/gallery";
+			} else {
+				release.extensions["com.emdashcms.experimental.package.releaseExtension"]!.provenance = {
+					...PROVENANCE,
+					sourceRepository: "https://github.com/other/gallery",
+				};
+			}
+			await expect(
+				evaluateVerifiedRelease(
+					PUBLISHER_DID,
+					await intent(release),
+					snapshot(profile),
+					WORKLOAD_POLICY,
+					verifierReport(),
+				),
+			).resolves.toMatchObject({
+				success: false,
+				code: "RECORD_INVALID",
+				reasonCode: "PROVENANCE_UNVERIFIABLE",
+			});
+		},
+	);
+
 	it("preserves GitHub repository casing for builder and invocation identity", async () => {
 		const mixedCaseIdentity = structuredClone(WORKLOAD_IDENTITY);
 		mixedCaseIdentity.workflow.ref =
@@ -305,6 +369,55 @@ describe("verification evaluation", () => {
 		});
 	});
 
+	it("derives the same approval evidence from a fresh and a persisted verifier report", async () => {
+		const fresh = normalizeVerifierReport(verifierReport());
+		const persisted = parseNormalizedVerifierReport(JSON.stringify(fresh));
+		if (!persisted) throw new Error("Expected persisted verifier report");
+		const evaluate = async (report: typeof fresh) => {
+			const result = await evaluateVerifiedRelease(
+				PUBLISHER_DID,
+				await intent(),
+				snapshot(),
+				WORKLOAD_POLICY,
+				report,
+			);
+			if (!result.success) throw new Error(`${result.code}:${result.reasonCode}`);
+			return result.value.approvalEvidence;
+		};
+
+		expect(await evaluate(fresh)).toEqual(await evaluate(persisted));
+	});
+
+	it("accepts a manifest whose declared access is not in canonical order", async () => {
+		const declaredAccess = {
+			content: { read: {} },
+			schema: { read: {} },
+			network: { request: { allowedHosts: ["b.example.com", "a.example.com"] } },
+		};
+		const release = proposedRelease();
+		release.extensions["com.emdashcms.experimental.package.releaseExtension"]!.declaredAccess =
+			structuredClone(declaredAccess);
+		const report = verifierReport();
+		if (!report.success) throw new Error("Expected successful fixture");
+		report.value.artifact.manifest.declaredAccess = structuredClone(declaredAccess);
+		const profile = structuredClone(profileFixture) as PackageProfile.Main & {
+			extensions: Record<string, { repository: string; releasePolicy?: Record<string, unknown> }>;
+		};
+		profile.extensions["com.emdashcms.experimental.package.profileExtension"]!.releasePolicy = {
+			approvers: ["did:plc:approver"],
+		};
+
+		await expect(
+			evaluateVerifiedRelease(
+				PUBLISHER_DID,
+				await intent(release),
+				snapshot(profile),
+				WORKLOAD_POLICY,
+				report,
+			),
+		).resolves.toMatchObject({ success: true });
+	});
+
 	it("requires approval when the signed profile says always", async () => {
 		const profile = structuredClone(profileFixture) as PackageProfile.Main & {
 			extensions: Record<string, { repository: string; releasePolicy?: Record<string, unknown> }>;
@@ -342,6 +455,18 @@ describe("verification evaluation", () => {
 				snapshot(),
 				WORKLOAD_POLICY,
 				mismatched,
+			),
+		).resolves.toMatchObject({ success: false, code: "ARTIFACT_RECORD_MISMATCH" });
+		const malformed = normalizeVerifierReport(verifierReport());
+		if (!malformed.success) throw new Error("Expected successful fixture");
+		malformed.value.artifact.manifest.declaredAccess = "network";
+		await expect(
+			evaluateVerifiedRelease(
+				PUBLISHER_DID,
+				await intent(),
+				snapshot(),
+				WORKLOAD_POLICY,
+				malformed,
 			),
 		).resolves.toMatchObject({ success: false, code: "ARTIFACT_RECORD_MISMATCH" });
 	});

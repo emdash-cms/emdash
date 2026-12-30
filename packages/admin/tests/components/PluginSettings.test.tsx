@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+import "../../dist/styles.css";
 import type { PluginInfo, PluginSettingsResponse } from "../../src/lib/api/plugins";
 import { render } from "../utils/render.tsx";
 
@@ -51,6 +52,7 @@ const SETTINGS: PluginSettingsResponse = {
 		mode: {
 			type: "select",
 			label: "Mode",
+			description: "Choose how checks are performed",
 			options: [
 				{ value: "fast", label: "Fast" },
 				{ value: "safe", label: "Safe" },
@@ -113,6 +115,24 @@ describe("PluginSettings", () => {
 		await expect.element(screen.getByLabelText("Turnstile Secret Key")).toBeInTheDocument();
 	});
 
+	it("shows select help text and still saves a changed option", async () => {
+		const screen = await render(
+			<Wrapper>
+				<PluginSettings pluginId="emdash-forms" />
+			</Wrapper>,
+		);
+
+		await expect.element(screen.getByText("Choose how checks are performed")).toBeVisible();
+		await screen.getByRole("combobox", { name: "Mode" }).click();
+		await screen.getByRole("option", { name: "Fast", exact: true }).click();
+		await screen.getByRole("button", { name: "Save Settings" }).first().click();
+
+		await vi.waitFor(() => {
+			expect(mockUpdatePluginSettings).toHaveBeenCalledTimes(1);
+		});
+		expect(mockUpdatePluginSettings.mock.calls[0]![1].mode).toBe("fast");
+	});
+
 	it("masks stored secrets: empty input with a 'currently set' hint", async () => {
 		const screen = await render(
 			<Wrapper>
@@ -155,6 +175,120 @@ describe("PluginSettings", () => {
 		});
 		// Untouched secret is not sent — the stored value stays as-is.
 		expect("secretKey" in values).toBe(false);
+	});
+
+	it("renders an empty select option as selected and preserves it on save", async () => {
+		const settings: PluginSettingsResponse = {
+			...SETTINGS,
+			schema: {
+				...SETTINGS.schema,
+				mode: {
+					type: "select",
+					label: "Mode",
+					options: [
+						{ value: "", label: "Site language" },
+						{ value: "select:", label: "Custom" },
+						{ value: "en", label: "English" },
+					],
+					default: "en",
+				},
+			},
+			values: { ...SETTINGS.values, mode: "" },
+		};
+		mockFetchPluginSettings.mockResolvedValue(settings);
+		mockUpdatePluginSettings.mockResolvedValue(settings);
+		const screen = await render(
+			<Wrapper>
+				<PluginSettings pluginId="emdash-forms" />
+			</Wrapper>,
+		);
+
+		const select = screen.getByRole("combobox", { name: "Mode" });
+		const selected = select.getByText("Site language", { exact: true });
+		await expect.element(selected).toBeVisible();
+		const colorOf = (element: Element) => getComputedStyle(element).color;
+		const emptyColor = colorOf(selected.element());
+		await select.click();
+		await screen.getByRole("option", { name: "English", exact: true }).click();
+		const english = select.getByText("English", { exact: true });
+		await expect.element(english).toBeVisible();
+		expect(emptyColor).toBe(colorOf(english.element()));
+
+		await select.click();
+		await screen.getByRole("option", { name: "Custom", exact: true }).click();
+		await screen.getByRole("button", { name: "Save Settings" }).first().click();
+		await vi.waitFor(() => {
+			expect(mockUpdatePluginSettings).toHaveBeenLastCalledWith(
+				"emdash-forms",
+				expect.objectContaining({ mode: "select:" }),
+			);
+		});
+
+		await select.click();
+		await screen.getByRole("option", { name: "Site language", exact: true }).click();
+		await expect.element(selected).toBeVisible();
+		expect(colorOf(selected.element())).toBe(emptyColor);
+		await screen.getByRole("button", { name: "Save Settings" }).first().click();
+		await vi.waitFor(() => {
+			expect(mockUpdatePluginSettings).toHaveBeenLastCalledWith(
+				"emdash-forms",
+				expect.objectContaining({ mode: "" }),
+			);
+		});
+		await expect.element(selected).toBeVisible();
+	});
+
+	it.each(["", "en", undefined])(
+		"uses the select default %j or the empty option when no value is stored",
+		async (defaultValue) => {
+			mockFetchPluginSettings.mockResolvedValue({
+				schema: {
+					mode: {
+						type: "select",
+						label: "Mode",
+						options: [
+							{ value: "", label: "Site language" },
+							{ value: "en", label: "English" },
+						],
+						default: defaultValue,
+					},
+				},
+				values: { mode: null },
+				secretsSet: {},
+			});
+			const screen = await render(
+				<Wrapper>
+					<PluginSettings pluginId="emdash-forms" />
+				</Wrapper>,
+			);
+			const select = screen.getByRole("combobox", { name: "Mode" });
+			await expect.element(select).toBeVisible();
+			await expect
+				.element(select)
+				.toHaveTextContent(defaultValue === "en" ? "English" : "Site language");
+		},
+	);
+
+	it("leaves a select unset when it has neither a default nor an empty option", async () => {
+		mockFetchPluginSettings.mockResolvedValue({
+			schema: {
+				mode: {
+					type: "select",
+					label: "Mode",
+					options: [{ value: "en", label: "English" }],
+				},
+			},
+			values: { mode: null },
+			secretsSet: {},
+		});
+		const screen = await render(
+			<Wrapper>
+				<PluginSettings pluginId="emdash-forms" />
+			</Wrapper>,
+		);
+		const select = screen.getByRole("combobox", { name: "Mode" });
+		await expect.element(select).toBeVisible();
+		await expect.element(select).not.toHaveTextContent("English");
 	});
 
 	it("sends null (not empty string) for a cleared field so it reverts to the default", async () => {
@@ -214,6 +348,27 @@ describe("PluginSettings", () => {
 		});
 		const [, values] = mockUpdatePluginSettings.mock.calls[0]!;
 		expect(values.secretKey).toBe("new-secret");
+	});
+
+	it("shows a failed save as an error toast", async () => {
+		mockUpdatePluginSettings.mockRejectedValue(new Error("Storage unavailable"));
+		const screen = await render(
+			<Wrapper>
+				<PluginSettings pluginId="emdash-forms" />
+				<span data-testid="danger-swatch" className="text-kumo-danger" />
+				<span data-testid="neutral-swatch" className="text-kumo-default" />
+			</Wrapper>,
+		);
+		const colorOf = (element: Element) => getComputedStyle(element).color;
+
+		await expect.element(screen.getByLabelText("Turnstile Site Key")).toBeInTheDocument();
+		await screen.getByRole("button", { name: "Save Settings" }).first().click();
+
+		const title = screen.getByText("Failed to save settings");
+		await expect.element(title).toBeInTheDocument();
+		const dangerColor = colorOf(screen.getByTestId("danger-swatch").element());
+		expect(dangerColor).not.toBe(colorOf(screen.getByTestId("neutral-swatch").element()));
+		expect(colorOf(title.element())).toBe(dangerColor);
 	});
 
 	it("shows an empty state for a plugin without settings", async () => {

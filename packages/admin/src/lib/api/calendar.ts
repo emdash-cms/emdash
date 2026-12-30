@@ -6,7 +6,8 @@ import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { queryOptions } from "@tanstack/react-query";
 
-import { API_BASE, apiFetch, isTerminalRequestError, parseApiResponse } from "./client.js";
+import { apiPath, withQuery } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, isTerminalRequestError, parseApiResponse } from "./client.js";
 
 export interface CalendarEntry {
 	collection: string;
@@ -45,7 +46,9 @@ export async function fetchCalendarPage(
 		limit: String(PAGE_SIZE),
 	});
 	if (params.cursor) search.set("cursor", params.cursor);
-	const response = await apiFetch(`${API_BASE}/calendar?${search.toString()}`, { signal });
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/calendar`, search), {
+		signal,
+	});
 	return parseApiResponse<CalendarPage>(response, i18n._(msg`Failed to load the calendar`));
 }
 

@@ -68,8 +68,8 @@ async function ensureBuilt(): Promise<void> {
 
 /**
  * Ensure all e2e fixture dependencies are built.
- * Some CI jobs build only `emdash...`, which leaves out the fixture's built
- * dependencies such as @emdash-cms/plugin-marketplace-test.
+ * Building only `emdash...` leaves out the fixture's built dependencies such
+ * as @emdash-cms/plugin-marketplace-test.
  * Source-only packages such as @emdash-cms/plugin-color have no dist to check.
  */
 async function ensureFixtureDepsBuilt(): Promise<void> {
@@ -350,6 +350,7 @@ export default async function globalSetup(): Promise<void> {
 	// free via its per-run temp database).
 	if (!TARGET.usesTempDb) {
 		rmSync(join(FIXTURE_DIR, ".wrangler"), { recursive: true, force: true });
+		rmSync(join(FIXTURE_DIR, ".cloudflare"), { recursive: true, force: true });
 	}
 
 	// 2. Start dev server (with marketplace URL injected via env)

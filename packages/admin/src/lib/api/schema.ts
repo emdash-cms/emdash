@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, withQuery } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 export type FieldType =
 	| "string"
@@ -75,8 +76,10 @@ export interface SchemaCollection {
 	urlPattern?: string;
 	/** Published entries require a slug unless this is false. */
 	routable?: boolean;
+	/** Source for the content list's Date column. */
+	dateField?: string | null;
 	hasSeo: boolean;
-	/** Sidebar entry and dashboard quick action omitted in the admin; the collection stays reachable by URL */
+	/** Sidebar entry, dashboard quick action, and dashboard Content card row omitted in the admin; the collection stays reachable by URL */
 	hidden: boolean;
 	/** Explicit sidebar position; absent means the alphabetical fallback */
 	sortOrder?: number;
@@ -166,6 +169,8 @@ export interface UpdateCollectionInput {
 	supports?: string[];
 	urlPattern?: string;
 	routable?: boolean;
+	/** Source for the content list's Date column. */
+	dateField?: string | null;
 	hasSeo?: boolean;
 	hidden?: boolean;
 	sortOrder?: number | null;
@@ -255,27 +260,33 @@ export interface UpdateBlockTypeInput {
 }
 
 export async function fetchBlockTypes(): Promise<BlockType[]> {
-	const response = await apiFetch(`${API_BASE}/schema/block-types`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/block-types`);
 	const data = await parseApiResponse<{ items: BlockType[] }>(
 		response,
-		"Failed to fetch block types",
+		i18n._(msg`Failed to fetch block types`),
 	);
 	return data.items;
 }
 
 export async function fetchBlockType(slug: string): Promise<BlockType> {
-	const response = await apiFetch(`${API_BASE}/schema/block-types/${slug}`);
-	const data = await parseApiResponse<{ item: BlockType }>(response, "Failed to fetch block type");
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/block-types/${slug}`);
+	const data = await parseApiResponse<{ item: BlockType }>(
+		response,
+		i18n._(msg`Failed to fetch block type`),
+	);
 	return data.item;
 }
 
 export async function createBlockType(input: CreateBlockTypeInput): Promise<BlockType> {
-	const response = await apiFetch(`${API_BASE}/schema/block-types`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/block-types`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
-	const data = await parseApiResponse<{ item: BlockType }>(response, "Failed to create block type");
+	const data = await parseApiResponse<{ item: BlockType }>(
+		response,
+		i18n._(msg`Failed to create block type`),
+	);
 	return data.item;
 }
 
@@ -283,12 +294,15 @@ export async function updateBlockType(
 	slug: string,
 	input: UpdateBlockTypeInput,
 ): Promise<BlockType> {
-	const response = await apiFetch(`${API_BASE}/schema/block-types/${slug}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/block-types/${slug}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
-	const data = await parseApiResponse<{ item: BlockType }>(response, "Failed to update block type");
+	const data = await parseApiResponse<{ item: BlockType }>(
+		response,
+		i18n._(msg`Failed to update block type`),
+	);
 	return data.item;
 }
 
@@ -298,7 +312,7 @@ export async function activateBlockTypeVersion(
 	expectedFingerprint: string,
 ): Promise<BlockType> {
 	const response = await apiFetch(
-		`${API_BASE}/schema/block-types/${slug}/versions/${version}/activate`,
+		apiPath`${API_BASE_PATH}/schema/block-types/${slug}/versions/${version}/activate`,
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -307,7 +321,7 @@ export async function activateBlockTypeVersion(
 	);
 	const data = await parseApiResponse<{ item: BlockType }>(
 		response,
-		"Failed to activate block type version",
+		i18n._(msg`Failed to activate block type version`),
 	);
 	return data.item;
 }
@@ -316,10 +330,10 @@ export async function activateBlockTypeVersion(
  * Fetch all collections
  */
 export async function fetchCollections(): Promise<SchemaCollection[]> {
-	const response = await apiFetch(`${API_BASE}/schema/collections`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections`);
 	const data = await parseApiResponse<{ items: SchemaCollection[] }>(
 		response,
-		"Failed to fetch collections",
+		i18n._(msg`Failed to fetch collections`),
 	);
 	return data.items;
 }
@@ -332,12 +346,12 @@ export async function fetchCollection(
 	includeFields = true,
 ): Promise<SchemaCollectionWithFields> {
 	const url = includeFields
-		? `${API_BASE}/schema/collections/${slug}?includeFields=true`
-		: `${API_BASE}/schema/collections/${slug}`;
+		? apiPath`${API_BASE_PATH}/schema/collections/${slug}?includeFields=true`
+		: apiPath`${API_BASE_PATH}/schema/collections/${slug}`;
 	const response = await apiFetch(url);
 	if (!response.ok) {
 		if (response.status === 404) {
-			throw new Error(`Collection "${slug}" not found`);
+			throw new Error(i18n._(msg`Collection "${slug}" not found`));
 		}
 		await throwResponseError(response, i18n._(msg`Failed to fetch collection`));
 	}
@@ -352,14 +366,14 @@ export async function fetchCollection(
  * Create a collection
  */
 export async function createCollection(input: CreateCollectionInput): Promise<SchemaCollection> {
-	const response = await apiFetch(`${API_BASE}/schema/collections`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
 	const data = await parseApiResponse<{ item: SchemaCollection }>(
 		response,
-		"Failed to create collection",
+		i18n._(msg`Failed to create collection`),
 	);
 	return data.item;
 }
@@ -371,14 +385,14 @@ export async function updateCollection(
 	slug: string,
 	input: UpdateCollectionInput,
 ): Promise<SchemaCollection> {
-	const response = await apiFetch(`${API_BASE}/schema/collections/${slug}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections/${slug}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
 	const data = await parseApiResponse<{ item: SchemaCollection }>(
 		response,
-		"Failed to update collection",
+		i18n._(msg`Failed to update collection`),
 	);
 	return data.item;
 }
@@ -388,8 +402,8 @@ export async function updateCollection(
  */
 export async function deleteCollection(slug: string, force = false): Promise<void> {
 	const url = force
-		? `${API_BASE}/schema/collections/${slug}?force=true`
-		: `${API_BASE}/schema/collections/${slug}`;
+		? apiPath`${API_BASE_PATH}/schema/collections/${slug}?force=true`
+		: apiPath`${API_BASE_PATH}/schema/collections/${slug}`;
 	const response = await apiFetch(url, { method: "DELETE" });
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete collection`));
 }
@@ -398,8 +412,13 @@ export async function deleteCollection(slug: string, force = false): Promise<voi
  * Fetch fields for a collection
  */
 export async function fetchFields(collectionSlug: string): Promise<SchemaField[]> {
-	const response = await apiFetch(`${API_BASE}/schema/collections/${collectionSlug}/fields`);
-	const data = await parseApiResponse<{ items: SchemaField[] }>(response, "Failed to fetch fields");
+	const response = await apiFetch(
+		apiPath`${API_BASE_PATH}/schema/collections/${collectionSlug}/fields`,
+	);
+	const data = await parseApiResponse<{ items: SchemaField[] }>(
+		response,
+		i18n._(msg`Failed to fetch fields`),
+	);
 	return data.items;
 }
 
@@ -410,12 +429,18 @@ export async function createField(
 	collectionSlug: string,
 	input: CreateFieldInput,
 ): Promise<SchemaField> {
-	const response = await apiFetch(`${API_BASE}/schema/collections/${collectionSlug}/fields`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(input),
-	});
-	const data = await parseApiResponse<{ item: SchemaField }>(response, "Failed to create field");
+	const response = await apiFetch(
+		apiPath`${API_BASE_PATH}/schema/collections/${collectionSlug}/fields`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(input),
+		},
+	);
+	const data = await parseApiResponse<{ item: SchemaField }>(
+		response,
+		i18n._(msg`Failed to create field`),
+	);
 	return data.item;
 }
 
@@ -428,14 +453,17 @@ export async function updateField(
 	input: UpdateFieldInput,
 ): Promise<SchemaField> {
 	const response = await apiFetch(
-		`${API_BASE}/schema/collections/${collectionSlug}/fields/${fieldSlug}`,
+		apiPath`${API_BASE_PATH}/schema/collections/${collectionSlug}/fields/${fieldSlug}`,
 		{
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(input),
 		},
 	);
-	const data = await parseApiResponse<{ item: SchemaField }>(response, "Failed to update field");
+	const data = await parseApiResponse<{ item: SchemaField }>(
+		response,
+		i18n._(msg`Failed to update field`),
+	);
 	return data.item;
 }
 
@@ -447,9 +475,10 @@ export async function deleteField(
 	fieldSlug: string,
 	options: { deleteRelation?: boolean } = {},
 ): Promise<void> {
-	const qs = options.deleteRelation ? "?deleteRelation=true" : "";
 	const response = await apiFetch(
-		`${API_BASE}/schema/collections/${collectionSlug}/fields/${fieldSlug}${qs}`,
+		withQuery(apiPath`${API_BASE_PATH}/schema/collections/${collectionSlug}/fields/${fieldSlug}`, {
+			deleteRelation: options.deleteRelation ? "true" : undefined,
+		}),
 		{ method: "DELETE" },
 	);
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete field`));
@@ -460,7 +489,7 @@ export async function deleteField(
  */
 export async function reorderFields(collectionSlug: string, fieldSlugs: string[]): Promise<void> {
 	const response = await apiFetch(
-		`${API_BASE}/schema/collections/${collectionSlug}/fields/reorder`,
+		apiPath`${API_BASE_PATH}/schema/collections/${collectionSlug}/fields/reorder`,
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -478,7 +507,7 @@ export async function reorderFields(collectionSlug: string, fieldSlugs: string[]
  * ones.
  */
 export async function reorderCollections(slugs: string[]): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/schema/collections/reorder`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections/reorder`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ slugs }),
@@ -501,10 +530,10 @@ export interface OrphanedTable {
  * Fetch orphaned content tables
  */
 export async function fetchOrphanedTables(): Promise<OrphanedTable[]> {
-	const response = await apiFetch(`${API_BASE}/schema/orphans`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/orphans`);
 	const data = await parseApiResponse<{ items: OrphanedTable[] }>(
 		response,
-		"Failed to fetch orphaned tables",
+		i18n._(msg`Failed to fetch orphaned tables`),
 	);
 	return data.items;
 }
@@ -520,14 +549,14 @@ export async function registerOrphanedTable(
 		description?: string;
 	},
 ): Promise<SchemaCollection> {
-	const response = await apiFetch(`${API_BASE}/schema/orphans/${slug}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/orphans/${slug}`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(options || {}),
 	});
 	const data = await parseApiResponse<{ item: SchemaCollection }>(
 		response,
-		"Failed to register orphaned table",
+		i18n._(msg`Failed to register orphaned table`),
 	);
 	return data.item;
 }

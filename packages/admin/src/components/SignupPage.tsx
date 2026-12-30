@@ -15,17 +15,23 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { apiPath } from "../api-path.js";
 import { useAdminBranding } from "../lib/admin-branding-context";
 import { requestSignup, verifySignupToken, type SignupVerifyResult } from "../lib/api";
 import { PasskeyRegistration } from "./auth/PasskeyRegistration";
 import { BrandLogo } from "./Logo.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 
+const SIGNUP_OPTIONS_PATH = apiPath`/_emdash/api/auth/signup/register-options`;
+const SIGNUP_COMPLETE_PATH = apiPath`/_emdash/api/auth/signup/complete`;
+
 export function VerificationSentMessage({ email }: { email: string }) {
 	return (
 		<Trans>
 			We've sent a verification link to{" "}
-			<span className="font-medium text-kumo-default">{email}</span>
+			<span dir="ltr" className="font-medium text-kumo-default">
+				{email}
+			</span>
 		</Trans>
 	);
 }
@@ -81,6 +87,7 @@ function EmailStep({ onSubmit, isLoading, error }: EmailStepProps) {
 			<div className="space-y-4">
 				<div>
 					<Input
+						dir="ltr"
 						label={t`Email address`}
 						type="email"
 						value={email}
@@ -212,7 +219,13 @@ function VerifyStep({ verifyResult, token, onBack: _onBack }: VerifyStepProps) {
 
 			{!passkeyComplete && (
 				<>
-					<Input label={t`Email`} value={verifyResult.email} disabled className="bg-kumo-tint" />
+					<Input
+						dir="ltr"
+						label={t`Email`}
+						value={verifyResult.email}
+						disabled
+						className="bg-kumo-tint"
+					/>
 
 					<Input
 						label={t`Your name (optional)`}
@@ -228,8 +241,8 @@ function VerifyStep({ verifyResult, token, onBack: _onBack }: VerifyStepProps) {
 			{/* Passkey registration */}
 			<div className="pt-4 border-t">
 				<PasskeyRegistration
-					optionsEndpoint="/_emdash/api/setup/admin"
-					verifyEndpoint="/_emdash/api/auth/signup/complete"
+					optionsEndpoint={SIGNUP_OPTIONS_PATH}
+					verifyEndpoint={SIGNUP_COMPLETE_PATH}
 					onSuccess={handleSignupSuccess}
 					additionalData={{ token, name: name || undefined }}
 					showEducation

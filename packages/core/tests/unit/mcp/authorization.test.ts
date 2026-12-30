@@ -73,7 +73,7 @@ function createMockHandlers(ownerId: string = AUTHOR_USER_ID): EmDashHandlers {
 		size: 1024,
 	};
 
-	return {
+	const handlers = {
 		db,
 		invalidateUrlPatternCache: vi.fn(),
 		handleContentGet: vi.fn().mockResolvedValue({
@@ -83,6 +83,10 @@ function createMockHandlers(ownerId: string = AUTHOR_USER_ID): EmDashHandlers {
 		handleContentGetIncludingTrashed: vi.fn().mockResolvedValue({
 			success: true,
 			data: { item: { ...contentItem, status: "trashed" } },
+		}),
+		handleContentGetById: vi.fn().mockResolvedValue({
+			success: true,
+			data: { item: contentItem },
 		}),
 		handleContentList: vi.fn().mockResolvedValue({
 			success: true,
@@ -177,6 +181,13 @@ function createMockHandlers(ownerId: string = AUTHOR_USER_ID): EmDashHandlers {
 			data: { item: contentItem },
 		}),
 	} as unknown as EmDashHandlers;
+	handlers.handleContentGetForWrite = vi.fn(
+		(collection: string, id: string, locale?: string, options?: { includeTrashed?: boolean }) =>
+			options?.includeTrashed
+				? handlers.handleContentGetIncludingTrashed(collection, id)
+				: handlers.handleContentGet(collection, id, locale),
+	) as EmDashHandlers["handleContentGetForWrite"];
+	return handlers;
 }
 
 // ---------------------------------------------------------------------------
@@ -316,6 +327,44 @@ describe("MCP Authorization", () => {
 			inputSchema: z.object({ title: z.string() }),
 			outputSchema: z.object({ id: z.string() }),
 		};
+
+		it("normalizes scoped plugin IDs into valid, stable tool names", async () => {
+			({ client, cleanup } = await setupMcpPair({
+				userId: ADMIN_USER_ID,
+				userRole: Role.ADMIN,
+				pluginTools: [{ ...pluginTool, pluginId: "@emdash-cms/calendar" }],
+			}));
+
+			const { tools } = await client.listTools();
+			const toolNames = tools.map((tool) => tool.name);
+
+			expect(toolNames).toContain("emdash_cms__calendar__createEvent");
+			expect(toolNames).not.toContain("@emdash-cms/calendar__createEvent");
+		});
+
+		it("skips colliding names without losing the first tool or unrelated tools", async () => {
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+			try {
+				({ client, cleanup } = await setupMcpPair({
+					userId: ADMIN_USER_ID,
+					userRole: Role.ADMIN,
+					pluginTools: [
+						{ ...pluginTool, pluginId: "@acme/forms", name: "submit", description: "First tool" },
+						{ ...pluginTool, pluginId: "acme", name: "forms__submit", description: "Collision" },
+						pluginTool,
+					],
+				}));
+
+				const { tools } = await client.listTools();
+				expect(tools.filter((tool) => tool.name === "acme__forms__submit")).toMatchObject([
+					{ description: "First tool" },
+				]);
+				expect(tools.map((tool) => tool.name)).toContain("calendar__createEvent");
+				expect(warn).toHaveBeenCalledWith(expect.stringContaining("acme__forms__submit"));
+			} finally {
+				warn.mockRestore();
+			}
+		});
 
 		it("does not let the legacy admin scope bypass plugin-tool scope", async () => {
 			const handlers = createMockHandlers();
@@ -667,7 +716,11 @@ describe("MCP Authorization", () => {
 			});
 
 			expect(result.isError).toBeFalsy();
-			expect(handlers.handleContentPermanentDelete).toHaveBeenCalled();
+			expect(handlers.handleContentPermanentDelete).toHaveBeenCalledWith("post", CONTENT_ID, {
+				id: OTHER_USER_ID,
+				role: Role.ADMIN,
+				source: "mcp",
+			});
 		});
 	});
 
@@ -1070,7 +1123,9 @@ describe("MCP Authorization", () => {
 			expect(result.isError).toBeFalsy();
 			// The mock returns item.id = CONTENT_ID. The tool should resolve
 			// the slug to CONTENT_ID via extractContentId and pass that to the handler.
-			expect(handlers.handleContentRestore).toHaveBeenCalledWith("post", CONTENT_ID);
+			expect(handlers.handleContentRestore).toHaveBeenCalledWith("post", CONTENT_ID, {
+				actor: { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" },
+			});
 		});
 
 		it("content_discard_draft passes resolvedId (not slug) to handler", async () => {
@@ -1089,7 +1144,44 @@ describe("MCP Authorization", () => {
 			expect(result.isError).toBeFalsy();
 			expect(handlers.handleContentDiscardDraft).toHaveBeenCalledWith("post", CONTENT_ID, {
 				_rev: STUB_REV,
+				actor: { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" },
 			});
+		});
+
+		it("content_create and content_update pass the actor with source mcp", async () => {
+			const handlers = createMockHandlers(AUTHOR_USER_ID);
+			({ client, cleanup } = await setupMcpPair({
+				userId: AUTHOR_USER_ID,
+				userRole: Role.AUTHOR,
+				handlers,
+			}));
+			const actor = { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" };
+
+			const created = await client.callTool({
+				name: "content_create",
+				arguments: { collection: "post", data: { title: "New" } },
+			});
+			expect(created.isError).toBeFalsy();
+			expect(handlers.handleContentCreate).toHaveBeenCalledWith(
+				"post",
+				expect.objectContaining({ actor }),
+			);
+
+			const updated = await client.callTool({
+				name: "content_update",
+				arguments: {
+					collection: "post",
+					id: CONTENT_ID,
+					_rev: STUB_REV,
+					data: { title: "Edited" },
+				},
+			});
+			expect(updated.isError).toBeFalsy();
+			expect(handlers.handleContentUpdate).toHaveBeenCalledWith(
+				"post",
+				CONTENT_ID,
+				expect.objectContaining({ actor }),
+			);
 		});
 
 		it("content_update passes resolvedId (not slug) to handler", async () => {
@@ -1377,7 +1469,7 @@ describe("MCP Authorization", () => {
 			expect(handlers.handleRevisionList).not.toHaveBeenCalled();
 		});
 
-		it("filters non-published translations for SUBSCRIBER", async () => {
+		it.each(["t-en", "p"])("filters non-published translations for SUBSCRIBER (%s)", async (id) => {
 			const handlers = createMockHandlers();
 			handlers.handleContentTranslations = vi.fn().mockResolvedValue({
 				success: true,
@@ -1397,13 +1489,42 @@ describe("MCP Authorization", () => {
 
 			const result = await client.callTool({
 				name: "content_translations",
-				arguments: { collection: "post", id: CONTENT_ID },
+				arguments: { collection: "post", id },
 			});
 
 			expect(result.isError).toBeFalsy();
 			const text = (result.content as Array<{ text: string }>)[0]?.text ?? "";
 			expect(text).toContain("t-en");
 			expect(text).not.toContain("t-fr");
+		});
+
+		it("reports a non-published entry's translations as not found to SUBSCRIBER", async () => {
+			const handlers = createMockHandlers();
+			handlers.handleContentTranslations = vi.fn().mockResolvedValue({
+				success: true,
+				data: {
+					translationGroup: "tg-1",
+					translations: [
+						{ id: "t-en", locale: "en", slug: "p", status: "published", updatedAt: "" },
+						{ id: "t-fr", locale: "fr", slug: "p-fr", status: "draft", updatedAt: "" },
+					],
+				},
+			});
+			({ client, cleanup } = await setupMcpPair({
+				userId: OTHER_USER_ID,
+				userRole: Role.SUBSCRIBER,
+				handlers,
+			}));
+
+			const result = await client.callTool({
+				name: "content_translations",
+				arguments: { collection: "post", id: "p-fr" },
+			});
+
+			expect(result.isError).toBe(true);
+			const text = (result.content as Array<{ text: string }>)[0]?.text ?? "";
+			expect(text).toMatch(/not found/i);
+			expect(text).not.toContain("tg-1");
 		});
 
 		it("allows CONTRIBUTOR to see all translations", async () => {

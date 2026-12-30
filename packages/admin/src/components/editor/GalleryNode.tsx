@@ -12,7 +12,6 @@ import { useLingui } from "@lingui/react/macro";
 import { Images, Trash, SlidersHorizontal } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import type { NodeViewProps } from "@tiptap/react";
-import { Node } from "@tiptap/react";
 import { ReactNodeViewRenderer, NodeViewWrapper } from "@tiptap/react";
 import * as React from "react";
 
@@ -23,29 +22,11 @@ import {
 	getMediaPreviewUrl,
 	localMediaFileUrl,
 } from "../../lib/media-utils.js";
+import type { GalleryImage } from "../../portable-text/convert.js";
+import { GalleryNode } from "../../portable-text/schema.js";
+import { PORTABLE_TEXT_KEY_ATTR } from "./portableTextIdentity.js";
 
-/** One image inside a gallery block — mirrors the Portable Text shape. */
-export interface GalleryImage {
-	_type: "image";
-	_key: string;
-	asset: {
-		_type?: "reference";
-		_ref: string;
-		url?: string;
-		/** Provider ID for external media (e.g., "cloudflare-images") */
-		provider?: string;
-	};
-	alt?: string;
-	caption?: string;
-	width?: number;
-	height?: number;
-	focalX?: number;
-	focalY?: number;
-	/** LQIP blurhash placeholder (images only) */
-	blurhash?: string;
-	/** LQIP dominant-color placeholder, as a CSS color (images only) */
-	dominantColor?: string;
-}
+export type { GalleryImage };
 
 export interface GalleryAttributes {
 	images: GalleryImage[];
@@ -58,8 +39,8 @@ export interface GallerySidebarPanel {
 	/**
 	 * `selectedImageKey` is transient UI state (which image's settings card
 	 * is open) and `nodeKey` identifies which gallery node this panel
-	 * instance belongs to (from `getPos()`) — both must never be written
-	 * into node attrs via `updateAttributes`.
+	 * instance belongs to (the block's key, or its position without one) —
+	 * both must never be written into node attrs via `updateAttributes`.
 	 */
 	attrs: GalleryAttributes & { selectedImageKey?: string; nodeKey?: string };
 	onUpdate: (attrs: Partial<GalleryAttributes>) => void;
@@ -120,6 +101,7 @@ function GalleryNodeView({
 }: NodeViewProps) {
 	const { t } = useLingui();
 	const sidebarOpenRef = React.useRef(false);
+	const sidebarOpenCountRef = React.useRef(0);
 
 	const images = (node.attrs.images ?? []) as GalleryImage[];
 	const columns = typeof node.attrs.columns === "number" ? node.attrs.columns : 3;
@@ -134,18 +116,25 @@ function GalleryNodeView({
 		const onOpen = storage?.onOpenBlockSidebar as ((panel: GallerySidebarPanel) => void) | null;
 		if (onOpen) {
 			sidebarOpenRef.current = true;
+			const opened = ++sidebarOpenCountRef.current;
 			onOpen({
 				type: "gallery",
 				// `nodeKey` is transient UI state identifying which gallery node this
 				// panel instance is for — used by GalleryDetailPanel to key its resync
 				// effect on node identity rather than attrs object identity. Never
 				// written to node attrs via `updateAttributes`.
-				attrs: { ...getAttrs(), selectedImageKey, nodeKey: String(getPos?.() ?? "") },
+				attrs: {
+					...getAttrs(),
+					selectedImageKey,
+					nodeKey: String(node.attrs[PORTABLE_TEXT_KEY_ATTR] || (getPos?.() ?? "")),
+				},
 				onUpdate: (attrs) => updateAttributes(attrs),
 				onReplace: (attrs) => updateAttributes(attrs),
 				onDelete: () => deleteNode(),
 				onClose: () => {
-					sidebarOpenRef.current = false;
+					// Opening the panel on another image replaces this one, and the host closes the
+					// replaced panel after the new one is already open.
+					if (opened === sidebarOpenCountRef.current) sidebarOpenRef.current = false;
 				},
 			});
 		}
@@ -194,7 +183,7 @@ function GalleryNodeView({
 			) : (
 				<div
 					className="grid gap-2 rounded-lg"
-					style={{ gridTemplateColumns: `repeat(${Math.max(1, columns)}, 1fr)` }}
+					style={{ gridTemplateColumns: `repeat(${Math.max(1, columns)}, minmax(0, 1fr))` }}
 				>
 					{images.map((image, index) => (
 						<figure key={image._key} className="m-0">
@@ -256,15 +245,7 @@ function GalleryNodeView({
 	);
 }
 
-export const GalleryExtension = Node.create({
-	name: "gallery",
-
-	group: "block",
-
-	atom: true,
-
-	draggable: true,
-
+export const GalleryExtension = GalleryNode.extend({
 	addStorage() {
 		return {
 			/** Callback set by PortableTextEditor to open gallery settings in the content sidebar */
@@ -272,25 +253,6 @@ export const GalleryExtension = Node.create({
 			/** Callback set by PortableTextEditor to close the sidebar */
 			onCloseBlockSidebar: null as (() => void) | null,
 		};
-	},
-
-	addAttributes() {
-		return {
-			images: {
-				default: [],
-			},
-			columns: {
-				default: null,
-			},
-		};
-	},
-
-	parseHTML() {
-		return [{ tag: 'div[data-type="gallery"]' }];
-	},
-
-	renderHTML() {
-		return ["div", { "data-type": "gallery" }];
 	},
 
 	addNodeView() {

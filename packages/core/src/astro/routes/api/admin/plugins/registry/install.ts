@@ -18,7 +18,7 @@ import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, handleError, unwrapResult } from "#api/error.js";
-import { handleRegistryInstall, handleRegistryUninstall } from "#api/index.js";
+import { handleRegistryInstall, handleRegistryUninstall } from "#api/handlers/registry.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { finalizePluginInstall } from "#plugins/install-finalization.js";
 
@@ -122,7 +122,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			runLifecycle: () => emdash.runPluginInstallLifecycle(result.data.pluginId),
 			rollback: () =>
 				handleRegistryUninstall(emdash.db, emdash.storage, result.data.pluginId, {
-					deleteData: true,
+					rollbackInstall: true,
 				}),
 		});
 

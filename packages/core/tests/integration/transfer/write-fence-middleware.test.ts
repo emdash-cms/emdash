@@ -51,6 +51,7 @@ const FENCED_WRITES: Array<[string, string]> = [
 	["POST", "/_EMDASH/API/CONTENT/posts"],
 	["POST", "/_emdash/api/%63ontent/posts"],
 	["POST", "/_emdash/api/content/posts/"],
+	["POST", "/_emdash/api/content/posts/01ABC/revisions"],
 ];
 
 const UNFENCED_WRITES: Array<[string, string]> = [
@@ -66,7 +67,17 @@ const UNFENCED_WRITES: Array<[string, string]> = [
 	["POST", "/_emdash/api/admin/allowed-domains"],
 	["POST", "/_emdash/api/setup/dev-bypass"],
 	["POST", "/_emdash/api/typegen"],
+	["POST", "/_emdash/api/settings/cache/invalidate"],
 	["POST", "/_emdash/api/mcp"],
+	["POST", "/_emdash/api/visual-editing/action-token"],
+	["POST", "/_emdash/api/visual-editing/action-token/"],
+	["POST", "/_emdash/api/content/posts/01ABC/room"],
+	["POST", "/_emdash/api/content/posts/01ABC/threads"],
+	["PATCH", "/_emdash/api/content/posts/01ABC/threads/anchors"],
+	["PATCH", "/_emdash/api/content/posts/01ABC/threads/01DEF"],
+	["DELETE", "/_emdash/api/content/posts/01ABC/threads/01DEF"],
+	["POST", "/_emdash/api/content/posts/01ABC/threads/01DEF/comments"],
+	["PATCH", "/_emdash/api/content/posts/01ABC/threads/01DEF/comments/01GHI"],
 	["POST", "/some/site/page"],
 ];
 
@@ -274,6 +285,21 @@ describeEachDialect("site write fence middleware", (dialect) => {
 		expect(await writeEpoch(exportId)).toBe(1);
 	});
 
+	it("does not invalidate a running export on token renewal but still records visual editing publishes", async () => {
+		const exportId = await operationInState("export", "running");
+		queries = 0;
+		for (let renewal = 0; renewal < 3; renewal++) {
+			expect((await invoke("POST", "/_emdash/api/visual-editing/action-token")).status).toBe(204);
+		}
+		expect(await writeEpoch(exportId)).toBe(0);
+		expect(queries).toBe(0);
+
+		expect(
+			(await invoke("POST", "/_emdash/api/visual-editing/content/posts/01ABC/publish")).status,
+		).toBe(204);
+		expect(await writeEpoch(exportId)).toBe(1);
+	});
+
 	it("records only writes that succeed", async () => {
 		const exportId = await operationInState("export", "running");
 		for (const status of [400, 403, 409, 500, 503]) {
@@ -339,5 +365,6 @@ describeEachDialect("site write fence middleware", (dialect) => {
 		);
 		expect((await invoke("POST", "/_emdash/api/media")).status).toBe(204);
 		expect((await invoke("POST", "/_emdash/api/comments/posts/01ABC")).status).toBe(204);
+		expect((await invoke("POST", "/_emdash/api/content/posts/01ABC/room")).status).toBe(204);
 	});
 });

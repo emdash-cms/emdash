@@ -3,8 +3,7 @@ import {
 	Button,
 	Checkbox,
 	DatePicker,
-	Dialog,
-	LinkButton,
+	DropdownMenu,
 	Loader,
 	Popover,
 	Select,
@@ -19,6 +18,7 @@ import {
 	Trash,
 	ArrowCounterClockwise,
 	ArrowSquareOut,
+	ArrowsDownUp,
 	Calendar,
 	Copy,
 	CaretUp,
@@ -45,14 +45,16 @@ import {
 	resolveContentListColumns,
 	type ResolvedContentListColumn,
 } from "../lib/content-list-columns.js";
+import { toDatetimeLocalInputValue } from "../lib/datetime-local.js";
+import { useConfirmedRequest } from "../lib/dialog-form.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { useDebouncedValue } from "../lib/hooks.js";
 import { inlineLabel } from "../lib/inline-label.js";
 import { usePluginAdmins } from "../lib/plugin-context.js";
 import { contentUrl } from "../lib/url.js";
-import { cn, parseTimestamp } from "../lib/utils";
+import { cn, formatDate, parseTimestamp } from "../lib/utils.js";
 import { getLocaleDir } from "../locales/config.js";
-import { getDayPickerLocale } from "../locales/day-picker.js";
+import { useDateLocale } from "../locales/date-locale.js";
 import { CaretNext, CaretPrev } from "./ArrowIcons.js";
 import { BulkTagDialog, type BulkTagTaxonomy, type SelectedBulkTagPost } from "./BulkTagDialog.js";
 import {
@@ -61,14 +63,26 @@ import {
 	isBylineFilterActive,
 	type BylineFilterState,
 } from "./BylineFilter.js";
+import { ConfirmDialog } from "./ConfirmDialog.js";
+import { bylineAvatarSlots, ContentBylineNames, ContentBylines } from "./ContentBylines.js";
 import {
 	ContentStatusBadge,
 	ContentStatusLabel,
 	isContentStatusState,
 } from "./ContentStatusBadge.js";
+import {
+	DataTable,
+	DataTableBulkBar,
+	DataTableMessage,
+	RowActionsMenu,
+	RowMeta,
+	rowTitleClassName,
+	tertiaryColumn,
+} from "./DataTable.js";
 import { ListPaginationFooter, type ListPagination } from "./ListPaginationFooter.js";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { RouterLinkButton } from "./RouterLinkButton.js";
+import { declaredLabelTranslator } from "./Sidebar.js";
 import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
 
 /**
@@ -76,7 +90,7 @@ import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
  * order fields; a collection's configured titleField/dateField slug is also
  * accepted, which the server validates against the collection.
  */
-export type ContentListSortField = "title" | "status" | "locale" | "updatedAt" | (string & {});
+export type ContentListSortField = "title" | "status" | "locale" | ContentDateField | (string & {});
 export interface ContentListSort {
 	field: ContentListSortField;
 	direction: "asc" | "desc";
@@ -106,6 +120,8 @@ export interface ContentDateFilter {
 /** An empty (inactive) date filter, defaulting to the created-at column. */
 export const EMPTY_DATE_FILTER: ContentDateFilter = { field: "createdAt", from: "", to: "" };
 
+type RowRequest = (id: string) => Promise<unknown> | void;
+
 export interface ContentListProps {
 	collection: string;
 	collectionLabel: string;
@@ -115,10 +131,14 @@ export interface ContentListProps {
 	trashedItems?: TrashedContentItem[];
 	isLoading?: boolean;
 	isTrashedLoading?: boolean;
-	onDelete?: (id: string) => void;
+	/** Return the request's promise to keep the confirmation open until it lands. */
+	onDelete?: RowRequest;
 	onDuplicate?: (id: string) => void;
+	/** Whether to offer Duplicate on an entry's row. Offered on every row when omitted. */
+	canDuplicate?: (item: ContentItem) => boolean;
 	onRestore?: (id: string) => void;
-	onPermanentDelete?: (id: string) => void;
+	/** Return the request's promise to keep the confirmation open until it lands. */
+	onPermanentDelete?: RowRequest;
 	onLoadMore?: () => void;
 	onLoadMoreTrashed?: () => void;
 	hasMore?: boolean;
@@ -126,6 +146,8 @@ export interface ContentListProps {
 	trashedCount?: number;
 	/** i18n config — present when multiple locales are configured */
 	i18n?: { defaultLocale: string; locales: string[]; prefixDefaultLocale?: boolean };
+	/** Astro's `base` without its trailing slash, for links into the public site */
+	basePath?: string;
 	/** Currently active locale filter */
 	activeLocale?: string;
 	/** Callback when locale filter changes */
@@ -136,6 +158,8 @@ export interface ContentListProps {
 	titleField?: string;
 	/** Collection field slug (datetime) powering the Date column (falls back to updated date). */
 	dateField?: string;
+	/** Site timezone used to display datetime fields. */
+	timezone?: string;
 	/**
 	 * Controlled sort state. When `onSortChange` is also provided, the column
 	 * headers become sort controls that invoke it. Uncontrolled sort keeps
@@ -161,12 +185,11 @@ export interface ContentListProps {
 	 * Filter controls. The whole bar is opt-in: it only renders when
 	 * `onStatusFilterChange` is provided, keeping the component
 	 * backward-compatible for callers that haven't wired filters yet. Each
-	 * control renders independently based on the presence of its callback
-	 * (and, for the author filter, a non-empty `authors` list).
+	 * control renders independently based on the presence of its callback.
 	 */
 	statusFilter?: ContentStatusFilter;
 	onStatusFilterChange?: (status: ContentStatusFilter) => void;
-	/** Authors who have content in this collection, for the author filter. */
+	/** Authors who have content in this collection; the filter is disabled until non-empty. */
 	authors?: ContentAuthor[];
 	/** Selected author id; empty string means "all authors". */
 	authorFilter?: string;
@@ -219,16 +242,11 @@ export const CONTENT_LIST_PAGE_SIZES = [20, 50, 100];
 
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/**
- * Parse a dateField value for the Date column. Returns null if missing or
- * unparseable (so the caller falls back to a system date instead of showing
- * "Invalid Date"). Bare `YYYY-MM-DD` is read as local midnight to avoid a
- * previous-day shift in negative-UTC timezones.
- */
-function parseListDate(value: unknown): Date | null {
-	if (typeof value !== "string" || !value) return null;
-	const normalized = DATE_ONLY_RE.test(value) ? `${value}T00:00:00` : value;
-	const parsed = new Date(normalized);
+/** UTC surrogate for the site's calendar date, unaffected by browser-local DST gaps. */
+function parseListDatetime(value: unknown, timezone: string): Date | null {
+	const wallClock = toDatetimeLocalInputValue(value, timezone);
+	if (!wallClock) return null;
+	const parsed = new Date(`${wallClock.slice(0, 10)}T00:00:00Z`);
 	return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
@@ -263,6 +281,7 @@ export function ContentList({
 	isTrashedLoading,
 	onDelete,
 	onDuplicate,
+	canDuplicate,
 	onRestore,
 	onPermanentDelete,
 	onLoadMore,
@@ -271,11 +290,13 @@ export function ContentList({
 	hasMoreTrashed,
 	trashedCount = 0,
 	i18n,
+	basePath,
 	activeLocale,
 	onLocaleChange,
 	urlPattern,
 	titleField,
 	dateField,
+	timezone = "UTC",
 	sort,
 	onSortChange,
 	total,
@@ -358,6 +379,7 @@ export function ContentList({
 	const paginatedItems = paged
 		? filteredItems
 		: filteredItems.slice(clampedPage * PAGE_SIZE, (clampedPage + 1) * PAGE_SIZE);
+	const bylineSlots = bylineAvatarSlots(paginatedItems);
 
 	// Auto-fetch the next API page when the user is on a client page whose
 	// items haven't been loaded yet. Skip during client-side search because
@@ -439,15 +461,15 @@ export function ContentList({
 		});
 	};
 	const deleteRow = onDelete
-		? (id: string) => {
-				setSelectedIds((prev) => {
-					if (!prev.has(id)) return prev;
-					const next = new Set(prev);
-					next.delete(id);
-					return next;
-				});
-				onDelete(id);
-			}
+		? (id: string) =>
+				Promise.resolve(onDelete(id)).then(() =>
+					setSelectedIds((prev) => {
+						if (!prev.has(id)) return prev;
+						const next = new Set(prev);
+						next.delete(id);
+						return next;
+					}),
+				)
 		: undefined;
 	const selectedCount = selectedIds.size;
 	const extensionColumns = React.useMemo(
@@ -455,6 +477,13 @@ export function ContentList({
 		[collection, pluginAdmins, pluginStates, userRole],
 	);
 	const [bulkBusy, setBulkBusy] = React.useState(false);
+	const [bulkTrashOpen, setBulkTrashOpen] = React.useState(false);
+	const [bulkPublishOpen, setBulkPublishOpen] = React.useState(false);
+	const [bulkUnpublishOpen, setBulkUnpublishOpen] = React.useState(false);
+	const selectionHasSchedule = [...selectedIds].some(
+		(id) =>
+			!!(items.find((item) => item.id === id) ?? selectedRowsRef.current.get(id))?.scheduledAt,
+	);
 	const runBulk = (fn?: BulkActionHandler) => {
 		if (!fn || selectedCount === 0 || bulkBusy) return;
 		const ids = [...selectedIds];
@@ -475,8 +504,16 @@ export function ContentList({
 		})();
 	};
 	const colSpan =
-		(i18n ? 5 : 4) + listColumns.length + extensionColumns.length + (bulkEnabled ? 1 : 0);
+		(i18n ? 6 : 5) + listColumns.length + extensionColumns.length + (bulkEnabled ? 1 : 0);
 	const trashColSpan = i18n ? 4 : 3;
+	const titleSortField = titleField ?? "title";
+	const dateSortField = dateField ?? "updatedAt";
+	const sortFields: SortFieldOption[] = [
+		{ field: titleSortField, label: t`Title` },
+		{ field: "status", label: t`Status` },
+		...(i18n ? [{ field: "locale", label: t`Locale` }] : []),
+		{ field: dateSortField, label: t`Date` },
+	];
 	const tabPagination = activeTab === "all" ? pagination : trashPagination;
 	const showPaginationFooter = !!tabPagination && tabPagination.totalCount > 0;
 
@@ -489,8 +526,8 @@ export function ContentList({
 			}
 		>
 			{/* Header */}
-			<div className="flex items-center justify-between">
-				<div className="flex items-center gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+				<div className="flex min-w-0 items-center gap-4">
 					<h1 className="text-2xl font-semibold leading-tight">{collectionLabel}</h1>
 					{i18n && activeLocale && onLocaleChange && (
 						<LocaleSwitcher
@@ -566,125 +603,160 @@ export function ContentList({
 
 					{/* Bulk action toolbar — appears once one or more rows are selected */}
 					{bulkEnabled && selectedCount > 0 && (
-						<div className="flex flex-wrap items-center gap-3 rounded-md border bg-kumo-tint/40 px-4 py-2">
-							<span className="text-sm font-medium">
-								{bulkBusy
-									? t`Working on ${selectedCount} items…`
-									: plural(selectedCount, { one: "# selected", other: "# selected" })}
-							</span>
-							<div className="flex flex-wrap items-center gap-2">
-								{onBulkPublish && (
-									<Button
-										size="sm"
-										variant="secondary"
-										disabled={bulkBusy}
-										onClick={() => runBulk(onBulkPublish)}
-										icon={<Upload />}
-									>
-										{t`Publish`}
-									</Button>
-								)}
-								{onBulkUnpublish && (
-									<Button
-										size="sm"
-										variant="secondary"
-										disabled={bulkBusy}
-										onClick={() => runBulk(onBulkUnpublish)}
-										icon={<CircleDashed aria-hidden="true" />}
-									>
-										{t`Set to draft`}
-									</Button>
-								)}
-								{bulkTagEnabled && (
-									<Button
-										size="sm"
-										variant="secondary"
-										disabled={bulkBusy || selectedCount > 50}
-										icon={<Tag aria-hidden="true" />}
-										onClick={() => {
-											setBulkTagSelection(
-												Array.from(selectedIds, (id) => {
-													const item =
-														items.find((candidate) => candidate.id === id) ??
-														selectedRowsRef.current.get(id);
-													return {
-														collection,
-														id,
-														title: item ? getEntryTitle(item, titleField) : id,
-														locale: item?.locale,
-													};
-												}),
-											);
-											setBulkTagOpen(true);
-										}}
-									>
-										{soleBulkTagTaxonomy
-											? t`Add ${inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)}`
-											: t`Add term`}
-									</Button>
-								)}
-								{bulkTagEnabled && selectedCount > 50 && (
-									<span role="status" className="text-sm text-kumo-danger">
-										{t`Select up to 50 posts at a time.`}
-									</span>
-								)}
-								{onBulkDelete && (
-									<Dialog.Root disablePointerDismissal>
-										<Dialog.Trigger
-											render={(p) => (
-												<Button
-													{...p}
-													size="sm"
-													variant="destructive"
-													icon={<Trash />}
-													disabled={bulkBusy}
-												>
-													{t`Move to trash`}
-												</Button>
-											)}
-										/>
-										<Dialog className="p-6" size="sm">
-											<Dialog.Title className="text-lg font-semibold">{t`Move to Trash?`}</Dialog.Title>
-											<Dialog.Description className="text-kumo-subtle">
-												{plural(selectedCount, {
-													one: "Move # item to trash? You can restore it later.",
-													other: "Move # items to trash? You can restore them later.",
-												})}
-											</Dialog.Description>
-											<div className="mt-6 flex justify-end gap-2">
-												<Dialog.Close
-													render={(p) => (
-														<Button {...p} variant="secondary">
-															{t`Cancel`}
-														</Button>
-													)}
-												/>
-												<Dialog.Close
-													render={(p) => (
-														<Button
-															{...p}
-															variant="destructive"
-															onClick={() => runBulk(onBulkDelete)}
-														>
-															{t`Move to Trash`}
-														</Button>
-													)}
-												/>
-											</div>
-										</Dialog>
-									</Dialog.Root>
-								)}
+						<DataTableBulkBar
+							selectedCount={selectedCount}
+							busy={bulkBusy}
+							onClear={clearSelection}
+						>
+							{onBulkPublish && (
+								<ConfirmDialog
+									open={bulkPublishOpen}
+									onClose={() => setBulkPublishOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="secondary"
+											disabled={bulkBusy}
+											onClick={() => setBulkPublishOpen(true)}
+											icon={<Upload />}
+										>
+											{t`Publish`}
+										</Button>
+									}
+									variant="primary"
+									undoable={!selectionHasSchedule}
+									title={plural(selectedCount, {
+										one: "Publish # item?",
+										other: "Publish # items?",
+									})}
+									description={
+										selectionHasSchedule
+											? plural(selectedCount, {
+													one: "This removes its schedule and publishes it immediately.",
+													other: "This removes their schedules and publishes them immediately.",
+												})
+											: plural(selectedCount, {
+													one: "Visitors will see it immediately.",
+													other: "Visitors will see them immediately.",
+												})
+									}
+									confirmLabel={t`Publish`}
+									pendingLabel={t`Publish`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkPublishOpen(false);
+										runBulk(onBulkPublish);
+									}}
+								/>
+							)}
+							{onBulkUnpublish && (
+								<ConfirmDialog
+									open={bulkUnpublishOpen}
+									onClose={() => setBulkUnpublishOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="secondary"
+											disabled={bulkBusy}
+											onClick={() => setBulkUnpublishOpen(true)}
+											icon={<CircleDashed aria-hidden="true" />}
+										>
+											{t`Set to draft`}
+										</Button>
+									}
+									undoable={!selectionHasSchedule}
+									title={plural(selectedCount, {
+										one: "Set # item to draft?",
+										other: "Set # items to draft?",
+									})}
+									description={
+										selectionHasSchedule
+											? plural(selectedCount, {
+													one: "This removes its schedule. Visitors won't see it until you publish it again.",
+													other:
+														"This removes their schedules. Visitors won't see them until you publish them again.",
+												})
+											: plural(selectedCount, {
+													one: "Visitors won't see it until you publish it again.",
+													other: "Visitors won't see them until you publish them again.",
+												})
+									}
+									confirmLabel={t`Set to draft`}
+									pendingLabel={t`Set to draft`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkUnpublishOpen(false);
+										runBulk(onBulkUnpublish);
+									}}
+								/>
+							)}
+							{bulkTagEnabled && (
 								<Button
 									size="sm"
-									variant="ghost"
-									icon={<X />}
-									disabled={bulkBusy}
-									onClick={clearSelection}
+									variant="secondary"
+									disabled={bulkBusy || selectedCount > 50}
+									icon={<Tag aria-hidden="true" />}
+									onClick={() => {
+										setBulkTagSelection(
+											Array.from(selectedIds, (id) => {
+												const item =
+													items.find((candidate) => candidate.id === id) ??
+													selectedRowsRef.current.get(id);
+												return {
+													collection,
+													id,
+													title: item ? getEntryTitle(item, titleField) : id,
+													locale: item?.locale,
+												};
+											}),
+										);
+										setBulkTagOpen(true);
+									}}
 								>
-									{t`Clear`}
+									{soleBulkTagTaxonomy
+										? t`Add ${inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)}`
+										: t`Add term`}
 								</Button>
-							</div>
-						</div>
+							)}
+							{bulkTagEnabled && selectedCount > 50 && (
+								<span role="status" className="text-sm text-kumo-danger">
+									{t`Select up to 50 posts at a time.`}
+								</span>
+							)}
+							{onBulkDelete && (
+								<ConfirmDialog
+									open={bulkTrashOpen}
+									onClose={() => setBulkTrashOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="destructive"
+											icon={<Trash />}
+											disabled={bulkBusy}
+											onClick={() => setBulkTrashOpen(true)}
+										>
+											{t`Move to trash`}
+										</Button>
+									}
+									undoable
+									title={t`Move to Trash?`}
+									description={plural(selectedCount, {
+										one: "Move # item to trash? You can restore it later.",
+										other: "Move # items to trash? You can restore them later.",
+									})}
+									confirmLabel={t`Move to Trash`}
+									pendingLabel={t`Move to Trash`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkTrashOpen(false);
+										runBulk(onBulkDelete);
+									}}
+								/>
+							)}
+						</DataTableBulkBar>
 					)}
 					<BulkTagDialog
 						taxonomies={bulkTagTaxonomies}
@@ -709,137 +781,138 @@ export function ContentList({
 					/>
 
 					{/* Table */}
-					<div className="rounded-md border bg-kumo-base overflow-x-auto">
-						<table className="w-full" aria-busy={pagination?.isPending || undefined}>
-							<thead>
-								<tr className="border-b bg-kumo-tint/50">
-									{bulkEnabled && (
-										<th
-											scope="col"
-											className="w-10 px-4 py-3"
-											inert={pagination?.isPending || undefined}
-										>
-											<Checkbox
-												checked={allPageSelected}
-												onCheckedChange={togglePage}
-												aria-label={t`Select all on this page`}
-											/>
-										</th>
-									)}
-									{/* The Title/Date columns sort by the collection's configured
-									    titleField/dateField when set */}
-									<SortableTh
-										field={titleField ?? "title"}
-										sort={sort}
-										onSortChange={onSortChange}
-										label={t`Title`}
-									/>
-									{listColumns.map((column) => (
-										<th
-											key={column.slug}
-											scope="col"
-											className="px-4 py-3 text-start text-sm font-medium"
-										>
-											{column.label}
-										</th>
-									))}
-									<SortableTh
-										field="status"
-										sort={sort}
-										onSortChange={onSortChange}
-										label={t`Status`}
-									/>
-									{i18n && (
-										<SortableTh
-											field="locale"
-											sort={sort}
-											onSortChange={onSortChange}
-											label={t`Locale`}
+					<DataTable aria-busy={pagination?.isPending || undefined}>
+						<thead>
+							<tr>
+								{bulkEnabled && (
+									<th scope="col" className="w-10" inert={pagination?.isPending || undefined}>
+										<Checkbox
+											checked={allPageSelected}
+											onCheckedChange={togglePage}
+											aria-label={t`Select all on this page`}
 										/>
-									)}
-									<SortableTh
-										field={dateField ?? "updatedAt"}
-										sort={sort}
-										onSortChange={onSortChange}
-										label={t`Date`}
-									/>
-									{extensionColumns.map((column) => (
-										<ExtensionColumnHeader
-											key={`${column.pluginId}:${column.extension.id}`}
-											column={column}
-											collection={collection}
-											locale={activeLocale}
-										/>
-									))}
-									<th scope="col" className="px-4 py-3 text-end text-sm font-medium">
-										{t`Actions`}
 									</th>
-								</tr>
-							</thead>
-							<tbody
-								className="divide-y divide-kumo-line"
-								inert={pagination?.isPending || undefined}
-							>
-								{items.length === 0 && (isLoading || pagination?.isPending) ? (
-									<tr>
-										<td colSpan={colSpan} className="px-4 py-8 text-center text-kumo-subtle">
-											<span className="inline-flex items-center gap-2">
-												<Loader size="sm" />
-												{t`Loading...`}
-											</span>
-										</td>
-									</tr>
-								) : items.length === 0 ? (
-									<tr>
-										<td colSpan={colSpan} className="px-4 py-8 text-center text-kumo-subtle">
-											{activeSearch ? (
-												t`No results for "${activeSearch}"`
-											) : (
-												<>
-													{t`No ${inlineLabel(collectionLabel, lingui.locale)} yet.`}{" "}
-													<Link
-														to="/content/$collection/new"
-														params={{ collection }}
-														search={{ locale: activeLocale }}
-														className="text-kumo-link underline"
-													>
-														{t`Create your first one`}
-													</Link>
-												</>
-											)}
-										</td>
-									</tr>
-								) : paginatedItems.length === 0 ? (
-									<tr>
-										<td colSpan={colSpan} className="px-4 py-8 text-center text-kumo-subtle">
-											{t`No results for "${activeSearch}"`}
-										</td>
-									</tr>
-								) : (
-									paginatedItems.map((item) => (
-										<ContentListItem
-											key={item.id}
-											item={item}
-											visibleItems={paginatedItems}
-											collection={collection}
-											onDelete={deleteRow}
-											onDuplicate={onDuplicate}
-											showLocale={!!i18n}
-											i18n={i18n}
-											urlPattern={urlPattern}
-											titleField={titleField}
-											dateField={dateField}
-											listColumns={listColumns}
-											selectable={bulkEnabled}
-											selected={selectedIds.has(item.id)}
-											onToggleSelect={toggleOne}
-											extensionColumns={extensionColumns}
-										/>
-									))
 								)}
-							</tbody>
-						</table>
-					</div>
+								{/* The Title/Date columns sort by the collection's configured
+								    titleField/dateField when set */}
+								<SortableTh
+									field={titleSortField}
+									sort={sort}
+									onSortChange={onSortChange}
+									label={t`Title`}
+								/>
+								{listColumns.map((column) => (
+									<th key={column.slug} scope="col" {...tertiaryColumn}>
+										{column.label}
+									</th>
+								))}
+								<th scope="col" {...tertiaryColumn}>
+									{t`Bylines`}
+								</th>
+								<SortableTh
+									field="status"
+									sort={sort}
+									onSortChange={onSortChange}
+									label={t`Status`}
+									{...tertiaryColumn}
+								/>
+								{i18n && (
+									<SortableTh
+										field="locale"
+										sort={sort}
+										onSortChange={onSortChange}
+										label={t`Locale`}
+										{...tertiaryColumn}
+									/>
+								)}
+								<SortableTh
+									field={dateSortField}
+									sort={sort}
+									onSortChange={onSortChange}
+									label={t`Date`}
+									{...tertiaryColumn}
+								/>
+								{extensionColumns.map((column) => (
+									<ExtensionColumnHeader
+										key={`${column.pluginId}:${column.extension.id}`}
+										column={column}
+										collection={collection}
+										locale={activeLocale}
+										{...tertiaryColumn}
+									/>
+								))}
+								<th scope="col" className="w-0" aria-label={t`Actions`}>
+									{onSortChange && (
+										// The negative margin keeps the header row as tall as a line of header text.
+										<div className="-my-0.75 @2xl:hidden">
+											<SortMenu
+												fields={sortFields}
+												sort={sort}
+												onSortChange={onSortChange}
+												defaultField={dateSortField}
+											/>
+										</div>
+									)}
+								</th>
+							</tr>
+						</thead>
+						<tbody inert={pagination?.isPending || undefined}>
+							{items.length === 0 && (isLoading || pagination?.isPending) ? (
+								<DataTableMessage colSpan={colSpan}>
+									<span className="inline-flex items-center gap-2">
+										<Loader size="sm" />
+										{t`Loading...`}
+									</span>
+								</DataTableMessage>
+							) : items.length === 0 ? (
+								<DataTableMessage colSpan={colSpan}>
+									{activeSearch ? (
+										t`No results for "${activeSearch}"`
+									) : (
+										<>
+											{t`No ${inlineLabel(collectionLabel, lingui.locale)} yet.`}{" "}
+											<Link
+												to="/content/$collection/new"
+												params={{ collection }}
+												search={{ locale: activeLocale }}
+												className="text-kumo-link underline"
+											>
+												{t`Create your first one`}
+											</Link>
+										</>
+									)}
+								</DataTableMessage>
+							) : paginatedItems.length === 0 ? (
+								<DataTableMessage colSpan={colSpan}>
+									{t`No results for "${activeSearch}"`}
+								</DataTableMessage>
+							) : (
+								paginatedItems.map((item) => (
+									<ContentListItem
+										key={item.id}
+										item={item}
+										visibleItems={paginatedItems}
+										bylineSlots={bylineSlots}
+										collection={collection}
+										onDelete={deleteRow}
+										onDuplicate={!canDuplicate || canDuplicate(item) ? onDuplicate : undefined}
+										showLocale={!!i18n}
+										i18n={i18n}
+										basePath={basePath}
+										urlPattern={urlPattern}
+										titleField={titleField}
+										dateField={dateField}
+										timezone={timezone}
+										listColumns={listColumns}
+										selectable={bulkEnabled}
+										selected={selectedIds.has(item.id)}
+										onToggleSelect={toggleOne}
+										extensionColumns={extensionColumns}
+									/>
+								))
+							)}
+						</tbody>
+					</DataTable>
 
 					{/* Pagination */}
 					{!pagination && totalPages > 1 && (
@@ -900,60 +973,47 @@ export function ContentList({
 			) : (
 				<>
 					{/* Trash Table */}
-					<div className="rounded-md border bg-kumo-base overflow-x-auto">
-						<table className="w-full" aria-busy={trashPagination?.isPending || undefined}>
-							<thead>
-								<tr className="border-b bg-kumo-tint/50">
-									<th scope="col" className="px-4 py-3 text-start text-sm font-medium">
-										{t`Title`}
+					<DataTable aria-busy={trashPagination?.isPending || undefined}>
+						<thead>
+							<tr>
+								<th scope="col">{t`Title`}</th>
+								{i18n && (
+									<th scope="col" {...tertiaryColumn}>
+										{t`Locale`}
 									</th>
-									{i18n && (
-										<th scope="col" className="px-4 py-3 text-start text-sm font-medium">
-											{t`Locale`}
-										</th>
-									)}
-									<th scope="col" className="px-4 py-3 text-start text-sm font-medium">
-										{t`Deleted`}
-									</th>
-									<th scope="col" className="px-4 py-3 text-end text-sm font-medium">
-										{t`Actions`}
-									</th>
-								</tr>
-							</thead>
-							<tbody
-								className="divide-y divide-kumo-line"
-								inert={trashPagination?.isPending || undefined}
-							>
-								{trashedItems.length === 0 && (isTrashedLoading || trashPagination?.isPending) ? (
-									<tr>
-										<td colSpan={trashColSpan} className="px-4 py-8 text-center text-kumo-subtle">
-											<span className="inline-flex items-center gap-2">
-												<Loader size="sm" />
-												{t`Loading...`}
-											</span>
-										</td>
-									</tr>
-								) : trashedItems.length === 0 ? (
-									<tr>
-										<td colSpan={trashColSpan} className="px-4 py-8 text-center text-kumo-subtle">
-											{t`Trash is empty`}
-										</td>
-									</tr>
-								) : (
-									trashedItems.map((item) => (
-										<TrashedListItem
-											key={item.id}
-											item={item}
-											titleField={titleField}
-											showLocale={!!i18n}
-											onRestore={onRestore}
-											onPermanentDelete={onPermanentDelete}
-										/>
-									))
 								)}
-							</tbody>
-						</table>
-					</div>
+								<th scope="col" {...tertiaryColumn}>
+									{t`Deleted`}
+								</th>
+								<th scope="col" className="w-0">
+									<span className="sr-only">{t`Actions`}</span>
+								</th>
+							</tr>
+						</thead>
+						<tbody inert={trashPagination?.isPending || undefined}>
+							{trashedItems.length === 0 && (isTrashedLoading || trashPagination?.isPending) ? (
+								<DataTableMessage colSpan={trashColSpan}>
+									<span className="inline-flex items-center gap-2">
+										<Loader size="sm" />
+										{t`Loading...`}
+									</span>
+								</DataTableMessage>
+							) : trashedItems.length === 0 ? (
+								<DataTableMessage colSpan={trashColSpan}>{t`Trash is empty`}</DataTableMessage>
+							) : (
+								trashedItems.map((item) => (
+									<TrashedListItem
+										key={item.id}
+										item={item}
+										titleField={titleField}
+										showLocale={!!i18n}
+										onRestore={onRestore}
+										onPermanentDelete={onPermanentDelete}
+									/>
+								))
+							)}
+						</tbody>
+					</DataTable>
 
 					{/* Load more trashed */}
 					{!trashPagination && hasMoreTrashed && (
@@ -1013,7 +1073,7 @@ function FilterBar({
 }: FilterBarProps) {
 	const { t } = useLingui();
 
-	const showAuthorFilter = !!onAuthorFilterChange && !!authors && authors.length > 0;
+	const showAuthorFilter = !!onAuthorFilterChange;
 	const showDateFilter = !!onDateFilterChange;
 
 	const statusItems: Record<ContentStatusFilter, string> = {
@@ -1075,17 +1135,20 @@ function FilterBar({
 				<Select
 					size="sm"
 					aria-label={t`Filter by author`}
+					disabled={!authors?.length}
 					value={authorFilter}
 					onValueChange={(v) => onAuthorFilterChange?.(v ?? "")}
 					items={{
 						"": t`All authors`,
-						...Object.fromEntries(authors.map((a) => [a.id, a.name || a.email])),
+						...Object.fromEntries(
+							(authors ?? []).map((a) => [a.id, a.name || a.email || t`Unnamed user`]),
+						),
 					}}
 				>
 					<Select.Option value="">{t`All authors`}</Select.Option>
-					{authors.map((a) => (
+					{authors?.map((a) => (
 						<Select.Option key={a.id} value={a.id}>
-							{a.name || a.email}
+							{a.name || a.email || t`Unnamed user`}
 						</Select.Option>
 					))}
 				</Select>
@@ -1152,7 +1215,7 @@ function DateRangeFilter({
 			? t`Until ${formatter.format(to)}`
 			: t`Date range`;
 	const selected: DateRange | undefined = from ? { from, to } : to ? { from: to, to } : undefined;
-	const dayPickerLocale = getDayPickerLocale(i18n.locale);
+	const dayPickerLocale = useDateLocale();
 	const direction = getLocaleDir(i18n.locale);
 	const isUpperBoundOnly = !from && !!to;
 	const canUseAsEndDate = !!from && (!to || value.from === value.to);
@@ -1233,7 +1296,7 @@ function DateRangeFilter({
 	);
 }
 
-interface SortableThProps {
+interface SortableThProps extends React.ComponentProps<"th"> {
 	field: ContentListSortField;
 	sort: ContentListSort | undefined;
 	onSortChange: ((sort: ContentListSort) => void) | undefined;
@@ -1251,13 +1314,13 @@ interface SortableThProps {
  * automatically. Adding a verbose aria-label would make each header re-read
  * the sort instruction on every focus, which is noisy.
  */
-function SortableTh({ field, sort, onSortChange, label }: SortableThProps) {
+function SortableTh({ field, sort, onSortChange, label, ...props }: SortableThProps) {
 	const isActive = sort?.field === field;
 	const direction = isActive ? sort?.direction : undefined;
 
 	if (!onSortChange) {
 		return (
-			<th scope="col" className="px-4 py-3 text-start text-sm font-medium">
+			<th scope="col" {...props}>
 				{label}
 			</th>
 		);
@@ -1282,42 +1345,130 @@ function SortableTh({ field, sort, onSortChange, label }: SortableThProps) {
 	const Icon = isActive ? (direction === "asc" ? CaretUp : CaretDown) : CaretUpDown;
 
 	return (
-		<th scope="col" aria-sort={ariaSort} className="px-4 py-3 text-start text-sm font-medium">
+		<th scope="col" aria-sort={ariaSort} {...props}>
 			<button
 				type="button"
 				onClick={handleClick}
 				className={cn(
-					"inline-flex items-center gap-1 rounded text-kumo-default hover:text-kumo-link",
+					"inline-flex items-center gap-1.5 rounded hover:text-kumo-default",
 					"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kumo-brand",
 				)}
 			>
 				<span>{label}</span>
-				<Icon className="h-3 w-3" aria-hidden="true" />
+				<Icon className={cn("size-3.5", !isActive && "opacity-50")} aria-hidden="true" />
 			</button>
 		</th>
 	);
 }
 
-interface ExtensionColumnHeaderProps {
+interface SortFieldOption {
+	field: ContentListSortField;
+	label: string;
+}
+
+/** Offers the sort headers' choices while the table is too narrow to show those headers. */
+function SortMenu({
+	fields,
+	sort,
+	onSortChange,
+	defaultField,
+}: {
+	fields: SortFieldOption[];
+	sort: ContentListSort | undefined;
+	onSortChange: (sort: ContentListSort) => void;
+	defaultField: ContentListSortField;
+}) {
+	const { t } = useLingui();
+	const label = fields.find((option) => option.field === sort?.field)?.label;
+	const triggerLabel =
+		!sort || label === undefined
+			? t`Sort`
+			: sort.direction === "asc"
+				? t`Sort by ${label}, ascending`
+				: t`Sort by ${label}, descending`;
+
+	return (
+		<DropdownMenu>
+			<DropdownMenu.Trigger
+				render={
+					<Button variant="ghost" size="sm" shape="square" aria-label={triggerLabel}>
+						<ArrowsDownUp size={16} aria-hidden="true" />
+					</Button>
+				}
+			/>
+			<DropdownMenu.Content align="end">
+				<DropdownMenu.RadioGroup
+					value={sort?.field ?? null}
+					onValueChange={(field: ContentListSortField) => {
+						if (field !== sort?.field) onSortChange({ field, direction: "desc" });
+					}}
+				>
+					<DropdownMenu.Label className="text-xs text-kumo-subtle">{t`Sort by`}</DropdownMenu.Label>
+					{fields.map((option) => (
+						<DropdownMenu.RadioItem key={option.field} value={option.field}>
+							{option.label}
+							<SortMenuIndicator />
+						</DropdownMenu.RadioItem>
+					))}
+				</DropdownMenu.RadioGroup>
+				<DropdownMenu.Separator />
+				<DropdownMenu.RadioGroup
+					value={sort?.direction ?? null}
+					onValueChange={(direction: ContentListSort["direction"]) => {
+						if (direction !== sort?.direction) {
+							onSortChange({ field: sort?.field ?? defaultField, direction });
+						}
+					}}
+				>
+					<DropdownMenu.Label className="text-xs text-kumo-subtle">{t`Order`}</DropdownMenu.Label>
+					<DropdownMenu.RadioItem value="asc">
+						{t`Ascending`}
+						<SortMenuIndicator />
+					</DropdownMenu.RadioItem>
+					<DropdownMenu.RadioItem value="desc">
+						{t`Descending`}
+						<SortMenuIndicator />
+					</DropdownMenu.RadioItem>
+				</DropdownMenu.RadioGroup>
+			</DropdownMenu.Content>
+		</DropdownMenu>
+	);
+}
+
+function SortMenuIndicator() {
+	// m-0 drops Kumo's physical ml-auto, which would leave the check beside the label in
+	// right-to-left locales. Staying mounted keeps the open menu's width as the choice moves.
+	return (
+		<DropdownMenu.RadioItemIndicator
+			keepMounted
+			className="m-0 ms-auto ps-4 data-unchecked:invisible"
+		/>
+	);
+}
+
+interface ExtensionColumnHeaderProps extends React.ComponentProps<"th"> {
 	column: ResolvedContentListColumn;
 	collection: string;
 	locale?: string;
 }
 
-function ExtensionColumnHeader({ column, collection, locale }: ExtensionColumnHeaderProps) {
+function ExtensionColumnHeader({
+	column,
+	collection,
+	locale,
+	...props
+}: ExtensionColumnHeaderProps) {
 	const { i18n } = useLingui();
 	const { pluginId, extension } = column;
 	const Header = extension.header;
-	const label = i18n._(extension.label);
+	const label = declaredLabelTranslator(i18n, (id) => i18n._(id))(extension.label);
 
 	return (
 		<th
 			scope="col"
 			aria-label={label}
-			className={cn(
-				"px-4 py-3 text-sm font-medium",
-				extension.align === "end" ? "text-end" : "text-start",
-			)}
+			className={extension.align === "end" ? "text-end" : "text-start"}
+			{...props}
 		>
 			<ContentListColumnBoundary
 				key={`${collection}:${locale ?? ""}:${pluginId}:${extension.id}`}
@@ -1376,14 +1527,17 @@ function renderItemCount({
 interface ContentListItemProps {
 	item: ContentItem;
 	visibleItems: readonly ContentItem[];
+	bylineSlots: number;
 	collection: string;
-	onDelete?: (id: string) => void;
+	onDelete?: RowRequest;
 	onDuplicate?: (id: string) => void;
 	showLocale?: boolean;
 	i18n?: { defaultLocale: string; locales: string[]; prefixDefaultLocale?: boolean };
+	basePath?: string;
 	urlPattern?: string;
 	titleField?: string;
 	dateField?: string;
+	timezone: string;
 	listColumns: ContentListColumn[];
 	selectable?: boolean;
 	selected?: boolean;
@@ -1394,31 +1548,55 @@ interface ContentListItemProps {
 function ContentListItem({
 	item,
 	visibleItems,
+	bylineSlots,
 	collection,
 	onDelete,
 	onDuplicate,
 	showLocale,
 	i18n,
+	basePath,
 	urlPattern,
 	titleField,
 	dateField,
+	timezone,
 	listColumns,
 	selectable,
 	selected,
 	onToggleSelect,
 	extensionColumns,
 }: ContentListItemProps) {
-	const { t } = useLingui();
+	const { t, i18n: lingui } = useLingui();
 	const title = getEntryTitle(item, titleField);
 	// A configured dateField drives the Date column; fall back to the
 	// last-updated / created date when it's unset, empty, or unparseable.
-	const customDate = dateField ? parseListDate(item.data[dateField]) : null;
-	const date = customDate ?? parseTimestamp(item.updatedAt || item.createdAt);
+	let configuredDate: Date | null = null;
+	let dateTimezone: string | undefined;
+	if (dateField === "publishedAt" || dateField === "createdAt" || dateField === "updatedAt") {
+		const value = item[dateField];
+		if (value) {
+			const parsed = parseTimestamp(value);
+			if (!Number.isNaN(parsed.getTime())) configuredDate = parsed;
+		}
+	} else if (dateField) {
+		configuredDate = parseListDatetime(item.data[dateField], timezone);
+		if (configuredDate) dateTimezone = "UTC";
+	}
+	const date = configuredDate ?? parseTimestamp(item.updatedAt || item.createdAt);
+	const trash = useConfirmedRequest(onDelete && (() => onDelete(item.id)));
+	const statusBadge = (
+		<StatusBadge
+			status={item.status}
+			hasPendingChanges={getDraftStatus(item) === "published_with_changes"}
+		/>
+	);
+	const localeChip = showLocale && <LocaleChip locale={item.locale} />;
+	const formattedDate = <bdi>{formatDate(date, lingui.locale, { timeZone: dateTimezone })}</bdi>;
+	const credits = item.bylines ?? [];
 
 	return (
-		<tr className={cn("hover:bg-kumo-tint/25", selected && "bg-kumo-tint/40")}>
+		<tr data-selected={selected || undefined}>
 			{selectable && (
-				<td className="px-4 py-3">
+				<td>
 					<Checkbox
 						checked={!!selected}
 						onCheckedChange={() => onToggleSelect?.(item.id)}
@@ -1426,44 +1604,49 @@ function ContentListItem({
 					/>
 				</td>
 			)}
-			<td className="px-4 py-3">
+			<td>
 				<Link
 					to="/content/$collection/$id"
 					params={{ collection, id: item.id }}
 					search={{ locale: item.locale }}
-					className="font-medium hover:text-kumo-link"
+					className={rowTitleClassName}
 				>
 					{title}
 				</Link>
+				<RowMeta priority="tertiary">
+					{statusBadge}
+					{localeChip}
+					{formattedDate}
+					<ContentBylineNames credits={credits} />
+				</RowMeta>
 			</td>
 			{listColumns.map((column) => (
-				<ContentListCustomCell key={column.slug} column={column} value={item.data[column.slug]} />
-			))}
-			<td className="px-4 py-3">
-				<StatusBadge
-					status={item.status}
-					hasPendingChanges={getDraftStatus(item) === "published_with_changes"}
+				<ContentListCustomCell
+					key={column.slug}
+					column={column}
+					value={item.data[column.slug]}
+					timezone={timezone}
 				/>
+			))}
+			<td className="max-w-56" {...tertiaryColumn}>
+				<ContentBylines credits={credits} slots={bylineSlots} />
 			</td>
-			{showLocale && (
-				<td className="px-4 py-3">
-					<span className="bg-kumo-tint rounded px-1.5 py-0.5 text-xs font-semibold uppercase">
-						{item.locale}
-					</span>
-				</td>
-			)}
-			<td data-testid="content-updated" className="px-4 py-3 text-sm text-kumo-subtle">
-				{date.toLocaleDateString()}
+			<td {...tertiaryColumn}>{statusBadge}</td>
+			{showLocale && <td {...tertiaryColumn}>{localeChip}</td>}
+			<td
+				data-testid="content-updated"
+				className="whitespace-nowrap text-kumo-subtle"
+				{...tertiaryColumn}
+			>
+				{formattedDate}
 			</td>
 			{extensionColumns?.map(({ pluginId, extension }) => {
 				const Cell = extension.cell;
 				return (
 					<td
 						key={`${pluginId}:${extension.id}`}
-						className={cn(
-							"px-4 py-3 text-sm",
-							extension.align === "end" ? "text-end" : "text-start",
-						)}
+						className={extension.align === "end" ? "text-end" : "text-start"}
+						{...tertiaryColumn}
 					>
 						<ContentListColumnBoundary
 							key={`${collection}:${item.locale}:${item.id}:${pluginId}:${extension.id}`}
@@ -1481,77 +1664,63 @@ function ContentListItem({
 					</td>
 				);
 			})}
-			<td className="px-4 py-3 text-end">
-				<div className="flex items-center justify-end space-x-1">
+			<td className="text-end">
+				<RowActionsMenu label={t`Actions for ${title}`}>
+					<DropdownMenu.LinkItem
+						closeOnClick
+						icon={<Pencil className="size-4" aria-hidden="true" />}
+						render={
+							<Link
+								to="/content/$collection/$id"
+								params={{ collection, id: item.id }}
+								search={{ locale: item.locale }}
+							/>
+						}
+					>
+						{t`Edit`}
+					</DropdownMenu.LinkItem>
 					{item.status === "published" && item.slug && (
-						<LinkButton
+						<DropdownMenu.LinkItem
+							closeOnClick
+							icon={<ArrowSquareOut className="size-4" aria-hidden="true" />}
 							href={contentUrl(collection, item.slug, urlPattern, {
 								locale: item.locale,
 								i18n,
 								id: item.id,
 								date: item.publishedAt,
+								basePath,
 							})}
-							external
-							variant="ghost"
-							shape="square"
-							aria-label={t`View published ${title}`}
-							icon={<ArrowSquareOut />}
-						/>
+							target="_blank"
+							rel="noreferrer"
+						>
+							{t`View published`}
+						</DropdownMenu.LinkItem>
 					)}
-					<RouterLinkButton
-						to="/content/$collection/$id"
-						params={{ collection, id: item.id }}
-						search={{ locale: item.locale }}
-						aria-label={t`Edit ${title}`}
-						variant="ghost"
-						shape="square"
-						icon={<Pencil />}
-					/>
-					<Button
-						variant="ghost"
-						shape="square"
-						aria-label={t`Duplicate ${title}`}
-						onClick={() => onDuplicate?.(item.id)}
+					{onDuplicate && (
+						<DropdownMenu.Item
+							icon={<Copy className="size-4" aria-hidden="true" />}
+							onClick={() => onDuplicate(item.id)}
+						>
+							{t`Duplicate`}
+						</DropdownMenu.Item>
+					)}
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item
+						variant="danger"
+						icon={<Trash className="size-4" aria-hidden="true" />}
+						onClick={trash.show}
 					>
-						<Copy className="h-4 w-4" aria-hidden="true" />
-					</Button>
-					<Dialog.Root disablePointerDismissal>
-						<Dialog.Trigger
-							render={(p) => (
-								<Button
-									{...p}
-									variant="ghost"
-									shape="square"
-									aria-label={t`Move ${title} to trash`}
-								>
-									<Trash className="h-4 w-4 text-kumo-danger" aria-hidden="true" />
-								</Button>
-							)}
-						/>
-						<Dialog className="p-6" size="sm">
-							<Dialog.Title className="text-lg font-semibold">{t`Move to Trash?`}</Dialog.Title>
-							<Dialog.Description className="text-kumo-subtle">
-								{t`Move "${title}" to trash? You can restore it later.`}
-							</Dialog.Description>
-							<div className="mt-6 flex justify-end gap-2">
-								<Dialog.Close
-									render={(p) => (
-										<Button {...p} variant="secondary">
-											{t`Cancel`}
-										</Button>
-									)}
-								/>
-								<Dialog.Close
-									render={(p) => (
-										<Button {...p} variant="destructive" onClick={() => onDelete?.(item.id)}>
-											{t`Move to Trash`}
-										</Button>
-									)}
-								/>
-							</div>
-						</Dialog>
-					</Dialog.Root>
-				</div>
+						{t`Move to trash`}
+					</DropdownMenu.Item>
+				</RowActionsMenu>
+				<ConfirmDialog
+					{...trash.dialog}
+					undoable
+					title={t`Move to Trash?`}
+					description={t`Move "${title}" to trash? You can restore it later.`}
+					confirmLabel={t`Move to Trash`}
+					pendingLabel={t`Moving to trash...`}
+				/>
 			</td>
 		</tr>
 	);
@@ -1560,19 +1729,22 @@ function ContentListItem({
 function ContentListCustomCell({
 	column,
 	value,
+	timezone,
 }: {
 	column: ContentListColumn;
 	value: unknown;
+	timezone: string;
 }): React.ReactNode {
 	const { i18n, t } = useLingui();
 	const text = formatListColumnValue(column, value, {
 		emptyLabel: t`Not set`,
 		falseLabel: t`No`,
 		locale: i18n.locale,
+		timezone,
 		trueLabel: t`Yes`,
 	});
 	return (
-		<td className="max-w-48 px-4 py-3 text-sm">
+		<td className="max-w-48" {...tertiaryColumn}>
 			<span className="block truncate" title={text}>
 				{text}
 			</span>
@@ -1584,13 +1756,14 @@ interface ListColumnFormatOptions {
 	emptyLabel: string;
 	falseLabel: string;
 	locale: string;
+	timezone: string;
 	trueLabel: string;
 }
 
 function formatListColumnValue(
 	column: ContentListColumn,
 	value: unknown,
-	{ emptyLabel, falseLabel, locale, trueLabel }: ListColumnFormatOptions,
+	{ emptyLabel, falseLabel, locale, timezone, trueLabel }: ListColumnFormatOptions,
 ): string {
 	if (value === null || value === undefined || value === "") return emptyLabel;
 
@@ -1630,8 +1803,8 @@ function formatListColumnValue(
 		case "datetime": {
 			const text = scalarListColumnValue(value);
 			if (text === undefined) return emptyLabel;
-			const date = new Date(text);
-			return Number.isNaN(date.getTime()) ? text : new Intl.DateTimeFormat(locale).format(date);
+			const date = parseListDatetime(text, timezone);
+			return date ? formatDate(date, locale, { timeZone: "UTC" }) : text;
 		}
 		case "number": {
 			if (typeof value === "number" || typeof value === "bigint") {
@@ -1658,7 +1831,7 @@ interface TrashedListItemProps {
 	titleField?: string;
 	showLocale?: boolean;
 	onRestore?: (id: string) => void;
-	onPermanentDelete?: (id: string) => void;
+	onPermanentDelete?: RowRequest;
 }
 
 function TrashedListItem({
@@ -1668,78 +1841,62 @@ function TrashedListItem({
 	onRestore,
 	onPermanentDelete,
 }: TrashedListItemProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const title = getEntryTitle(item, titleField);
 	const deletedDate = parseTimestamp(item.deletedAt);
+	const permanentDelete = useConfirmedRequest(
+		onPermanentDelete && (() => onPermanentDelete(item.id)),
+	);
+	const localeChip = showLocale && <LocaleChip locale={item.locale} />;
+	const formattedDeletedDate = <bdi>{formatDate(deletedDate, i18n.locale)}</bdi>;
 
 	return (
-		<tr className="hover:bg-kumo-tint/25">
-			<td className="px-4 py-3">
-				<span className="font-medium text-kumo-subtle">{title}</span>
+		<tr>
+			<td>
+				<span className="font-medium text-kumo-subtle @max-2xl:wrap-anywhere">{title}</span>
+				<RowMeta priority="tertiary">
+					{localeChip}
+					{formattedDeletedDate}
+				</RowMeta>
 			</td>
-			{showLocale && (
-				<td className="px-4 py-3">
-					<span className="bg-kumo-tint rounded px-1.5 py-0.5 text-xs font-semibold uppercase">
-						{item.locale}
-					</span>
-				</td>
-			)}
-			<td className="px-4 py-3 text-sm text-kumo-subtle">{deletedDate.toLocaleDateString()}</td>
-			<td className="px-4 py-3 text-end">
-				<div className="flex items-center justify-end space-x-1">
-					<Button
-						variant="ghost"
-						shape="square"
-						aria-label={t`Restore ${title}`}
+			{showLocale && <td {...tertiaryColumn}>{localeChip}</td>}
+			<td className="whitespace-nowrap text-kumo-subtle" {...tertiaryColumn}>
+				{formattedDeletedDate}
+			</td>
+			<td className="text-end">
+				<RowActionsMenu label={t`Actions for ${title}`}>
+					<DropdownMenu.Item
+						icon={<ArrowCounterClockwise className="size-4" aria-hidden="true" />}
 						onClick={() => onRestore?.(item.id)}
 					>
-						<ArrowCounterClockwise className="h-4 w-4 text-kumo-link" aria-hidden="true" />
-					</Button>
-					<Dialog.Root disablePointerDismissal>
-						<Dialog.Trigger
-							render={(p) => (
-								<Button
-									{...p}
-									variant="ghost"
-									shape="square"
-									aria-label={t`Permanently delete ${title}`}
-								>
-									<Trash className="h-4 w-4 text-kumo-danger" aria-hidden="true" />
-								</Button>
-							)}
-						/>
-						<Dialog className="p-6" size="sm">
-							<Dialog.Title className="text-lg font-semibold">
-								{t`Delete Permanently?`}
-							</Dialog.Title>
-							<Dialog.Description className="text-kumo-subtle">
-								{t`Permanently delete "${title}"? This cannot be undone.`}
-							</Dialog.Description>
-							<div className="mt-6 flex justify-end gap-2">
-								<Dialog.Close
-									render={(p) => (
-										<Button {...p} variant="secondary">
-											{t`Cancel`}
-										</Button>
-									)}
-								/>
-								<Dialog.Close
-									render={(p) => (
-										<Button
-											{...p}
-											variant="destructive"
-											onClick={() => onPermanentDelete?.(item.id)}
-										>
-											{t`Delete Permanently`}
-										</Button>
-									)}
-								/>
-							</div>
-						</Dialog>
-					</Dialog.Root>
-				</div>
+						{t`Restore`}
+					</DropdownMenu.Item>
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item
+						variant="danger"
+						icon={<Trash className="size-4" aria-hidden="true" />}
+						onClick={permanentDelete.show}
+					>
+						{t`Delete permanently`}
+					</DropdownMenu.Item>
+				</RowActionsMenu>
+				<ConfirmDialog
+					{...permanentDelete.dialog}
+					title={t`Delete Permanently?`}
+					description={t`Permanently delete "${title}"? This cannot be undone.`}
+					confirmLabel={t`Delete Permanently`}
+					pendingLabel={t`Deleting...`}
+				/>
 			</td>
 		</tr>
+	);
+}
+
+function LocaleChip({ locale }: { locale: string }) {
+	return (
+		<span className="bg-kumo-tint rounded px-1.5 py-0.5 text-xs font-semibold uppercase">
+			{locale}
+		</span>
 	);
 }
 
@@ -1753,7 +1910,7 @@ function StatusBadge({
 	const state = isContentStatusState(status) ? status : undefined;
 
 	return (
-		<span className="inline-flex items-center gap-1.5">
+		<span className="inline-flex flex-wrap items-center gap-1.5">
 			{state ? <ContentStatusBadge state={state} /> : <Badge variant="neutral">{status}</Badge>}
 			{hasPendingChanges && <ContentStatusBadge state="pendingChanges" />}
 		</span>

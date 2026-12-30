@@ -5,7 +5,7 @@
 import type { FormDefinition, Submission, SubmissionFile } from "./types.js";
 import { getFormFields } from "./types.js";
 
-const CSV_ESCAPE_RE = /[,"\n]/;
+const CSV_ESCAPE_RE = /[,"\r\n]/;
 const DOUBLE_QUOTE_RE = /"/g;
 const CSV_FORMULA_TRIGGERS = new Set(["=", "+", "-", "@", "\t", "\r"]);
 

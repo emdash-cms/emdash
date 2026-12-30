@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
@@ -17,9 +18,13 @@ export interface EmDashPluginTestOptions {
 const runtimeVirtualModules: Record<string, string> = {
 	"virtual:emdash/wait-until": "export const waitUntil = undefined;",
 	"virtual:emdash/scheduler": "export const createScheduler = null;",
+	"virtual:emdash/rooms": "export const createRoomHost = null;",
 	"virtual:emdash/config": "export default {};",
+	// Virtual modules have no package directory from which to resolve transitive dependencies.
+	"virtual:emdash/dialect": `export { createDialect, createRequestScopedDb } from ${JSON.stringify(fileURLToPath(import.meta.resolve("@emdash-cms/cloudflare/db/d1")))};`,
 	"virtual:emdash/env": "export const env = undefined;",
-	"virtual:emdash/build": "export const buildTime = 0;",
+	"virtual:emdash/build": "export const devServer = false;",
+	"virtual:emdash/build-time": "export const buildTime = 0;",
 	"virtual:emdash/object-cache": "export const createObjectCacheBackend = null;",
 };
 
@@ -44,11 +49,19 @@ export function emdashPluginTest(options: EmDashPluginTestOptions = {}): PluginO
 	);
 
 	const workerPlugin = cloudflareTest(async () => {
-		const build = await buildPlugin({ dir: pluginDir });
-		const [code, manifest] = await Promise.all([
-			readFile(build.files.runtime, "utf8"),
-			readFile(build.files.manifestJson, "utf8"),
-		]);
+		// Pool workers can start concurrently, so each build needs its own artifacts.
+		const outDir = await mkdtemp(join(tmpdir(), "emdash-plugin-test-"));
+		let code: string;
+		let manifest: string;
+		try {
+			const build = await buildPlugin({ dir: pluginDir, outDir });
+			[code, manifest] = await Promise.all([
+				readFile(build.files.runtime, "utf8"),
+				readFile(build.files.manifestJson, "utf8"),
+			]);
+		} finally {
+			await rm(outDir, { recursive: true, force: true });
+		}
 
 		return {
 			main: workerEntry,

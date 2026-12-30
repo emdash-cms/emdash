@@ -81,7 +81,8 @@ describeEachDialect("site import analysis", (dialect) => {
 				db: ctx.db,
 				storage,
 				operationId,
-				budget: options.budget?.() ?? new TransferStepBudget(),
+				budget:
+					options.budget?.() ?? new TransferStepBudget({ durationMs: Number.POSITIVE_INFINITY }),
 				targetContext: options.target ?? TARGET,
 			});
 			if (result.done) return { ...result, steps };
@@ -293,6 +294,25 @@ describeEachDialect("site import analysis", (dialect) => {
 				code: "redirect_loop_disabled",
 				kind: "redirect",
 				ids: [`${ids.oldBlogRedirect}a`, `${ids.oldBlogRedirect}b`],
+			});
+		});
+
+		it("disables a pattern redirect whose destination its own source matches", async () => {
+			const plan = await planFor({
+				mutate: (records) => {
+					records.redirect.push({
+						...records.redirect[0]!,
+						id: `${ids.oldBlogRedirect}a`,
+						source: "/[...path]",
+						destination: "/moved/[...path]",
+					});
+				},
+			});
+			expect(plan.blockers).toEqual([]);
+			expect(plan.transformations).toContainEqual({
+				code: "redirect_loop_disabled",
+				kind: "redirect",
+				ids: [`${ids.oldBlogRedirect}a`],
 			});
 		});
 	});

@@ -19,6 +19,7 @@ import {
 	type VerificationErrorCode,
 } from "@emdash-cms/registry-verification";
 
+import { hostFetch, PUBLIC_HOSTS } from "../egress/host-fetch.js";
 import { cloudflareDohResolver, ssrfSafeFetch } from "../security/ssrf.js";
 
 const MAX_PROVENANCE_BYTES = 5 * 1024 * 1024;
@@ -29,7 +30,7 @@ export type AuthoritativeRecordErrorCode =
 	| "AUTHORITATIVE_RECORD_READ_FAILED";
 
 export interface AuthoritativeRecordReadOptions {
-	fetch?: typeof fetch;
+	fetch?: typeof globalThis.fetch;
 	didDocumentResolver?: DirectPdsDidDocumentResolver;
 	provenanceFetch?: FetchImplementation;
 	resolveHostname?: HostnameResolver;
@@ -198,9 +199,10 @@ function verificationFailure(
 	};
 }
 
-const guardedFetch: typeof fetch = async (input, init) => {
+const guardedFetch: typeof globalThis.fetch = async (input, init) => {
 	const url = input instanceof Request ? input.url : String(input);
 	return ssrfSafeFetch(url, init, { httpsOnly: true });
 };
 
-const defaultProvenanceFetch: FetchImplementation = (input, init) => globalThis.fetch(input, init);
+const defaultProvenanceFetch: FetchImplementation = (input, init) =>
+	hostFetch(input, PUBLIC_HOSTS, { ...init, redirect: "manual", httpsOnly: true });

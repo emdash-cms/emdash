@@ -4,6 +4,7 @@
  * Tests the search functionality via:
  * 1. The AdminCommandPalette (Cmd+K) which provides UI-driven content search
  * 2. Direct API calls to the search endpoints
+ * 3. The public LiveSearch component on the fixture's /live-search page
  *
  * Search must be enabled per-collection before it returns content results.
  * The fixture does not enable search by default, so tests enable it first.
@@ -19,6 +20,7 @@ import { test, expect } from "../fixtures";
 // Regex patterns (module scope per lint rules)
 const MEDIA_URL_PATTERN = /\/media/;
 const CONTENT_POSTS_URL_PATTERN = /\/content\/posts\//;
+const LIVE_SEARCH_URL_PATTERN = /\/live-search$/;
 
 // Keyboard modifier for Cmd (Mac) / Ctrl (Linux/Windows)
 const MOD_KEY = process.platform === "darwin" ? "Meta" : "Control";
@@ -373,6 +375,153 @@ test.describe("Search", () => {
 
 			const body = await res.json();
 			expect(body.error).toBeDefined();
+		});
+	});
+
+	test.describe("LiveSearch component", () => {
+		test("uses the collection URL pattern for page result links", async ({ page, serverInfo }) => {
+			const schemaResponse = await apiRequest(
+				serverInfo,
+				"GET",
+				"/_emdash/api/schema/collections/pages",
+			);
+			expect(schemaResponse.ok).toBe(true);
+			const schema = (await schemaResponse.json()) as {
+				data: { item: { urlPattern: string | null } };
+			};
+			const statsResponse = await apiRequest(serverInfo, "GET", "/_emdash/api/search/stats");
+			expect(statsResponse.ok).toBe(true);
+			const stats = (await statsResponse.json()) as {
+				data: { collections: Record<string, unknown> };
+			};
+			const wasEnabled = "pages" in stats.data.collections;
+			let id: string | undefined;
+			try {
+				const update = await apiRequest(
+					serverInfo,
+					"PUT",
+					"/_emdash/api/schema/collections/pages",
+					{
+						urlPattern: "/{slug}",
+					},
+				);
+				expect(update.ok).toBe(true);
+				await enableSearch(serverInfo, "pages");
+
+				const create = await apiRequest(serverInfo, "POST", "/_emdash/api/content/pages", {
+					slug: "my-page",
+					data: { title: "Searchable page" },
+				});
+				expect(create.ok).toBe(true);
+				const created = (await create.json()) as { data: { item: { id: string } } };
+				id = created.data.item.id;
+				expect(id).toBeTruthy();
+				const publish = await apiRequest(
+					serverInfo,
+					"POST",
+					`/_emdash/api/content/pages/${id}/publish`,
+					{},
+				);
+				expect(publish.ok).toBe(true);
+				await apiRequest(serverInfo, "POST", "/_emdash/api/search/rebuild", {
+					collection: "pages",
+				});
+
+				const searchApi = await apiRequest(
+					serverInfo,
+					"GET",
+					"/_emdash/api/search?q=Searchable%20page&collections=pages&limit=10",
+				);
+				expect(searchApi.ok).toBe(true);
+				const searchBody = (await searchApi.json()) as {
+					data: { items: Array<{ collection: string; slug: string; url?: string }> };
+				};
+				expect(searchBody.data.items).toContainEqual(
+					expect.objectContaining({ collection: "pages", slug: "my-page", url: "/my-page" }),
+				);
+
+				await page.goto(`${serverInfo.baseUrl}/live-search`);
+				const search = page.locator("emdash-live-search");
+				const input = search.locator(".emdash-live-search-input");
+				await expect
+					.poll(() => page.evaluate(() => Boolean(customElements.get("emdash-live-search"))))
+					.toBe(true);
+				await input.fill("Searchable page");
+				const result = search.locator(".emdash-live-search-result", { hasText: "Searchable page" });
+				await expect(result).toBeVisible({ timeout: 10000 });
+				await expect(result).toHaveAttribute("href", "/my-page");
+			} finally {
+				if (id) {
+					const trashed = await apiRequest(
+						serverInfo,
+						"DELETE",
+						`/_emdash/api/content/pages/${id}`,
+					);
+					expect.soft(trashed.ok).toBe(true);
+					const purged = await apiRequest(
+						serverInfo,
+						"DELETE",
+						`/_emdash/api/content/pages/${id}/permanent`,
+					);
+					expect.soft(purged.ok).toBe(true);
+				}
+				if (!wasEnabled) {
+					await apiRequest(serverInfo, "POST", "/_emdash/api/search/enable", {
+						collection: "pages",
+						enabled: false,
+					});
+				}
+				await apiRequest(serverInfo, "PUT", "/_emdash/api/schema/collections/pages", {
+					urlPattern: schema.data.item.urlPattern,
+				});
+			}
+		});
+
+		test("keeps arrow keys and Escape working once a result has focus", async ({
+			page,
+			serverInfo,
+		}) => {
+			await enableSearch(serverInfo, "posts");
+			await apiRequest(serverInfo, "POST", "/_emdash/api/search/rebuild", {
+				collection: "posts",
+			});
+
+			await page.goto(`${serverInfo.baseUrl}/live-search`);
+			const search = page.locator("emdash-live-search");
+			const input = search.locator(".emdash-live-search-input");
+			const results = search.locator(".emdash-live-search-result");
+			await expect
+				.poll(() => page.evaluate(() => Boolean(customElements.get("emdash-live-search"))))
+				.toBe(true);
+
+			// Three published seed posts have "Post" in their title.
+			await input.fill("Post");
+			await expect.poll(() => results.count(), { timeout: 10000 }).toBeGreaterThanOrEqual(3);
+			const count = await results.count();
+
+			await input.press("ArrowDown");
+			await expect(results.nth(0)).toBeFocused();
+			// Focus is now on a result link, not the input.
+			await page.keyboard.press("ArrowDown");
+			await expect(results.nth(1)).toBeFocused();
+			await page.keyboard.press("ArrowUp");
+			await expect(results.nth(0)).toBeFocused();
+			await page.keyboard.press("ArrowUp");
+			await expect(results.nth(count - 1)).toBeFocused();
+
+			await page.keyboard.press("Escape");
+			await expect(search.locator(".emdash-live-search-results")).toBeHidden();
+			await expect(input).toBeFocused();
+			// No result stays highlighted, so Enter in the input doesn't open the hidden result.
+			await expect(search.locator(".emdash-live-search-result.focused")).toHaveCount(0);
+			// Arrow keys don't move into the closed results.
+			await input.press("ArrowDown");
+			await expect(search.locator(".emdash-live-search-results")).toBeHidden();
+			await expect(input).toBeFocused();
+			await expect(search.locator(".emdash-live-search-result.focused")).toHaveCount(0);
+			await input.press("Enter");
+			await expect(page).toHaveURL(LIVE_SEARCH_URL_PATTERN);
+			await expect(input).toBeFocused();
 		});
 	});
 

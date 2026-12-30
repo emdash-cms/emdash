@@ -64,6 +64,10 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/et-artifact"
           unzip -o artifact.zip
+          if [ -n "$(find . -mindepth 1 ! -type f ! -type d -print -quit)" ]; then
+            echo "::error::Artifact contains a symbolic link or special file; refusing to use it." >&2
+            exit 1
+          fi
           ls -la
 
       - name: Resolve PR
@@ -103,6 +107,13 @@ jobs:
             if (pr.head.sha !== headSha) {
               core.setFailed(
                 `PR #${prNumber} head SHA (${pr.head.sha}) does not match workflow_run head SHA (${headSha}). The branch has moved on; the next PR event will regenerate.`,
+              );
+              return;
+            }
+            const run = context.payload.workflow_run;
+            if (pr.head.repo?.id !== run.head_repository?.id || pr.head.ref !== run.head_branch) {
+              core.setFailed(
+                `PR #${prNumber} head (${pr.head.repo?.full_name}:${pr.head.ref}) is not the branch the run generated from (${run.head_repository?.full_name}:${run.head_branch}).`,
               );
               return;
             }
@@ -190,7 +201,7 @@ jobs:
           set -e
           git config user.name "emdashbot[bot]"
           git config user.email "emdashbot[bot]@users.noreply.github.com"
-          git commit -m "ci: regenerate emdash-env.d.ts files"
+          git -c core.hooksPath=/dev/null commit --no-verify -m "ci: regenerate emdash-env.d.ts files"
           # Detached-HEAD push onto the PR branch. If the branch has advanced
           # past the generated SHA, this fails non-fast-forward — the next PR
           # event regenerates against the new head.
@@ -212,7 +223,7 @@ jobs:
           set -e
           git config user.name "emdashbot[bot]"
           git config user.email "emdashbot[bot]@users.noreply.github.com"
-          git commit -m "ci: regenerate emdash-env.d.ts files"
+          git -c core.hooksPath=/dev/null commit --no-verify -m "ci: regenerate emdash-env.d.ts files"
           export GIT_ASKPASS="$RUNNER_TEMP/git-askpass.sh"
           printf '#!/bin/sh\necho "%s"\n' "$APP_TOKEN" > "$GIT_ASKPASS"
           chmod +x "$GIT_ASKPASS"

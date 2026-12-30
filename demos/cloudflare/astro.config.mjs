@@ -10,7 +10,7 @@ import {
 	cloudflareImages,
 	cloudflareStream,
 } from "@emdash-cms/cloudflare";
-import { aiSearch } from "@emdash-cms/cloudflare/plugins";
+import { aiSearch } from "@emdash-cms/plugin-ai-search";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import webhookNotifier from "@emdash-cms/plugin-webhook-notifier";
 import { defineConfig, fontProviders } from "astro/config";
@@ -37,14 +37,14 @@ export default defineConfig({
 	integrations: [
 		react(),
 		emdash({
-			// D1 database - binding name must match wrangler.jsonc
+			// D1 database - binding name must match cloudflare.config.ts
 			// session: "auto" enables read replicas (nearest replica for anon,
 			// bookmark-based consistency for authenticated users)
 			database: d1({ binding: "DB", session: "auto" }),
 			// R2 storage for media
 			storage: r2({ binding: "MEDIA" }),
 			// Cloudflare Access authentication
-			// Reads CF_ACCESS_AUDIENCE from env (wrangler secret or .env)
+			// Reads CF_ACCESS_AUDIENCE from env (Cloudflare Worker secret or .env)
 			auth: access({
 				teamDomain: "cloudflare-cto.cloudflareaccess.com",
 				autoProvision: true,
@@ -74,17 +74,10 @@ export default defineConfig({
 				// Test plugin that exercises all v2 APIs
 				formsPlugin(),
 				aiSearch({
-					// AI Search instance name (created on first index). Default: "emdash-content".
-					instanceName: "emdash-content",
-					// wrangler.jsonc `ai_search_namespaces` binding name. Default: "AI_SEARCH".
+					// cloudflare.config.ts `worker.env` `bindings.aiSearchNamespace(...)` binding name.
 					binding: "AI_SEARCH",
-					// Hybrid search (vector + keyword). Default: true.
-					hybridSearch: true,
-					// Public result URLs returned to the AI Search snippet.
-					urlTemplates: {
-						posts: "/posts/{slug}?lang={locale}",
-						pages: "/pages/{slug}?lang={locale}",
-					},
+					// Instance the plugin creates and owns inside the namespace.
+					instance: "emdash-demo",
 				}),
 			],
 			// Sandboxed plugins (run in isolated workers)
@@ -96,9 +89,9 @@ export default defineConfig({
 		}),
 	],
 	// Preferred edge HTML cache: native Workers Caching via the Astro Cloudflare
-	// adapter. Pair with `"cache": { "enabled": true }` in wrangler.jsonc (the
+	// adapter. Pair with `cache: { enabled: true }` in cloudflare.config.ts (the
 	// adapter also injects that when this provider is detected). Invalidation is
-	// `cache.purge()` from cloudflare:workers — no CF_ZONE_ID / API token.
+	// `cache.purge()` from cloudflare:workers (no CF_ZONE_ID or API token).
 	cache: {
 		provider: cacheCloudflare(),
 	},
@@ -116,7 +109,7 @@ export default defineConfig({
 		{
 			provider: fontProviders.google(),
 			name: "Inter",
-			cssVariable: "--font-sans",
+			cssVariable: "--font-body",
 			weights: [400, 500, 600, 700],
 			fallbacks: ["sans-serif"],
 		},

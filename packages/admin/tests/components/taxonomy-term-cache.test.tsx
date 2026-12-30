@@ -52,7 +52,7 @@ function dataResponse(data: unknown) {
 /** Mirrors the endpoint: counts unless the caller opts out. */
 function mockApiFetch() {
 	vi.mocked(apiFetch).mockImplementation((url: string | URL | Request, init?: RequestInit) => {
-		const urlString = typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url;
+		const urlString = url instanceof Request ? url.url : String(url);
 		const { pathname, searchParams } = new URL(urlString, "http://localhost");
 		const method = init?.method ?? "GET";
 
@@ -147,8 +147,7 @@ describe("taxonomy list cache", () => {
 		vi.clearAllMocks();
 		deleted = false;
 		vi.mocked(apiFetch).mockImplementation((url: string | URL | Request, init?: RequestInit) => {
-			const urlString =
-				typeof url === "string" ? url : url instanceof URL ? url.toString() : url.url;
+			const urlString = url instanceof Request ? url.url : String(url);
 			const { pathname } = new URL(urlString, "http://localhost");
 			const method = init?.method ?? "GET";
 

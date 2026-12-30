@@ -1,5 +1,77 @@
 # @emdash-cms/registry-cli
 
+## 0.13.9
+
+### Patch Changes
+
+- Updated dependencies [[`85c6803`](https://github.com/emdash-cms/emdash/commit/85c68031d371fbea8a5404af4a39924f5fa6e81e)]:
+  - @emdash-cms/registry-verification@0.4.1
+
+## 0.13.8
+
+### Patch Changes
+
+- [#5088](https://github.com/emdash-cms/emdash/pull/5088) [`7b97204`](https://github.com/emdash-cms/emdash/commit/7b972046f3d0a9c67431306821920995e6164cf3) Thanks [@ascorbic](https://github.com/ascorbic)! - `emdash login` and `emdash-plugin login` now open the sign-in page in your browser only when its address is an `http:` or `https:` URL. Any other address is still printed, so you can open it yourself. On Windows, `emdash-plugin login` now passes the full authorization URL to the browser, including the part after the first `&`.
+
+## 0.13.7
+
+### Patch Changes
+
+- Updated dependencies [[`e7c8f19`](https://github.com/emdash-cms/emdash/commit/e7c8f19f560b5cb79a781f71cca6372d3acee317), [`6d0551b`](https://github.com/emdash-cms/emdash/commit/6d0551bdec7f776d3f77233f095342f3aefeb1ac)]:
+  - @emdash-cms/registry-verification@0.4.0
+  - @emdash-cms/registry-client@0.7.3
+  - @emdash-cms/registry-lexicons@0.7.1
+
+## 0.13.6
+
+### Patch Changes
+
+- [#4483](https://github.com/emdash-cms/emdash/pull/4483) [`7d48e95`](https://github.com/emdash-cms/emdash/commit/7d48e95c8b3b0d5f53a48ebbe5ee9f005035c610) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Updates the Zod dependency from 4.5.4 to 4.6.7 to address the reported high-severity `npm audit` warning for the older version. Upgrade EmDash and any separately installed plugin tooling to receive the updated dependency; refreshing a lockfile alone cannot replace the previous exact pin.
+  
+  Oversized repeater arrays now report the array-length error without validating their rows. Arrays within the configured limit still report individual row errors.
+
+- [#2817](https://github.com/emdash-cms/emdash/pull/2817) [`dfbb9fc`](https://github.com/emdash-cms/emdash/commit/dfbb9fc8d8eb24dd17d363918155edc40b26d147) Thanks [@scottbuscemi](https://github.com/scottbuscemi)! - Fixes config-registered plugins showing their identifier instead of their display name and omitting their description in the admin Plugins list.
+
+- [#4467](https://github.com/emdash-cms/emdash/pull/4467) [`4a38041`](https://github.com/emdash-cms/emdash/commit/4a38041a9c8ad8c00387bade212225ab0d17a183) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes generated delegated release workflows so the release Action can upload the selected plugin's `release.artifacts` icon, banner, and screenshots, including when the package requires provenance. Previously, delegated releases included only the package artifact.
+  
+  Use the updated `emdash-cms/emdash/apps/release-action` for existing workflows. Root-level plugins need only the updated Action. For nested plugins, pass `plugin-directory: ${{ steps.prepare.outputs.plugin-directory }}` to the publish Action alongside `bundle-file`. Image paths are relative to that plugin's `emdash-plugin.jsonc` file.
+
+- [#4370](https://github.com/emdash-cms/emdash/pull/4370) [`4e95f4f`](https://github.com/emdash-cms/emdash/commit/4e95f4f23d9efe288b255d5f94963f8f97dac27a) Thanks [@danielmlr](https://github.com/danielmlr)! - Updates the registry search descriptions in the `searchPackages` lexicon, the `emdash-plugin search` help, and `RegistryCollectionFilter.q`: search also matches a package's slug and its publisher's handle without the domain ending (`meekmedia` for `meekmedia.bsky.social`), and matches the last word as a prefix.
+- Updated dependencies [[`7d48e95`](https://github.com/emdash-cms/emdash/commit/7d48e95c8b3b0d5f53a48ebbe5ee9f005035c610), [`4e95f4f`](https://github.com/emdash-cms/emdash/commit/4e95f4f23d9efe288b255d5f94963f8f97dac27a)]:
+  - @emdash-cms/plugin-types@0.6.1
+  - @emdash-cms/registry-lexicons@0.7.1
+  - @emdash-cms/registry-verification@0.3.5
+  - @emdash-cms/registry-client@0.7.2
+
+## 0.13.5
+
+### Patch Changes
+
+- [#4182](https://github.com/emdash-cms/emdash/pull/4182) [`b145faf`](https://github.com/emdash-cms/emdash/commit/b145faf1bd7e1069025baa2b43c2ad98d7ce8dc0) Thanks [@masonjames](https://github.com/masonjames)! - Fixes plugin builds that import helpers such as `portableTextToMarkdown` from `emdash/client`. The probe and runtime bundles include those helpers so the plugin can load without an installed EmDash package in its sandbox.
+
+- [#4290](https://github.com/emdash-cms/emdash/pull/4290) [`c16941e`](https://github.com/emdash-cms/emdash/commit/c16941e1e9ba1c91177a2877a6a07d8521dcf5de) Thanks [@danielmlr](https://github.com/danielmlr)! - Fixes `emdash-plugin init` so a new plugin installs EmDash 1.x for local development and tests. Plugins scaffolded by earlier versions installed EmDash 0.x; to move one to 1.x, set `emdash` to `^1.0.0` and `@emdash-cms/plugin-test` to `^0.2.6` in its `devDependencies`.
+
+## 0.13.4
+
+### Patch Changes
+
+- [#4003](https://github.com/emdash-cms/emdash/pull/4003) [`af92bf7`](https://github.com/emdash-cms/emdash/commit/af92bf731e33f7d2d1b81b3c75fdf840c99067c8) Thanks [@ascorbic](https://github.com/ascorbic)! - Adds an optional `reasonMessage` to delegated release intents and shows it in `emdash-plugin release` output. Failed releases include the intent ID and guidance for resolving the failure, including when to start a fresh workflow dispatch. Clients remain compatible with release services that return only a reason code.
+- Updated dependencies [[`af92bf7`](https://github.com/emdash-cms/emdash/commit/af92bf731e33f7d2d1b81b3c75fdf840c99067c8)]:
+  - @emdash-cms/registry-client@0.7.1
+
+## 0.13.3
+
+### Patch Changes
+
+- [#3884](https://github.com/emdash-cms/emdash/pull/3884) [`fa71be7`](https://github.com/emdash-cms/emdash/commit/fa71be7658fe82fdd78ca5044c11f4ab17fb177a) Thanks [@emdashbot](https://github.com/apps/emdashbot)! - Fixes `emdash-plugin build` for sandboxed plugins that use Block Kit helpers from `@emdash-cms/blocks/server`. The runtime and probe builds now bundle `@emdash-cms/blocks` so the probe step no longer fails with `ERR_MODULE_NOT_FOUND` when the package cannot be resolved from the temporary probe directory.
+
+- [#3546](https://github.com/emdash-cms/emdash/pull/3546) [`2c8c12a`](https://github.com/emdash-cms/emdash/commit/2c8c12a6b84d7c790944aebd5e7e090514fccfd6) Thanks [@swissky](https://github.com/swissky)! - Adds `group` to plugin admin pages, in native plugin descriptors and in `admin.pages` of `emdash-plugin.jsonc`, to place them in collapsible admin sidebar folders. A page whose group matches the group of a collection shown in the sidebar appears inside that folder, after its collections and taxonomies. Pages that share any other group, from one plugin or several, fold into one folder in the Plugins section. Pages without a group stay where they are.
+
+- [#3777](https://github.com/emdash-cms/emdash/pull/3777) [`f2fe380`](https://github.com/emdash-cms/emdash/commit/f2fe3807a45b27d33dc3b39e1eb5783b71c309e2) Thanks [@danielmlr](https://github.com/danielmlr)! - Fixes `emdash-plugin publish --no-manifest` failing with a `paths[0]` type error, and `emdash-plugin release submit --no-wait` still waiting for the release to be published. `--no-manifest` now skips `emdash-plugin.jsonc`, and `--no-wait` returns once the release service accepts the intent.
+- Updated dependencies [[`8450114`](https://github.com/emdash-cms/emdash/commit/845011455d8badcede71d4a2c994b1c492b197be), [`2c8c12a`](https://github.com/emdash-cms/emdash/commit/2c8c12a6b84d7c790944aebd5e7e090514fccfd6), [`2210c2c`](https://github.com/emdash-cms/emdash/commit/2210c2c7688a8d407143dfe4d565898674470412), [`f223ecd`](https://github.com/emdash-cms/emdash/commit/f223ecdc060038ffb75363a4e10ef341d065e5ca)]:
+  - @emdash-cms/registry-verification@0.3.4
+  - @emdash-cms/plugin-types@0.6.0
+
 ## 0.13.2
 
 ### Patch Changes

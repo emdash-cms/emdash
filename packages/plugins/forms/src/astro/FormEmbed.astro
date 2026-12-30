@@ -24,6 +24,7 @@ const form = await loadPublicFormDefinition({
 	formId,
 	baseUrl: Astro.url,
 	handlePublicPluginApiRoute,
+	locals: Astro.locals,
 });
 if (!form) return;
 
@@ -34,9 +35,25 @@ const hasFiles = form.pages.some((p: FormPage) =>
 	p.fields.some((f: FormField) => f.type === "file")
 );
 
-/** Generate an element ID for a field */
+/** Suffix that distinguishes this rendering from any other on the same page. The same form is often embedded more
+ * than once - a sidebar, a footer and a pop-up - and without it every copy repeats the same element ids, so a
+ * label, an aria-describedby or a password manager resolves to the first copy rather than the one being used. */
+const instance = Math.random().toString(36).slice(2, 8);
+
+/** A required select with no default needs an empty first option, or the browser preselects the first real option
+ * and `required` can never fail. An empty-valued first option is the HTML spec's placeholder label option. */
+function needsEmptyOption(field: FormField): boolean {
+	return field.required && !(field.options || []).some((o) => o.value === field.defaultValue);
+}
+
+/** Generate an element ID for a field, unique to this rendering of the form */
 function fieldId(name: string): string {
-	return `${formId}-${name}`;
+	return `${formId}-${name}-${instance}`;
+}
+
+function describedBy(field: FormField): string {
+	const id = fieldId(field.name);
+	return field.helpText ? `${id}-help ${id}-error` : `${id}-error`;
 }
 ---
 
@@ -46,6 +63,7 @@ function fieldId(name: string): string {
 	action={submitUrl}
 	enctype={hasFiles ? "multipart/form-data" : undefined}
 	data-form-id={formId}
+	data-submit-label={form.settings.submitLabel || "Submit"}
 	data-ec-form
 	data-pages={isMultiPage ? form.pages.length : undefined}
 >
@@ -71,11 +89,11 @@ function fieldId(name: string): string {
 							field.condition ? JSON.stringify(field.condition) : undefined
 						}
 					>
-						{field.type !== "hidden" && field.type !== "checkbox" && (
+						{!["hidden", "checkbox", "radio", "checkbox-group"].includes(field.type) && (
 							<label class="ec-form-label" for={fieldId(field.name)}>
 								{field.label}
 								{field.required && (
-									<span class="ec-form-required" aria-label="required">
+									<span class="ec-form-required" aria-hidden="true">
 										*
 									</span>
 								)}
@@ -97,6 +115,7 @@ function fieldId(name: string): string {
 								name={field.name}
 								placeholder={field.placeholder}
 								required={field.required}
+								aria-describedby={field.type !== "hidden" ? describedBy(field) : undefined}
 								minlength={field.validation?.minLength}
 								maxlength={field.validation?.maxLength}
 								min={field.validation?.min}
@@ -112,6 +131,7 @@ function fieldId(name: string): string {
 								id={fieldId(field.name)}
 								name={field.name}
 								required={field.required}
+								aria-describedby={describedBy(field)}
 								accept={field.validation?.accept}
 							/>
 						)}
@@ -122,11 +142,10 @@ function fieldId(name: string): string {
 								name={field.name}
 								placeholder={field.placeholder}
 								required={field.required}
+								aria-describedby={describedBy(field)}
 								minlength={field.validation?.minLength}
 								maxlength={field.validation?.maxLength}
-							>
-								{field.defaultValue || ""}
-							</textarea>
+							>{field.defaultValue || ""}</textarea>
 						)}
 						{field.type === "select" && (
 							<select
@@ -134,7 +153,13 @@ function fieldId(name: string): string {
 								id={fieldId(field.name)}
 								name={field.name}
 								required={field.required}
+								aria-describedby={describedBy(field)}
 							>
+								{needsEmptyOption(field) && (
+									<option value="" selected>
+										{field.placeholder || ""}
+									</option>
+								)}
 								{(field.options || []).map((o) => (
 									<option
 										value={o.value}
@@ -146,7 +171,19 @@ function fieldId(name: string): string {
 							</select>
 						)}
 						{field.type === "radio" && (
-							<fieldset class="ec-form-radio-group" role="radiogroup">
+							<fieldset
+								class="ec-form-radio-group"
+								role="radiogroup"
+								aria-describedby={describedBy(field)}
+							>
+								<legend class="ec-form-label">
+									{field.label}
+									{field.required && (
+										<span class="ec-form-required" aria-hidden="true">
+											*
+										</span>
+									)}
+								</legend>
 								{(field.options || []).map((o) => (
 									<label class="ec-form-radio-label">
 										<input
@@ -165,17 +202,28 @@ function fieldId(name: string): string {
 							<label class="ec-form-checkbox-label">
 								<input
 									type="checkbox"
-									class="ec-form-input"
 									id={fieldId(field.name)}
 									name={field.name}
 									value={field.defaultValue || "1"}
 									required={field.required}
+									aria-describedby={describedBy(field)}
 								/>{" "}
 								{field.label}
 							</label>
 						)}
 						{field.type === "checkbox-group" && (
-							<fieldset class="ec-form-checkbox-group">
+							<fieldset
+								class="ec-form-checkbox-group"
+								aria-describedby={describedBy(field)}
+							>
+								<legend class="ec-form-label">
+									{field.label}
+									{field.required && (
+										<span class="ec-form-required" aria-hidden="true">
+											*
+										</span>
+									)}
+								</legend>
 								{(field.options || []).map((o) => (
 									<label class="ec-form-checkbox-label">
 										<input type="checkbox" name={field.name} value={o.value} />{" "}
@@ -185,10 +233,13 @@ function fieldId(name: string): string {
 							</fieldset>
 						)}
 						{field.helpText && (
-							<span class="ec-form-help">{field.helpText}</span>
+							<span class="ec-form-help" id={`${fieldId(field.name)}-help`}>
+								{field.helpText}
+							</span>
 						)}
 						<span
 							class="ec-form-error"
+							id={`${fieldId(field.name)}-error`}
 							data-error-for={field.name}
 							aria-live="polite"
 						/>
@@ -205,10 +256,10 @@ function fieldId(name: string): string {
 				style="position:absolute;left:-9999px;"
 				aria-hidden="true"
 			>
-				<label for={`${formId}-_hp`}>Leave blank</label>
+				<label for={fieldId("_hp")}>Leave blank</label>
 				<input
 					type="text"
-					id={`${formId}-_hp`}
+					id={fieldId("_hp")}
 					name="_hp"
 					tabindex="-1"
 					autocomplete="off"

@@ -176,6 +176,17 @@ describe("gutenbergToPortableText", () => {
 			const result = gutenbergToPortableText(content);
 			expect(result).toHaveLength(2);
 		});
+
+		it("converts a paragraph with formatting nested thousands of levels deep", () => {
+			const content = `<!-- wp:paragraph -->
+<p>${"<strong>".repeat(20_000)}deep</p>
+<!-- /wp:paragraph -->`;
+
+			const result = gutenbergToPortableText(content);
+			const block = result[0] as PortableTextTextBlock;
+
+			expect(block.children).toMatchObject([{ text: "deep", marks: ["strong"] }]);
+		});
 	});
 
 	describe("heading blocks", () => {
@@ -346,6 +357,224 @@ describe("gutenbergToPortableText", () => {
 
 			const quoteBlocks = result.filter((b) => (b as PortableTextTextBlock).style === "blockquote");
 			expect(quoteBlocks).toHaveLength(2);
+		});
+
+		it.each(["<p", "<p>a"])(
+			"converts repeated unclosed quote paragraphs %s within a second",
+			(opening) => {
+				const content = `<!-- wp:quote --><blockquote>survives${opening.repeat(30000)}</blockquote><!-- /wp:quote -->`;
+				const start = performance.now();
+				const result = gutenbergToPortableText(content);
+				expect(performance.now() - start).toBeLessThan(1000);
+				expect(result).toHaveLength(1);
+				expect(
+					(result[0] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+				).toContain("survives");
+			},
+		);
+
+		it("converts nested paragraphs and an HTML citation", () => {
+			const content = `<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Quoted text.</p>
+<!-- /wp:paragraph --><cite>Jane Doe</cite></blockquote>
+<!-- /wp:quote -->`;
+
+			const result = gutenbergToPortableText(content);
+
+			expect(result).toHaveLength(2);
+			expect(result.map((block) => (block as PortableTextTextBlock).style)).toEqual([
+				"blockquote",
+				"normal",
+			]);
+			expect(
+				(result[0] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+			).toBe("Quoted text.");
+			expect(
+				(result[1] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+			).toBe("— Jane Doe");
+		});
+
+		it("preserves nested paragraph order, marks, and mark definitions", () => {
+			const content = `<!-- wp:quote -->
+<blockquote><!-- wp:paragraph -->
+<p>First <strong>bold</strong>, <em>italic</em>, and <a href="https://example.com">linked</a>.</p>
+<!-- /wp:paragraph --><!-- wp:paragraph -->
+<p>Second paragraph.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->`;
+
+			const result = gutenbergToPortableText(content);
+			const quoteBlocks = result.filter(
+				(block) => (block as PortableTextTextBlock).style === "blockquote",
+			) as PortableTextTextBlock[];
+
+			expect(quoteBlocks).toHaveLength(2);
+			expect(
+				quoteBlocks.map((block) => block.children.map((child) => child.text).join("")),
+			).toEqual(["First bold, italic, and linked.", "Second paragraph."]);
+			expect(quoteBlocks[0]?.children.find((child) => child.text === "bold")?.marks).toContain(
+				"strong",
+			);
+			expect(quoteBlocks[0]?.children.find((child) => child.text === "italic")?.marks).toContain(
+				"em",
+			);
+			expect(quoteBlocks[0]?.markDefs).toMatchObject([
+				{ _type: "link", href: "https://example.com" },
+			]);
+			const linkMark = quoteBlocks[0]?.markDefs?.[0]?._key;
+			expect(quoteBlocks[0]?.children.find((child) => child.text === "linked")?.marks).toContain(
+				linkMark,
+			);
+		});
+
+		it("does not add an empty wrapper when nested quotes have no citation", () => {
+			const content = `<!-- wp:quote -->
+<blockquote><!-- wp:paragraph -->
+<p>Only quoted text.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->`;
+
+			const result = gutenbergToPortableText(content);
+
+			expect(result).toHaveLength(1);
+			expect(result[0]).toMatchObject({ _type: "block", style: "blockquote" });
+			expect(
+				(result[0] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+			).toBe("Only quoted text.");
+		});
+
+		it("preserves formatting and links in HTML citations", () => {
+			const result = gutenbergToPortableText(`<!-- wp:quote -->
+<blockquote><!-- wp:paragraph --><p>Quoted text.</p><!-- /wp:paragraph --><cite><em>Jane</em> <a href="https://example.com">Doe</a></cite></blockquote>
+<!-- /wp:quote -->`);
+
+			expect(result).toHaveLength(2);
+			const citation = result[1] as PortableTextTextBlock;
+			expect(citation.style).toBe("normal");
+			expect(citation.children.map((child) => child.text).join("")).toBe("— Jane Doe");
+			expect(citation.children.find((child) => child.text === "Jane")?.marks).toContain("em");
+			expect(citation.markDefs).toMatchObject([{ _type: "link", href: "https://example.com" }]);
+			expect(citation.children.find((child) => child.text === "Doe")?.marks).toContain(
+				citation.markDefs?.[0]?._key,
+			);
+		});
+
+		it("preserves non-text inner blocks in quotes", () => {
+			const result = gutenbergToPortableText(`<!-- wp:quote -->
+<blockquote><!-- wp:paragraph --><p>Quoted text.</p><!-- /wp:paragraph -->
+<!-- wp:image --><figure><img src="https://example.com/photo.jpg" alt="A photo" /></figure><!-- /wp:image -->
+</blockquote><!-- /wp:quote -->`);
+
+			expect(result).toHaveLength(2);
+			expect(result[0]).toMatchObject({
+				style: "blockquote",
+				children: [{ text: "Quoted text." }],
+			});
+			expect(result[1]).toMatchObject({
+				_type: "image",
+				alt: "A photo",
+				asset: { url: "https://example.com/photo.jpg" },
+			});
+		});
+
+		it("prefers attribute citations over HTML citations", () => {
+			const content = `<!-- wp:quote {"citation":"Attribute Author"} -->
+<blockquote><!-- wp:paragraph -->
+<p>Quoted text.</p>
+<!-- /wp:paragraph --><cite>HTML Author</cite></blockquote>
+<!-- /wp:quote -->`;
+
+			const result = gutenbergToPortableText(content);
+			const citationTexts = result
+				.filter((block) => (block as PortableTextTextBlock).style === "normal")
+				.flatMap((block) => (block as PortableTextTextBlock).children.map((child) => child.text));
+
+			expect(result).toHaveLength(2);
+			expect(citationTexts.join("")).toBe("— Attribute Author");
+			expect(result[0]).toMatchObject({
+				style: "blockquote",
+				children: [{ text: "Quoted text." }],
+			});
+		});
+
+		it("preserves the body before a citation in legacy inline quotes", () => {
+			const content = `<!-- wp:quote -->
+<blockquote><p>Legacy quoted text.</p><cite>Legacy Author</cite></blockquote>
+<!-- /wp:quote -->`;
+
+			const result = gutenbergToPortableText(content);
+
+			expect(result).toHaveLength(2);
+			expect(
+				result.map((block) =>
+					(block as PortableTextTextBlock).children.map((child) => child.text).join(""),
+				),
+			).toEqual(["Legacy quoted text.", "— Legacy Author"]);
+		});
+
+		it.each([
+			["", "<cite>Jane</cite>", "Jane"],
+			[' {"citation":"Attribute Author"}', "<cite>Jane</cite>", "Attribute Author"],
+			["", "", undefined],
+		])(
+			"preserves inline cite titles with quote attributes %s and attribution %s",
+			(attrs, attribution, author) => {
+				const result = gutenbergToPortableText(`<!-- wp:quote${attrs} -->
+<blockquote><p>Read <cite>Hamlet</cite> today.</p>${attribution}</blockquote>
+<!-- /wp:quote -->`);
+
+				expect(result).toHaveLength(author ? 2 : 1);
+				expect(
+					(result[0] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+				).toBe("Read Hamlet today.");
+				if (author) {
+					expect(
+						(result[1] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+					).toBe(`— ${author}`);
+				}
+			},
+		);
+
+		it("does not duplicate citations in paragraph-less legacy quotes", () => {
+			const content = `<!-- wp:quote -->
+<blockquote>Legacy quoted text.<cite>Legacy Author</cite></blockquote>
+<!-- /wp:quote -->`;
+
+			const result = gutenbergToPortableText(content);
+
+			expect(result).toHaveLength(2);
+			expect(
+				result.map((block) =>
+					(block as PortableTextTextBlock).children.map((child) => child.text).join(""),
+				),
+			).toEqual(["Legacy quoted text.", "— Legacy Author"]);
+		});
+
+		it("keeps consecutive nested quote blocks separate", () => {
+			const content = `<!-- wp:quote -->
+<blockquote><!-- wp:paragraph --><p>First quote.</p><!-- /wp:paragraph --><cite>First Author</cite></blockquote>
+<!-- /wp:quote --><!-- wp:quote -->
+<blockquote><!-- wp:paragraph --><p>Second quote.</p><!-- /wp:paragraph --><cite>Second Author</cite></blockquote>
+<!-- /wp:quote --><!-- wp:quote -->
+<blockquote><!-- wp:paragraph --><p>Third quote.</p><!-- /wp:paragraph --><cite>Third Author</cite></blockquote>
+<!-- /wp:quote -->`;
+
+			const result = gutenbergToPortableText(content);
+
+			expect(result).toHaveLength(6);
+			expect(
+				result.map((block) =>
+					(block as PortableTextTextBlock).children.map((child) => child.text).join(""),
+				),
+			).toEqual([
+				"First quote.",
+				"— First Author",
+				"Second quote.",
+				"— Second Author",
+				"Third quote.",
+				"— Third Author",
+			]);
 		});
 	});
 
@@ -755,9 +984,40 @@ https://${domain}/123456
 				style: "fill",
 			});
 		});
+
+		it("reads the link from the markup when the url attribute is missing", () => {
+			const content = `<!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" data-href="https://wrong.example/" href="https://example.com/?a=1&amp;b=2&#038;c=3">Go</a></div>
+<!-- /wp:button -->`;
+
+			const result = gutenbergToPortableText(content);
+
+			expect(result[0]).toMatchObject({
+				_type: "button",
+				text: "Go",
+				url: "https://example.com/?a=1&b=2&c=3",
+			});
+		});
 	});
 
 	describe("buttons block", () => {
+		it("reads links from the markup and drops unsafe ones", () => {
+			const content = `<!-- wp:buttons -->
+<div class="wp-block-buttons">
+<!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link" href="https://example.com/one">First</a></div>
+<!-- /wp:button -->
+<!-- wp:button {"url":"javascript:alert(1)"} -->
+<div class="wp-block-button"><a href="javascript:alert(1)">Second</a></div>
+<!-- /wp:button -->
+</div>
+<!-- /wp:buttons -->`;
+
+			const block = gutenbergToPortableText(content)[0] as PortableTextButtonsBlock;
+
+			expect(block.buttons.map((b) => b.url)).toEqual(["https://example.com/one", ""]);
+		});
+
 		it("converts a buttons container", () => {
 			const content = `<!-- wp:buttons -->
 <div class="wp-block-buttons">
@@ -1009,6 +1269,34 @@ https://${domain}/123456
 				},
 			);
 		});
+
+		it("keeps a placeholder for a self-closing dynamic block", () => {
+			const content = `<!-- wp:paragraph --><p>Before</p><!-- /wp:paragraph -->
+<!-- wp:acme/testimonial {"author":"Kunde","note":"a--b <i> \\u0022q\\u0022"} /-->
+<!-- wp:paragraph --><p>After</p><!-- /wp:paragraph -->`;
+
+			const result = gutenbergToPortableText(content);
+
+			expect(result).toHaveLength(3);
+			expect(result[1]).toMatchObject({
+				_type: "htmlBlock",
+				html: '<!-- wp:acme/testimonial {"author":"Kunde","note":"a\\u002d\\u002db \\u003ci\\u003e \\u0022q\\u0022"} /-->',
+				originalBlockName: "acme/testimonial",
+				originalAttrs: { author: "Kunde", note: 'a--b <i> "q"' },
+			});
+		});
+
+		it("names core blocks the way WordPress serializes them", () => {
+			const result = gutenbergToPortableText("<!-- wp:latest-posts /-->");
+
+			expect(result).toEqual([
+				expect.objectContaining({
+					_type: "htmlBlock",
+					html: "<!-- wp:latest-posts /-->",
+					originalBlockName: "core/latest-posts",
+				}),
+			]);
+		});
 	});
 
 	describe("custom transformers", () => {
@@ -1126,6 +1414,55 @@ describe("htmlToPortableText", () => {
 		});
 	});
 
+	it("keeps a code block that is followed by a paragraph", () => {
+		const html = "<p>Before</p><pre>Get-ADUser -Filter *</pre><p>After</p>";
+		const result = htmlToPortableText(html);
+
+		expect(result.map((block) => block._type)).toEqual(["block", "code", "block"]);
+		expect(result[1]).toMatchObject({ _type: "code", code: "Get-ADUser -Filter *" });
+	});
+
+	it("keeps a code block when the pre element has attributes", () => {
+		const html =
+			'<p>Before</p><pre class="brush: powershell">Get-ADUser -Filter *</pre><p>After</p>';
+		const result = htmlToPortableText(html);
+
+		expect(result.map((block) => block._type)).toEqual(["block", "code", "block"]);
+		expect(result[1]).toMatchObject({ _type: "code", code: "Get-ADUser -Filter *" });
+	});
+
+	it("converts line breaks inside a code block to newlines", () => {
+		const html = "<pre>$x = 1<br />$y = 2<br>$z = 3</pre>";
+		const result = htmlToPortableText(html);
+
+		expect(result[0]).toMatchObject({
+			_type: "code",
+			code: "$x = 1\n$y = 2\n$z = 3",
+		});
+	});
+
+	it("keeps the language of a code block", () => {
+		const html = '<pre><code class="language-powershell">Get-ADUser</code></pre>';
+		const result = htmlToPortableText(html);
+
+		expect(result[0]).toMatchObject({
+			_type: "code",
+			code: "Get-ADUser",
+			language: "powershell",
+		});
+	});
+
+	it("does not treat an element whose name starts with a block tag as that block", () => {
+		const html = '<p>One</p><param name="movie" value="video.swf" /><p>Two</p>';
+		const result = htmlToPortableText(html);
+
+		const paragraphs = result.filter((block) => block._type === "block") as PortableTextTextBlock[];
+		expect(paragraphs.map((block) => block.children.map((child) => child.text).join(""))).toEqual([
+			"One",
+			"Two",
+		]);
+	});
+
 	it("converts horizontal rules", () => {
 		const html = "<p>Before</p><hr><p>After</p>";
 		const result = htmlToPortableText(html);
@@ -1141,6 +1478,116 @@ describe("htmlToPortableText", () => {
 		const block = result[0] as PortableTextTextBlock;
 		expect(block.children.some((c) => c.marks?.includes("strong"))).toBe(true);
 		expect(block.children.some((c) => c.marks?.includes("em"))).toBe(true);
+	});
+
+	it("splits classic-editor text into paragraphs at blank lines", () => {
+		const html =
+			"First paragraph.\r\n\r\nSecond paragraph with a\r\nline break.\r\n\r\n<strong>Third</strong> paragraph.<h2>Heading</h2>\nAfter the heading.\n\n\nLast one.<div>In a div.\n\nStill in the div.</div>";
+		const result = htmlToPortableText(html);
+
+		expect(
+			result.map((block) => ({
+				style: (block as PortableTextTextBlock).style,
+				text: (block as PortableTextTextBlock).children.map((span) => span.text).join(""),
+			})),
+		).toEqual([
+			{ style: "normal", text: "First paragraph." },
+			{ style: "normal", text: "Second paragraph with a\nline break." },
+			{ style: "normal", text: "Third paragraph." },
+			{ style: "h2", text: "Heading" },
+			{ style: "normal", text: "After the heading." },
+			{ style: "normal", text: "Last one." },
+			{ style: "normal", text: "In a div." },
+			{ style: "normal", text: "Still in the div." },
+		]);
+	});
+
+	it("does not split a comment, a tag or formatting at a blank line", () => {
+		const html =
+			'Intro\n\n<!-- draft\n\nold paragraph\n\n-->\n\nOutro<p>Shown<!-- hidden\n\nstill hidden -->after</p><p><a href="https://example.com/" title="first\n\nsecond">Link</a> text.</p><p><strong>Bold\n\nstill bold</strong> plain.</p><p><a href="https://example.com/b">linked\n\nstill linked</a></p>';
+		const blocks = htmlToPortableText(html) as PortableTextTextBlock[];
+		const text = (block: PortableTextTextBlock) => block.children.map((span) => span.text).join("");
+
+		expect(blocks.map(text)).toEqual([
+			"Intro",
+			"Outro",
+			"Shownafter",
+			"Link text.",
+			"Bold",
+			"still bold plain.",
+			"linked",
+			"still linked",
+		]);
+		expect(blocks[3]?.markDefs?.[0]).toMatchObject({ href: "https://example.com/" });
+		expect(blocks[4]?.children[0]?.marks).toContain("strong");
+		expect(blocks[5]?.children.find((span) => span.text === "still bold")?.marks).toContain(
+			"strong",
+		);
+		expect(blocks[5]?.children.find((span) => span.text === " plain.")?.marks ?? []).not.toContain(
+			"strong",
+		);
+		for (const block of blocks.slice(6)) {
+			expect(block.markDefs?.[0]).toMatchObject({ href: "https://example.com/b" });
+			expect(block.children[0]?.marks).toContain(block.markDefs?.[0]?._key);
+		}
+	});
+
+	it("keeps line breaks and no-break spaces at the edges of a paragraph", () => {
+		const blocks = htmlToPortableText(
+			"<p><br>Intro<br></p><p>&nbsp;Spaced&nbsp;</p>Text\n&nbsp;\nMore",
+		) as PortableTextTextBlock[];
+
+		expect(blocks.map((block) => block.children.map((span) => span.text).join(""))).toEqual([
+			"\nIntro\n",
+			"\u00a0Spaced\u00a0",
+			"Text\n\u00a0\nMore",
+		]);
+	});
+
+	it("keeps each link's target across a paragraph break", () => {
+		const html =
+			'<a href="https://example.com/" target="_blank">One</a>\n\n<a href="https://example.com/">Two</a>\n\n<a href="https://example.com/" target="_blank">Three</a>';
+		const blocks = htmlToPortableText(html) as PortableTextTextBlock[];
+
+		expect(blocks.map((block) => block.markDefs?.[0]?.blank ?? false)).toEqual([true, false, true]);
+	});
+
+	it("keeps a link across every paragraph it spans", () => {
+		const html = '<a href="https://example.com/article">One\n\nTwo\n\nThree\n\nFour</a>';
+		const blocks = htmlToPortableText(html) as PortableTextTextBlock[];
+
+		expect(blocks.map((block) => block.children.map((span) => span.text).join(""))).toEqual([
+			"One",
+			"Two",
+			"Three",
+			"Four",
+		]);
+		for (const block of blocks) {
+			expect(block.markDefs?.[0]).toMatchObject({ href: "https://example.com/article" });
+			expect(block.children[0]?.marks).toContain(block.markDefs?.[0]?._key);
+		}
+	});
+
+	it.each([
+		["unclosed formatting tags", "<b>x\n\n".repeat(20_000)],
+		[
+			"a long unclosed link",
+			`<a href="https://example.com/${"x".repeat(100_000)}">${"y\n\n".repeat(20_000)}`,
+		],
+		["a long run of spaces", `A${" ".repeat(100_000)}B`],
+		["a newline and a long run of spaces", `A\n${" ".repeat(100_000)}B`],
+		[
+			"a link in each of many paragraphs",
+			// One wrapper element keeps the timing on this package: parse5 detaches each
+			// top-level fragment node with an array splice, which is quadratic in their number.
+			`<span>${Array.from({ length: 20_000 }, (_, i) => `<a href="https://example.com/${i}">x</a>\n\n`).join("")}</span>`,
+		],
+	])("splits paragraphs after %s within a second", (_shape, html) => {
+		const start = process.cpuUsage();
+		htmlToPortableText(html);
+		const { user, system } = process.cpuUsage(start);
+
+		expect((user + system) / 1000).toBeLessThan(1000);
 	});
 });
 
@@ -1466,6 +1913,63 @@ describe("WordPress.com classic editor content", () => {
 
 		// Link should be preserved
 		expect(img.link).toBe("https://sparge.wordpress.com/wp-content/uploads/2011/11/hip-hop.jpg");
+	});
+
+	it.each([
+		[
+			"an attribute after it that ends in href",
+			'<p><a\n\thref="https://example.com/full.jpg"\n\tdata-href="https://wrong.example/"><img\n\tsrc="https://example.com/thumb.jpg" alt="Hall" /></a></p>',
+			"https://example.com/full.jpg",
+		],
+		[
+			"href text in an attribute value before it",
+			`<p><a title="Open href='https://wrong.example/'" href="https://example.com/full.jpg"><img src="https://example.com/thumb.jpg" alt="Hall"></a></p>`,
+			"https://example.com/full.jpg",
+		],
+		[
+			"an apostrophe in its double-quoted value",
+			`<p><a href="https://example.com/hall's-plan.jpg"><img src="https://example.com/thumb.jpg" alt="Hall"></a></p>`,
+			"https://example.com/hall's-plan.jpg",
+		],
+	])("takes a linked image's link from its href with %s", (_shape, html, link) => {
+		expect(htmlToPortableText(html)).toEqual([
+			expect.objectContaining({
+				_type: "image",
+				asset: expect.objectContaining({ url: "https://example.com/thumb.jpg" }),
+				alt: "Hall",
+				link,
+			}),
+		]);
+	});
+
+	it.each([
+		["in a paragraph", '<p><img src="https://example.com/hall.jpg" alt="Hall > Floor 2"></p>'],
+		["outside a paragraph", '<img src="https://example.com/hall.jpg" alt="Hall > Floor 2">'],
+	])("keeps an image's alt text that contains > %s", (_place, html) => {
+		expect(htmlToPortableText(html)).toEqual([
+			expect.objectContaining({ _type: "image", alt: "Hall > Floor 2" }),
+		]);
+	});
+
+	it.each([
+		[
+			"a paragraph with a link start tag and a long run of tabs",
+			`<p><a${"\t".repeat(100_000)}</p>`,
+		],
+		[
+			"a paragraph with a link start tag and many href attributes",
+			`<p><a\thref="!"${'href="!"'.repeat(20_000)}</p>`,
+		],
+		["a paragraph with an image tag and a long run of tabs", `<p><img${"\t".repeat(100_000)}</p>`],
+		["an image tag with a long run of tabs outside a paragraph", `<img${"\t".repeat(100_000)}`],
+		["repeated paragraph start tags without a closing bracket", "<p ".repeat(100_000)],
+	])("converts %s within a second", (_shape, html) => {
+		const start = process.cpuUsage();
+		const result = htmlToPortableText(html);
+		const { user, system } = process.cpuUsage(start);
+
+		expect((user + system) / 1000).toBeLessThan(1000);
+		expect(result).toEqual([]);
 	});
 
 	it("preserves text content alongside images", () => {

@@ -530,10 +530,16 @@ class ExportStep {
 		let after = cursor.afterMediaId;
 		for (const candidate of candidates) {
 			// The first object of a step may be any size; later ones must fit what is left.
-			const first = this.#budget.bytesUsed === 0;
-			if (!first && !this.#budget.canStart({ queries: 5, bytes: 1 })) break;
+			const firstBytes = this.#budget.bytesUsed === 0;
+			const firstCandidate = after === cursor.afterMediaId;
+			if (
+				(!firstCandidate || !firstBytes) &&
+				!this.#budget.canStart({ queries: 5, bytes: firstBytes ? 0 : 1 })
+			) {
+				break;
+			}
 			const hashed = await hashStoredObject(this.#input.storage, candidate.storageKey, {
-				maxBytes: first ? undefined : this.#budget.remaining().bytes,
+				maxBytes: firstBytes ? undefined : this.#budget.remaining().bytes,
 			});
 			if (hashed === "too_large") break;
 			this.#budget.start(hashed?.bytes ?? 0);

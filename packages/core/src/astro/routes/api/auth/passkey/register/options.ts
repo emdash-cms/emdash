@@ -13,8 +13,9 @@ import { generateRegistrationOptions } from "@emdash-cms/auth/passkey";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
-import { getPublicOrigin } from "#api/public-url.js";
 import { passkeyRegisterOptionsBody } from "#api/schemas.js";
+import { getBrowserOrigin } from "#api/site-origin.js";
+import { getSiteTitle } from "#api/site-title.js";
 import { createChallengeStore } from "#auth/challenge-store.js";
 import { getPasskeyConfig } from "#auth/passkey-config.js";
 import { OptionsRepository } from "#db/repositories/options.js";
@@ -52,8 +53,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		// Get passkey config
 		const url = new URL(request.url);
 		const optionsRepo = new OptionsRepository(emdash.db);
-		const siteName = (await optionsRepo.get<string>("emdash:site_title")) ?? undefined;
-		const siteUrl = getPublicOrigin(url, emdash?.config);
+		const siteName = await getSiteTitle(optionsRepo);
+		const siteUrl = getBrowserOrigin(url, emdash?.config);
 		const passkeyConfig = getPasskeyConfig(url, siteName, siteUrl);
 
 		// Generate registration options

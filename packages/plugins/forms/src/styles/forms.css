@@ -50,6 +50,10 @@
 	width: 100%;
 }
 
+.ec-form-field[hidden] {
+	display: none;
+}
+
 .ec-form-field--half {
 	width: calc(50% - var(--ec-form-gap) / 2);
 }
@@ -57,6 +61,11 @@
 .ec-form-label {
 	font-size: 0.875rem;
 	font-weight: 500;
+}
+
+legend.ec-form-label {
+	padding: 0;
+	margin-bottom: 0.25rem;
 }
 
 .ec-form-required {

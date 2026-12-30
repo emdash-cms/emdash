@@ -42,6 +42,18 @@ class InMemoryQueue implements JobQueue {
 	}
 }
 
+class SizeLimitedQueue implements JobQueue {
+	readonly jobs: RecordsJob[] = [];
+	constructor(private readonly maxBytes: number) {}
+	send(job: RecordsJob): Promise<void> {
+		if (new TextEncoder().encode(JSON.stringify(job)).byteLength > this.maxBytes) {
+			return Promise.reject(new Error("message too large"));
+		}
+		this.jobs.push(job);
+		return Promise.resolve();
+	}
+}
+
 class MapStorage implements IngestorStorage {
 	private readonly map = new Map<string, number>();
 	get(key: string): Promise<number | undefined> {
@@ -321,6 +333,46 @@ describe("JetstreamIngestor", () => {
 
 		h.ingestor.stop();
 		await h.runPromise;
+	});
+
+	it("omits an oversized record copy so the job fits the queue and the cursor advances", async () => {
+		const stream = new MockJetstream();
+		const queue = new SizeLimitedQueue(128 * 1024);
+		const storage = new MapStorage();
+		const ingestor = new JetstreamIngestor({
+			client: new MockJetstreamClient(stream),
+			queue,
+			storage,
+			wantedCollections: [PROFILE_NSID],
+			backoff: { initialDelayMs: 1, maxDelayMs: 5, multiplier: 2, jitter: 0 },
+			sleep: () => new Promise<void>((r) => setTimeout(r, 0)),
+		});
+		const runPromise = ingestor.run();
+
+		stream.emitCommit({
+			did: TEST_DID,
+			collection: PROFILE_NSID,
+			rkey: "big",
+			cid: "bafybig",
+			record: { slug: "big", padding: "x".repeat(200 * 1024) },
+		});
+		const next = stream.emitCommit({ did: TEST_DID, collection: PROFILE_NSID, rkey: "next" });
+
+		await waitFor(() => queue.jobs.length === 2, "both jobs enqueued");
+
+		expect(queue.jobs[0]).toEqual({
+			did: TEST_DID,
+			collection: PROFILE_NSID,
+			rkey: "big",
+			operation: "create",
+			cid: "bafybig",
+			source: "jetstream",
+		});
+		expect(queue.jobs[1]?.rkey).toBe("next");
+		expect(await storage.get("jetstream:cursor")).toBe(next.time_us);
+
+		ingestor.stop();
+		await runPromise;
 	});
 
 	it("filters events outside wantedCollections (defence in depth)", async () => {

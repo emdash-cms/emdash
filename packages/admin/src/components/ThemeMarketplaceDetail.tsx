@@ -23,6 +23,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { apiPath, tryPath } from "../api-path.js";
 import { fetchTheme, generatePreviewUrl } from "../lib/api/theme-marketplace.js";
 import { ArrowPrev, CaretNext, CaretPrev } from "./ArrowIcons.js";
 
@@ -96,7 +97,7 @@ export function ThemeMarketplaceDetail({ themeId }: ThemeMarketplaceDetailProps)
 	}
 
 	const thumbnailUrl = theme.hasThumbnail
-		? `/_emdash/api/admin/themes/marketplace/${encodeURIComponent(theme.id)}/thumbnail`
+		? (tryPath(() => apiPath`/_emdash/api/admin/themes/marketplace/${theme.id}/thumbnail`) ?? null)
 		: null;
 
 	return (

@@ -1,8 +1,42 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TransferStepBudget } from "../../../src/transfer/ops/budget.js";
 
 describe("TransferStepBudget", () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it("stops starting units after slow work uses the step's time budget", () => {
+		let now = 100;
+		vi.spyOn(performance, "now").mockImplementation(() => now);
+		const budget = new TransferStepBudget();
+		expect(budget.canStart()).toBe(true);
+		budget.start();
+		now += 6000;
+		expect(budget.canStart()).toBe(false);
+		expect(budget.canStart({ queries: 0, bytes: 0 })).toBe(false);
+		expect(new TransferStepBudget().canStart()).toBe(true);
+	});
+	it("makes progress after slow setup but yields after the first unit", () => {
+		let now = 0;
+		vi.spyOn(performance, "now").mockImplementation(() => now);
+		const budget = new TransferStepBudget({ durationMs: 1000 });
+		now = 10_000;
+		expect(budget.canStart()).toBe(true);
+		budget.start();
+		expect(budget.canStart()).toBe(false);
+	});
+
+	it("uses the configured duration and yields at the deadline", () => {
+		let now = 0;
+		vi.spyOn(performance, "now").mockImplementation(() => now);
+		const budget = new TransferStepBudget({ durationMs: 2000 });
+		budget.start();
+		now = 1999;
+		expect(budget.canStart()).toBe(true);
+		now = 2000;
+		expect(budget.canStart()).toBe(false);
+	});
+
 	it("stops starting units once the request's queries approach the ceiling", () => {
 		const metrics = { dbCount: 700 };
 		const budget = new TransferStepBudget({ metrics });
@@ -32,7 +66,7 @@ describe("TransferStepBudget", () => {
 		expect(fresh.remaining().bytes).toBe(40);
 	});
 
-	it("only limits bytes outside a request", () => {
+	it("does not limit queries outside a request", () => {
 		const budget = new TransferStepBudget({ bytes: 10 });
 		budget.start(5);
 		expect(budget.canStart({ queries: 10_000 })).toBe(true);

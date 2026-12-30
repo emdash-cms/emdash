@@ -42,14 +42,15 @@ Collections define content types. Each collection becomes a database table (`ec_
 
 ### Collection Supports
 
-| Support      | Description               |
-| ------------ | ------------------------- |
-| `drafts`     | Draft/published workflow  |
-| `revisions`  | Revision history          |
-| `preview`    | Signed draft previews     |
-| `scheduling` | Scheduled publication     |
-| `search`     | Full-text search indexing |
-| `seo`        | SEO meta fields in admin  |
+| Support         | Description                                                                           |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `drafts`        | Draft/published workflow                                                              |
+| `revisions`     | Revision history                                                                      |
+| `preview`       | Signed draft previews                                                                 |
+| `no-scheduling` | Disables creating or changing publication schedules; scheduling is enabled by default |
+| `scheduling`    | Deprecated no-op, accepted for compatibility                                          |
+| `search`        | Full-text search indexing                                                             |
+| `seo`           | SEO meta fields in admin                                                              |
 
 ### Slug Rules
 
@@ -527,7 +528,7 @@ The seed at `.emdash/seed.json`, `package.json#emdash.seed`, or `seed/seed.json`
 Sample content, bylines and taxonomy terms are applied only when you:
 
 - choose sample content in the setup wizard,
-- open `/_emdash/api/setup/dev-bypass` (add `?content=0` to skip content), or
+- open `/_emdash/api/setup/dev-bypass` while running `astro dev` (add `?content=0` to skip content); the route returns 403 in any build, or
 - run `npx emdash seed seed/seed.json` against a local SQLite database (`--database` defaults to `./data.db`).
 
 Existing data is never overwritten.

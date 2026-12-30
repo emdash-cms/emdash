@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 
 import {
 	getPublicOrigin,
-	getPublicUrl,
+	getPublicSiteUrl,
 	getEnvAllowedOrigins,
+	stripBasePath,
 	_resetEnvCache,
 } from "../../../src/api/public-url.js";
 import type { EmDashConfig } from "../../../src/astro/integration/runtime.js";
@@ -152,19 +153,56 @@ describe("getEnvAllowedOrigins()", () => {
 	});
 });
 
-describe("getPublicUrl()", () => {
-	it("builds full URL from siteUrl + path", () => {
-		const url = new URL("http://localhost:4321/x");
-		const config: EmDashConfig = { siteUrl: "https://mysite.example.com" };
-		expect(getPublicUrl(url, config, "/_emdash/admin/login")).toBe(
-			"https://mysite.example.com/_emdash/admin/login",
+describe("getPublicSiteUrl()", () => {
+	it.each([
+		["https://example.com", "/field-notes", "https://example.com/field-notes"],
+		["https://example.com/", "/field-notes/", "https://example.com/field-notes"],
+		["https://example.com/field-notes/", "/field-notes/", "https://example.com/field-notes"],
+		["https://example.com", "/example.com", "https://example.com/example.com"],
+		["https://example.com/legacy/", "/", "https://example.com/legacy"],
+	])("combines stored URL %s with base %s", (stored, base, expected) => {
+		expect(getPublicSiteUrl(new URL("http://localhost:4321"), undefined, stored, base)).toBe(
+			expected,
 		);
 	});
 
-	it("builds full URL from request origin when no siteUrl", () => {
-		const url = new URL("http://localhost:4321/x");
-		expect(getPublicUrl(url, undefined, "/_emdash/admin/login")).toBe(
-			"http://localhost:4321/_emdash/admin/login",
-		);
+	it("preserves the configured proxy origin when adding the base", () => {
+		expect(
+			getPublicSiteUrl(
+				new URL("http://localhost:4321"),
+				{ siteUrl: "https://public.example.com" },
+				undefined,
+				"/field-notes/",
+			),
+		).toBe("https://public.example.com/field-notes");
+	});
+});
+
+describe("stripBasePath()", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it.each([
+		["/", "/_emdash/api/settings", "/_emdash/api/settings"],
+		["/cms/", "/cms/_emdash/api/settings", "/_emdash/api/settings"],
+		["/cms/", "/_emdash/api/settings", "/_emdash/api/settings"],
+		["/cms/", "/cms__emdash/api/settings", "/cms__emdash/api/settings"],
+		["/cms/", "/cms", "/cms"],
+		["/über/", "/%C3%BCber/_emdash/api/settings", "/_emdash/api/settings"],
+		["/über/", "/%c3%bcber/_emdash/api/settings", "/_emdash/api/settings"],
+		["/über/", "/%C3%BCber/_emdash/api/content/a%2Fb", "/_emdash/api/content/a%2Fb"],
+		["/über/", "/%C3%BCbers/_emdash/api/settings", "/%C3%BCbers/_emdash/api/settings"],
+		["/über/", "/%C3%BCber%2F_emdash/api/settings", "/%C3%BCber%2F_emdash/api/settings"],
+		["/über/", "/%C3%BCber", "/%C3%BCber"],
+		["/über/", "/%C3%BC%ZZber/_emdash/api/settings", "/%C3%BC%ZZber/_emdash/api/settings"],
+		["/über/", "/%C3/_emdash/api/settings", "/%C3/_emdash/api/settings"],
+		["/my blog/", "/my%20blog/_emdash/admin", "/_emdash/admin"],
+		["/my%20blog/", "/my%20blog/_emdash/admin", "/_emdash/admin"],
+		["/sites/über/", "/sites/%C3%BCber/_emdash/admin", "/_emdash/admin"],
+		["/sites/über/", "/sites/_emdash/admin", "/sites/_emdash/admin"],
+	])("with base %s maps %s to %s", (base, pathname, expected) => {
+		vi.stubEnv("BASE_URL", base);
+		expect(stripBasePath(pathname)).toBe(expected);
 	});
 });

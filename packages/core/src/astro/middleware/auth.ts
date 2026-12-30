@@ -10,7 +10,7 @@
  * we know setup is complete and users exist.
  */
 
-import type { User, RoleLevel } from "@emdash-cms/auth";
+import { toRoleLevel, type User, type RoleLevel } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import { defineMiddleware } from "astro:middleware";
 import { ulid } from "ulidx";
@@ -18,11 +18,15 @@ import { ulid } from "ulidx";
 // This avoids dynamic import issues in Cloudflare Workers
 import { authenticate as virtualAuthenticate } from "virtual:emdash/auth";
 // @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
+// @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 
 import { checkPublicCsrf } from "../../api/csrf.js";
 import { apiError } from "../../api/error.js";
-import { getPublicOrigin } from "../../api/public-url.js";
+import { stripBasePath } from "../../api/public-url.js";
+import { createFirstAdmin } from "../../api/setup-complete.js";
+import { getBrowserOrigin, getSiteOrigin } from "../../api/site-origin.js";
 
 /** Cache headers for middleware error responses (matches API_CACHE_HEADERS in api/error.ts) */
 const MW_CACHE_HEADERS = {
@@ -34,12 +38,15 @@ import {
 	type ResolvedBearerToken,
 } from "../../api/handlers/api-tokens.js";
 import { hasScope, TRANSFER_SCOPES } from "../../auth/api-tokens.js";
+import { DEFAULT_SESSION_COOKIE, deleteUnprefixedSessionCookie } from "../../auth/auth-cookie.js";
 import { getAuthMode, type ExternalAuthMode } from "../../auth/mode.js";
-import type { ExternalAuthConfig } from "../../auth/types.js";
+import { startUserSession } from "../../auth/start-user-session.js";
+import type { AuthResult, ExternalAuthConfig } from "../../auth/types.js";
 import { getRegistryConfigInput } from "../../registry/config.js";
 import { resolveSessionUser } from "../session-user.js";
 import type { EmDashHandlers } from "../types.js";
 import { buildEmDashCsp, getConfiguredStorageEndpoint } from "./csp.js";
+import { applyEmDashContentSecurityPolicy } from "./response-headers.js";
 
 declare global {
 	namespace App {
@@ -50,10 +57,14 @@ declare global {
 			/** Id of the API or OAuth token the request authenticated with. Undefined for session auth. */
 			tokenId?: string;
 			emdash?: EmDashHandlers;
+			/** Per-session playground database, set by the `@emdash-cms/cloudflare` playground middleware. */
+			__playgroundDb?: unknown;
 		}
 		interface SessionData {
 			user: { id: string };
 			hasSeenWelcome: boolean;
+			/** CSRF token for the OAuth consent form at /_emdash/oauth/authorize, and the user it was issued to. */
+			oauthConsentCsrf: { token: string; userId: string };
 		}
 	}
 }
@@ -61,6 +72,7 @@ declare global {
 // Role level constants (matching @emdash-cms/auth)
 const ROLE_ADMIN = 50;
 const MCP_ENDPOINT_PATH = "/_emdash/api/mcp";
+const OAUTH_CONSENT_ROUTE = "/_emdash/oauth/authorize";
 const COMMENT_SUBMISSION_PATH = /^\/_emdash\/api\/comments\/[^/]+\/[^/]+\/?$/;
 
 function isUnsafeMethod(method: string): boolean {
@@ -71,11 +83,8 @@ function csrfRejectedResponse(): Response {
 	return apiError("CSRF_REJECTED", "Missing required header", 403);
 }
 
-function mcpUnauthorizedResponse(
-	url: URL,
-	config?: Parameters<typeof getPublicOrigin>[1],
-): Response {
-	const origin = getPublicOrigin(url, config);
+function mcpUnauthorizedResponse(url: URL, config?: Parameters<typeof getSiteOrigin>[1]): Response {
+	const origin = getSiteOrigin(url, config);
 	const response = apiError("NOT_AUTHENTICATED", "Not authenticated", 401);
 	// Preserve the OAuth discovery header so MCP clients can find the auth server.
 	response.headers.set(
@@ -89,7 +98,7 @@ function mcpUnauthorizedResponse(
  * API routes that skip auth — each handles its own access control.
  *
  * Prefix entries match any path starting with that prefix.
- * Exact entries (no trailing slash or wildcard) match that path only.
+ * Entries in PUBLIC_API_EXACT match that path with or without a trailing slash.
  */
 const PUBLIC_API_PREFIXES = [
 	"/_emdash/api/setup",
@@ -98,7 +107,6 @@ const PUBLIC_API_PREFIXES = [
 	"/_emdash/api/auth/dev-bypass",
 	"/_emdash/api/auth/signup/",
 	"/_emdash/api/auth/magic-link/",
-	"/_emdash/api/auth/invite/",
 	"/_emdash/api/auth/oauth/",
 	"/_emdash/api/oauth/device/token",
 	"/_emdash/api/oauth/device/code",
@@ -110,6 +118,10 @@ const PUBLIC_API_PREFIXES = [
 ];
 
 const PUBLIC_API_EXACT = new Set([
+	// Invite creation requires auth; only the token-based acceptance flow is public.
+	"/_emdash/api/auth/invite/accept",
+	"/_emdash/api/auth/invite/register-options",
+	"/_emdash/api/auth/invite/complete",
 	"/_emdash/api/auth/passkey/options",
 	"/_emdash/api/auth/passkey/verify",
 	"/_emdash/api/auth/mode",
@@ -125,6 +137,8 @@ const PUBLIC_API_EXACT = new Set([
 	"/_emdash/api/search",
 	"/_emdash/api/search/suggest",
 ]);
+
+const DEV_PUBLIC_API_EXACT = new Set(["/_emdash/api/typegen", "/_emdash/api/dev/scheduled-tasks"]);
 
 // Build merged public routes at module load from auth provider descriptors.
 // Routes ending with "/" are treated as prefixes; all others are exact matches.
@@ -166,29 +180,62 @@ const CSRF_EXEMPT_PUBLIC_ROUTES = new Set([
 	"/_emdash/api/oauth/device/token",
 ]);
 
+function stripTrailingSlash(pathname: string): string {
+	return pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+}
+
 function isPublicEmDashRoute(pathname: string): boolean {
-	if (PUBLIC_API_EXACT.has(pathname)) return true;
+	const exactPathname = stripTrailingSlash(pathname);
+	if (PUBLIC_API_EXACT.has(exactPathname)) return true;
 	if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) return true;
-	if (_providerExactRoutes.has(pathname)) return true;
+	if (_providerExactRoutes.has(exactPathname)) return true;
 	if (_providerPrefixRoutes.some((p) => pathname.startsWith(p))) return true;
-	if (import.meta.env.DEV && pathname === "/_emdash/api/typegen") return true;
+	if (import.meta.env.DEV && devServer && DEV_PUBLIC_API_EXACT.has(exactPathname)) return true;
 	return false;
 }
 
+/**
+ * Sign-in routes for the built-in OAuth providers and for auth provider
+ * plugins other than the active external provider. They create users and
+ * sessions without the external provider.
+ */
+function isAlternativeSignInRoute(pathname: string, externalProviderType: string): boolean {
+	if (pathname.startsWith("/_emdash/api/auth/oauth/")) return true;
+	return (
+		virtualConfig?.authProviders?.some(
+			(provider) =>
+				provider.id !== externalProviderType &&
+				provider.publicRoutes?.some((route: string) =>
+					route.endsWith("/") ? pathname.startsWith(route) : stripTrailingSlash(pathname) === route,
+				),
+		) ?? false
+	);
+}
+
 function isCsrfExemptPublicRoute(pathname: string): boolean {
-	return CSRF_EXEMPT_PUBLIC_ROUTES.has(pathname);
+	return CSRF_EXEMPT_PUBLIC_ROUTES.has(stripTrailingSlash(pathname));
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { url } = context;
+	const pathname = stripBasePath(url.pathname);
 
 	// Only check auth on admin routes and API routes
-	const isAdminRoute = url.pathname.startsWith("/_emdash/admin");
-	const isSetupRoute = url.pathname.startsWith("/_emdash/admin/setup");
-	const isApiRoute = url.pathname.startsWith("/_emdash/api");
-	const isPublicApiRoute = isPublicEmDashRoute(url.pathname);
+	const isAdminRoute = pathname.startsWith("/_emdash/admin");
+	const isSetupRoute = pathname.startsWith("/_emdash/admin/setup");
+	const isApiRoute = pathname.startsWith("/_emdash/api");
+	const isPublicApiRoute = isPublicEmDashRoute(pathname);
 
 	const isPublicRoute = !isAdminRoute && !isApiRoute;
+
+	const signInMode = getAuthMode(context.locals.emdash?.config);
+	if (
+		!(import.meta.env.DEV && devServer) &&
+		signInMode.type === "external" &&
+		isAlternativeSignInRoute(pathname, signInMode.providerType)
+	) {
+		return apiError("NOT_SUPPORTED", "Users sign in through an external provider", 400);
+	}
 
 	// Public API routes skip auth but still need CSRF protection on state-changing methods.
 	// We check Origin header against the request host (same approach as Astro's checkOrigin).
@@ -197,20 +244,20 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const method = context.request.method.toUpperCase();
 		if (
 			isUnsafeMethod(method) &&
-			!isCsrfExemptPublicRoute(url.pathname) // OAuth protocol endpoints — cross-origin by design
+			!isCsrfExemptPublicRoute(pathname) // OAuth protocol endpoints — cross-origin by design
 		) {
-			const publicOrigin = getPublicOrigin(url, context.locals.emdash?.config);
+			const publicOrigin = getBrowserOrigin(url, context.locals.emdash?.config);
 			const csrfError = checkPublicCsrf(context.request, url, publicOrigin);
 			if (csrfError) return csrfError;
 		}
-		if (method === "POST" && COMMENT_SUBMISSION_PATH.test(url.pathname)) {
+		if (method === "POST" && COMMENT_SUBMISSION_PATH.test(pathname)) {
 			return handlePublicRouteAuth(context, next);
 		}
 		// Search filters drafts by permission, so resolve the session user when
 		// one exists; anonymous callers skip the user DB lookup. Bearer tokens
 		// are not resolved on public routes; token callers continue to receive
 		// published results only.
-		if (url.pathname === "/_emdash/api/search") {
+		if (stripTrailingSlash(pathname) === "/_emdash/api/search") {
 			return handlePublicRouteAuth(context, next);
 		}
 		return next();
@@ -220,11 +267,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// The catch-all handler decides per-route whether auth is required (public vs private).
 	// Public plugin routes that accept POST are vulnerable to cross-origin form submissions,
 	// so we apply the same Origin-based CSRF check as other public routes.
-	const isPluginRoute = url.pathname.startsWith("/_emdash/api/plugins/");
+	const isPluginRoute = pathname.startsWith("/_emdash/api/plugins/");
 	if (isPluginRoute) {
 		const method = context.request.method.toUpperCase();
 		if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
-			const publicOrigin = getPublicOrigin(url, context.locals.emdash?.config);
+			const publicOrigin = getBrowserOrigin(url, context.locals.emdash?.config);
 			const csrfError = checkPublicCsrf(context.request, url, publicOrigin);
 			if (csrfError) return csrfError;
 		}
@@ -241,9 +288,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			}
 		}
 		const response = await next();
-		if (!import.meta.env.DEV) {
-			response.headers.set(
-				"Content-Security-Policy",
+		if (!(import.meta.env.DEV && devServer)) {
+			applyEmDashContentSecurityPolicy(
+				response.headers,
 				buildEmDashCsp(
 					getRegistryConfigInput(context.locals.emdash?.config.registry),
 					getConfiguredStorageEndpoint(
@@ -254,6 +301,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			);
 		}
 		return response;
+	}
+
+	// The consent page issues credentials, so with an external provider it gets
+	// the same provider check as the admin, not the session lookup public pages use.
+	const isOAuthConsent =
+		context.routePattern === OAUTH_CONSENT_ROUTE ||
+		stripTrailingSlash(pathname) === OAUTH_CONSENT_ROUTE;
+	const emdash = context.locals.emdash;
+	if (isOAuthConsent && !(import.meta.env.DEV && devServer) && emdash?.db) {
+		const authMode = getAuthMode(emdash.config);
+		if (authMode.type === "external") {
+			return handleExternalAuth(context, next, emdash, authMode, false);
+		}
 	}
 
 	// For public routes: soft auth check (set locals.user if session exists, but never block)
@@ -270,8 +330,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (bearerResult === "invalid") {
 		const response = apiError("INVALID_TOKEN", "Invalid or expired token", 401);
 		// Add WWW-Authenticate header on MCP endpoint 401s to trigger OAuth discovery
-		if (url.pathname === "/_emdash/api/mcp") {
-			const origin = getPublicOrigin(url, context.locals.emdash?.config);
+		if (pathname === "/_emdash/api/mcp") {
+			const origin = getSiteOrigin(url, context.locals.emdash?.config);
 			response.headers.set(
 				"WWW-Authenticate",
 				`Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
@@ -286,7 +346,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// be consulted for this endpoint, and unauthenticated requests must return
 	// the OAuth discovery-style 401 response.
 	const method = context.request.method.toUpperCase();
-	const isMcpEndpoint = url.pathname === MCP_ENDPOINT_PATH;
+	const isMcpEndpoint = pathname === MCP_ENDPOINT_PATH;
 	if (isMcpEndpoint && !isTokenAuth) {
 		return mcpUnauthorizedResponse(url, context.locals.emdash?.config);
 	}
@@ -295,8 +355,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// Skip for token-authenticated requests (tokens aren't ambient credentials).
 	// Browsers block cross-origin custom headers, so this prevents CSRF without tokens.
 	// OAuth authorize consent is exempt: it's a standard HTML form POST that can't
-	// include custom headers. The consent flow is protected by session + single-use codes.
-	const isOAuthConsent = url.pathname.startsWith("/_emdash/oauth/authorize");
+	// include custom headers. The route checks the form's Origin header instead.
 	if (
 		isApiRoute &&
 		!isTokenAuth &&
@@ -313,13 +372,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// If already authenticated via Bearer token, enforce scope then skip session/external auth
 	if (isTokenAuth) {
 		// Enforce API token scopes based on URL pattern + HTTP method
-		const scopeError = enforceTokenScope(url.pathname, method, context.locals.tokenScopes);
+		const scopeError = enforceTokenScope(pathname, method, context.locals.tokenScopes);
 		if (scopeError) return scopeError;
 
 		const response = await next();
-		if (!import.meta.env.DEV) {
-			response.headers.set(
-				"Content-Security-Policy",
+		if (!(import.meta.env.DEV && devServer)) {
+			applyEmDashContentSecurityPolicy(
+				response.headers,
 				buildEmDashCsp(
 					getRegistryConfigInput(context.locals.emdash?.config.registry),
 					getConfiguredStorageEndpoint(
@@ -334,10 +393,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const response = await handleEmDashAuth(context, next);
 
-	// Set strict CSP on all /_emdash responses (prod only)
-	if (!import.meta.env.DEV) {
-		response.headers.set(
-			"Content-Security-Policy",
+	// Set strict CSP on all /_emdash responses, except under `astro dev`
+	if (!(import.meta.env.DEV && devServer)) {
+		applyEmDashContentSecurityPolicy(
+			response.headers,
 			buildEmDashCsp(
 				getRegistryConfigInput(context.locals.emdash?.config.registry),
 				getConfiguredStorageEndpoint(
@@ -361,14 +420,15 @@ async function handleEmDashAuth(
 ): Promise<Response> {
 	const { url, locals } = context;
 	const { emdash } = locals;
+	const pathname = stripBasePath(url.pathname);
 
 	// Pages an anonymous visitor must be able to reach: login itself, and the
 	// two token-bearing pages that emails link to.
 	const isPublicAdminRoute =
-		url.pathname.startsWith("/_emdash/admin/login") ||
-		url.pathname.startsWith("/_emdash/admin/signup") ||
-		url.pathname.startsWith("/_emdash/admin/invite/accept");
-	const isApiRoute = url.pathname.startsWith("/_emdash/api");
+		pathname.startsWith("/_emdash/admin/login") ||
+		pathname.startsWith("/_emdash/admin/signup") ||
+		pathname.startsWith("/_emdash/admin/invite/accept");
+	const isApiRoute = pathname.startsWith("/_emdash/api");
 
 	if (!emdash?.db) {
 		// No database - let the admin handle this error
@@ -379,17 +439,17 @@ async function handleEmDashAuth(
 	const authMode = getAuthMode(emdash.config);
 
 	if (authMode.type === "external") {
-		// In dev mode, fall back to passkey auth since external JWT won't be present
-		if (import.meta.env.DEV) {
+		// Under `astro dev`, fall back to passkey auth since external JWT won't be present
+		if (import.meta.env.DEV && devServer) {
 			if (isPublicAdminRoute) {
 				return next();
 			}
 
-			return handlePasskeyAuth(context, next, isApiRoute);
+			return handlePasskeyAuth(context, next, emdash, isApiRoute);
 		}
 
 		// External auth provider (Cloudflare Access, etc.)
-		return handleExternalAuth(context, next, authMode, isApiRoute);
+		return handleExternalAuth(context, next, emdash, authMode, isApiRoute);
 	}
 
 	// Passkey authentication (default)
@@ -397,7 +457,7 @@ async function handleEmDashAuth(
 		return next();
 	}
 
-	return handlePasskeyAuth(context, next, isApiRoute);
+	return handlePasskeyAuth(context, next, emdash, isApiRoute);
 }
 
 /**
@@ -424,6 +484,7 @@ async function handlePluginRouteAuth(
 ): Promise<Response> {
 	const { locals, url } = context;
 	const { emdash } = locals;
+	const pathname = stripBasePath(url.pathname);
 
 	try {
 		// Try Bearer token auth first (API tokens and OAuth tokens)
@@ -444,11 +505,12 @@ async function handlePluginRouteAuth(
 
 	const authMode = getAuthMode(emdash?.config);
 	if (
+		emdash &&
 		authMode.type === "external" &&
-		!import.meta.env.DEV &&
-		!isPublicPluginApiRoute(url.pathname, emdash)
+		!(import.meta.env.DEV && devServer) &&
+		!isPublicPluginApiRoute(pathname, emdash)
 	) {
-		return handleExternalAuth(context, next, authMode, true);
+		return handleExternalAuth(context, next, emdash, authMode, true);
 	}
 
 	try {
@@ -489,6 +551,12 @@ async function handlePublicRouteAuth(
 	context: Parameters<Parameters<typeof defineMiddleware>[0]>[0],
 	next: Parameters<Parameters<typeof defineMiddleware>[0]>[1],
 ): Promise<Response> {
+	if (
+		context.isPrerendered ||
+		context.cookies.get(virtualConfig?.sessionCookieName ?? DEFAULT_SESSION_COOKIE) === undefined
+	)
+		return next();
+
 	const { locals, session } = context;
 	const { emdash } = locals;
 
@@ -514,12 +582,13 @@ async function handlePublicRouteAuth(
 async function handleExternalAuth(
 	context: Parameters<Parameters<typeof defineMiddleware>[0]>[0],
 	next: Parameters<Parameters<typeof defineMiddleware>[0]>[1],
+	emdash: EmDashHandlers,
 	authMode: ExternalAuthMode,
 	_isApiRoute: boolean,
 ): Promise<Response> {
 	const { locals, request } = context;
-	const { emdash } = locals;
 
+	let authResult: AuthResult;
 	try {
 		// Use the authenticate function from the virtual module
 		// (statically imported at build time to work with Cloudflare Workers)
@@ -529,9 +598,18 @@ async function handleExternalAuth(
 			);
 		}
 
-		// Authenticate via the provider
-		const authResult = await virtualAuthenticate(request, authMode.config);
+		authResult = await virtualAuthenticate(request, authMode.config);
+	} catch (error) {
+		console.error("[external-auth] Auth error:", error);
 
+		return new Response("Authentication failed", {
+			status: 401,
+			headers: { "Content-Type": "text/plain", ...MW_CACHE_HEADERS },
+		});
+	}
+
+	// Identity is verified; failures below are server-side.
+	try {
 		// Get external auth config for auto-provision settings
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- narrowing AuthModeConfig to ExternalAuthConfig after provider check
 		const externalConfig = authMode.config as ExternalAuthConfig;
@@ -549,28 +627,31 @@ async function handleExternalAuth(
 				});
 			}
 
-			// Check if this is the first user (they become admin)
-			const userCount = await emdash.db
-				.selectFrom("users")
-				.select(emdash.db.fn.count("id").as("count"))
-				.executeTakeFirst();
-
-			const isFirstUser = Number(userCount?.count ?? 0) === 0;
-			const role = isFirstUser ? ROLE_ADMIN : authResult.role;
-
-			// Create user
-			const now = new Date().toISOString();
-			const newUser = {
-				id: ulid(),
+			// The first user becomes admin; the conditional insert makes sure
+			// only one of several concurrent first sign-ins gets that role.
+			const firstAdmin = await createFirstAdmin(emdash.db, {
 				email: authResult.email,
 				name: authResult.name,
-				role,
-				email_verified: 1,
-				created_at: now,
-				updated_at: now,
-			};
+				emailVerified: true,
+			});
+			const isFirstUser = firstAdmin !== null;
+			const role = isFirstUser ? ROLE_ADMIN : toRoleLevel(authResult.role);
 
-			await emdash.db.insertInto("users").values(newUser).execute();
+			if (!isFirstUser) {
+				const now = new Date().toISOString();
+				await emdash.db
+					.insertInto("users")
+					.values({
+						id: ulid(),
+						email: authResult.email.toLowerCase(),
+						name: authResult.name,
+						role,
+						email_verified: 1,
+						created_at: now,
+						updated_at: now,
+					})
+					.execute();
+			}
 
 			user = await adapter.getUserByEmail(authResult.email);
 
@@ -590,7 +671,7 @@ async function handleExternalAuth(
 
 			// Sync role if enabled
 			if (externalConfig.syncRoles && user.role !== authResult.role) {
-				newRole = authResult.role;
+				newRole = toRoleLevel(authResult.role);
 				updates.role = newRole;
 			}
 
@@ -631,19 +712,26 @@ async function handleExternalAuth(
 		locals.user = user;
 
 		// Persist to session so public pages can identify the user
-		// (external auth headers are only verified on /_emdash routes)
+		// (external auth headers are only verified on /_emdash routes).
+		// Astro marks the session dirty on every set(), and a dirty session is
+		// written to the store at the end of the request. Skip the set when the
+		// stored id already matches, or each request costs a session-store write
+		// (a KV put on Cloudflare, which also rate-limits writes to one key).
 		const { session } = context;
-		session?.set("user", { id: user.id });
-
-		return next();
+		if (session) {
+			const sessionUser = await resolveSessionUser(session);
+			if (sessionUser?.id !== user.id) await startUserSession(emdash.db, session, user.id);
+		}
 	} catch (error) {
-		console.error("[external-auth] Auth error:", error);
+		console.error("[external-auth] User lookup error:", error);
 
-		return new Response("Authentication failed", {
-			status: 401,
-			headers: { "Content-Type": "text/plain", ...MW_CACHE_HEADERS },
+		return new Response("Service temporarily unavailable", {
+			status: 503,
+			headers: { "Content-Type": "text/plain", "Retry-After": "60", ...MW_CACHE_HEADERS },
 		});
 	}
+
+	return next();
 }
 
 /**
@@ -701,10 +789,10 @@ async function handleBearerAuth(
 async function handlePasskeyAuth(
 	context: Parameters<Parameters<typeof defineMiddleware>[0]>[0],
 	next: Parameters<Parameters<typeof defineMiddleware>[0]>[1],
+	emdash: EmDashHandlers,
 	isApiRoute: boolean,
 ): Promise<Response> {
 	const { url, locals, session } = context;
-	const { emdash } = locals;
 
 	try {
 		// Check session for user (session.get returns a Promise)
@@ -714,7 +802,7 @@ async function handlePasskeyAuth(
 			if (isApiRoute) {
 				return apiError("NOT_AUTHENTICATED", "Not authenticated", 401);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			// Keep the query string: a token-bearing link that lands here must
 			// still carry its token after login.
 			loginUrl.searchParams.set("redirect", url.pathname + url.search);
@@ -728,20 +816,22 @@ async function handlePasskeyAuth(
 		if (!user) {
 			// User no longer exists - clear session
 			session?.destroy();
+			deleteUnprefixedSessionCookie(context.cookies, virtualConfig?.sessionCookieCarryOver);
 			if (isApiRoute) {
 				return apiError("NOT_FOUND", "User not found", 401);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			return context.redirect(loginUrl.toString());
 		}
 
 		// Check if user is disabled
 		if (user.disabled) {
 			session?.destroy();
+			deleteUnprefixedSessionCookie(context.cookies, virtualConfig?.sessionCookieCarryOver);
 			if (isApiRoute) {
 				return apiError("ACCOUNT_DISABLED", "Account disabled", 403);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			loginUrl.searchParams.set("error", "account_disabled");
 			return context.redirect(loginUrl.toString());
 		}
@@ -811,6 +901,13 @@ const SCOPE_RULES: Array<[prefix: string, method: string, scope: string | readon
 	["/_emdash/api/import", "*", "admin"],
 	["/_emdash/api/admin", "*", "admin"],
 	["/_emdash/api/plugins", "*", "admin"],
+
+	// Redirects. The 404 log holds visitor IP addresses, so it must precede the
+	// generic redirects rules and reading it takes settings:read.
+	["/_emdash/api/redirects/404s", "GET", "settings:read"],
+	["/_emdash/api/redirects/404s", "WRITE", "settings:manage"],
+	["/_emdash/api/redirects", "GET", "content:read"],
+	["/_emdash/api/redirects", "WRITE", "settings:manage"],
 
 	// Backups are a full-site content export and must precede the generic
 	// settings rules, which would otherwise let a settings:read token through.

@@ -15,6 +15,7 @@ import { MediaRepository, type MediaItem } from "../../database/repositories/med
 import type { Database } from "../../database/types.js";
 import { enrichImageMetadata } from "../../media/enrich.js";
 import { matchesMimeAllowlist, normalizeMime, resolveUploadMimeType } from "../../media/mime.js";
+import { HookResultError } from "../../plugins/hook-contract.js";
 import type { Storage } from "../../storage/types.js";
 import { decodeBase64Bytes } from "../../utils/base64.js";
 import { computeContentHash } from "../../utils/hash.js";
@@ -36,6 +37,12 @@ export interface MediaUploadInput {
 	authorId?: string;
 	/** Upload size limit in bytes (defaults to DEFAULT_MAX_UPLOAD_SIZE). */
 	maxUploadSize?: number;
+	/**
+	 * Generate blurhash and dominant-color placeholders. Defaults to true.
+	 * Callers running on constrained runtimes can set this to false when LQIP
+	 * is not used, avoiding CPU-intensive image decoding.
+	 */
+	placeholders?: boolean;
 }
 
 export type MediaUploadResult = ApiResult<{
@@ -158,7 +165,9 @@ export async function handleMediaUpload(
 		await storage.upload({ key: storageKey, body: bytes, contentType: mimeType });
 
 		try {
-			const enriched = await enrichImageMetadata(bytes, mimeType);
+			const enriched = await enrichImageMetadata(bytes, mimeType, {
+				placeholders: input.placeholders ?? true,
+			});
 			const item = await repo.create({
 				filename,
 				mimeType,
@@ -183,7 +192,10 @@ export async function handleMediaUpload(
 			}
 			throw error;
 		}
-	} catch {
+	} catch (error) {
+		if (error instanceof HookResultError) {
+			return fail("VALIDATION_ERROR", "Invalid media:beforeUpload result");
+		}
 		return fail("UPLOAD_ERROR", "Upload failed");
 	}
 }

@@ -8,6 +8,7 @@ import type { Database } from "../../database/types.js";
 import type { SandboxedPluginEntry } from "../../emdash-runtime.js";
 import { PluginStateRepository, type PluginState, type PluginStatus } from "../../plugins/state.js";
 import type { ResolvedPlugin } from "../../plugins/types.js";
+import { tryPath, upstreamPath } from "../../utils/api-path.js";
 import type { ApiResult } from "../types.js";
 
 export interface PluginInfo {
@@ -41,6 +42,7 @@ export interface PluginInfo {
 	mcpToolsEnabled: boolean;
 	mcpTools: Array<{
 		name: string;
+		mcpName?: string;
 		description: string;
 		route: string;
 		permission: string;
@@ -56,8 +58,9 @@ export interface PluginResponse {
 	item: PluginInfo;
 }
 
-function marketplaceIconUrl(marketplaceUrl: string, pluginId: string): string {
-	return `${marketplaceUrl}/api/v1/plugins/${encodeURIComponent(pluginId)}/icon`;
+function marketplaceIconUrl(marketplaceUrl: string, pluginId: string): string | undefined {
+	const path = tryPath(() => upstreamPath`/api/v1/plugins/${pluginId}/icon`);
+	return path === undefined ? undefined : `${marketplaceUrl}${path}`;
 }
 
 /**
@@ -75,7 +78,7 @@ function buildPluginInfo(
 
 	return {
 		id: plugin.id,
-		name: state?.displayName || plugin.id,
+		name: state?.displayName || plugin.displayName || plugin.id,
 		version: plugin.version,
 		package: undefined, // v2 doesn't have package field
 		enabled,
@@ -92,7 +95,7 @@ function buildPluginInfo(
 		installedAt: state?.installedAt?.toISOString(),
 		activatedAt: state?.activatedAt?.toISOString() ?? undefined,
 		deactivatedAt: state?.deactivatedAt?.toISOString() ?? undefined,
-		description: state?.description ?? undefined,
+		description: state?.description ?? plugin.description,
 		iconUrl:
 			isMarketplace && marketplaceUrl ? marketplaceIconUrl(marketplaceUrl, plugin.id) : undefined,
 		mcpToolsEnabled: state?.mcpToolsEnabled ?? false,
@@ -125,7 +128,7 @@ function buildSandboxedPluginInfo(
 
 	return {
 		id: entry.id,
-		name: state?.displayName || entry.id,
+		name: state?.displayName || entry.displayName || entry.id,
 		version: entry.version,
 		package: undefined, // v2 doesn't have package field
 		enabled,
@@ -140,7 +143,7 @@ function buildSandboxedPluginInfo(
 		installedAt: state?.installedAt?.toISOString(),
 		activatedAt: state?.activatedAt?.toISOString() ?? undefined,
 		deactivatedAt: state?.deactivatedAt?.toISOString() ?? undefined,
-		description: state?.description ?? undefined,
+		description: state?.description ?? entry.description,
 		mcpToolsEnabled: state?.mcpToolsEnabled ?? false,
 		mcpTools: entry.mcp?.tools.map(({ inputSchema: _, outputSchema: __, ...tool }) => tool) ?? [],
 	};

@@ -194,6 +194,23 @@ describe("release-service web surfaces", () => {
 							result: null,
 							approvalUrl: `${location.origin}/approvals/${INTENT_ID}?publisher=${encodeURIComponent(PUBLISHER_DID)}`,
 						},
+						{
+							id: "01JABCDEFGHJKMNPQRSTVWXYZ1",
+							publisherDid: PUBLISHER_DID,
+							packageSlug: "linguadash",
+							version: "0.2.1",
+							state: "failed",
+							stateGeneration: 8,
+							reasonCode: "PDS_RETRY_EXHAUSTED",
+							reasonMessage:
+								"Your PDS rejected the release record. Start a fresh workflow dispatch.",
+							workflowId: "01JABCDEFGHJKMNPQRSTVWXYZ1",
+							expiresAt: 1_800_000_000_000,
+							createdAt: 1_799_999_000_000,
+							updatedAt: 1_799_999_500_000,
+							result: null,
+							approvalUrl: null,
+						},
 					],
 				});
 			}),
@@ -204,6 +221,9 @@ describe("release-service web surfaces", () => {
 		expect(screen.queryByText(PUBLISHER_DID)).toBeNull();
 		expect(screen.getAllByText("gallery").length).toBeGreaterThan(0);
 		expect(screen.getByText("Awaiting approval")).toBeTruthy();
+		expect(
+			screen.getByText("Your PDS rejected the release record. Start a fresh workflow dispatch."),
+		).toBeTruthy();
 		expect(screen.getByText("APPROVAL_REQUIRED")).toBeTruthy();
 		expect(screen.getByRole("link", { name: "Review release" })).toBeTruthy();
 		expect(screen.getByRole("heading", { name: "Account activity" })).toBeTruthy();
@@ -455,6 +475,76 @@ describe("release-service web surfaces", () => {
 						`/v1/publisher/workflow-connections/${connectionRequest.id}`,
 			),
 		).toBe(true);
+	});
+
+	it("disables every package of a repository across workload pages", async () => {
+		document.cookie = `__Host-emdash_publisher_csrf=${"C".repeat(43)}; Path=/; Secure`;
+		const disabled: string[] = [];
+		const workload = (packageSlug: string) => ({
+			packageSlug,
+			repository: "example/gallery",
+			repositoryId: "123",
+			repositoryOwnerId: "456",
+			workflowRef: "example/gallery/.github/workflows/release.yml@refs/heads/main",
+			allowedRefs: ["refs/heads/main"],
+			allowedEnvironments: [],
+			repositoryConnection: true,
+			active: !disabled.includes(packageSlug),
+			stateVersion: disabled.includes(packageSlug) ? 2 : 1,
+			authorizedBy: PUBLISHER_DID,
+			createdAt: 1_799_999_000_000,
+			updatedAt: 1_799_999_000_000,
+		});
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+				const request = new Request(input instanceof Request ? input.url : input.toString(), init);
+				const url = new URL(request.url);
+				if (url.pathname === "/v1/publisher") {
+					return success({
+						publisher: {
+							did: PUBLISHER_DID,
+							handle: "publisher.example.com",
+							delegation: {
+								releaseNsid: "com.emdashcms.experimental.package.release",
+								scope:
+									"atproto repo:com.emdashcms.experimental.package.release?action=create blob:application/gzip blob:image/*",
+								issuer: "https://authorization.example.com",
+								pdsUrl: "https://pds.example.com",
+								expiresAt: null,
+								refreshBefore: null,
+								status: "active",
+								stateVersion: 1,
+							},
+						},
+					});
+				}
+				if (url.pathname === "/v1/publisher/workloads") {
+					return url.searchParams.get("cursor") === "page-2"
+						? success({ items: [workload("lightbox")] })
+						: success({ items: [workload("gallery")], nextCursor: "page-2" });
+				}
+				if (request.method === "DELETE" && url.pathname.startsWith("/v1/publisher/workloads/")) {
+					const packageSlug = url.pathname.split("/").at(-1) ?? "";
+					disabled.push(packageSlug);
+					return success({ policy: workload(packageSlug), replayed: false });
+				}
+				if (
+					url.pathname === "/v1/publisher/workflow-connections" ||
+					url.pathname === "/v1/publisher/intents" ||
+					url.pathname === "/v1/publisher/audit" ||
+					url.pathname === "/v1/approver/credentials"
+				) {
+					return success({ items: [] });
+				}
+				throw new Error(`Unexpected request: ${request.method} ${url.pathname}`);
+			}),
+		);
+		renderApp("/publisher");
+
+		fireEvent.click(await screen.findByRole("button", { name: "Disable repository" }));
+		await screen.findByText("Disabled");
+		expect(disabled.toSorted()).toEqual(["gallery", "lightbox"]);
 	});
 
 	it("focuses and polls a requested workflow until it is no longer pending", async () => {

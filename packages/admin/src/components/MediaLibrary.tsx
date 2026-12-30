@@ -1,6 +1,5 @@
 import {
 	Banner,
-	Breadcrumbs,
 	Button,
 	Grid,
 	LayerCard,
@@ -28,7 +27,6 @@ import {
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
-	ArrowLeft,
 	File as FileIcon,
 	Folder,
 	Images,
@@ -41,6 +39,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { type AnyRouter, useRouter } from "@tanstack/react-router";
 import * as React from "react";
 
 import {
@@ -74,6 +73,14 @@ import {
 	metaNumber,
 } from "../lib/media-utils";
 import { cn } from "../lib/utils";
+import { NestedBreadcrumb } from "./AdminBreadcrumbs.js";
+import {
+	DataTable,
+	RowMeta,
+	RowTitleButton,
+	cellCodeClassName,
+	tertiaryColumn,
+} from "./DataTable.js";
 import { ListPaginationFooter, type ListPagination } from "./ListPaginationFooter.js";
 import {
 	MEDIA_BROWSER_PAGE_SIZES,
@@ -89,6 +96,8 @@ import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
 export interface MediaLibraryProps {
 	items?: MediaItem[];
 	isLoading?: boolean;
+	/** True while the first page of media loads, before any result is known. */
+	initialLoading?: boolean;
 	onUpload?: (file: File, options?: MediaUploadOptions) => Promise<void> | void;
 	onSelect?: (item: MediaItem) => void;
 	onItemUpdated?: () => void;
@@ -104,6 +113,10 @@ export interface MediaLibraryProps {
 	/** Bounded folder pages owned by the main local Media route. */
 	folders?: MediaFolder[];
 	foldersLoading?: boolean;
+	/** True until the first folder lookup settles. Media waits for it so folders don't push media down. */
+	foldersInitialLoading?: boolean;
+	/** True while the folders shown are the previous search's results. */
+	foldersStale?: boolean;
 	foldersError?: Error | null;
 	hasMoreFolders?: boolean;
 	isLoadingMoreFolders?: boolean;
@@ -115,6 +128,8 @@ export interface MediaLibraryProps {
 	canManageFolders?: boolean;
 	onOpenFolder?: (folder: MediaFolder) => void;
 	onBackToMain?: () => void;
+	/** Moves focus to the heading on mount, as when the library replaces an error screen after the folder changed. */
+	focusHeadingOnMount?: boolean;
 	onRetryFolders?: () => void;
 	onCreateFolder?: (name: string) => Promise<MediaFolder>;
 	onRenameFolder?: (folder: MediaFolder, name: string) => Promise<MediaFolder>;
@@ -125,7 +140,6 @@ export interface MediaLibraryProps {
 
 const MEDIA_DRAG_OVERLAY_MAX_WIDTH = 384;
 const MEDIA_DRAG_OVERLAY_HEIGHT = 36;
-let pendingMediaLibraryScrollTop: number | null = null;
 
 interface MediaDragData {
 	kind: "local-media";
@@ -175,6 +189,7 @@ const MEDIA_DRAG_OVERLAY_MODIFIERS = [centerMediaOverlayOnCursor];
 export function MediaLibrary({
 	items = [],
 	isLoading,
+	initialLoading,
 	onUpload,
 	onItemUpdated,
 	hasMore,
@@ -185,6 +200,8 @@ export function MediaLibrary({
 	onActiveProviderChange,
 	folders = [],
 	foldersLoading,
+	foldersInitialLoading,
+	foldersStale,
 	foldersError,
 	hasMoreFolders,
 	isLoadingMoreFolders,
@@ -195,6 +212,7 @@ export function MediaLibrary({
 	canManageFolders,
 	onOpenFolder,
 	onBackToMain,
+	focusHeadingOnMount = false,
 	onRetryFolders,
 	onCreateFolder,
 	onRenameFolder,
@@ -203,7 +221,8 @@ export function MediaLibrary({
 	onMoveMedia,
 }: MediaLibraryProps) {
 	const { t } = useLingui();
-	const currentUser = useCurrentUser().data;
+	const currentUserQuery = useCurrentUser();
+	const currentUser = currentUserQuery.data;
 	const isAdmin = (currentUser?.role ?? 0) >= 50;
 	const [activeProvider, setActiveProvider] = React.useState<string>("local");
 	const activationQuery = useQuery({
@@ -231,6 +250,19 @@ export function MediaLibrary({
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
 	});
+	const [setupDiscovered, setSetupDiscovered] = React.useState(false);
+	const setupLoading =
+		!setupDiscovered &&
+		activeProvider === "local" &&
+		(currentUserQuery.isPending ||
+			(isAdmin &&
+				(activationQuery.isPending ||
+					activationQuery.isFetching ||
+					(setupStatus?.state === "active" &&
+						(progressQuery.isPending || progressQuery.isFetching)))));
+	React.useEffect(() => {
+		if (!setupLoading) setSetupDiscovered(true);
+	}, [setupLoading]);
 	const setupProgress = progressQuery.data;
 	const setupIncomplete =
 		setupStatus &&
@@ -247,17 +279,30 @@ export function MediaLibrary({
 	const detailOpenFrameRef = React.useRef<number | null>(null);
 	// Debounced filename search reported up for the local library's server query.
 	const debouncedSearch = useDebouncedValue(searchQuery, 300);
+	// Folder results follow the last reported search, which changes in the same render as `folders`.
+	const [reportedSearch, setReportedSearch] = React.useState("");
+	const reportLocalSearch = React.useCallback(
+		(term: string) => {
+			setReportedSearch(term);
+			onLocalSearchChange?.(term);
+		},
+		[onLocalSearchChange],
+	);
 	React.useEffect(() => {
 		if (activeProvider === "local" && onLocalSearchChange) {
-			onLocalSearchChange(debouncedSearch.trim());
+			reportLocalSearch(debouncedSearch.trim());
 		}
-	}, [debouncedSearch, activeProvider, onLocalSearchChange]);
+	}, [debouncedSearch, activeProvider, onLocalSearchChange, reportLocalSearch]);
 	const [uploadDialogOpen, setUploadDialogOpen] = React.useState(false);
 	const [enqueueRequest, setEnqueueRequest] = React.useState<{
 		id: number;
 		files: readonly File[];
 	} | null>(null);
-	const [uploadTarget, setUploadTarget] = React.useState<{ id: string; name: string } | null>(null);
+	const [uploadTarget, setUploadTarget] = React.useState<{
+		id: string;
+		name: string;
+		folderId: string | null;
+	} | null>(null);
 	const [isFileDragActive, setIsFileDragActive] = React.useState(false);
 	const enqueueIdRef = React.useRef(0);
 	const dragDepthRef = React.useRef(0);
@@ -309,7 +354,7 @@ export function MediaLibrary({
 	}, [activeProvider, providers, t]);
 	const canUpload = activeProviderInfo?.capabilities.upload ?? false;
 	const canSearch = activeProviderInfo?.capabilities.search ?? false;
-	const canUploadHere = canUpload && (activeProvider !== "local" || !folderId);
+	const canUploadHere = canUpload;
 
 	const cancelPendingDetailOpen = React.useCallback(() => {
 		if (detailOpenFrameRef.current === null) return;
@@ -348,17 +393,25 @@ export function MediaLibrary({
 		(files: readonly File[], returnFocus?: HTMLElement | null) => {
 			if (!canUploadHere || !activeProviderInfo || files.length === 0) return;
 			if (returnFocus) returnFocusRef.current = returnFocus;
-			setUploadTarget({ id: activeProviderInfo.id, name: activeProviderInfo.name });
+			setUploadTarget({
+				id: activeProviderInfo.id,
+				name: activeProviderInfo.name,
+				folderId: folderId ?? null,
+			});
 			setEnqueueRequest({ id: (enqueueIdRef.current += 1), files });
 			setUploadDialogOpen(true);
 		},
-		[activeProviderInfo, canUploadHere],
+		[activeProviderInfo, canUploadHere, folderId],
 	);
 
 	const openUploadDialog = (event: React.MouseEvent<HTMLButtonElement>) => {
 		if (!canUploadHere || !activeProviderInfo) return;
 		returnFocusRef.current = event.currentTarget;
-		setUploadTarget({ id: activeProviderInfo.id, name: activeProviderInfo.name });
+		setUploadTarget({
+			id: activeProviderInfo.id,
+			name: activeProviderInfo.name,
+			folderId: folderId ?? null,
+		});
 		setEnqueueRequest(null);
 		setUploadDialogOpen(true);
 	};
@@ -427,9 +480,31 @@ export function MediaLibrary({
 	const currentItems = activeProvider === "local" ? items : [];
 	const currentProviderItems = activeProvider !== "local" ? providerData?.items || [] : [];
 	const currentLoading = activeProvider === "local" ? isLoading : providerLoading;
+	// The new folder can render shorter while it loads, which clamps the scroll position, so the
+	// position is read before the navigation renders.
+	const router = useRouter({ warn: false }) as AnyRouter | undefined;
+	const scrollTopBeforeNavigationRef = React.useRef<number | null>(null);
+	React.useEffect(
+		() =>
+			router?.subscribe("onBeforeNavigate", () => {
+				scrollTopBeforeNavigationRef.current =
+					mediaHeadingRef.current?.closest("main")?.scrollTop ?? null;
+			}),
+		[router],
+	);
+	const previousFolderIdRef = React.useRef<string | undefined | null>(
+		focusHeadingOnMount ? null : folderId,
+	);
+	const pendingScrollTopRef = React.useRef<number | null>(null);
+	React.useLayoutEffect(() => {
+		if (previousFolderIdRef.current === folderId) return;
+		previousFolderIdRef.current = folderId;
+		pendingScrollTopRef.current = scrollTopBeforeNavigationRef.current;
+		mediaHeadingRef.current?.focus({ preventScroll: true });
+	}, [folderId]);
 	React.useEffect(() => {
 		if (
-			pendingMediaLibraryScrollTop === null ||
+			pendingScrollTopRef.current === null ||
 			currentLoading ||
 			foldersLoading ||
 			currentFolderLoading
@@ -439,10 +514,10 @@ export function MediaLibrary({
 		const firstFrame = window.requestAnimationFrame(() => {
 			secondFrame = window.requestAnimationFrame(() => {
 				const scrollContainer = document.querySelector<HTMLElement>("main");
-				if (scrollContainer && pendingMediaLibraryScrollTop !== null) {
-					scrollContainer.scrollTop = pendingMediaLibraryScrollTop;
+				if (scrollContainer && pendingScrollTopRef.current !== null) {
+					scrollContainer.scrollTop = pendingScrollTopRef.current;
 				}
-				pendingMediaLibraryScrollTop = null;
+				pendingScrollTopRef.current = null;
 			});
 		});
 		return () => {
@@ -459,7 +534,7 @@ export function MediaLibrary({
 		searchQuery.trim() !== "" || (activeProvider === "local" && localTypeFilter !== "all");
 	const clearLocalQuery = () => {
 		setSearchQuery("");
-		onLocalSearchChange?.("");
+		reportLocalSearch("");
 		setLocalTypeFilter("all");
 		onLocalMimeFilterChange?.(mimeForMediaTypeFilter("all"));
 	};
@@ -467,12 +542,15 @@ export function MediaLibrary({
 		const next = e.target.value;
 		setSearchQuery(next);
 		if (activeProvider === "local" && next.trim() === "") {
-			onLocalSearchChange?.("");
+			reportLocalSearch("");
 		}
 	};
 	const showToolbar =
 		resultCount > 0 ||
 		hasActiveQuery ||
+		(activeProvider === "local"
+			? Boolean(initialLoading ?? isLoading)
+			: Boolean(providerLoading)) ||
 		(activeProvider === "local" &&
 			(folders.length > 0 || Boolean(foldersLoading) || Boolean(foldersError)));
 	const assetPage = pagination?.page ?? 1;
@@ -480,8 +558,12 @@ export function MediaLibrary({
 		activeProvider === "local" &&
 		assetPage === 1 &&
 		localTypeFilter === "all" &&
-		(!folderId || searchQuery.trim() !== "");
+		(!folderId || (searchQuery.trim() !== "" && reportedSearch !== ""));
 	const visibleFolders = showFolderResults ? folders : [];
+	const foldersPending =
+		showFolderResults &&
+		Boolean(foldersInitialLoading ?? foldersLoading) &&
+		visibleFolders.length === 0;
 	const hasFolderSurface =
 		showFolderResults &&
 		(Boolean(foldersLoading) ||
@@ -623,7 +705,11 @@ export function MediaLibrary({
 			if (!uploadTarget) throw new Error("Upload target unavailable");
 			if (uploadTarget.id === "local") {
 				if (!onUpload) throw new Error("Upload callback unavailable");
-				await onUpload(file, options);
+				await onUpload(file, {
+					...options,
+					folderId: uploadTarget.folderId,
+					...(uploadTarget.folderId ? { deduplicate: false } : {}),
+				});
 				return;
 			}
 			await uploadToProvider(uploadTarget.id, file, undefined, options);
@@ -662,23 +748,12 @@ export function MediaLibrary({
 			});
 		});
 	};
-	const focusMediaHeading = () => mediaHeadingRef.current?.focus({ preventScroll: true });
-	const rememberScrollPosition = () => {
-		pendingMediaLibraryScrollTop = mediaHeadingRef.current?.closest("main")?.scrollTop ?? null;
-	};
-	const backToMain = () => {
-		rememberScrollPosition();
-		focusMediaHeading();
-		onBackToMain?.();
-	};
 	const openFolder = (folder: MediaFolder) => {
 		setSearchQuery("");
-		onLocalSearchChange?.("");
+		reportLocalSearch("");
 		cancelPendingDetailOpen();
 		setIsDetailOpen(false);
 		setDetailItem(null);
-		rememberScrollPosition();
-		focusMediaHeading();
 		onOpenFolder?.(folder);
 	};
 	const uploadActionLabel =
@@ -708,11 +783,13 @@ export function MediaLibrary({
 		<div
 			className={
 				activeProvider === "local" && pagination && pagination.totalCount > 0
-					? "flex min-h-full flex-col gap-4 [&_[data-media-layout]]:scroll-mb-48"
+					? "flex min-h-full flex-col gap-4 [&_[data-media-layout]]:scroll-mb-48 [&_tbody_*]:scroll-mb-48"
 					: "space-y-4"
 			}
 			data-media-library
-			aria-busy={currentLoading || moveMutation.isPending || undefined}
+			aria-busy={
+				setupLoading || currentLoading || foldersPending || moveMutation.isPending || undefined
+			}
 			onClickCapture={handleRootClickCapture}
 		>
 			<Toasty toastManager={toastManager}>{null}</Toasty>
@@ -732,20 +809,8 @@ export function MediaLibrary({
 			{/* Header: page title (start) + primary actions (end) */}
 			<div className="flex items-center justify-between gap-2 sm:gap-4">
 				<div className="min-w-0">
-					{activeProvider === "local" && folderId && (
-						<RouterLinkButton
-							to="/media"
-							search={{ folder: undefined }}
-							variant="ghost"
-							size="sm"
-							icon={<ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" />}
-							className="mb-2"
-							onClick={(event) =>
-								handleNavigationClick(event, onBackToMain ? backToMain : undefined)
-							}
-						>
-							{t`Back`}
-						</RouterLinkButton>
+					{activeProvider === "local" && folderId && (currentFolderLoading || currentFolder) && (
+						<NestedBreadcrumb label={currentFolder?.name} />
 					)}
 					<h1
 						ref={mediaHeadingRef}
@@ -754,30 +819,6 @@ export function MediaLibrary({
 					>
 						{t`Media Library`}
 					</h1>
-					{activeProvider === "local" && folderId && (
-						<nav aria-label={t`Folders navigation`} className="mt-2">
-							<Breadcrumbs size="sm">
-								<RouterLinkButton
-									to="/media"
-									search={{ folder: undefined }}
-									variant="ghost"
-									size="sm"
-									className="h-auto px-0 py-0 text-sm"
-									onClick={(event) =>
-										handleNavigationClick(event, onBackToMain ? backToMain : undefined)
-									}
-								>
-									{t`Media Library`}
-								</RouterLinkButton>
-								<Breadcrumbs.Separator />
-								<Breadcrumbs.Current loading={currentFolderLoading}>
-									<span dir="auto" className="inline-block max-w-full truncate align-bottom">
-										{currentFolder?.name ?? ""}
-									</span>
-								</Breadcrumbs.Current>
-							</Breadcrumbs>
-						</nav>
-					)}
 				</div>
 				<div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
 					{activeProvider === "local" && !folderId && folderActionsAvailable && (
@@ -829,7 +870,7 @@ export function MediaLibrary({
 			) : null}
 
 			{/* Provider tabs (only when an external provider is configured) */}
-			{providerTabs.length > 1 && (
+			{!setupLoading && providerTabs.length > 1 && (
 				<Tabs
 					variant="underline"
 					value={activeProvider}
@@ -861,7 +902,7 @@ export function MediaLibrary({
 
 			{/* Toolbar: search + type filter (start) · view toggle (end).
 			    Local library search/filter is handled server-side. */}
-			{showToolbar && (
+			{!setupLoading && showToolbar && (
 				<TableToolbar
 					className="flex-row flex-nowrap gap-2"
 					trailing={
@@ -929,11 +970,11 @@ export function MediaLibrary({
 				</TableToolbar>
 			)}
 
-			{activeProvider === "local" && (
+			{!setupLoading && activeProvider === "local" && (
 				<span aria-live="polite" aria-atomic="true" className="sr-only">
 					{!hasFolderSurface || foldersError
 						? ""
-						: foldersLoading || isLoadingMoreFolders
+						: foldersLoading || foldersStale || isLoadingMoreFolders
 							? t`Loading folders`
 							: plural(visibleFolders.length, {
 									one: "# folder loaded",
@@ -942,10 +983,10 @@ export function MediaLibrary({
 				</span>
 			)}
 
-			{hasFolderSurface && viewMode === "grid" && (
+			{!setupLoading && hasFolderSurface && !foldersPending && viewMode === "grid" && (
 				<section
 					aria-labelledby="media-folders-heading"
-					aria-busy={Boolean(foldersLoading || isLoadingMoreFolders) || undefined}
+					aria-busy={Boolean(foldersLoading || foldersStale || isLoadingMoreFolders) || undefined}
 					className="space-y-3"
 				>
 					<div className="flex items-center justify-between gap-3">
@@ -963,25 +1004,24 @@ export function MediaLibrary({
 							{t`Folders could not be loaded.`}
 						</div>
 					)}
-					{foldersLoading && visibleFolders.length === 0 ? (
-						<div className="flex justify-center py-6">
-							<Loader />
-						</div>
-					) : (
-						<Grid variant="4up" gap="sm" className="2xl:grid-cols-6">
-							{visibleFolders.map((folder) => (
-								<MediaFolderCard
-									key={folder.id}
-									folder={folder}
-									canEdit={folderActionsAvailable}
-									canDrop={dragDropAvailable && !moveMutation.isPending}
-									activeDragItem={activeDragItem}
-									onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
-									onEdit={(trigger) => openEditFolder(folder, trigger)}
-								/>
-							))}
-						</Grid>
-					)}
+					<Grid
+						variant="4up"
+						gap="sm"
+						className="2xl:grid-cols-6"
+						inert={foldersStale || undefined}
+					>
+						{visibleFolders.map((folder) => (
+							<MediaFolderCard
+								key={folder.id}
+								folder={folder}
+								canEdit={folderActionsAvailable}
+								canDrop={dragDropAvailable && !moveMutation.isPending}
+								activeDragItem={activeDragItem}
+								onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
+								onEdit={(trigger) => openEditFolder(folder, trigger)}
+							/>
+						))}
+					</Grid>
 					{hasMoreFolders && onLoadMoreFolders && (
 						<div className="flex justify-center">
 							<Button
@@ -1001,9 +1041,11 @@ export function MediaLibrary({
 			)}
 
 			{/* Content */}
-			{currentLoading && currentItems.length === 0 && currentProviderItems.length === 0 ? (
+			{setupLoading ||
+			(currentLoading && currentItems.length === 0 && currentProviderItems.length === 0) ||
+			foldersPending ? (
 				<div className="flex items-center justify-center py-12">
-					<Loader />
+					<Loader aria-label={t`Loading media`} />
 				</div>
 			) : activeProvider === "local" && currentItems.length === 0 && !folderResultsMayFillView ? (
 				hasActiveQuery ? (
@@ -1025,11 +1067,16 @@ export function MediaLibrary({
 					<MediaEmptyState
 						hero={Folder}
 						title={t`This folder is empty`}
-						description={t`Move media here from Media Details.`}
+						description={t`Upload files here or move media here from Media Details.`}
 						action={
-							<Button variant="outline" onClick={backToMain}>
-								{t`Back to Main library`}
-							</Button>
+							<div className="flex flex-wrap justify-center gap-2">
+								<Button onClick={openUploadDialog} icon={<Upload />}>
+									{t`Upload Files`}
+								</Button>
+								<Button variant="outline" onClick={onBackToMain}>
+									{t`Back to Main library`}
+								</Button>
+							</div>
 						}
 					/>
 				) : (
@@ -1125,116 +1172,111 @@ export function MediaLibrary({
 							))}
 				</Grid>
 			) : (
-				<div
+				<DataTable
 					inert={currentLoading || undefined}
-					className="rounded-md border bg-kumo-base overflow-x-auto"
+					aria-busy={
+						(showFolderResults &&
+							Boolean(foldersLoading || foldersStale || isLoadingMoreFolders)) ||
+						undefined
+					}
 				>
-					<table
-						className="w-full"
-						aria-busy={
-							(showFolderResults && Boolean(foldersLoading || isLoadingMoreFolders)) || undefined
-						}
-					>
-						<thead>
-							<tr className="border-b bg-kumo-tint/50">
-								<th className="px-4 py-3 text-start text-sm font-medium">{t`Preview`}</th>
-								<th className="px-4 py-3 text-start text-sm font-medium">{t`Filename`}</th>
-								<th className="px-4 py-3 text-start text-sm font-medium">{t`Type`}</th>
-								<th className="px-4 py-3 text-start text-sm font-medium">{t`Size`}</th>
-								<th className="px-4 py-3 text-end text-sm font-medium">{t`Alt text`}</th>
+					<thead>
+						<tr>
+							<th scope="col" className="w-0">
+								{t`Preview`}
+							</th>
+							<th scope="col">{t`Filename`}</th>
+							<th scope="col" {...tertiaryColumn}>
+								{t`Type`}
+							</th>
+							<th scope="col" {...tertiaryColumn}>
+								{t`Size`}
+							</th>
+							<th scope="col" className="text-end" {...tertiaryColumn}>
+								{t`Alt text`}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{showFolderResults && foldersError && visibleFolders.length === 0 && (
+							<MediaFolderErrorRow onRetry={onRetryFolders} />
+						)}
+						{activeProvider === "local" &&
+							visibleFolders.map((folder) => (
+								<MediaFolderListItem
+									key={folder.id}
+									folder={folder}
+									canEdit={folderActionsAvailable}
+									canDrop={dragDropAvailable && !moveMutation.isPending}
+									activeDragItem={activeDragItem}
+									stale={foldersStale}
+									onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
+									onEdit={(trigger) => openEditFolder(folder, trigger)}
+								/>
+							))}
+						{showFolderResults && foldersError && visibleFolders.length > 0 && (
+							<MediaFolderErrorRow onRetry={onRetryFolders} />
+						)}
+						{showFolderResults && hasMoreFolders && onLoadMoreFolders && (
+							<tr>
+								<td colSpan={5}>
+									<Button
+										variant="outline"
+										className="mx-auto"
+										onClick={onLoadMoreFolders}
+										disabled={isLoadingMoreFolders}
+										loading={isLoadingMoreFolders}
+									>
+										{t`Load more folders`}
+									</Button>
+								</td>
 							</tr>
-						</thead>
-						<tbody className="divide-y divide-kumo-line">
-							{showFolderResults && foldersLoading && visibleFolders.length === 0 && (
-								<tr>
-									<td colSpan={5} className="px-4 py-6">
-										<div className="flex items-center justify-center gap-2 text-sm text-kumo-subtle">
-											<Loader />
-											<span>{t`Loading folders`}</span>
-										</div>
-									</td>
-								</tr>
-							)}
-							{showFolderResults && foldersError && visibleFolders.length === 0 && (
-								<MediaFolderErrorRow onRetry={onRetryFolders} />
-							)}
-							{activeProvider === "local" &&
-								visibleFolders.map((folder) => (
-									<MediaFolderListItem
-										key={folder.id}
-										folder={folder}
-										canEdit={folderActionsAvailable}
-										canDrop={dragDropAvailable && !moveMutation.isPending}
-										activeDragItem={activeDragItem}
-										onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
-										onEdit={(trigger) => openEditFolder(folder, trigger)}
+						)}
+						{activeProvider === "local"
+							? currentItems.map((item) => (
+									<MediaListItem
+										key={item.id}
+										item={item}
+										selected={detailItem?.id === item.id}
+										draggable={
+											dragDropAvailable &&
+											!moveMutation.isPending &&
+											isLocalMediaItem(item) &&
+											canMoveMedia?.(item) === true
+										}
+										isMoving={moveMutation.isPending && moveMutation.variables?.item.id === item.id}
+										onClick={() => openDetail(item)}
+									/>
+								))
+							: currentProviderItems.map((item) => (
+									<ProviderListItem
+										key={item.id}
+										item={item}
+										selected={detailItem?.id === item.id}
+										onClick={() => {
+											const dims = loadedDimensions[item.id];
+											const itemWithDims = dims
+												? {
+														...item,
+														width: item.width ?? dims.width,
+														height: item.height ?? dims.height,
+													}
+												: item;
+											openDetail(providerItemToMediaItem(activeProvider, itemWithDims));
+										}}
+										onDimensionsLoaded={(width, height) => {
+											setLoadedDimensions((prev) => ({
+												...prev,
+												[item.id]: { width, height },
+											}));
+										}}
 									/>
 								))}
-							{showFolderResults && foldersError && visibleFolders.length > 0 && (
-								<MediaFolderErrorRow onRetry={onRetryFolders} />
-							)}
-							{showFolderResults && hasMoreFolders && onLoadMoreFolders && (
-								<tr>
-									<td colSpan={5} className="px-4 py-3 text-center">
-										<Button
-											variant="outline"
-											onClick={onLoadMoreFolders}
-											disabled={isLoadingMoreFolders}
-											loading={isLoadingMoreFolders}
-										>
-											{t`Load more folders`}
-										</Button>
-									</td>
-								</tr>
-							)}
-							{activeProvider === "local"
-								? currentItems.map((item) => (
-										<MediaListItem
-											key={item.id}
-											item={item}
-											selected={detailItem?.id === item.id}
-											draggable={
-												dragDropAvailable &&
-												!moveMutation.isPending &&
-												isLocalMediaItem(item) &&
-												canMoveMedia?.(item) === true
-											}
-											isMoving={
-												moveMutation.isPending && moveMutation.variables?.item.id === item.id
-											}
-											onClick={() => openDetail(item)}
-										/>
-									))
-								: currentProviderItems.map((item) => (
-										<ProviderListItem
-											key={item.id}
-											item={item}
-											selected={detailItem?.id === item.id}
-											onClick={() => {
-												const dims = loadedDimensions[item.id];
-												const itemWithDims = dims
-													? {
-															...item,
-															width: item.width ?? dims.width,
-															height: item.height ?? dims.height,
-														}
-													: item;
-												openDetail(providerItemToMediaItem(activeProvider, itemWithDims));
-											}}
-											onDimensionsLoaded={(width, height) => {
-												setLoadedDimensions((prev) => ({
-													...prev,
-													[item.id]: { width, height },
-												}));
-											}}
-										/>
-									))}
-						</tbody>
-					</table>
-				</div>
+					</tbody>
+				</DataTable>
 			)}
 
-			{activeProvider === "local" && pagination && pagination.totalCount > 0 && (
+			{!setupLoading && activeProvider === "local" && pagination && pagination.totalCount > 0 && (
 				<ListPaginationFooter
 					pagination={pagination}
 					pageSizes={MEDIA_BROWSER_PAGE_SIZES}
@@ -1242,7 +1284,7 @@ export function MediaLibrary({
 				/>
 			)}
 
-			{activeProvider === "local" && !pagination && hasMore && onLoadMore && (
+			{!setupLoading && activeProvider === "local" && !pagination && hasMore && onLoadMore && (
 				<div className="flex justify-center">
 					<Button variant="outline" onClick={onLoadMore} disabled={isLoading}>
 						{isLoading ? t`Loading...` : t`Load More`}
@@ -1382,6 +1424,7 @@ function MediaFolderListItem({
 	canEdit,
 	canDrop,
 	activeDragItem,
+	stale,
 	onOpen,
 	onEdit,
 }: {
@@ -1389,6 +1432,7 @@ function MediaFolderListItem({
 	canEdit: boolean;
 	canDrop: boolean;
 	activeDragItem: LocalMediaItem | null;
+	stale?: boolean;
 	onOpen?: () => void;
 	onEdit: (trigger: HTMLElement) => void;
 }) {
@@ -1402,30 +1446,27 @@ function MediaFolderListItem({
 	return (
 		<tr
 			ref={setNodeRef}
-			className={cn(
-				"hover:bg-kumo-tint/25",
-				isValidTarget &&
-					"bg-kumo-tint outline-2 outline-dashed -outline-offset-2 outline-kumo-brand",
-			)}
+			inert={stale || undefined}
 			data-media-folder-drop-target={canDrop || undefined}
 			data-drop-active={isValidTarget || undefined}
 		>
-			<td className="px-4 py-3">
+			<td>
 				<div className="flex h-10 w-10 items-center justify-center rounded bg-kumo-tint text-emdash-media-folder">
 					<Folder className="h-5 w-5" weight="fill" aria-hidden="true" />
 				</div>
 			</td>
-			<td className="px-4 py-3">
-				<div className="flex items-center justify-start gap-2">
+			<td>
+				<div className="flex items-center gap-2">
 					<RouterLinkButton
 						to="/media"
 						search={{ folder: folder.id }}
 						variant="ghost"
-						className="max-w-64 min-w-0 justify-start px-0"
+						className="w-auto max-w-64 min-w-0 shrink justify-start px-0"
 						aria-label={t`Open folder ${folder.name}`}
 						onClick={(event) => handleNavigationClick(event, onOpen)}
 					>
-						<span dir="auto" className="truncate">
+						{/* With `truncate`, a long name would set the table's minimum width. */}
+						<span dir="auto" className="line-clamp-1 wrap-anywhere">
 							{folder.name}
 						</span>
 					</RouterLinkButton>
@@ -1442,15 +1483,15 @@ function MediaFolderListItem({
 					)}
 				</div>
 			</td>
-			<td className="px-4 py-3 text-sm text-kumo-subtle">
+			<td className="text-sm text-kumo-subtle" {...tertiaryColumn}>
 				<span aria-hidden="true">—</span>
 				<span className="sr-only">{t`Type: Folder`}</span>
 			</td>
-			<td className="px-4 py-3 text-sm text-kumo-subtle">
+			<td className="text-sm text-kumo-subtle" {...tertiaryColumn}>
 				<span aria-hidden="true">—</span>
 				<span className="sr-only">{t`Size is not applicable to folders`}</span>
 			</td>
-			<td className="px-4 py-3 text-end text-sm text-kumo-subtle">
+			<td className="text-end text-sm text-kumo-subtle" {...tertiaryColumn}>
 				<span aria-hidden="true">—</span>
 				<span className="sr-only">{t`Alt text is not applicable to folders`}</span>
 			</td>
@@ -1462,7 +1503,7 @@ function MediaFolderErrorRow({ onRetry }: { onRetry?: () => void }) {
 	const { t } = useLingui();
 	return (
 		<tr>
-			<td colSpan={5} className="px-4 py-3">
+			<td colSpan={5}>
 				<div className="flex flex-wrap items-center justify-start gap-3 rounded-md bg-kumo-danger/10 p-3 text-sm text-kumo-danger">
 					<span role="alert">{t`Folders could not be loaded.`}</span>
 					{onRetry && (
@@ -1629,7 +1670,6 @@ interface MediaListItemProps {
 }
 
 function MediaListItem({ item, selected, draggable, isMoving, onClick }: MediaListItemProps) {
-	const { t } = useLingui();
 	const isImage = item.mimeType.startsWith("image/");
 	const localItem = isLocalMediaItem(item) ? item : null;
 	const previewUrl = getMediaPreviewUrl(item.url, item.contentHash);
@@ -1647,15 +1687,16 @@ function MediaListItem({ item, selected, draggable, isMoving, onClick }: MediaLi
 			{...listeners}
 			aria-busy={isMoving || undefined}
 			data-media-draggable={draggable || undefined}
+			data-selected={selected || undefined}
+			data-clickable
 			className={cn(
 				"cursor-pointer",
-				selected ? "bg-kumo-brand/10" : "hover:bg-kumo-tint/25",
 				draggable && "cursor-grab touch-manipulation active:cursor-grabbing",
 				(isDragging || isMoving) && "opacity-40",
 			)}
 			onClick={onClick}
 		>
-			<td className="px-4 py-3">
+			<td>
 				<div className="h-10 w-10 overflow-hidden rounded">
 					{isImage ? (
 						<img
@@ -1673,16 +1714,12 @@ function MediaListItem({ item, selected, draggable, isMoving, onClick }: MediaLi
 					)}
 				</div>
 			</td>
-			<td className="px-4 py-3 text-base font-medium leading-5">{item.filename}</td>
-			<td className="px-4 py-3 text-sm text-kumo-subtle">{item.mimeType}</td>
-			<td className="px-4 py-3 text-sm text-kumo-subtle tabular-nums">
-				{formatFileSize(item.size)}
-			</td>
-			<td className="px-4 py-3 text-end">
-				<span className="text-sm text-kumo-subtle">
-					{item.alt ? t`Alt text set` : t`No alt text`}
-				</span>
-			</td>
+			<MediaListDetailCells
+				filename={item.filename}
+				mimeType={item.mimeType}
+				size={formatFileSize(item.size)}
+				hasAlt={Boolean(item.alt)}
+			/>
 		</tr>
 	);
 }
@@ -1696,7 +1733,6 @@ interface ProviderListItemProps {
 }
 
 function ProviderListItem({ item, selected, onClick, onDimensionsLoaded }: ProviderListItemProps) {
-	const { t } = useLingui();
 	const size = item.size ?? metaNumber(item.meta, "size");
 
 	const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -1708,13 +1744,12 @@ function ProviderListItem({ item, selected, onClick, onDimensionsLoaded }: Provi
 
 	return (
 		<tr
-			className={cn(
-				"cursor-pointer transition-colors",
-				selected ? "bg-kumo-brand/10" : "hover:bg-kumo-tint/25",
-			)}
+			data-selected={selected || undefined}
+			data-clickable
+			className="cursor-pointer"
 			onClick={onClick}
 		>
-			<td className="px-4 py-3">
+			<td>
 				<div className="h-10 w-10 overflow-hidden rounded">
 					{item.previewUrl ? (
 						<img
@@ -1730,17 +1765,64 @@ function ProviderListItem({ item, selected, onClick, onDimensionsLoaded }: Provi
 					)}
 				</div>
 			</td>
-			<td className="px-4 py-3 text-base font-medium leading-5">{item.filename}</td>
-			<td className="px-4 py-3 text-sm text-kumo-subtle">{item.mimeType}</td>
-			<td className="px-4 py-3 text-sm text-kumo-subtle tabular-nums">
-				{size ? formatFileSize(size) : "—"}
-			</td>
-			<td className="px-4 py-3 text-end">
-				<span className="text-sm text-kumo-subtle">
-					{item.alt ? t`Alt text set` : t`No alt text`}
-				</span>
-			</td>
+			<MediaListDetailCells
+				filename={item.filename}
+				mimeType={item.mimeType}
+				size={size ? formatFileSize(size) : undefined}
+				hasAlt={Boolean(item.alt)}
+			/>
 		</tr>
+	);
+}
+
+/**
+ * The filename, type, size, and alt text cells of a media list row. The filename is a
+ * button so keyboard users can open the file; its click reaches the row's `onClick`.
+ */
+function MediaListDetailCells({
+	filename,
+	mimeType,
+	size,
+	hasAlt,
+}: {
+	filename: string;
+	mimeType: string;
+	size?: string;
+	hasAlt: boolean;
+}) {
+	const { t } = useLingui();
+	const type = <span className={cellCodeClassName}>{mimeType}</span>;
+	const altText = hasAlt ? t`Alt text set` : t`No alt text`;
+
+	return (
+		<>
+			<td>
+				<RowTitleButton dir="auto" className="wrap-anywhere">
+					{filename}
+				</RowTitleButton>
+				<div className="text-sm">
+					<RowMeta priority="tertiary">
+						{type}
+						{size && (
+							<>
+								<span aria-hidden="true">·</span>
+								<bdi className="tabular-nums">{size}</bdi>
+							</>
+						)}
+					</RowMeta>
+					<RowMeta priority="tertiary">{altText}</RowMeta>
+				</div>
+			</td>
+			<td className="text-sm text-kumo-subtle" {...tertiaryColumn}>
+				{type}
+			</td>
+			<td className="text-sm whitespace-nowrap text-kumo-subtle tabular-nums" {...tertiaryColumn}>
+				{size ? <bdi>{size}</bdi> : "—"}
+			</td>
+			<td className="text-end text-sm whitespace-nowrap text-kumo-subtle" {...tertiaryColumn}>
+				{altText}
+			</td>
+		</>
 	);
 }
 

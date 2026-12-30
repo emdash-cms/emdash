@@ -144,9 +144,19 @@ export function BackupSettings() {
 	const title = t`Backups`;
 	const description = t`Download backups and schedule automatic backups to storage`;
 
+	const saveButton = (
+		<SaveButton
+			type="submit"
+			form="automatic-backups-form"
+			isDirty={isDirty}
+			isSaving={saveMutation.isPending}
+			announce={!isLoading}
+		/>
+	);
+
 	if (isLoading) {
 		return (
-			<SettingsFrame title={title} description={description}>
+			<SettingsFrame title={title} description={description} actions={saveButton}>
 				<div
 					className="flex items-center gap-2 rounded-xl border border-kumo-line bg-kumo-base px-4 py-4 text-sm text-kumo-subtle"
 					role="status"
@@ -174,13 +184,12 @@ export function BackupSettings() {
 	const storageAvailable = overview?.storageAvailable ?? false;
 	const archives = overview?.archives ?? [];
 	const saveAction = storageAvailable ? (
-		<SaveButton
-			type="submit"
-			form="automatic-backups-form"
-			isDirty={isDirty}
-			isSaving={saveMutation.isPending}
-		/>
-	) : undefined;
+		saveButton
+	) : (
+		<span aria-hidden="true" className="invisible">
+			{saveButton}
+		</span>
+	);
 
 	return (
 		<SettingsFrame title={title} description={description} actions={saveAction}>
@@ -302,7 +311,9 @@ export function BackupSettings() {
 							<SettingRow key={archive.name}>
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 									<div className="min-w-0 text-sm">
-										<div className="break-all font-mono text-[0.9em] leading-5">{archive.name}</div>
+										<div className="break-all font-mono text-[0.9em] leading-5">
+											<bdi dir="ltr">{archive.name}</bdi>
+										</div>
 										<div className="leading-5 text-kumo-subtle">
 											{i18n.date(new Date(archive.lastModified), {
 												dateStyle: "medium",
@@ -312,14 +323,16 @@ export function BackupSettings() {
 										</div>
 									</div>
 									<div className="flex shrink-0 self-end items-center gap-2 sm:self-center">
-										<LinkButton
-											variant="outline"
-											size="sm"
-											href={backupArchiveUrl(archive.name)}
-											aria-label={t`Download ${archive.name}`}
-										>
-											<DownloadSimple className="h-4 w-4" />
-										</LinkButton>
+										{backupArchiveUrl(archive.name) && (
+											<LinkButton
+												variant="outline"
+												size="sm"
+												href={backupArchiveUrl(archive.name)}
+												aria-label={t`Download ${archive.name}`}
+											>
+												<DownloadSimple className="h-4 w-4" />
+											</LinkButton>
+										)}
 										<Button
 											type="button"
 											variant="outline"

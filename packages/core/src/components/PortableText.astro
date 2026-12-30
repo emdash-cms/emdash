@@ -12,11 +12,8 @@
  * a `componentsEntry`. Plugin components are merged between EmDash defaults
  * and user overrides, so users can still override individual block types.
  */
-import {
-	PortableText as BasePortableText,
-	mergeComponents,
-	type PortableTextProps,
-} from "astro-portabletext";
+import { PortableText as BasePortableText, mergeComponents } from "astro-portabletext";
+import type { PortableTextProps } from "astro-portabletext/types";
 import {
 	buildPortableTextListTree,
 	clonePortableTextValue,
@@ -26,16 +23,17 @@ import { getEditMeta } from "../query.js";
 import { pluginBlockComponents } from "virtual:emdash/block-components";
 import { emdashComponents } from "./index.js";
 import InlineEditor from "./InlineEditor.astro";
+import { attachNestedComponents } from "./portable-text-components.js";
 import { groupBlockquoteRuns } from "./portable-text-blockquote-group.js";
 
 export interface Props extends Omit<PortableTextProps, "value"> {
-	value: PortableTextProps["value"];
+	value: PortableTextProps["value"] | null | undefined;
 	/** Initial label for read-only inline tables; defaults to English. */
 	tablePlaceholder?: string;
 }
 
 const {
-	value,
+	value = [],
 	components: userComponents,
 	listNestingMode = "html",
 	tablePlaceholder,
@@ -58,16 +56,18 @@ let renderValue = value;
 if (!editMeta) {
 	const cloned = clonePortableTextValue(Array.isArray(value) ? value : value ? [value] : []);
 	const grouped = groupBlockquoteRuns(cloned);
-	renderValue = buildPortableTextListTree(
+	const tree = buildPortableTextListTree(
 		grouped as Array<Record<string, unknown>>,
 		listNestingMode,
-	) as typeof value;
+	);
+	attachNestedComponents(tree, mergedComponents);
+	renderValue = tree as typeof value;
 }
 ---
 
 {editMeta ? (
 	<InlineEditor
-		value={value}
+		value={Array.isArray(value) ? value : [value]}
 		collection={editMeta.collection}
 		entryId={editMeta.id}
 		field={editMeta.field}

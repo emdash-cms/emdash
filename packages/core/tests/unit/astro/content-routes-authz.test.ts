@@ -19,11 +19,14 @@ import type { APIContext } from "astro";
 import { describe, it, expect, vi } from "vitest";
 
 import { GET as getItem } from "../../../src/astro/routes/api/content/[collection]/[id].js";
+import { DELETE as deleteItem } from "../../../src/astro/routes/api/content/[collection]/[id].js";
 import { GET as getCompare } from "../../../src/astro/routes/api/content/[collection]/[id]/compare.js";
 import { DELETE as deletePermanent } from "../../../src/astro/routes/api/content/[collection]/[id]/permanent.js";
 import { POST as postPreviewUrl } from "../../../src/astro/routes/api/content/[collection]/[id]/preview-url.js";
 import { GET as getParents } from "../../../src/astro/routes/api/content/[collection]/[id]/references/[relation]/parents.js";
+import { POST as restoreItem } from "../../../src/astro/routes/api/content/[collection]/[id]/restore.js";
 import { GET as getRevisions } from "../../../src/astro/routes/api/content/[collection]/[id]/revisions.js";
+import { DELETE as unscheduleItem } from "../../../src/astro/routes/api/content/[collection]/[id]/schedule.js";
 import { GET as getTranslations } from "../../../src/astro/routes/api/content/[collection]/[id]/translations.js";
 import { GET as getList } from "../../../src/astro/routes/api/content/[collection]/index.js";
 import { GET as getTrash } from "../../../src/astro/routes/api/content/[collection]/trash.js";
@@ -60,6 +63,7 @@ interface StubItem {
 	version: number;
 	locale: string | null;
 	translationGroup: string | null;
+	liveData?: Record<string, unknown>;
 }
 
 function makeItem(partial: Partial<StubItem> & { id: string; status: string }): StubItem {
@@ -141,7 +145,25 @@ function buildEmdash(
 		success: true as const,
 		data: { deleted: true as const },
 	}));
+	const handleContentDelete = vi.fn(async () => ({
+		success: true as const,
+		data: { item: opts.getItem },
+	}));
+	const handleContentRestore = vi.fn(async () => ({
+		success: true as const,
+		data: { item: opts.getItem },
+	}));
+	const handleContentUnschedule = vi.fn(async () => ({
+		success: true as const,
+		data: { item: opts.getItem },
+	}));
 
+	const writeItem = opts.getItem ?? makeItem({ id: "p1", status: "draft" });
+
+	const handleContentGetForWrite = vi.fn(async (_collection: string, id: string) => ({
+		success: true as const,
+		data: { item: { id: id === "hello" ? "resolved-id" : id }, _rev: "rev1" },
+	}));
 	return {
 		// Routes treat a missing db as "runtime not initialized" (500 before any
 		// permission check), so the mock carries one to exercise the authz path.
@@ -153,6 +175,14 @@ function buildEmdash(
 		handleRevisionList,
 		handleContentCompare,
 		handleContentPermanentDelete,
+		handleContentGetForWrite,
+		handleContentDelete,
+		handleContentRestore,
+		handleContentUnschedule,
+		handleContentGetIncludingTrashed: vi.fn(async () => ({
+			success: true as const,
+			data: { item: writeItem },
+		})),
 	};
 }
 
@@ -229,6 +259,36 @@ describe("GET /content/:collection — subscriber drafts leak", () => {
 		expect(call?.status).toBeUndefined();
 	});
 
+	it("hides a published item's pending draft from SUBSCRIBER", async () => {
+		const pending = makeItem({
+			id: "pub-2",
+			status: "published",
+			draftRevisionId: "rev-2",
+			version: 3,
+		});
+		const emdash = buildEmdash({ listItems: [pending] });
+		const res = await getList(ctx({ user: subscriber, emdash }));
+		expect(res.status).toBe(200);
+		const body = (await res.json()) as { data: { items: StubItem[] } };
+		expect(body.data.items.map((i) => i.id)).toEqual(["pub-2"]);
+		expect(body.data.items[0]).not.toHaveProperty("draftRevisionId");
+		expect(body.data.items[0]).not.toHaveProperty("version");
+	});
+
+	it("lists a published item's pending draft for CONTRIBUTOR", async () => {
+		const pending = makeItem({
+			id: "pub-2",
+			status: "published",
+			draftRevisionId: "rev-2",
+			version: 3,
+		});
+		const emdash = buildEmdash({ listItems: [pending] });
+		const res = await getList(ctx({ user: contributor, emdash }));
+		expect(res.status).toBe(200);
+		const body = (await res.json()) as { data: { items: StubItem[] } };
+		expect(body.data.items[0]).toMatchObject({ draftRevisionId: "rev-2", version: 3 });
+	});
+
 	it("parses indexed field filters before calling the runtime", async () => {
 		const emdash = buildEmdash({ listItems: items });
 		const fieldFilters = encodeURIComponent(
@@ -287,6 +347,50 @@ describe("GET /content/:collection/:id — subscriber drafts leak", () => {
 			ctx({ user: contributor, emdash, params: { collection: "post", id: "p1" } }),
 		);
 		expect(res.status).toBe(200);
+	});
+
+	it("serves SUBSCRIBER the published values of an item with a pending draft", async () => {
+		const emdash = buildEmdash({
+			getItem: makeItem({
+				id: "p1",
+				status: "published",
+				data: { title: "Unpublished edit" },
+				liveData: { title: "Published title" },
+				draftRevisionId: "rev-draft",
+			}),
+		});
+		const res = await getItem(
+			ctx({ user: subscriber, emdash, params: { collection: "post", id: "p1" } }),
+		);
+		expect(res.status).toBe(200);
+		const body = (await res.json()) as { data: { item: Record<string, unknown>; _rev?: string } };
+		expect(body.data.item.data).toEqual({ title: "Published title" });
+		expect(body.data.item).not.toHaveProperty("liveData");
+		expect(body.data.item).not.toHaveProperty("draftRevisionId");
+		// Saving or discarding a draft advances `version`, and `_rev` encodes it.
+		expect(body.data.item).not.toHaveProperty("version");
+		expect(body.data).not.toHaveProperty("_rev");
+	});
+
+	it("serves CONTRIBUTOR the pending draft of a published item", async () => {
+		const emdash = buildEmdash({
+			getItem: makeItem({
+				id: "p1",
+				status: "published",
+				data: { title: "Unpublished edit" },
+				liveData: { title: "Published title" },
+				draftRevisionId: "rev-draft",
+			}),
+		});
+		const res = await getItem(
+			ctx({ user: contributor, emdash, params: { collection: "post", id: "p1" } }),
+		);
+		const body = (await res.json()) as { data: { item: Record<string, unknown>; _rev?: string } };
+		expect(body.data.item.data).toEqual({ title: "Unpublished edit" });
+		expect(body.data.item.liveData).toEqual({ title: "Published title" });
+		expect(body.data.item.draftRevisionId).toBe("rev-draft");
+		expect(body.data.item.version).toBe(1);
+		expect(body.data._rev).toBe("rev1");
 	});
 });
 
@@ -390,6 +494,18 @@ describe("GET /content/:collection/:id/translations", () => {
 		expect(body.data.translations.map((t) => t.id)).toEqual(["t-en"]);
 	});
 
+	it.each([
+		{ entry: "a draft", id: "t-fr", status: 404 },
+		{ entry: "a scheduled entry", id: "t-de", status: 404 },
+		{ entry: "a published entry", id: "t-en", status: 200 },
+	])("answers SUBSCRIBER asking for $entry with $status", async ({ id, status }) => {
+		const emdash = buildEmdash({ translations });
+		const res = await getTranslations(
+			ctx({ user: subscriber, emdash, params: { collection: "post", id } }),
+		);
+		expect(res.status).toBe(status);
+	});
+
 	it("returns all translations for CONTRIBUTOR", async () => {
 		const emdash = buildEmdash({ translations });
 		const res = await getTranslations(
@@ -400,6 +516,51 @@ describe("GET /content/:collection/:id/translations", () => {
 			data: { translations: Array<{ id: string; status: string }> };
 		};
 		expect(body.data.translations).toHaveLength(3);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// Content write routes propagate the authenticated actor to hook handlers.
+// ---------------------------------------------------------------------------
+
+describe("content write routes propagate the actor", () => {
+	function writeCtx(emdash: ReturnType<typeof buildEmdash>, path: string, method: string) {
+		const separator = path.includes("?") ? "&" : "?";
+		const url = `http://localhost/_emdash/api/content/post/p1${path}${separator}overrideLock=true`;
+		return ctx({
+			user: editor,
+			emdash,
+			params: { collection: "post", id: "p1" },
+			url,
+			request: new Request(url, { method }),
+		});
+	}
+
+	it("passes the actor to soft-delete", async () => {
+		const emdash = buildEmdash({ getItem: makeItem({ id: "p1", status: "draft" }) });
+		const res = await deleteItem(writeCtx(emdash, "", "DELETE"));
+		expect(res.status).toBe(200);
+		expect(emdash.handleContentDelete).toHaveBeenCalledWith("post", "p1", {
+			actor: { id: editor.id, role: editor.role, source: "api" },
+		});
+	});
+
+	it("passes the actor to restore", async () => {
+		const emdash = buildEmdash({ getItem: makeItem({ id: "p1", status: "trashed" }) });
+		const res = await restoreItem(writeCtx(emdash, "/restore", "POST"));
+		expect(res.status).toBe(200);
+		expect(emdash.handleContentRestore).toHaveBeenCalledWith("post", "p1", {
+			actor: { id: editor.id, role: editor.role, source: "api" },
+		});
+	});
+
+	it("passes the actor to unschedule", async () => {
+		const emdash = buildEmdash({ getItem: makeItem({ id: "p1", status: "scheduled" }) });
+		const res = await unscheduleItem(writeCtx(emdash, "/schedule", "DELETE"));
+		expect(res.status).toBe(200);
+		expect(emdash.handleContentUnschedule).toHaveBeenCalledWith("post", "p1", {
+			actor: { id: editor.id, role: editor.role, source: "api" },
+		});
 	});
 });
 
@@ -428,7 +589,34 @@ describe("DELETE /content/:collection/:id/permanent", () => {
 		const emdash = buildEmdash();
 		const res = await deletePermanent(permanentCtx(admin, emdash));
 		expect(res.status).toBe(200);
-		expect(emdash.handleContentPermanentDelete).toHaveBeenCalledWith("post", "p1");
+		expect(emdash.handleContentPermanentDelete).toHaveBeenCalledWith("post", "p1", {
+			id: admin.id,
+			role: admin.role,
+			source: "api",
+		});
+	});
+
+	it("resolves a slug in the requested locale and deletes the resolved entry", async () => {
+		const emdash = buildEmdash();
+		const url = "http://localhost/?locale=de";
+		const res = await deletePermanent(
+			ctx({
+				user: admin,
+				emdash,
+				params: { collection: "post", id: "hello" },
+				url,
+				request: new Request(url, { method: "DELETE" }),
+			}),
+		);
+		expect(res.status).toBe(200);
+		expect(emdash.handleContentGetForWrite).toHaveBeenCalledWith("post", "hello", "de", {
+			includeTrashed: true,
+		});
+		expect(emdash.handleContentPermanentDelete).toHaveBeenCalledWith("post", "resolved-id", {
+			id: admin.id,
+			role: admin.role,
+			source: "api",
+		});
 	});
 
 	it("denies EDITOR (handler must not be called)", async () => {
@@ -497,7 +685,7 @@ describe("uninitialized runtime returns NOT_CONFIGURED, not UNAUTHORIZED", () =>
 		expect(res.status).toBe(500);
 	});
 
-	// A requireDb-gated route (references) — the guard style differs from the
+	// A db-gated route (references) — the guard style differs from the
 	// handler-presence checks above, so pin it separately.
 	it("GET …/references/:relation/parents → 500 NOT_CONFIGURED", async () => {
 		const url = "http://localhost/";

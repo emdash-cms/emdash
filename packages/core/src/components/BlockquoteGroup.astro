@@ -14,12 +14,14 @@ import { PortableText } from "astro-portabletext";
 import type { BlockquoteGroupNode } from "./portable-text-blockquote-group.js";
 import Block from "./Block.astro";
 import { emdashMarkComponents } from "./marks.js";
+import { getNestedComponents } from "./portable-text-components.js";
 
 export interface Props {
 	node: BlockquoteGroupNode;
 }
 
 const { node } = Astro.props;
+const nested = getNestedComponents(node);
 
 // Restyle the quoted blocks as "normal" so each renders as a <p> inside
 // the shared <blockquote> (and doesn't re-trigger blockquote handling).
@@ -29,6 +31,6 @@ const paragraphs = (node?.blocks ?? []).map((block) => ({ ...block, style: "norm
 <blockquote>
 	<PortableText
 		value={paragraphs}
-		components={{ block: Block, mark: emdashMarkComponents }}
+		components={{ ...nested, block: Block, mark: nested?.mark ?? emdashMarkComponents }}
 	/>
 </blockquote>

@@ -12,7 +12,7 @@
 
 import type { APIContext, AstroCookies } from "astro";
 import type { Kysely } from "kysely";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST as postAdminVerify } from "../../../src/astro/routes/api/setup/admin-verify.js";
 import { POST as postAdmin } from "../../../src/astro/routes/api/setup/admin.js";
@@ -77,12 +77,18 @@ function buildVerifyRequest(body: unknown): Request {
 	});
 }
 
-function buildContext(db: Kysely<Database>, request: Request, cookies: AstroCookies): APIContext {
+function buildContext(
+	db: Kysely<Database>,
+	request: Request,
+	cookies: AstroCookies,
+	session: { set: ReturnType<typeof vi.fn> } = { set: vi.fn() },
+): APIContext {
 	return {
 		params: {},
 		url: new URL(request.url),
 		request,
 		cookies,
+		session: session as APIContext["session"],
 		locals: {
 			emdash: {
 				db,
@@ -166,7 +172,7 @@ describe("POST /setup/admin — session nonce binding", () => {
 		const res = await postAdmin(ctx);
 		expect(res.status).toBe(200);
 
-		const cookie = jar.get("emdash_setup_nonce");
+		const cookie = jar.get("__Host-emdash_setup_nonce");
 		expect(cookie).toBeDefined();
 		expect(cookie!.options.secure).toBe(true);
 	});

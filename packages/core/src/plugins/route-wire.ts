@@ -7,8 +7,8 @@ import {
 	type PluginRouteRequest,
 } from "@emdash-cms/plugin-types";
 
+import { BodyTooLargeError, readRequestBytes } from "../api/request-body.js";
 import type { PluginFormData, PluginResponse } from "../plugin-types.js";
-import { readPluginHttpBytes } from "./http-wire.js";
 
 const UTF8 = new TextEncoder();
 const FILENAME_PATH_SEPARATOR_PATTERN = /[/\\]/;
@@ -51,6 +51,19 @@ export interface PluginRouteResponseWire {
 export interface PluginRouteResponseWireOptions {
 	allowExternalLocation?: boolean;
 	publicRequestUrl?: string;
+	requestMethod?: string;
+}
+
+/**
+ * Whether a browser following this redirect repeats the request's method and body.
+ * The repeated request carries the visitor's cookies and custom headers, so it can
+ * act with their session on another route.
+ */
+function redirectRepeatsRequest(status: number, requestMethod: string | undefined): boolean {
+	const method = requestMethod?.toUpperCase();
+	if (method === "GET" || method === "HEAD") return false;
+	if (status === 307 || status === 308) return true;
+	return (status === 301 || status === 302) && method !== "POST";
 }
 
 export class PluginRouteRequestError extends Error {
@@ -74,20 +87,13 @@ function parseQuery(request: Request): Record<string, string | string[]> {
 }
 
 async function readRouteBody(request: Request, limit: number): Promise<Uint8Array> {
-	const declaredLength = request.headers.get("content-length");
-	if (declaredLength !== null) {
-		const parsed = Number(declaredLength);
-		if (Number.isFinite(parsed) && parsed > limit) {
+	try {
+		return await readRequestBytes(request, limit);
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
 			throw new PluginRouteRequestError(`Plugin route request body exceeds ${limit} bytes`, 413);
 		}
-	}
-	try {
-		return await readPluginHttpBytes(request.body, limit, "request");
-	} catch (error) {
-		if (!(error instanceof Error) || !error.message.includes("exceeds")) {
-			throw new PluginRouteRequestError("Plugin route request body could not be read", 400);
-		}
-		throw new PluginRouteRequestError(`Plugin route request body exceeds ${limit} bytes`, 413);
+		throw new PluginRouteRequestError("Plugin route request body could not be read", 400);
 	}
 }
 
@@ -244,6 +250,11 @@ export async function pluginRouteResponseToWire(
 			return;
 		}
 		if (name !== "location") return;
+		if (redirectRepeatsRequest(value.status, options.requestMethod)) {
+			throw new TypeError(
+				"Raw plugin route redirects must not repeat a request other than GET or HEAD",
+			);
+		}
 		if (options.allowExternalLocation) {
 			headers.set(name, headerValue);
 			return;
@@ -251,7 +262,12 @@ export async function pluginRouteResponseToWire(
 		if (options.publicRequestUrl) {
 			try {
 				const requestUrl = new URL(options.publicRequestUrl);
-				if (new URL(headerValue, requestUrl).origin === requestUrl.origin) {
+				// "http:host/path" is relative against an http: base but absolute against
+				// an https: one, and the browser's base may differ from ours.
+				const target = URL.canParse(headerValue)
+					? new URL(headerValue)
+					: new URL(headerValue, requestUrl);
+				if (target.origin === requestUrl.origin) {
 					headers.set(name, headerValue);
 					return;
 				}

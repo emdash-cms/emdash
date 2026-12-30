@@ -32,7 +32,8 @@ import {
 } from "@atcute/identity-resolver";
 import { type Did, type Handle, isDid, isHandle } from "@atcute/lexicons/syntax";
 
-import { boundFetch, isPlainObject } from "./utils.js";
+import { HANDLE_DOH_URL, PLC_DIRECTORY_URL } from "./constants.js";
+import { configuredFetch, isPlainObject, publicFetch } from "./utils.js";
 
 const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_IDENTITY_TIMEOUT_MS = 5_000;
@@ -61,8 +62,7 @@ export interface DidDocCache {
 	upsert(did: string, doc: Omit<CachedDidDoc, "resolvedAt">, now: Date): Promise<void>;
 	/** Force the cached row to look stale without disturbing other timestamps
 	 * the cache tracks (e.g. `last_seen_at` in the D1 binding). Used by
-	 * `DidResolver.invalidate()` after a signature failure suggests a key
-	 * rotation. The implementation chooses what "stale" means; the
+	 * `DidResolver.invalidate()`. The implementation chooses what "stale" means; the
 	 * Map-backed test cache rewrites `resolvedAt` to epoch, the D1 binding
 	 * sets `pds_resolved_at` only. */
 	expire(did: string): Promise<void>;
@@ -131,6 +131,14 @@ export class DidResolver {
 		if (cached && now.getTime() - cached.resolvedAt.getTime() < this.ttlMs) {
 			return materialise(cached);
 		}
+		return this.resolveFresh(did_);
+	}
+
+	/** Skips the cache read; the cached row is only replaced once the lookup
+	 * succeeds, so a failed lookup leaves it usable. */
+	async resolveFresh(did: string): Promise<ResolvedDidDoc> {
+		const did_ = asDid(did);
+		const now = this.now();
 		const fresh = await this.resolveFreshDid(did_);
 		const resolved = await materialise({ ...fresh, resolvedAt: now });
 		await this.cache.upsert(did_, fresh, now);
@@ -193,9 +201,7 @@ export class DidResolver {
 		return { did, ...resolved };
 	}
 
-	/** Force a re-resolution next time. Used by the verification path on
-	 * signature failure (the cached signing key may be stale after a
-	 * publisher key rotation). Delegates to the cache's `expire` so other
+	/** Force a re-resolution next time. Delegates to the cache's `expire` so other
 	 * timestamps the cache tracks (e.g. `last_seen_at`) aren't disturbed —
 	 * we shouldn't pretend the publisher hasn't been seen since 1970 just
 	 * because we want to drop the cached crypto. */
@@ -235,13 +241,13 @@ export class DidResolver {
 
 export interface SlingshotIdentityResolverOptions {
 	serviceUrl: string;
-	fetch?: typeof fetch;
+	fetch?: typeof globalThis.fetch;
 	timeoutMs?: number;
 }
 
 export class SlingshotIdentityResolver implements IdentityResolverLike {
 	readonly serviceUrl: string;
-	private readonly fetch: typeof fetch;
+	private readonly fetch: typeof globalThis.fetch;
 	private readonly timeoutMs: number;
 
 	constructor(options: SlingshotIdentityResolverOptions) {
@@ -250,7 +256,7 @@ export class SlingshotIdentityResolver implements IdentityResolverLike {
 			throw new TypeError("identity resolver URL must be an HTTPS service");
 		}
 		this.serviceUrl = service.href;
-		this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+		this.fetch = options.fetch ?? configuredFetch(service.href);
 		this.timeoutMs = options.timeoutMs ?? DEFAULT_IDENTITY_TIMEOUT_MS;
 	}
 
@@ -298,22 +304,25 @@ export function createProductionDidResolver(env: Env): DidResolver {
 		cache: createD1DidDocCache(env.DB),
 		identityResolver: new SlingshotIdentityResolver({
 			serviceUrl: env.IDENTITY_RESOLVER_URL,
-			fetch: boundFetch,
+			fetch: configuredFetch(env.IDENTITY_RESOLVER_URL),
 		}),
 		handleResolver: new CompositeHandleResolver({
 			strategy: "race",
 			methods: {
 				dns: new DohJsonHandleResolver({
-					dohUrl: "https://mozilla.cloudflare-dns.com/dns-query",
-					fetch: boundFetch,
+					dohUrl: HANDLE_DOH_URL,
+					fetch: configuredFetch(HANDLE_DOH_URL),
 				}),
-				http: new WellKnownHandleResolver({ fetch: boundFetch }),
+				http: new WellKnownHandleResolver({ fetch: publicFetch }),
 			},
 		}),
 		resolver: new CompositeDidDocumentResolver({
 			methods: {
-				plc: new PlcDidDocumentResolver({ fetch: boundFetch }),
-				web: new AtprotoWebDidDocumentResolver({ fetch: boundFetch }),
+				plc: new PlcDidDocumentResolver({
+					apiUrl: PLC_DIRECTORY_URL,
+					fetch: configuredFetch(PLC_DIRECTORY_URL),
+				}),
+				web: new AtprotoWebDidDocumentResolver({ fetch: publicFetch }),
 			},
 		}),
 	});

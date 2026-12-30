@@ -89,9 +89,19 @@ export function SocialSettings() {
 	const title = t`Social Links`;
 	const description = t`Social media profile links`;
 
+	const saveAction = (
+		<SaveButton
+			type="submit"
+			form="social-settings-form"
+			isDirty={isDirty}
+			isSaving={saveMutation.isPending}
+			announce={!isLoading}
+		/>
+	);
+
 	if (isLoading) {
 		return (
-			<SettingsFrame title={title} description={description}>
+			<SettingsFrame title={title} description={description} actions={saveAction}>
 				<div
 					className="flex items-center gap-2 rounded-xl border border-kumo-line bg-kumo-base px-4 py-4 text-sm text-kumo-subtle"
 					role="status"
@@ -117,18 +127,7 @@ export function SocialSettings() {
 	}
 
 	return (
-		<SettingsFrame
-			title={title}
-			description={description}
-			actions={
-				<SaveButton
-					type="submit"
-					form="social-settings-form"
-					isDirty={isDirty}
-					isSaving={saveMutation.isPending}
-				/>
-			}
-		>
+		<SettingsFrame title={title} description={description} actions={saveAction}>
 			<form id="social-settings-form" onSubmit={handleSubmit} className="grid gap-8">
 				<SettingsSection
 					title={t`Social Profiles`}
@@ -136,6 +135,7 @@ export function SocialSettings() {
 				>
 					<SettingRow>
 						<Input
+							dir="ltr"
 							label={t`Twitter`}
 							value={formData.social?.twitter ?? ""}
 							onChange={(e) => handleSocialChange("twitter", e.target.value)}
@@ -144,6 +144,7 @@ export function SocialSettings() {
 					</SettingRow>
 					<SettingRow>
 						<Input
+							dir="ltr"
 							label={t`GitHub`}
 							value={formData.social?.github ?? ""}
 							onChange={(e) => handleSocialChange("github", e.target.value)}
@@ -152,6 +153,7 @@ export function SocialSettings() {
 					</SettingRow>
 					<SettingRow>
 						<Input
+							dir="ltr"
 							label={t`Facebook`}
 							value={formData.social?.facebook ?? ""}
 							onChange={(e) => handleSocialChange("facebook", e.target.value)}
@@ -160,6 +162,7 @@ export function SocialSettings() {
 					</SettingRow>
 					<SettingRow>
 						<Input
+							dir="ltr"
 							label={t`Instagram`}
 							value={formData.social?.instagram ?? ""}
 							onChange={(e) => handleSocialChange("instagram", e.target.value)}
@@ -168,6 +171,7 @@ export function SocialSettings() {
 					</SettingRow>
 					<SettingRow>
 						<Input
+							dir="ltr"
 							label={t`LinkedIn`}
 							value={formData.social?.linkedin ?? ""}
 							onChange={(e) => handleSocialChange("linkedin", e.target.value)}
@@ -176,6 +180,7 @@ export function SocialSettings() {
 					</SettingRow>
 					<SettingRow>
 						<Input
+							dir="ltr"
 							label={t`YouTube`}
 							value={formData.social?.youtube ?? ""}
 							onChange={(e) => handleSocialChange("youtube", e.target.value)}

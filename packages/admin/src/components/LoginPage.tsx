@@ -20,13 +20,17 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { useAdminBranding } from "../lib/admin-branding-context";
-import { apiFetch, fetchAuthMode } from "../lib/api";
+import { apiPath, fetchAuthMode } from "../lib/api";
+import { apiFetch } from "../lib/api/client";
 import { useAuthProviderList } from "../lib/auth-provider-context";
 import { sanitizeRedirectUrl } from "../lib/url";
 import { SUPPORTED_LOCALES } from "../locales/index.js";
 import { useLocale } from "../locales/useLocale.js";
 import { PasskeyLogin } from "./auth/PasskeyLogin";
 import { BrandLogo } from "./Logo.js";
+
+const PASSKEY_OPTIONS_PATH = apiPath`/_emdash/api/auth/passkey/options`;
+const PASSKEY_VERIFY_PATH = apiPath`/_emdash/api/auth/passkey/verify`;
 
 // ============================================================================
 // Types
@@ -60,7 +64,7 @@ function MagicLinkForm({ onBack }: MagicLinkFormProps) {
 		setIsLoading(true);
 
 		try {
-			const response = await apiFetch("/_emdash/api/auth/magic-link/send", {
+			const response = await apiFetch(apiPath`/_emdash/api/auth/magic-link/send`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ email: email.trim().toLowerCase() }),
@@ -103,8 +107,10 @@ function MagicLinkForm({ onBack }: MagicLinkFormProps) {
 					<p className="text-kumo-subtle mt-2">
 						<Trans>
 							If an account exists for{" "}
-							<span className="font-medium text-kumo-default">{email}</span>, we've sent a sign-in
-							link.
+							<span dir="ltr" className="font-medium text-kumo-default">
+								{email}
+							</span>
+							, we've sent a sign-in link.
 						</Trans>
 					</p>
 				</div>
@@ -124,6 +130,7 @@ function MagicLinkForm({ onBack }: MagicLinkFormProps) {
 	return (
 		<form onSubmit={handleSubmit} className="space-y-4">
 			<Input
+				dir="ltr"
 				label={t`Email address`}
 				type="email"
 				value={email}
@@ -208,6 +215,22 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 	// All providers with a LoginButton show in the button grid
 	const buttonProviders = authProviderList.filter((p) => p.LoginButton);
 
+	const activeProviderEntry = activeProvider
+		? authProviderList.find((p) => p.id === activeProvider)
+		: undefined;
+
+	let helpText: React.ReactNode;
+	if (method === "magic-link") {
+		helpText = t`We'll send you a link to sign in without a password.`;
+	} else if (activeProviderEntry?.loginHelp) {
+		const LoginHelp = activeProviderEntry.loginHelp;
+		helpText = typeof LoginHelp === "string" ? LoginHelp : <LoginHelp />;
+	} else if (activeProviderEntry) {
+		helpText = t`Continue with ${activeProviderEntry.label}.`;
+	} else {
+		helpText = t`Use your registered passkey to sign in securely.`;
+	}
+
 	// Show loading state while checking auth mode
 	if (authModeLoading || (authInfo?.authMode && authInfo.authMode !== "passkey")) {
 		return (
@@ -229,8 +252,8 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 					<h1 className="text-2xl font-semibold text-kumo-default">
 						{method === "magic-link"
 							? t`Sign in with email`
-							: activeProvider
-								? t`Sign in with ${authProviderList.find((p) => p.id === activeProvider)?.label ?? activeProvider}`
+							: activeProviderEntry
+								? t`Sign in with ${activeProviderEntry.label ?? activeProvider}`
 								: t`Sign in to your site`}
 					</h1>
 				</div>
@@ -248,8 +271,8 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 						<div className="space-y-6">
 							{/* Passkey Login */}
 							<PasskeyLogin
-								optionsEndpoint="/_emdash/api/auth/passkey/options"
-								verifyEndpoint="/_emdash/api/auth/passkey/verify"
+								optionsEndpoint={PASSKEY_OPTIONS_PATH}
+								verifyEndpoint={PASSKEY_VERIFY_PATH}
 								onSuccess={handleSuccess}
 								buttonText={t`Sign in with Passkey`}
 							/>
@@ -320,13 +343,7 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 				</div>
 
 				{/* Help text */}
-				<p className="text-center mt-6 text-sm text-kumo-subtle">
-					{method === "magic-link"
-						? t`We'll send you a link to sign in without a password.`
-						: activeProvider
-							? t`Enter your handle to sign in.`
-							: t`Use your registered passkey to sign in securely.`}
-				</p>
+				<p className="text-center mt-6 text-sm text-kumo-subtle">{helpText}</p>
 
 				{/* Signup link — only shown when self-signup is enabled */}
 				{authInfo?.signupEnabled && (

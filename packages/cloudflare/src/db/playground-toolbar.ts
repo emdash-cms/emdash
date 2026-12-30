@@ -63,6 +63,7 @@ export function renderPlaygroundToolbar(config: PlaygroundToolbarConfig): string
     </button>
   </div>
 </div>
+<div id="ec-pg-spacer" aria-hidden="true"></div>
 
 <style>
   #emdash-playground-toolbar {
@@ -85,6 +86,26 @@ export function renderPlaygroundToolbar(config: PlaygroundToolbarConfig): string
   }
 
   #emdash-playground-toolbar.ec-pg-hidden {
+    display: none;
+  }
+
+  /* Lets visitors scroll the end of the page out from under the fixed toolbar. */
+  #ec-pg-spacer {
+    height: 72px;
+  }
+
+  @media (max-width: 639px) {
+    #ec-pg-spacer {
+      height: 104px;
+    }
+  }
+
+  #emdash-playground-toolbar.ec-pg-hidden + #ec-pg-spacer {
+    display: none;
+  }
+
+  /* The admin scrolls inside its own viewport-height shell. */
+  #admin-root ~ #ec-pg-spacer {
     display: none;
   }
 
@@ -310,6 +331,13 @@ export function renderPlaygroundToolbar(config: PlaygroundToolbarConfig): string
     }
   }
 
+  var spacer = document.getElementById("ec-pg-spacer");
+  if (spacer && typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(function() {
+      if (toolbar.offsetHeight) spacer.style.height = toolbar.offsetHeight + 32 + "px";
+    }).observe(toolbar);
+  }
+
   updateStatus();
   // Update every 30s -- no seconds shown so no need for frequent updates
   var interval = setInterval(updateStatus, 30000);
@@ -335,7 +363,20 @@ export function renderPlaygroundToolbar(config: PlaygroundToolbarConfig): string
     resetBtn.classList.add("ec-pg-spinning");
     statusEl.className = "ec-pg-status";
     statusEl.textContent = "Resetting\\u2026";
-    location.href = "/_playground/reset";
+    fetch("/_playground/reset", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-EmDash-Request": "1" }
+    }).then(function(response) {
+      if (!response.ok) throw new Error("Reset failed");
+      location.href = "/playground";
+    }).catch(function() {
+      resetBtn.disabled = false;
+      resetBtn.classList.remove("ec-pg-spinning");
+      statusEl.className = "ec-pg-status ec-pg-status--expired";
+      statusEl.textContent = "Reset failed";
+      setTimeout(updateStatus, 3000);
+    });
   });
 
   dismissBtn.addEventListener("click", function() {

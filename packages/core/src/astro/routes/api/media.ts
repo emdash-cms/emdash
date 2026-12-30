@@ -15,6 +15,7 @@ import { apiError, apiSuccess, handleError, unwrapResult } from "#api/error.js";
 import { GLOBAL_UPLOAD_ALLOWLIST, resolveFieldAllowlist } from "#api/handlers/media-allowlist.js";
 import { handleMediaUsageSummaries } from "#api/handlers/media-usage.js";
 import { isParseError, parseQuery } from "#api/parse.js";
+import { BodyTooLargeError, multipartBudget, readRequestFormData } from "#api/request-body.js";
 import {
 	DEFAULT_MAX_UPLOAD_SIZE,
 	formatFileSize,
@@ -138,7 +139,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
 		}
 
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, multipartBudget(maxUploadSize));
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 
@@ -197,7 +198,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		const fieldId =
 			typeof fieldIdEntry === "string" && fieldIdEntry.length > 0 ? fieldIdEntry : null;
 
-		const fieldAllowlist = fieldId ? await resolveFieldAllowlist(emdash.db, fieldId) : null;
+		const blockTypeEntry = formData.get("blockType");
+		const blockVersionEntry = formData.get("blockVersion");
+		const blockType = typeof blockTypeEntry === "string" ? blockTypeEntry : undefined;
+		const blockVersion =
+			typeof blockVersionEntry === "string" ? Number(blockVersionEntry) : undefined;
+		const fieldAllowlist = fieldId
+			? await resolveFieldAllowlist(emdash.db, fieldId, blockType, blockVersion)
+			: null;
 		const allowlist = fieldAllowlist ?? [...GLOBAL_UPLOAD_ALLOWLIST];
 
 		// Browsers that don't know a format (e.g. `.jxl`) may send an empty or
@@ -259,32 +267,38 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		// (avoids OOM on large originals on memory-constrained runtimes).
 		const thumbnailEntry = formData.get("thumbnail");
 		const thumbnail = thumbnailEntry instanceof File ? thumbnailEntry : null;
+		const placeholdersEnabled = emdash.config?.imagePlaceholders ?? true;
 		const enriched = await enrichImageMetadata(buffer, mimeType, {
 			knownDimensions: width != null && height != null ? { width, height } : undefined,
-			placeholder: thumbnail
-				? { bytes: new Uint8Array(await thumbnail.arrayBuffer()), contentType: thumbnail.type }
-				: undefined,
+			placeholder:
+				placeholdersEnabled && thumbnail
+					? { bytes: new Uint8Array(await thumbnail.arrayBuffer()), contentType: thumbnail.type }
+					: undefined,
+			placeholders: placeholdersEnabled,
 		});
 
 		// Create media record
-		const result = await emdash.handleMediaCreate({
-			filename,
-			mimeType,
-			size: file.size,
-			alt: metadataResult.data.alt,
-			caption: metadataResult.data.caption,
-			// Client dimensions win over server header dimensions: the browser's
-			// naturalWidth/Height apply EXIF orientation, while image-size reports
-			// raw (pre-orientation) header dims — swapped for 90°/270° JPEGs.
-			width: width ?? enriched.width,
-			height: height ?? enriched.height,
-			storageKey,
-			contentHash,
-			blurhash: enriched.blurhash,
-			dominantColor: enriched.dominantColor,
-			authorId: user?.id,
-			folderId,
-		});
+		const result = await emdash.handleMediaCreate(
+			{
+				filename,
+				mimeType,
+				size: file.size,
+				alt: metadataResult.data.alt,
+				caption: metadataResult.data.caption,
+				// Client dimensions win over server header dimensions: the browser's
+				// naturalWidth/Height apply EXIF orientation, while image-size reports
+				// raw (pre-orientation) header dims — swapped for 90°/270° JPEGs.
+				width: width ?? enriched.width,
+				height: height ?? enriched.height,
+				storageKey,
+				contentHash,
+				blurhash: enriched.blurhash,
+				dominantColor: enriched.dominantColor,
+				authorId: user?.id,
+				folderId,
+			},
+			user ? { id: user.id, role: user.role, source: "api" } : undefined,
+		);
 
 		if (!result.success) {
 			// Clean up the uploaded file on failure
@@ -301,6 +315,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		return apiSuccess({ item: itemWithUrl }, 201);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
+		}
 		return handleError(error, "Upload failed", "UPLOAD_ERROR");
 	}
 };

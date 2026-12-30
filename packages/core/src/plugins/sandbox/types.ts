@@ -11,6 +11,7 @@ import type { PluginUiContext } from "@emdash-cms/blocks/server";
 import type { Kysely } from "kysely";
 
 import type { Database } from "../../database/types.js";
+import type { DatabaseDescriptor } from "../../db/adapters.js";
 import type { ContentActionCallbacks } from "../context.js";
 import type {
 	ContentCreateOptions,
@@ -33,7 +34,7 @@ export interface ResourceLimits {
 	cpuMs?: number;
 	/** Memory limit in MB (default: 128MB) */
 	memoryMb?: number;
-	/** Maximum subrequests per invocation (default: 10) */
+	/** Maximum subrequests per invocation (default: 30) */
 	subrequests?: number;
 	/** Wall-clock time limit in milliseconds (default: 30000ms) */
 	wallTimeMs?: number;
@@ -87,12 +88,12 @@ export type SandboxContentCreateCallback = (
 	collection: string,
 	data: ContentWriteInput,
 	options?: ContentCreateOptions & {
-		originHook?: "content:beforeSave" | "content:afterSave";
+		invocationId?: string;
 		sandboxOrigin?: true;
 	},
 ) => Promise<ContentItem>;
 
-export type SandboxHttpFetchCallback = typeof fetch;
+export type SandboxHttpFetchCallback = typeof globalThis.fetch;
 
 /**
  * Options for creating a sandbox runner
@@ -102,6 +103,8 @@ export interface SandboxOptions {
 	storage?: PluginCodeStorage;
 	/** Database for bridge operations */
 	db: Kysely<Database>;
+	/** Serializable adapter configuration for bridges running outside the host event. */
+	database?: DatabaseDescriptor;
 	/**
 	 * Called immediately before a sandboxed plugin content mutation; it throws
 	 * to refuse the write. When it returns a function, the bridge calls that
@@ -122,6 +125,8 @@ export interface SandboxOptions {
 		locale: string;
 		trailingSlash?: "always" | "never" | "ignore";
 	};
+	/** Astro's base without its trailing slash, for public URLs the bridge builds. */
+	basePath?: string;
 	/** Email send callback, wired from the EmailPipeline by the runtime */
 	emailSend?: SandboxEmailSendCallback;
 	commentModerate?: SandboxCommentModerateCallback;
@@ -311,6 +316,15 @@ export interface SandboxRunner {
 	 * child process has crashed and hasn't been restarted yet.
 	 */
 	isHealthy(): boolean;
+
+	/**
+	 * Start a deferred sandbox runtime and wait for readiness.
+	 * Hosts can call this before starting a plugin hook's timeout.
+	 * Pass `waitForPendingRestart` to wait for a crash restart's backoff timer.
+	 * Without the opt-in, a pending backoff does not delay the caller.
+	 * Optional for runners that are ready as soon as load() completes.
+	 */
+	ensureRunning?(options?: { waitForPendingRestart?: boolean }): Promise<void>;
 
 	/**
 	 * Why the runner cannot run plugins, once isAvailable() or isHealthy()

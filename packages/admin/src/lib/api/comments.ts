@@ -5,8 +5,9 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, withQuery } from "../../api-path.js";
 import {
-	API_BASE,
+	API_BASE_PATH,
 	apiFetch,
 	parseApiResponse,
 	throwResponseError,
@@ -61,25 +62,27 @@ export async function fetchComments(options?: {
 	if (options?.limit) params.set("limit", String(options.limit));
 	if (options?.cursor) params.set("cursor", options.cursor);
 
-	const url = `${API_BASE}/admin/comments${params.toString() ? `?${params}` : ""}`;
-	const response = await apiFetch(url);
-	return parseApiResponse<FindManyResult<AdminComment>>(response, "Failed to fetch comments");
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/admin/comments`, params));
+	return parseApiResponse<FindManyResult<AdminComment>>(
+		response,
+		i18n._(msg`Failed to fetch comments`),
+	);
 }
 
 /**
  * Fetch comment status counts for inbox badges
  */
 export async function fetchCommentCounts(): Promise<CommentCounts> {
-	const response = await apiFetch(`${API_BASE}/admin/comments/counts`);
-	return parseApiResponse<CommentCounts>(response, "Failed to fetch comment counts");
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/comments/counts`);
+	return parseApiResponse<CommentCounts>(response, i18n._(msg`Failed to fetch comment counts`));
 }
 
 /**
  * Fetch a single comment by ID
  */
 export async function fetchComment(id: string): Promise<AdminComment> {
-	const response = await apiFetch(`${API_BASE}/admin/comments/${id}`);
-	return parseApiResponse<AdminComment>(response, "Failed to fetch comment");
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/comments/${id}`);
+	return parseApiResponse<AdminComment>(response, i18n._(msg`Failed to fetch comment`));
 }
 
 // ---------------------------------------------------------------------------
@@ -93,19 +96,19 @@ export async function updateCommentStatus(
 	id: string,
 	status: CommentStatus,
 ): Promise<AdminComment> {
-	const response = await apiFetch(`${API_BASE}/admin/comments/${id}/status`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/comments/${id}/status`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ status }),
 	});
-	return parseApiResponse<AdminComment>(response, "Failed to update comment status");
+	return parseApiResponse<AdminComment>(response, i18n._(msg`Failed to update comment status`));
 }
 
 /**
  * Hard delete a comment (ADMIN only)
  */
 export async function deleteComment(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/comments/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/comments/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete comment`));
@@ -118,10 +121,13 @@ export async function bulkCommentAction(
 	ids: string[],
 	action: BulkAction,
 ): Promise<{ affected: number }> {
-	const response = await apiFetch(`${API_BASE}/admin/comments/bulk`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/comments/bulk`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ ids, action }),
 	});
-	return parseApiResponse<{ affected: number }>(response, "Failed to perform bulk action");
+	return parseApiResponse<{ affected: number }>(
+		response,
+		i18n._(msg`Failed to perform bulk action`),
+	);
 }

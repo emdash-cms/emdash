@@ -6,14 +6,24 @@
  * site without deleting seeded entries afterwards.
  */
 
+import { randomUUID } from "node:crypto";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import type { APIContext } from "astro";
 import type { Kysely } from "kysely";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import type { Database } from "../../../src/database/types.js";
+import { applySeed } from "../../../src/seed/apply.js";
 import type { SeedFile } from "../../../src/seed/types.js";
+import { LocalStorage } from "../../../src/storage/local.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
+
+const fixtureMediaBasePath = join(tmpdir(), `emdash-setup-dev-bypass-seed-${randomUUID()}`);
+const fixtureMediaFiles: Record<string, string> = {};
 
 const fixtureSeed: SeedFile = {
 	version: "1",
@@ -64,7 +74,16 @@ const fixtureSeed: SeedFile = {
 	],
 };
 
-vi.mock("virtual:emdash/seed", () => ({ seed: fixtureSeed, userSeed: null }), { virtual: true });
+vi.mock(
+	"virtual:emdash/seed",
+	() => ({
+		seed: fixtureSeed,
+		userSeed: null,
+		mediaBasePath: fixtureMediaBasePath,
+		mediaFiles: fixtureMediaFiles,
+	}),
+	{ virtual: true },
+);
 
 import { GET as AUTH_GET } from "../../../src/astro/routes/api/auth/dev-bypass.js";
 import { GET } from "../../../src/astro/routes/api/setup/dev-bypass.js";
@@ -121,6 +140,60 @@ describe("setup dev-bypass seed gating", () => {
 		expect(await countPosts(db)).toBe(1);
 		expect(await countRows(db, "taxonomies")).toBe(1);
 		expect(await countRows(db, "_emdash_bylines")).toBe(1);
+	});
+
+	it.each([
+		["filesystem", "dev-bypass"],
+		["filesystem", "wizard"],
+		["embedded", "dev-bypass"],
+		["embedded", "wizard"],
+	])("resolves %s seed media during %s", async (source, route) => {
+		const asset = Buffer.from("dev bypass local image");
+		if (source === "filesystem") {
+			await mkdir(fixtureMediaBasePath, { recursive: true });
+			await writeFile(join(fixtureMediaBasePath, "photo.jpg"), asset);
+		} else {
+			fixtureMediaFiles["photo.jpg"] = asset.toString("base64");
+		}
+		const originalImage = fixtureSeed.content!.posts![0]!.data!.featured_image;
+		fixtureSeed.content!.posts![0]!.data!.featured_image = {
+			$media: { file: "photo.jpg", alt: "Local dev image" },
+		};
+		const uploadsDir = await mkdtemp(join(tmpdir(), "emdash-dev-bypass-uploads-"));
+		const storage = new LocalStorage({ directory: uploadsDir, baseUrl: "/media" });
+		const context = route === "dev-bypass" ? makeContext(db) : makeSetupContext(db);
+		if (route === "wizard") {
+			context.request = new Request(context.url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ title: "Local Media Site", includeContent: true }),
+			});
+		}
+		context.locals.emdash!.storage = storage;
+
+		try {
+			const response = await (route === "dev-bypass" ? GET(context) : SETUP_POST(context));
+			expect(response.status).toBe(200);
+
+			const post = await new ContentRepository(db).findBySlug("posts", "sample-post");
+			const media = post?.data.featured_image as {
+				provider: string;
+				filename: string;
+				alt: string;
+				meta: { storageKey: string };
+			};
+			expect(media).toMatchObject({
+				provider: "local",
+				filename: "photo.jpg",
+				alt: "Local dev image",
+			});
+			expect(await readFile(join(uploadsDir, media.meta.storageKey))).toEqual(asset);
+		} finally {
+			fixtureSeed.content!.posts![0]!.data!.featured_image = originalImage;
+			delete fixtureMediaFiles["photo.jpg"];
+			await rm(uploadsDir, { recursive: true, force: true });
+			await rm(fixtureMediaBasePath, { recursive: true, force: true });
+		}
 	});
 
 	it("makes seeded media usage ready without activating incremental capture", async () => {
@@ -189,6 +262,130 @@ describe("setup dev-bypass seed gating", () => {
 		expect(await countPosts(db)).toBe(0);
 	});
 
+	it("validates the seed structure but not excluded content", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const response = await GET(makeContext(db, "?content=0"));
+			expect(response.status).toBe(200);
+			expect(await countPosts(db)).toBe(0);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
+	it("rejects invalid included content before creating a user or seed rows", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const response = await GET(makeContext(db));
+			expect(response.status).toBe(400);
+			const body = await response.json();
+			expect(body.error.code).toBe("INVALID_SEED");
+			expect(body.error.message).toContain("content.posts[0].data.title");
+			expect(
+				await db.selectFrom("users").select("id").where("email", "=", "dev@emdash.local").execute(),
+			).toHaveLength(0);
+			expect(await db.selectFrom("_emdash_collections").select("slug").execute()).toHaveLength(0);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
+	it("rejects invalid included wizard content before writing schema or title options", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const context = makeSetupContext(db);
+			context.request = new Request(context.url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ title: "Manual Site", tagline: "", includeContent: true }),
+			});
+			const response = await SETUP_POST(context);
+			expect(response.status).toBe(400);
+			const body = await response.json();
+			expect(body.error.code).toBe("INVALID_SEED");
+			expect(body.error.message).toContain("content.posts[0].data.title");
+			expect(await db.selectFrom("_emdash_collections").select("slug").execute()).toHaveLength(0);
+			expect(
+				await db
+					.selectFrom("options")
+					.select("name")
+					.where("name", "in", ["site:title", "emdash:site_title"])
+					.execute(),
+			).toHaveLength(0);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
+	it("rejects an invalid seed structure before creating a dev user", async () => {
+		const collection = fixtureSeed.collections![0]!;
+		const originalLabel = collection.label;
+		collection.label = "";
+
+		try {
+			const response = await GET(makeContext(db));
+			expect(response.status).toBe(400);
+			const body = await response.json();
+			expect(body.error.code).toBe("INVALID_SEED");
+			expect(
+				await db.selectFrom("users").select("id").where("email", "=", "dev@emdash.local").execute(),
+			).toHaveLength(0);
+		} finally {
+			collection.label = originalLabel;
+		}
+	});
+
+	it("uses the existing collection schema when validating included content", async () => {
+		await applySeed(db, fixtureSeed, { includeContent: false, onConflict: "skip" });
+		const titleField = fixtureSeed.collections![0]!.fields[0]!;
+		const originalValidation = titleField.validation;
+		titleField.validation = { minLength: 100 };
+
+		try {
+			const context = makeSetupContext(db);
+			context.request = new Request(context.url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ title: "Manual Site", tagline: "", includeContent: true }),
+			});
+			const response = await SETUP_POST(context);
+			expect(response.status).toBe(200);
+			expect(await countPosts(db)).toBe(1);
+		} finally {
+			titleField.validation = originalValidation;
+		}
+	});
+
+	it("creates schema without validating excluded seed content", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const response = await SETUP_POST(makeSetupContext(db));
+			expect(response.status).toBe(200);
+			expect(await countPosts(db)).toBe(0);
+
+			const collections = await db
+				.selectFrom("_emdash_collections")
+				.select("slug")
+				.where("slug", "=", "posts")
+				.execute();
+			expect(collections).toHaveLength(1);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
 	it.each([
 		["setup dev bypass", (database: Kysely<Database>) => GET(makeContext(database, "?content=0"))],
 		["auth dev bypass", (database: Kysely<Database>) => AUTH_GET(makeContext(database))],
@@ -196,6 +393,11 @@ describe("setup dev-bypass seed gating", () => {
 	])("does not migrate from the %s route", async (_name, invoke) => {
 		const pending = MIGRATION_NAMES.at(-1)!;
 		await db.deleteFrom("_emdash_migrations").where("name", "=", pending).execute();
+
+		if (_name === "auth dev bypass") {
+			const setup = await GET(makeContext(db, "?content=0"));
+			expect(setup.status).toBe(200);
+		}
 
 		const response = await invoke(db);
 

@@ -8,11 +8,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { InlineCodeBlockExtension } from "../../../src/components/inline-code-block.js";
+import { InlinePortableTextEditor } from "../../../src/components/InlinePortableTextEditor.js";
 import {
-	InlinePortableTextEditor,
-	_pmToPortableText as pmToPortableText,
-	_portableTextToPM as portableTextToPM,
-} from "../../../src/components/InlinePortableTextEditor.js";
+	destroyInlineEditors,
+	inlineDocument as portableTextToPM,
+	saveDocument as pmToPortableText,
+} from "../../utils/inline-portable-text.js";
+
+afterEach(destroyInlineEditors);
 
 describe("inline Portable Text code blocks", () => {
 	let editor: Editor;
@@ -45,9 +48,11 @@ describe("inline Portable Text code blocks", () => {
 				field: "body",
 			}),
 		);
-		await vi.waitFor(() => expect(element.querySelector(".emdash-inline-editor")).not.toBeNull(), {
-			timeout: 3000,
-		});
+		// The code block's controls render after the editor, through TipTap's node view portal.
+		await vi.waitFor(
+			() => expect(element.querySelector(".emdash-inline-code-block-controls-wrap")).not.toBeNull(),
+			{ timeout: 3000 },
+		);
 	}
 
 	it("renders syntax tokens for a supported language", async () => {

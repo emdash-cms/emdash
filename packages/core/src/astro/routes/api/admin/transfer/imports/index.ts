@@ -10,15 +10,14 @@
 import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
-import { apiError, requireDb, unwrapResult } from "#api/error.js";
+import { apiError, unwrapResult } from "#api/error.js";
 import { handleImportCreate, handleImportList } from "#api/handlers/transfer.js";
 import { isParseError, parseQuery } from "#api/parse.js";
+import { BodyTooLargeError, readRequestBytes } from "#api/request-body.js";
 import { transferPaginationQuery } from "#api/schemas/transfer.js";
 import { requireAnyScope, requireScope } from "#auth/scopes.js";
 
-import { isTransferError } from "../../../../../../transfer/errors.js";
 import { TRANSFER_LIMITS } from "../../../../../../transfer/format/limits.js";
-import { readStreamBytes } from "../../../../../../transfer/staging/stage.js";
 
 export const prerender = false;
 
@@ -26,8 +25,9 @@ const IDEMPOTENCY_KEY_PATTERN = /^[\x21-\x7e]{1,255}$/;
 
 export const GET: APIRoute = async ({ url, locals }) => {
 	const { emdash, user } = locals;
-	const dbErr = requireDb(emdash?.db);
-	if (dbErr) return dbErr;
+	if (!emdash?.db) {
+		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
 
 	const denied = requirePerm(user, "transfer:import");
 	if (denied) return denied;
@@ -42,8 +42,9 @@ export const GET: APIRoute = async ({ url, locals }) => {
 
 export const POST: APIRoute = async ({ request, locals }) => {
 	const { emdash, user } = locals;
-	const dbErr = requireDb(emdash?.db);
-	if (dbErr) return dbErr;
+	if (!emdash?.db) {
+		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
 
 	if (!user) return apiError("UNAUTHORIZED", "Authentication required", 401);
 	const denied = requirePerm(user, "transfer:import");
@@ -64,15 +65,18 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (declaredLength > TRANSFER_LIMITS.manifestBytes) {
 		return apiError("TRANSFER_LIMIT_EXCEEDED", "Manifest is too large", 413);
 	}
+	// oxlint-disable-next-line emdash/no-direct-request-body -- presence check only; the bounded reader reads it below
 	if (!request.body) {
 		return apiError("TRANSFER_MANIFEST_INVALID", "Request body must be the package manifest", 422);
 	}
 
 	let manifest: Uint8Array;
 	try {
-		manifest = await readStreamBytes(request.body, TRANSFER_LIMITS.manifestBytes);
+		manifest = await readRequestBytes(request, TRANSFER_LIMITS.manifestBytes);
 	} catch (error) {
-		if (isTransferError(error)) return apiError(error.code, error.message, error.status);
+		if (error instanceof BodyTooLargeError) {
+			return apiError("TRANSFER_LIMIT_EXCEEDED", "File exceeds its size limit", 413);
+		}
 		return apiError("TRANSFER_MANIFEST_INVALID", "Failed to read the manifest", 400);
 	}
 

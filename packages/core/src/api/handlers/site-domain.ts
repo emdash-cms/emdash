@@ -11,7 +11,8 @@ import type { Kysely } from "kysely";
 
 import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
-import { resolveAndValidateExternalUrl } from "../../security/ssrf.js";
+import { hostFetch, PUBLIC_HOSTS } from "../../egress/host-fetch.js";
+import { SsrfError } from "../../egress/validate.js";
 import { setSiteSettings } from "../../settings/index.js";
 import { encodeBase64url } from "../../utils/base64.js";
 import type { ApiResult } from "../types.js";
@@ -47,8 +48,15 @@ export function parseSiteDomain(input: string): string | undefined {
 	return url.origin;
 }
 
-function checkFailed(message: string): ApiResult<never> {
-	return { success: false, error: { code: "DOMAIN_CHECK_FAILED", message } };
+/** Why a domain check failed, sent as `error.details` with the addresses its message names. */
+type DomainCheckFailure =
+	| { reason: "NO_PUBLIC_ADDRESS"; host: string }
+	| { reason: "UNREACHABLE"; origin: string }
+	| { reason: "REDIRECT"; origin: string; target?: string }
+	| { reason: "NOT_SERVING"; origin: string };
+
+function checkFailed(message: string, details: DomainCheckFailure): ApiResult<never> {
+	return { success: false, error: { code: "DOMAIN_CHECK_FAILED", message, details } };
 }
 
 /**
@@ -76,33 +84,36 @@ export async function handleSiteDomainChange(
 
 	try {
 		const proofUrl = `${origin}${DOMAIN_PROOF_PATH}`;
-		try {
-			await resolveAndValidateExternalUrl(proofUrl);
-		} catch {
-			return checkFailed(`${new URL(origin).hostname} does not resolve to a public address`);
-		}
-
 		let response: Response;
 		try {
-			response = await fetch(proofUrl, {
+			response = await hostFetch(proofUrl, PUBLIC_HOSTS, {
 				method: "POST",
 				redirect: "manual",
 				headers: { Accept: "application/json", "X-EmDash-Request": "1" },
 				signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
 			});
-		} catch {
-			return checkFailed(`Could not reach ${origin}`);
+		} catch (error) {
+			if (error instanceof SsrfError) {
+				const host = new URL(origin).hostname;
+				return checkFailed(`${host} does not resolve to a public address`, {
+					reason: "NO_PUBLIC_ADDRESS",
+					host,
+				});
+			}
+			return checkFailed(`Could not reach ${origin}`, { reason: "UNREACHABLE", origin });
 		}
 
 		if (response.status >= 300 && response.status < 400) {
 			const location = response.headers.get("Location");
 			const target =
 				location && URL.canParse(location, proofUrl) ? new URL(location, proofUrl) : null;
-			return checkFailed(
-				target
-					? `${origin} redirects to ${target.origin}. Enter that address instead.`
-					: `${origin} redirects elsewhere`,
-			);
+			return target
+				? checkFailed(`${origin} redirects to ${target.origin}. Enter that address instead.`, {
+						reason: "REDIRECT",
+						origin,
+						target: target.origin,
+					})
+				: checkFailed(`${origin} redirects elsewhere`, { reason: "REDIRECT", origin });
 		}
 
 		const body: unknown = response.ok ? await response.json().catch(() => null) : null;
@@ -115,7 +126,10 @@ export async function handleSiteDomainChange(
 				? (body.data as { token?: unknown }).token
 				: undefined;
 		if (received !== token) {
-			return checkFailed(`${origin} does not serve this site yet`);
+			return checkFailed(`Could not verify that ${origin} serves this site`, {
+				reason: "NOT_SERVING",
+				origin,
+			});
 		}
 
 		await setSiteSettings({ url: origin }, db);

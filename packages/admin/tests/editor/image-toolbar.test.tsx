@@ -103,12 +103,14 @@ function paragraph(key: string, text: string): PortableTextBlock {
 function Host({
 	value,
 	withSettings,
+	imageDarkVariant,
 	onReady,
 	onPanel,
 	onChange,
 }: {
 	value: PortableTextBlock[];
 	withSettings: boolean;
+	imageDarkVariant?: boolean;
 	onReady: (editor: Editor | null) => void;
 	onPanel: (panel: BlockSidebarPanel | null) => void;
 	onChange: (value: PortableTextBlock[]) => void;
@@ -130,6 +132,7 @@ function Host({
 				onEditorReady={onReady}
 				onBlockSidebarOpen={withSettings ? setPanel : undefined}
 				onBlockSidebarClose={withSettings ? close : undefined}
+				imageDarkVariant={imageDarkVariant}
 			/>
 			{panel && (
 				<ImageDetailPanel
@@ -148,7 +151,13 @@ async function setup({
 	image = {},
 	withSettings = true,
 	extraImage = false,
-}: { image?: Record<string, unknown>; withSettings?: boolean; extraImage?: boolean } = {}) {
+	imageDarkVariant = false,
+}: {
+	image?: Record<string, unknown>;
+	withSettings?: boolean;
+	extraImage?: boolean;
+	imageDarkVariant?: boolean;
+} = {}) {
 	let editor: Editor | null = null;
 	let panel: BlockSidebarPanel | null = null;
 	let saved: PortableTextBlock[] = [];
@@ -161,6 +170,7 @@ async function setup({
 				...(extraImage ? [imageBlock({ _key: "image-2", alt: "Second" })] : []),
 			]}
 			withSettings={withSettings}
+			imageDarkVariant={imageDarkVariant}
 			onReady={(instance) => {
 				editor = instance;
 			}}
@@ -335,6 +345,52 @@ describe("Image toolbar", () => {
 		expect(toolbar).toBeVisible();
 	});
 
+	it.each(["toolbar", "settings panel"])(
+		"keeps a replaced image's display width, in the new image's shape, from the %s",
+		async (from) => {
+			const { editor, img } = await setup({
+				image: { width: 300, height: 400, displayWidth: 150, displayHeight: 200 },
+			});
+			const toolbar = await selectImage(img);
+			if (from === "toolbar") {
+				await userEvent.click(button(toolbar, "Replace"));
+			} else {
+				await userEvent.click(button(toolbar, "Image settings"));
+				const panelReplace = await vi.waitFor(() => {
+					const found = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+						(candidate) => candidate.textContent === "Replace" && !toolbar.contains(candidate),
+					);
+					expect(found).toBeDefined();
+					return found!;
+				});
+				await userEvent.click(panelReplace);
+			}
+
+			await userEvent.click(page.getByRole("button", { name: "Choose replacement" }));
+
+			await vi.waitFor(() => expect(imageAttrs(editor)?.mediaId).toBe("new-media"));
+			expect(imageAttrs(editor)?.displayWidth).toBe(150);
+			expect(imageAttrs(editor)?.displayHeight ?? null).toBeNull();
+		},
+	);
+
+	it.each([
+		{ size: "a display height alone", display: { displayHeight: 200 } },
+		{
+			size: "a display size that crops the image on purpose",
+			display: { displayWidth: 150, displayHeight: 50 },
+		},
+	])("keeps $size when replacing an image", async ({ display }) => {
+		const { editor, img } = await setup({ image: { width: 300, height: 400, ...display } });
+		const toolbar = await selectImage(img);
+		await userEvent.click(button(toolbar, "Replace"));
+
+		await userEvent.click(page.getByRole("button", { name: "Choose replacement" }));
+
+		await vi.waitFor(() => expect(imageAttrs(editor)?.mediaId).toBe("new-media"));
+		expect(imageAttrs(editor)).toMatchObject(display);
+	});
+
 	it("deletes the image and closes its settings", async () => {
 		const { editor, img, getPanel } = await setup();
 		const toolbar = await selectImage(img);
@@ -351,7 +407,11 @@ describe("Image toolbar", () => {
 		const { editor, img, getPanel } = await setup({ extraImage: true });
 		editor.commands.selectAll();
 		await vi.waitFor(() =>
-			expect(document.querySelectorAll(".ProseMirror .ProseMirror-selectednode")).toHaveLength(2),
+			expect(
+				[...document.querySelectorAll(".ProseMirror img")].filter((image) =>
+					image.closest(".emdash-block-selected"),
+				),
+			).toHaveLength(2),
 		);
 		const toolbar = await selectImage(img);
 
@@ -381,7 +441,7 @@ describe("Image toolbar", () => {
 	});
 
 	it("rings the selected image only while focus is in the editor", async () => {
-		const { img, caption } = await setup();
+		const { img, caption } = await setup({ image: { caption: "Red bike" } });
 		const ringed = () => getComputedStyle(img).boxShadow !== "none";
 		await selectImage(img);
 		expect(ringed()).toBe(true);
@@ -455,6 +515,45 @@ describe("Image toolbar", () => {
 		expectFocus(pm);
 	});
 
+	it("paints floating controls above the sticky toolbar when their layers overlap", async () => {
+		const { pm, img } = await setup();
+		const menu = await selectImage(img);
+		const root = pm.closest<HTMLElement>("[data-emdash-editor-floating-root]")!;
+		const floating = [...root.children].find((child) => child.contains(menu)) as HTMLElement;
+		const toolbar = document.querySelector<HTMLElement>(
+			'[role="toolbar"][aria-label="Text formatting"]',
+		)!;
+		toolbar.style.position = "sticky";
+		toolbar.style.zIndex = "20";
+		const toolbarRect = toolbar.getBoundingClientRect();
+		// Force an overlap to exercise painting order rather than collision avoidance.
+		floating.style.setProperty("position", "fixed", "important");
+		floating.style.setProperty("left", `${toolbarRect.left}px`, "important");
+		floating.style.setProperty("top", `${toolbarRect.top}px`, "important");
+		const replace = button(menu, "Replace");
+		await vi.waitFor(() => {
+			const rect = replace.getBoundingClientRect();
+			const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+			expect(replace.contains(hit)).toBe(true);
+		});
+	});
+
+	it("moves between image controls with the arrow keys", async () => {
+		const { img } = await setup();
+		const toolbar = await selectImage(img);
+		const replace = button(toolbar, "Replace");
+		const alt = button(toolbar, "Alt text");
+		replace.focus();
+		await userEvent.keyboard("{ArrowRight}");
+		expect(document.activeElement).toBe(alt);
+		await userEvent.keyboard("{Home}");
+		expect(document.activeElement).toBe(replace);
+		await userEvent.keyboard("{ArrowLeft}");
+		expect(document.activeElement).toBe(button(toolbar, "Delete image"));
+		await userEvent.keyboard("{ArrowRight}");
+		expect(document.activeElement).toBe(replace);
+	});
+
 	it("opens the alt text and link rows from the keyboard", async () => {
 		const { pm, img } = await setup();
 		const toolbar = await selectImage(img);
@@ -494,14 +593,57 @@ describe("Image toolbar", () => {
 		expect(toolbar).toBeVisible();
 	});
 
+	it("keeps the cursor in place while typing at the start of a caption, and follows undo", async () => {
+		const { editor, img, caption } = await setup({ image: { caption: "Red bike" } });
+		await selectImage(img);
+		await userEvent.click(caption);
+		caption.setSelectionRange(0, 0);
+		await userEvent.keyboard("Big ");
+
+		expect(caption).toHaveValue("Big Red bike");
+		expect(caption.selectionStart).toBe(4);
+		expect(imageAttrs(editor)?.caption).toBe("Big Red bike");
+
+		editor.commands.undo();
+		await vi.waitFor(() => expect(caption).toHaveValue("Red bike"));
+	});
+
 	it("shows the toolbar when a caption is clicked from another field", async () => {
-		const { editor, caption } = await setup();
+		const { editor, caption } = await setup({ image: { caption: "Red bike" } });
 		await userEvent.click(document.querySelector<HTMLInputElement>('input[aria-label="Title"]')!);
 		await userEvent.click(caption);
 
 		expect(document.activeElement).toBe(caption);
 		expectImageSelected(editor);
 		await waitForToolbar();
+	});
+
+	it("takes no room for an empty caption until Add caption opens it", async () => {
+		const { img, caption } = await setup();
+		const figure = img.closest("figure")!;
+		const imageHeight = img.getBoundingClientRect().height;
+		expect(figure.getBoundingClientRect().height).toBeCloseTo(imageHeight, 0);
+
+		const toolbar = await selectImage(img);
+		await userEvent.click(button(toolbar, "Add caption"));
+		expect(document.activeElement).toBe(caption);
+		expect(figure.getBoundingClientRect().height).toBeGreaterThan(imageHeight);
+
+		await userEvent.keyboard("{Escape}");
+		await vi.waitFor(() =>
+			expect(figure.getBoundingClientRect().height).toBeCloseTo(imageHeight, 0),
+		);
+	});
+
+	it("keeps a caption under the image once it has text", async () => {
+		const { img, caption } = await setup();
+		const toolbar = await selectImage(img);
+		await userEvent.click(button(toolbar, "Add caption"));
+		await userEvent.keyboard("Red bike{Escape}");
+
+		expect(caption).toHaveValue("Red bike");
+		expect(caption).toBeVisible();
+		expect(button(toolbar, "Edit caption")).toHaveAttribute("aria-pressed", "true");
 	});
 
 	it("keeps text dropped on a caption out of the document", async () => {
@@ -599,5 +741,66 @@ describe("Image toolbar", () => {
 
 		await vi.waitFor(() => expect(imageAttrs(editor)?.mediaId).toBe("new-media"));
 		expect(button(toolbar, "Alt text")).toHaveAttribute("aria-pressed", "true");
+	});
+});
+
+describe("Image dark variant", () => {
+	async function openSettings(img: HTMLElement) {
+		const toolbar = await selectImage(img);
+		await userEvent.click(button(toolbar, "Image settings"));
+		return toolbar;
+	}
+
+	it("offers no dark slot when the field does not opt in", async () => {
+		const { img, getPanel } = await setup();
+		await openSettings(img);
+
+		await vi.waitFor(() => expect(getPanel()).not.toBeNull());
+		await expect.element(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+		expect(page.getByRole("button", { name: "Add dark mode variant" }).query()).toBeNull();
+	});
+
+	it("saves a picked variant on the image and keeps its settings open", async () => {
+		const { editor, img, getPanel, getSaved } = await setup({ imageDarkVariant: true });
+		await openSettings(img);
+
+		await userEvent.click(page.getByRole("button", { name: "Add dark mode variant" }));
+		await userEvent.click(page.getByRole("button", { name: "Choose replacement" }));
+
+		await vi.waitFor(() =>
+			expect(imageAttrs(editor)?.darkVariant).toMatchObject({
+				src: REPLACEMENT.url,
+				mediaId: "new-media",
+			}),
+		);
+		expect(imageAttrs(editor)?.mediaId).toBe("cf-1");
+		await vi.waitFor(() =>
+			expect(getSaved().find((block) => block._type === "image")).toMatchObject({
+				asset: { _ref: "cf-1" },
+				darkVariant: { asset: { _ref: "new-media", url: REPLACEMENT.url }, width: 800 },
+			}),
+		);
+		expect(getPanel()).not.toBeNull();
+	});
+
+	it("keeps the variant when the image is replaced", async () => {
+		const darkVariant = { asset: { _ref: "dark-1", url: "/dark.jpg" } };
+		const { editor, img } = await setup({ image: { darkVariant }, imageDarkVariant: true });
+		const toolbar = await selectImage(img);
+
+		await userEvent.click(button(toolbar, "Replace"));
+		await userEvent.click(page.getByRole("button", { name: "Choose replacement" }));
+
+		await vi.waitFor(() => expect(imageAttrs(editor)?.mediaId).toBe("new-media"));
+		expect(imageAttrs(editor)?.darkVariant).toMatchObject({ src: "/dark.jpg", mediaId: "dark-1" });
+	});
+
+	it("keeps the variant through the editor's HTML, as copy and paste does", async () => {
+		const darkVariant = { asset: { _ref: "dark-1", url: "/dark.jpg" } };
+		const { editor } = await setup({ image: { darkVariant } });
+
+		editor.commands.setContent(editor.getHTML());
+
+		expect(imageAttrs(editor)?.darkVariant).toMatchObject({ src: "/dark.jpg", mediaId: "dark-1" });
 	});
 });

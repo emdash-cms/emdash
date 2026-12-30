@@ -20,6 +20,7 @@ import {
 	type ScheduledPolicyRejection,
 	type VersionedScheduledPolicyRejection,
 } from "../../plugins/content-policy.js";
+import type { VersionedValue } from "../../plugins/types.js";
 import { getSchedulerHealth, type SchedulerHealth } from "../../scheduler-health.js";
 import type { ApiResult } from "../types.js";
 
@@ -46,8 +47,10 @@ export interface RecentItem {
 
 export interface DashboardStats {
 	collections: CollectionStats[];
-	mediaCount: number;
-	userCount: number;
+	/** Omitted for callers without `media:read`. */
+	mediaCount?: number;
+	/** Omitted for callers without `users:read`. */
+	userCount?: number;
 	recentItems: RecentItem[];
 	schedulerHealth: SchedulerHealth;
 	policyRejectedScheduled: number;
@@ -61,9 +64,19 @@ const POLICY_REJECTION_PREVIEW_LIMIT = 20;
  *
  * Queries are intentionally lightweight — counts use indexed columns,
  * and recent items are capped at 10.
+ *
+ * Without `includeDrafts` (callers lacking `content:read_drafts`), only
+ * published entries are counted or listed, and scheduled-publication policy
+ * rejections are omitted. Without `includeMediaCount` / `includeUserCount`,
+ * `mediaCount` / `userCount` are omitted.
  */
 export async function handleDashboardStats(
 	db: Kysely<Database>,
+	{
+		includeDrafts,
+		includeMediaCount,
+		includeUserCount,
+	}: { includeDrafts: boolean; includeMediaCount: boolean; includeUserCount: boolean },
 	now = new Date(),
 ): Promise<ApiResult<DashboardStats>> {
 	try {
@@ -79,6 +92,17 @@ export async function handleDashboardStats(
 		const collectionStats: CollectionStats[] = await Promise.all(
 			collections.map(async (col) => {
 				const stats = await contentRepo.getStats(col.slug, now);
+				if (!includeDrafts) {
+					return {
+						slug: col.slug,
+						label: col.label,
+						total: stats.published,
+						published: stats.published,
+						draft: 0,
+						scheduled: 0,
+						overdueScheduled: 0,
+					};
+				}
 				return {
 					slug: col.slug,
 					label: col.label,
@@ -102,23 +126,25 @@ export async function handleDashboardStats(
 			policyRejectedScheduled,
 			versionedPolicyRejectionOptions,
 		] = await Promise.all([
-			mediaRepo.count(),
-			userRepo.count(),
+			includeMediaCount ? mediaRepo.count() : undefined,
+			includeUserCount ? userRepo.count() : undefined,
 			getSchedulerHealth(db, now),
-			optionsRepo.countByPrefix(SCHEDULED_POLICY_REJECTION_PREFIX),
-			optionsRepo.getVersionedByPrefix<ScheduledPolicyRejection>(
-				SCHEDULED_POLICY_REJECTION_PREFIX,
-				{
-					limit: POLICY_REJECTION_PREVIEW_LIMIT,
-				},
-			),
+			includeDrafts ? optionsRepo.countByPrefix(SCHEDULED_POLICY_REJECTION_PREFIX) : 0,
+			includeDrafts
+				? optionsRepo.getVersionedByPrefix<ScheduledPolicyRejection>(
+						SCHEDULED_POLICY_REJECTION_PREFIX,
+						{
+							limit: POLICY_REJECTION_PREVIEW_LIMIT,
+						},
+					)
+				: new Map<string, VersionedValue<ScheduledPolicyRejection>>(),
 		]);
 		const policyRejections = [...versionedPolicyRejectionOptions.values()]
 			.filter(({ value }) => isScheduledPolicyRejection(value))
 			.map(({ value, revision }) => ({ ...value, _rev: revision }));
 
-		// Recent items across all collections (last 10 updated, any status)
-		const recentItems = await fetchRecentItems(db, collections);
+		// Recent items across all collections (last 10 updated)
+		const recentItems = await fetchRecentItems(db, collections, includeDrafts);
 
 		return {
 			success: true,
@@ -159,28 +185,32 @@ interface RecentItemRow {
 /**
  * Fetch the 10 most recently updated items across all collections.
  *
- * Uses UNION ALL over each ec_* table. The query is safe because
- * collection slugs come from the system table and are validated.
+ * Queries each ec_* table. Collection slugs come from the system table
+ * and are validated.
  *
- * `title` is not a standard column — it's a user-defined field. We query
- * `_emdash_fields` to discover which collections have one and fall back
- * to `slug` (which is always present) otherwise.
+ * Title fields are user-defined columns. Discover each collection's configured
+ * title field (defaulting to `title`) through `_emdash_fields`, and fall back
+ * to `slug`, then `id`, when no title is available.
+ *
+ * Without `includeDrafts`, only published entries are considered.
  */
 async function fetchRecentItems(
 	db: Kysely<Database>,
 	collections: Array<{ slug: string; label: string }>,
+	includeDrafts: boolean,
 ): Promise<RecentItem[]> {
 	if (collections.length === 0) return [];
 
-	// Discover which collections have a "title" column
+	// Discover each collection's title column, if it exists.
 	const titleFields = await db
 		.selectFrom("_emdash_fields as f")
 		.innerJoin("_emdash_collections as c", "c.id", "f.collection_id")
-		.select(["c.slug as collection_slug"])
-		.where("f.slug", "=", "title")
+		.select(["c.slug as collection_slug", "f.slug as field_slug"])
+		.where((eb) => eb("f.slug", "=", eb.fn.coalesce("c.title_field", eb.val("title"))))
 		.execute();
 
-	const collectionsWithTitle = new Set(titleFields.map((r) => r.collection_slug));
+	const titleFieldByCollection = new Map(titleFields.map((r) => [r.collection_slug, r.field_slug]));
+	const statusFilter = includeDrafts ? sql`` : sql`AND status = 'published'`;
 
 	// Issue one query per collection in parallel, then merge in JS.
 	// A single UNION ALL across N collections trips D1's
@@ -191,11 +221,12 @@ async function fetchRecentItems(
 		collections.map(async (col) => {
 			validateIdentifier(col.slug);
 			const table = `ec_${col.slug}`;
-			const hasTitle = collectionsWithTitle.has(col.slug);
+			const titleField = titleFieldByCollection.get(col.slug);
 
-			// Use title column if it exists, otherwise fall back to slug, id.
 			// All output uses snake_case to avoid SQLite quoting issues on D1.
-			const titleExpr = hasTitle ? sql`COALESCE(title, slug, id)` : sql`COALESCE(slug, id)`;
+			const titleExpr = titleField
+				? sql`COALESCE(${sql.ref(titleField)}, slug, id)`
+				: sql`COALESCE(slug, id)`;
 
 			const result = await sql<RecentItemRow>`
 				SELECT
@@ -208,7 +239,7 @@ async function fetchRecentItems(
 					updated_at,
 					author_id
 				FROM ${sql.ref(table)}
-				WHERE deleted_at IS NULL
+				WHERE deleted_at IS NULL ${statusFilter}
 				ORDER BY updated_at DESC
 				LIMIT 10
 			`.execute(db);

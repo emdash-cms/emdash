@@ -38,8 +38,9 @@ import {
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, withQuery } from "../../api-path.js";
 import {
-	API_BASE,
+	API_BASE_PATH,
 	ApiResponseError,
 	apiFetch,
 	parseApiResponse,
@@ -495,7 +496,7 @@ export function hostEnvFromManifest(manifest: AdminManifest | undefined): HostEn
 	return hostEnvFromVersions(manifest?.version, manifest?.astroVersion);
 }
 
-const PUBLISHER_HANDLE_ENDPOINT = `${API_BASE}/admin/plugins/registry/publisher-handle`;
+const PUBLISHER_HANDLE_ENDPOINT = apiPath`${API_BASE_PATH}/admin/plugins/registry/publisher-handle`;
 
 /**
  * Resolve a publisher DID to its verified handle. The server checks both
@@ -580,7 +581,7 @@ export async function resolveDidToHandle(did: string): Promise<DidHandleResoluti
 	let result: DidHandleResolution;
 	try {
 		const params = new URLSearchParams({ did });
-		const response = await apiFetch(`${PUBLISHER_HANDLE_ENDPOINT}?${params.toString()}`);
+		const response = await apiFetch(withQuery(PUBLISHER_HANDLE_ENDPOINT, params));
 		result = await parseApiResponse<DidHandleResolution>(response);
 	} catch (err) {
 		// Indeterminate lookup: don't cache, so a transient outage
@@ -598,7 +599,7 @@ export async function resolveDidToHandle(did: string): Promise<DidHandleResoluti
 // Artifact proxy (server GET)
 // ---------------------------------------------------------------------------
 
-const ARTIFACT_PROXY_ENDPOINT = `${API_BASE}/admin/plugins/registry/artifact`;
+const ARTIFACT_PROXY_ENDPOINT = apiPath`${API_BASE_PATH}/admin/plugins/registry/artifact`;
 
 /** Artifact kinds the server proxy can resolve from a release record. */
 export type ArtifactKind = "icon" | "banner" | "screenshot";
@@ -640,7 +641,7 @@ export function artifactProxyUrl(coords: ArtifactCoords): string {
 	if (coords.kind === "screenshot" && coords.index !== undefined) {
 		params.set("index", String(coords.index));
 	}
-	return `${ARTIFACT_PROXY_ENDPOINT}?${params.toString()}`;
+	return String(withQuery(ARTIFACT_PROXY_ENDPOINT, params));
 }
 
 /**
@@ -720,8 +721,8 @@ export function extractMediaArtifacts(artifacts: unknown): MediaArtifacts {
 // Install (server POST)
 // ---------------------------------------------------------------------------
 
-const INSTALL_ENDPOINT = `${API_BASE}/admin/plugins/registry/install`;
-const VERIFY_ENDPOINT = `${API_BASE}/admin/plugins/registry/verify`;
+const INSTALL_ENDPOINT = apiPath`${API_BASE_PATH}/admin/plugins/registry/install`;
+const VERIFY_ENDPOINT = apiPath`${API_BASE_PATH}/admin/plugins/registry/verify`;
 
 export async function verifyRegistryPlugin(
 	body: Pick<RegistryInstallRequest, "did" | "slug" | "version">,
@@ -858,7 +859,7 @@ export async function updateRegistryPlugin(
 	opts: RegistryUpdateOpts = {},
 ): Promise<void> {
 	const response = await apiFetch(
-		`${API_BASE}/admin/plugins/registry/${encodeURIComponent(pluginId)}/update`,
+		apiPath`${API_BASE_PATH}/admin/plugins/registry/${pluginId}/update`,
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -993,7 +994,7 @@ export async function uninstallRegistryPlugin(
 	opts: RegistryUninstallOpts = {},
 ): Promise<void> {
 	const response = await apiFetch(
-		`${API_BASE}/admin/plugins/registry/${encodeURIComponent(pluginId)}/uninstall`,
+		apiPath`${API_BASE_PATH}/admin/plugins/registry/${pluginId}/uninstall`,
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },

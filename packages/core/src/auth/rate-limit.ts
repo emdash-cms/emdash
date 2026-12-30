@@ -6,8 +6,9 @@
  * whether the request is within the allowed limit.
  *
  * Key format: `{subject}:{endpoint}` — limits are per-subject, per-endpoint.
- * The subject is the client IP (or a salted IP hash) on unauthenticated
- * endpoints, and the user ID on endpoints that require a session.
+ * The subject is the client network (see `clientNetwork`), or a salted hash
+ * of it, on unauthenticated endpoints, and the user ID on endpoints that
+ * require a session.
  * Window format: ISO timestamp truncated to the window size.
  */
 
@@ -17,6 +18,7 @@ import { sql } from "kysely";
 import { after } from "../after.js";
 import { apiError } from "../api/error.js";
 import type { Database } from "../database/types.js";
+import { normalizeIPv6MappedToIPv4, parseIpv6 } from "../security/ssrf.js";
 
 /** Loose validation for IPv4 and IPv6 addresses. */
 const IP_PATTERN = /^[\da-fA-F.:]+$/;
@@ -109,13 +111,11 @@ export function rateLimitResponse(retryAfterSeconds: number): Response {
  *    present. CF edge overwrites any client-supplied value, so this is the
  *    cryptographically trustworthy path on Workers. Operator-declared
  *    trusted headers cannot override it.
- * 2. `X-Forwarded-For` (first entry) — trusted only when the `cf` object
- *    is present (CF sets this reliably).
- * 3. Operator-declared trusted proxy headers (ordered list) — used as a
+ * 2. Operator-declared trusted proxy headers (ordered list) — used as a
  *    fallback for non-CF deployments behind a reverse proxy the operator
- *    controls. Also applies as a fill-in on CF when the CF headers are
+ *    controls. Also applies as a fill-in on CF when `CF-Connecting-IP` is
  *    absent (e.g. internal cron handlers).
- * 4. `null` — no trusted IP available. Callers must handle this gracefully
+ * 3. `null` — no trusted IP available. Callers must handle this gracefully
  *    (e.g. skip rate limiting).
  *
  * Pass `trustedHeaders` from `getTrustedProxyHeaders(emdash.config)` so
@@ -128,20 +128,12 @@ export function getClientIp(request: Request, trustedHeaders: string[] = []): st
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- CF Workers runtime shape
 	const cf = (request as unknown as { cf?: Record<string, unknown> }).cf;
 
-	// On Cloudflare, prefer the cryptographically trustworthy headers. An
-	// attacker can't spoof these — the CF edge strips/overwrites them.
+	// On Cloudflare, prefer the cryptographically trustworthy header. An
+	// attacker can't spoof it — the CF edge overwrites it.
 	if (cf) {
 		const cfIp = headers.get("cf-connecting-ip")?.trim();
 		if (cfIp && IP_PATTERN.test(cfIp)) {
 			return cfIp;
-		}
-
-		const xff = headers.get("x-forwarded-for");
-		if (xff) {
-			const first = xff.split(",")[0]?.trim();
-			if (first && IP_PATTERN.test(first)) {
-				return first;
-			}
 		}
 	}
 
@@ -153,6 +145,30 @@ export function getClientIp(request: Request, trustedHeaders: string[] = []): st
 	}
 
 	return null;
+}
+
+/**
+ * Reduce a client IP to the part that identifies one client.
+ *
+ * An IPv6 client is assigned at least a /64 and can send from any address
+ * in it, so IPv6 addresses are reduced to their /64 network. Addresses that
+ * embed an IPv4 address (such as `::ffff:a.b.c.d`) become that IPv4
+ * address. IPv4 addresses and anything unparseable are returned unchanged.
+ */
+export function clientNetwork(ip: string): string {
+	const groups = parseIpv6(ip);
+	if (groups === null) return ip;
+	const hex = groups.map((group) => group.toString(16));
+	return normalizeIPv6MappedToIPv4(hex.join(":")) ?? `${hex.slice(0, 4).join(":")}::/64`;
+}
+
+/**
+ * Rate limit subject for the client that sent a request: `getClientIp`
+ * reduced by `clientNetwork`, or `null` when no trusted IP is available.
+ */
+export function getClientNetwork(request: Request, trustedHeaders: string[] = []): string | null {
+	const ip = getClientIp(request, trustedHeaders);
+	return ip === null ? null : clientNetwork(ip);
 }
 
 /**

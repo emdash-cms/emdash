@@ -2,9 +2,12 @@
 
 import { defineCommand, runMain } from "citty";
 
+import { VERSION } from "../version.js";
+import { cacheCommand } from "./commands/cache.js";
 import { contentCommand } from "./commands/content.js";
 import { doctorCommand } from "./commands/doctor.js";
 import { exportSeedCommand } from "./commands/export-seed.js";
+import { importCommand } from "./commands/import.js";
 import { initCommand } from "./commands/init.js";
 import { loginCommand, logoutCommand, whoamiCommand } from "./commands/login.js";
 import { mediaCommand } from "./commands/media.js";
@@ -21,7 +24,7 @@ import { typesCommand } from "./commands/types.js";
 const main = defineCommand({
 	meta: {
 		name: "emdash",
-		version: "0.0.0",
+		version: VERSION,
 		description: "CLI for EmDash CMS",
 	},
 	subCommands: {
@@ -31,6 +34,7 @@ const main = defineCommand({
 		seed: seedCommand,
 		migrate: migrateCommand,
 		"export-seed": exportSeedCommand,
+		import: importCommand,
 		secrets: secretsCommand,
 		login: loginCommand,
 		logout: logoutCommand,
@@ -42,6 +46,7 @@ const main = defineCommand({
 		taxonomy: taxonomyCommand,
 		menu: menuCommand,
 		site: siteCommand,
+		cache: cacheCommand,
 	},
 });
 

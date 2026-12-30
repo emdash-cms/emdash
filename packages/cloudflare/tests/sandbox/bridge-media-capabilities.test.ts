@@ -98,7 +98,7 @@ describe("PluginBridge media capability separation", () => {
 
 			const result = await makeBridge(["media:read"], db).mediaList({ limit: limit as never });
 
-			expect(result.items).toHaveLength(expectedItems);
+			expect(result).toHaveProperty("items.length", expectedItems);
 			expect(queries).toHaveLength(1);
 			expect(queries[0]?.params).toContain(expectedSqlLimit);
 		},

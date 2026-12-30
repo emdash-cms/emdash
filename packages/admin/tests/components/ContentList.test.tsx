@@ -1,6 +1,8 @@
-import { i18n } from "@lingui/core";
+import { i18n, setupI18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { page, userEvent } from "vitest/browser";
 
 import { ContentList } from "../../src/components/ContentList";
 import type { ListPagination } from "../../src/components/ListPaginationFooter";
@@ -10,6 +12,7 @@ import type {
 	ContentListColumnExtension,
 } from "../../src/lib/content-list-columns.js";
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context.js";
+import { messages as enMessages } from "../../src/locales/en/messages.mjs";
 import { render } from "../utils/render.tsx";
 
 const NO_RESULTS_PATTERN = /No results for/;
@@ -71,6 +74,15 @@ function makeTrashedItem(overrides: Partial<TrashedContentItem> = {}): TrashedCo
 	};
 }
 
+/** The first row's cell in the column with this header. */
+function firstRowCell(column: string) {
+	const header = page
+		.getByRole("columnheader", { name: column, exact: true })
+		.element() as HTMLTableCellElement;
+	const row = header.closest("table")!.tBodies[0]!.rows[0]!;
+	return page.elementLocator(row.cells[header.cellIndex]!);
+}
+
 const defaultProps = {
 	collection: "posts",
 	collectionLabel: "Posts",
@@ -111,9 +123,22 @@ describe("ContentList", () => {
 				/>,
 			);
 
+			await screen.getByRole("button", { name: "Actions for Polski test" }).click();
 			await expect
-				.element(screen.getByRole("link", { name: "View published Polski test" }))
+				.element(screen.getByRole("menuitem", { name: "View published" }))
 				.toHaveAttribute("href", "/pl/posts/polski-test");
+		});
+
+		it("links published entries under the site base", async () => {
+			const items = [makeItem({ status: "published", slug: "hello", data: { title: "Hello" } })];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} urlPattern="/posts/{slug}" basePath="/blog" />,
+			);
+
+			await screen.getByRole("button", { name: "Actions for Hello" }).click();
+			await expect
+				.element(screen.getByRole("menuitem", { name: "View published" }))
+				.toHaveAttribute("href", "/blog/posts/hello");
 		});
 
 		it("falls back to data.name when title is missing", async () => {
@@ -217,7 +242,11 @@ describe("ContentList", () => {
 				.element(screen.getByText(new Intl.NumberFormat("en").format(12345.67)))
 				.toBeInTheDocument();
 			await expect
-				.element(screen.getByText(new Intl.DateTimeFormat("en").format(new Date(openedAt))))
+				.element(
+					screen.getByText(
+						new Intl.DateTimeFormat("en", { timeZone: "UTC" }).format(new Date(openedAt)),
+					),
+				)
 				.toBeInTheDocument();
 			await expect.element(screen.getByText("No", { exact: true })).toBeInTheDocument();
 			await expect.element(screen.getByText("Not set")).toBeInTheDocument();
@@ -298,7 +327,9 @@ describe("ContentList", () => {
 			await expect
 				.element(screen.getByRole("columnheader", { name: "Locale" }))
 				.toBeInTheDocument();
-			await expect.element(screen.getByRole("cell", { name: "fr" })).toBeInTheDocument();
+			await expect
+				.element(screen.getByRole("cell", { name: "fr", exact: true }))
+				.toBeInTheDocument();
 		});
 
 		it("omits the trash locale column on a single-locale site", async () => {
@@ -322,8 +353,8 @@ describe("ContentList", () => {
 			["archived", "Archived"],
 		] as const)("shows the normalized %s status with its icon", async (status, label) => {
 			const items = [makeItem({ id: "1", status })];
-			const screen = await render(<ContentList {...defaultProps} items={items} />);
-			const badge = screen.getByText(label).element();
+			await render(<ContentList {...defaultProps} items={items} />);
+			const badge = firstRowCell("Status").getByText(label).element();
 
 			expect(badge.querySelector("svg")).not.toBeNull();
 		});
@@ -336,8 +367,8 @@ describe("ContentList", () => {
 
 			try {
 				const items = [makeItem({ id: "1", status: "draft" })];
-				const screen = await render(<ContentList {...defaultProps} items={items} />);
-				const badge = screen.getByText("Draft").element();
+				await render(<ContentList {...defaultProps} items={items} />);
+				const badge = firstRowCell("Status").getByText("Draft").element();
 				const icon = badge.querySelector("svg");
 				const textNode = [...badge.childNodes].find(
 					(node) => node.nodeType === Node.TEXT_NODE && node.textContent?.includes("Draft"),
@@ -365,8 +396,8 @@ describe("ContentList", () => {
 					liveRevisionId: "rev_live",
 				}),
 			];
-			const screen = await render(<ContentList {...defaultProps} items={items} />);
-			const badge = screen.getByText("Pending changes").element();
+			await render(<ContentList {...defaultProps} items={items} />);
+			const badge = firstRowCell("Status").getByText("Pending changes").element();
 			expect(badge.querySelector("svg")).not.toBeNull();
 		});
 
@@ -398,9 +429,11 @@ describe("ContentList", () => {
 
 		it("renders unknown status names without treating object properties as lifecycle states", async () => {
 			const items = [makeItem({ id: "1", status: "toString" })];
-			const screen = await render(<ContentList {...defaultProps} items={items} />);
+			await render(<ContentList {...defaultProps} items={items} />);
 
-			await expect.element(screen.getByText("toString", { exact: true })).toBeInTheDocument();
+			await expect
+				.element(firstRowCell("Status").getByText("toString", { exact: true }))
+				.toBeInTheDocument();
 		});
 	});
 
@@ -530,8 +563,8 @@ describe("ContentList", () => {
 				<ContentList {...defaultProps} items={items} onDelete={onDelete} />,
 			);
 
-			// Click trash icon button to open the confirmation dialog
-			await screen.getByRole("button", { name: "Move Post to trash" }).click();
+			await screen.getByRole("button", { name: "Actions for Post" }).click();
+			await screen.getByRole("menuitem", { name: "Move to trash" }).click();
 
 			// Dialog should appear with confirmation text
 			await expect.element(screen.getByText("Move to Trash?")).toBeInTheDocument();
@@ -541,6 +574,72 @@ describe("ContentList", () => {
 				.element(screen.getByRole("button", { name: "Move to Trash" }))
 				.toBeInTheDocument();
 			await expect.element(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+		});
+
+		it("returns focus to the row's menu button when the dialog closes", async () => {
+			const items = [makeItem({ id: "item_1", data: { title: "Post" } })];
+			const screen = await render(<ContentList {...defaultProps} items={items} />);
+			const trigger = screen.getByRole("button", { name: "Actions for Post" });
+
+			await trigger.click();
+			await screen.getByRole("menuitem", { name: "Move to trash" }).click();
+			await expect.element(screen.getByRole("dialog", { name: "Move to Trash?" })).toBeVisible();
+			await userEvent.keyboard("{Escape}");
+
+			await expect
+				.element(screen.getByRole("dialog", { name: "Move to Trash?" }))
+				.not.toBeInTheDocument();
+			await expect.element(trigger).toHaveFocus();
+		});
+
+		it("moves focus to the next row's menu button when the trashed row leaves with its dialog", async () => {
+			function TrashableList() {
+				const [items, setItems] = React.useState(
+					[1, 2, 3].map((n) => makeItem({ id: `item_${n}`, data: { title: `Post ${n}` } })),
+				);
+				return (
+					<ContentList
+						{...defaultProps}
+						items={items}
+						onDelete={(id) => setItems((current) => current.filter((item) => item.id !== id))}
+					/>
+				);
+			}
+			const screen = await render(<TrashableList />);
+			const actions = (title: string) =>
+				screen.getByRole("button", { name: `Actions for ${title}`, exact: true });
+			await userEvent.hover(document.body);
+			actions("Post 2").element().focus();
+			await userEvent.keyboard("{Enter}");
+			await expect.element(screen.getByRole("menuitem").first()).toHaveFocus();
+			await userEvent.keyboard("{End}{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Move to Trash?" });
+			await expect.element(dialog).toBeVisible();
+			dialog.getByRole("button", { name: "Move to Trash" }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+
+			await expect.element(actions("Post 2")).not.toBeInTheDocument();
+			await expect.element(actions("Post 3")).toHaveFocus();
+		});
+
+		it("closes the dialog when the user confirms", async () => {
+			const onDelete = vi.fn();
+			const items = [makeItem({ id: "item_1", data: { title: "Post" } })];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onDelete={onDelete} />,
+			);
+
+			await screen.getByRole("button", { name: "Actions for Post" }).click();
+			await screen.getByRole("menuitem", { name: "Move to trash" }).click();
+			await expect.element(screen.getByRole("dialog", { name: "Move to Trash?" })).toBeVisible();
+			// Direct DOM click to bypass Base UI inert overlay
+			screen.getByRole("button", { name: "Move to Trash" }).element().click();
+
+			expect(onDelete).toHaveBeenCalledWith("item_1");
+			await expect
+				.element(screen.getByRole("dialog", { name: "Move to Trash?" }))
+				.not.toBeInTheDocument();
 		});
 	});
 
@@ -565,8 +664,8 @@ describe("ContentList", () => {
 			// Switch to trash tab
 			await screen.getByText("Trash").click();
 
-			// Click permanent delete trigger button
-			await screen.getByRole("button", { name: "Permanently delete Old Post" }).click();
+			await screen.getByRole("button", { name: "Actions for Old Post" }).click();
+			await screen.getByRole("menuitem", { name: "Delete permanently" }).click();
 
 			// Dialog should appear with correct text
 			await expect.element(screen.getByText("Delete Permanently?")).toBeInTheDocument();
@@ -577,10 +676,122 @@ describe("ContentList", () => {
 				.element(screen.getByRole("button", { name: "Delete Permanently" }))
 				.toBeInTheDocument();
 		});
+
+		it("closes the dialog when the user confirms", async () => {
+			const onPermanentDelete = vi.fn();
+			const trashed = [makeTrashedItem({ id: "t1", data: { title: "Old Post" } })];
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					items={[]}
+					trashedItems={trashed}
+					onPermanentDelete={onPermanentDelete}
+				/>,
+			);
+
+			await screen.getByText("Trash").click();
+			await screen.getByRole("button", { name: "Actions for Old Post" }).click();
+			await screen.getByRole("menuitem", { name: "Delete permanently" }).click();
+			await expect
+				.element(screen.getByRole("dialog", { name: "Delete Permanently?" }))
+				.toBeVisible();
+			// Direct DOM click to bypass Base UI inert overlay
+			screen.getByRole("button", { name: "Delete Permanently" }).element().click();
+
+			expect(onPermanentDelete).toHaveBeenCalledWith("t1");
+			await expect
+				.element(screen.getByRole("dialog", { name: "Delete Permanently?" }))
+				.not.toBeInTheDocument();
+		});
+	});
+
+	describe("confirmations wait for their request", () => {
+		function heldRequest() {
+			let finish = () => {};
+			const request = vi.fn(
+				() =>
+					new Promise<void>((resolve) => {
+						finish = resolve;
+					}),
+			);
+			return { request, finish: () => finish() };
+		}
+
+		it("keeps Move to Trash? open, showing progress, until the request lands", async () => {
+			const { request, finish } = heldRequest();
+			const items = [makeItem({ id: "item_1", data: { title: "Post" } })];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onDelete={request} />,
+			);
+
+			await screen.getByRole("button", { name: "Actions for Post" }).click();
+			await screen.getByRole("menuitem", { name: "Move to trash" }).click();
+			const dialog = screen.getByRole("dialog", { name: "Move to Trash?" });
+			await expect.element(dialog).toBeVisible();
+			dialog.getByRole("button", { name: "Move to Trash" }).element().click();
+
+			await expect
+				.element(dialog.getByRole("button", { name: "Moving to trash..." }))
+				.toBeDisabled();
+			await expect.element(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+			finish();
+			await expect.element(dialog).not.toBeInTheDocument();
+			expect(request).toHaveBeenCalledOnce();
+		});
+
+		it("shows a request that throws at once in Move to Trash?, and lets it close", async () => {
+			const request = vi.fn(() => {
+				throw new Error("Trash is unavailable");
+			});
+			const items = [makeItem({ id: "item_1", data: { title: "Post" } })];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onDelete={request} />,
+			);
+
+			await screen.getByRole("button", { name: "Actions for Post" }).click();
+			await screen.getByRole("menuitem", { name: "Move to trash" }).click();
+			const dialog = screen.getByRole("dialog", { name: "Move to Trash?" });
+			await expect.element(dialog).toBeVisible();
+			dialog.getByRole("button", { name: "Move to Trash" }).element().click();
+
+			await expect.element(dialog.getByText("Trash is unavailable")).toBeVisible();
+			const cancel = dialog.getByRole("button", { name: "Cancel" });
+			await expect.element(cancel).toBeEnabled();
+			cancel.element().click();
+			await expect.element(dialog).not.toBeInTheDocument();
+		});
+
+		it("keeps Delete Permanently? open, showing progress, until the request lands", async () => {
+			const { request, finish } = heldRequest();
+			const trashed = [makeTrashedItem({ id: "t1", data: { title: "Old Post" } })];
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					items={[]}
+					trashedItems={trashed}
+					onPermanentDelete={request}
+				/>,
+			);
+
+			await screen.getByText("Trash").click();
+			await screen.getByRole("button", { name: "Actions for Old Post" }).click();
+			await screen.getByRole("menuitem", { name: "Delete permanently" }).click();
+			const dialog = screen.getByRole("dialog", { name: "Delete Permanently?" });
+			await expect.element(dialog).toBeVisible();
+			dialog.getByRole("button", { name: "Delete Permanently" }).element().click();
+
+			await expect.element(dialog.getByRole("button", { name: "Deleting..." })).toBeDisabled();
+			await expect.element(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+			await userEvent.keyboard("{Escape}");
+			await expect.element(dialog).toBeVisible();
+			finish();
+			await expect.element(dialog).not.toBeInTheDocument();
+			expect(request).toHaveBeenCalledOnce();
+		});
 	});
 
 	describe("restore", () => {
-		it("calls onRestore when restore button is clicked", async () => {
+		it("calls onRestore when Restore is chosen from the row menu", async () => {
 			const onRestore = vi.fn();
 			const trashed = [
 				makeTrashedItem({
@@ -593,21 +804,23 @@ describe("ContentList", () => {
 			);
 
 			await screen.getByText("Trash").click();
-			await screen.getByRole("button", { name: "Restore Restorable" }).click();
+			await screen.getByRole("button", { name: "Actions for Restorable" }).click();
+			await screen.getByRole("menuitem", { name: "Restore" }).click();
 
 			expect(onRestore).toHaveBeenCalledWith("t1");
 		});
 	});
 
 	describe("duplicate", () => {
-		it("calls onDuplicate when duplicate button is clicked", async () => {
+		it("calls onDuplicate when Duplicate is chosen from the row menu", async () => {
 			const onDuplicate = vi.fn();
 			const items = [makeItem({ id: "item_1", data: { title: "Copyable" } })];
 			const screen = await render(
 				<ContentList {...defaultProps} items={items} onDuplicate={onDuplicate} />,
 			);
 
-			await screen.getByRole("button", { name: "Duplicate Copyable" }).click();
+			await screen.getByRole("button", { name: "Actions for Copyable" }).click();
+			await screen.getByRole("menuitem", { name: "Duplicate" }).click();
 
 			expect(onDuplicate).toHaveBeenCalledWith("item_1");
 		});
@@ -933,6 +1146,156 @@ describe("ContentList", () => {
 		});
 	});
 
+	describe("bulk delete", () => {
+		it("closes the confirmation dialog when the user confirms", async () => {
+			const onBulkDelete = vi.fn((ids: string[]) => Promise.resolve(ids));
+			const items = [makeItem({ id: "a", data: { title: "Alpha" } })];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onBulkDelete={onBulkDelete} />,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+
+			await screen.getByRole("button", { name: "Move to trash", exact: true }).click();
+			await expect.element(screen.getByRole("dialog", { name: "Move to Trash?" })).toBeVisible();
+			// Direct DOM click to bypass Base UI inert overlay
+			screen.getByRole("button", { name: "Move to Trash", exact: true }).element().click();
+
+			expect(onBulkDelete).toHaveBeenCalledWith(["a"]);
+			await expect
+				.element(screen.getByRole("dialog", { name: "Move to Trash?" }))
+				.not.toBeInTheDocument();
+			await expect.element(screen.getByText("1 selected")).toBeInTheDocument();
+		});
+
+		it("moves the selected entries to trash with Enter", async () => {
+			const onBulkDelete = vi.fn((ids: string[]) => Promise.resolve(ids));
+			const items = [
+				makeItem({ id: "a", data: { title: "Alpha" } }),
+				makeItem({ id: "b", data: { title: "Bravo" } }),
+			];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onBulkDelete={onBulkDelete} />,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Move to trash", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			await expect
+				.element(
+					screen
+						.getByRole("dialog", { name: "Move to Trash?" })
+						.getByRole("button", { name: "Move to Trash", exact: true }),
+				)
+				.toHaveFocus();
+			await userEvent.keyboard("{Enter}");
+
+			expect(onBulkDelete).toHaveBeenCalledWith(["a", "b"]);
+		});
+	});
+
+	describe("bulk publish and set to draft", () => {
+		const items = [
+			makeItem({ id: "a", data: { title: "Alpha" } }),
+			makeItem({ id: "b", data: { title: "Bravo" } }),
+		];
+
+		it("publishes the selected entries with Enter", async () => {
+			const onBulkPublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onBulkPublish={onBulkPublish} />,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Publish", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Publish 2 items?" });
+			await expect
+				.element(dialog.getByRole("button", { name: "Publish", exact: true }))
+				.toHaveFocus();
+			expect(onBulkPublish).not.toHaveBeenCalled();
+			await userEvent.keyboard("{Enter}");
+
+			expect(onBulkPublish).toHaveBeenCalledWith(["a", "b"]);
+			await expect.element(dialog).not.toBeInTheDocument();
+		});
+
+		it("opens bulk Publish on Cancel when a selected entry is scheduled", async () => {
+			const onBulkPublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					items={[
+						items[0]!,
+						{ ...items[1]!, status: "scheduled", scheduledAt: "2099-01-01T00:00:00Z" },
+					]}
+					onBulkPublish={onBulkPublish}
+				/>,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Publish", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Publish 2 items?" });
+			await expect.element(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
+			await expect
+				.element(dialog)
+				.toHaveTextContent("This removes their schedules and publishes them immediately.");
+			await userEvent.keyboard("{Enter}");
+
+			await expect.element(dialog).not.toBeInTheDocument();
+			expect(onBulkPublish).not.toHaveBeenCalled();
+		});
+
+		it("opens bulk Set to draft on Cancel when a selected entry is scheduled", async () => {
+			const onBulkUnpublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					items={[
+						items[0]!,
+						{ ...items[1]!, status: "scheduled", scheduledAt: "2099-01-01T00:00:00Z" },
+					]}
+					onBulkUnpublish={onBulkUnpublish}
+				/>,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Set to draft", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Set 2 items to draft?" });
+			await expect.element(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
+			await expect.element(dialog).toHaveTextContent("This removes their schedules.");
+			await userEvent.keyboard("{Enter}");
+
+			await expect.element(dialog).not.toBeInTheDocument();
+			expect(onBulkUnpublish).not.toHaveBeenCalled();
+		});
+
+		it("sets the selected entries to draft with Enter", async () => {
+			const onBulkUnpublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onBulkUnpublish={onBulkUnpublish} />,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			screen.getByRole("button", { name: "Set to draft", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Set 1 item to draft?" });
+			await expect
+				.element(dialog.getByRole("button", { name: "Set to draft", exact: true }))
+				.toHaveFocus();
+			expect(onBulkUnpublish).not.toHaveBeenCalled();
+			await userEvent.keyboard("{Enter}");
+
+			expect(onBulkUnpublish).toHaveBeenCalledWith(["a"]);
+			await expect.element(dialog).not.toBeInTheDocument();
+		});
+	});
+
 	describe("numbered pages", () => {
 		function makePagination(overrides: Partial<ListPagination> = {}): ListPagination {
 			return {
@@ -1028,6 +1391,11 @@ describe("ContentList", () => {
 			);
 			await screen.getByRole("checkbox", { name: "Select Post 22" }).click();
 			await screen.getByRole("button", { name: "Publish", exact: true }).click();
+			const confirm = screen
+				.getByRole("dialog", { name: "Publish 2 items?" })
+				.getByRole("button", { name: "Publish", exact: true });
+			await expect.element(confirm).toBeVisible();
+			confirm.element().click();
 
 			expect(onBulkPublish).toHaveBeenCalledWith(["post_3", "post_22"]);
 		});
@@ -1101,6 +1469,237 @@ describe("ContentList", () => {
 		});
 	});
 
+	describe("bylines column", () => {
+		function credit(id: string, displayName: string, avatarStorageKey: string | null = null) {
+			return {
+				byline: {
+					id,
+					slug: id,
+					displayName,
+					bio: null,
+					avatarMediaId: avatarStorageKey ? `media_${id}` : null,
+					avatarStorageKey,
+					websiteUrl: null,
+					userId: null,
+					isGuest: false,
+					createdAt: "2025-01-01T00:00:00Z",
+					updatedAt: "2025-01-01T00:00:00Z",
+					locale: "en",
+					translationGroup: null,
+				},
+				sortOrder: 0,
+				roleLabel: null,
+				source: "explicit" as const,
+			};
+		}
+
+		it("shows the first byline and how many more, and names them all to screen readers", async () => {
+			const items = [
+				makeItem({ bylines: [credit("ada", "Ada Lovelace"), credit("grace", "Grace Hopper")] }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("Ada Lovelace", { exact: true })).toBeVisible();
+			await expect.element(cell.getByText("+1", { exact: true })).toBeVisible();
+			await expect.element(cell).toHaveAccessibleName("Ada Lovelace and Grace Hopper");
+		});
+
+		it("leaves the cell empty for an entry without bylines", async () => {
+			const items = [makeItem({ bylines: [] })];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			await expect.element(firstRowCell("Bylines")).toBeEmptyDOMElement();
+		});
+
+		it("marks a byline inferred from the entry's author as automatic", async () => {
+			const items = [
+				makeItem({ bylines: [{ ...credit("dev", "Dev Admin"), source: "inferred" as const }] }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("(automatic)", { exact: true })).toBeVisible();
+			await expect.element(cell).toHaveAccessibleName("Dev Admin (automatic)");
+		});
+
+		it("shows at most three avatars and counts the rest", async () => {
+			const names = [
+				"Ada Lovelace",
+				"Grace Hopper",
+				"Alan Turing",
+				"Edsger Dijkstra",
+				"Barbara Liskov",
+			];
+			const items = [
+				makeItem({ bylines: names.map((name, index) => credit(`byline_${index}`, name)) }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("+4", { exact: true })).toBeVisible();
+			expect(cell.element().querySelectorAll("[data-byline-avatar]")).toHaveLength(3);
+		});
+
+		it("loads a small rendition of a byline's avatar, then the original if that fails", async () => {
+			const requested: string[] = [];
+			const recordFailure = (event: Event) => {
+				if (event.target instanceof HTMLImageElement) requested.push(event.target.src);
+			};
+			document.addEventListener("error", recordFailure, true);
+			try {
+				const items = [makeItem({ bylines: [credit("ada", "Ada Lovelace", "ada.png")] })];
+				await render(<ContentList {...defaultProps} items={items} />);
+
+				const original = `${location.origin}/_emdash/api/media/file/ada.png`;
+				await expect.poll(() => requested).toHaveLength(2);
+				const rendition = new URL(requested[0]!);
+				expect(rendition.pathname).toBe("/_image");
+				expect(rendition.searchParams.get("href")).toBe(original);
+				expect(rendition.searchParams.get("w")).toBe("40");
+				expect(requested[1]).toBe(original);
+			} finally {
+				document.removeEventListener("error", recordFailure, true);
+			}
+		});
+	});
+
+	describe("date column sources", () => {
+		it.each([
+			["UTC", "2026-11-25T02:32:22.335Z", "11/25/2026"],
+			["Not/AZone", "2026-11-25T02:32:22.335Z", "11/25/2026"],
+			["Asia/Tokyo", "2026-11-24T20:00", "11/24/2026"],
+			["America/Los_Angeles", "2018-07-04", "7/4/2018"],
+			["America/New_York", "2026-11-25T02:32:22.335Z", "11/24/2026"],
+			["America/New_York", "2026-07-01T02:30:00Z", "6/30/2026"],
+			["America/Los_Angeles", "2026-11-25T06:32:22.335Z", "11/24/2026"],
+			["Asia/Tokyo", "2026-07-01T23:30:00Z", "7/2/2026"],
+		])("formats datetime fields in site timezone %s", async (timezone, value, expected) => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					timezone={timezone}
+					dateField="event_date"
+					listColumns={[{ slug: "event_date", label: "Event date", kind: "datetime" }]}
+					items={[makeItem({ data: { title: "Event", event_date: value } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Event date")).toHaveTextContent(expected);
+			await expect.element(firstRowCell("Date")).toHaveTextContent(expected);
+		});
+
+		it("uses UTC by default for a datetime Date source without a custom column", async () => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					dateField="event_date"
+					items={[makeItem({ data: { title: "Event", event_date: "2026-11-25T02:32:22Z" } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent("11/25/2026");
+		});
+
+		it.each([undefined, "createdAt", "updatedAt", "publishedAt", "event_date"])(
+			"keeps system dates in browser timezone for %s",
+			async (dateField) => {
+				await render(
+					<ContentList
+						{...defaultProps}
+						timezone="Asia/Tokyo"
+						dateField={dateField}
+						items={[
+							makeItem({
+								createdAt: "2026-11-25T02:32:22Z",
+								updatedAt: "2026-11-25T02:32:22Z",
+								publishedAt: "2026-11-25T02:32:22Z",
+								data: { title: "Event", event_date: "invalid" },
+							}),
+						]}
+					/>,
+				);
+				await expect.element(firstRowCell("Date")).toHaveTextContent("11/24/2026");
+			},
+		);
+
+		it("preserves a date-only Date source when the site timezone differs", async () => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					timezone="America/Los_Angeles"
+					dateField="event_date"
+					items={[makeItem({ data: { title: "Event", event_date: "2018-07-04" } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent("7/4/2018");
+		});
+
+		it.each([
+			["publishedAt", "3/14/2015"],
+			["createdAt", "1/1/2020"],
+			["updatedAt", "9/1/2026"],
+			["event_date", "7/4/2018"],
+		])("displays and sorts by %s", async (dateField, expectedDate) => {
+			const onSortChange = vi.fn();
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					dateField={dateField}
+					items={[
+						makeItem({
+							data: {
+								title: "Archive article",
+								event_date: "2018-07-04",
+								publishedAt: "1999-01-01",
+							},
+							publishedAt: "2015-03-15 02:00:00",
+							createdAt: "2020-01-01 12:00:00",
+							updatedAt: "2026-09-01 12:00:00",
+						}),
+					]}
+					sort={{ field: dateField, direction: "desc" }}
+					onSortChange={onSortChange}
+				/>,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent(expectedDate);
+			await expect
+				.element(screen.getByRole("columnheader", { name: "Date", exact: true }))
+				.toHaveAttribute("aria-sort", "descending");
+			await screen.getByRole("button", { name: "Date", exact: true }).click();
+			expect(onSortChange).toHaveBeenCalledWith({ field: dateField, direction: "asc" });
+		});
+
+		it.each([undefined, "publishedAt", "event_date"])(
+			"falls back to last updated for a missing %s date",
+			async (dateField) => {
+				await render(
+					<ContentList
+						{...defaultProps}
+						dateField={dateField}
+						items={[makeItem({ updatedAt: "2026-09-01 12:00:00" })]}
+					/>,
+				);
+				await expect.element(firstRowCell("Date")).toHaveTextContent("9/1/2026");
+			},
+		);
+	});
+
+	it.each(["publishedAt", "event_date"])("falls back for an invalid %s date", async (dateField) => {
+		await render(
+			<ContentList
+				{...defaultProps}
+				dateField={dateField}
+				items={[
+					makeItem({
+						publishedAt: "not-a-date",
+						data: { title: "Post", event_date: "not-a-date" },
+						updatedAt: "2026-09-01 12:00:00",
+					}),
+				]}
+			/>,
+		);
+		await expect.element(firstRowCell("Date")).toHaveTextContent("9/1/2026");
+	});
+
 	describe("sortable headers", () => {
 		it("calls onSortChange when a header is clicked", async () => {
 			const onSortChange = vi.fn();
@@ -1131,7 +1730,7 @@ describe("ContentList", () => {
 				/>,
 			);
 
-			await screen.getByRole("button", { name: "Title" }).click();
+			await screen.getByRole("button", { name: "Title", exact: true }).click();
 
 			expect(onSortChange).toHaveBeenCalledWith({ field: "title", direction: "asc" });
 		});
@@ -1147,8 +1746,8 @@ describe("ContentList", () => {
 				/>,
 			);
 
-			const titleHeader = screen.getByRole("columnheader", { name: "Title" });
-			const statusHeader = screen.getByRole("columnheader", { name: "Status" });
+			const titleHeader = screen.getByRole("columnheader", { name: "Title", exact: true });
+			const statusHeader = screen.getByRole("columnheader", { name: "Status", exact: true });
 			await expect.element(titleHeader).toHaveAttribute("aria-sort", "ascending");
 			// Inactive columns explicitly advertise "none" so the header still
 			// announces as sortable.
@@ -1226,6 +1825,43 @@ describe("ContentList", () => {
 				.toBeVisible();
 			await expect.element(screen.getByText("Needs review")).toBeVisible();
 			await expect.element(screen.getByText("Plugin Post")).toBeVisible();
+		});
+
+		it("renders an untranslated label without invoking Lingui's compiler", async () => {
+			const localI18n = setupI18n({ locale: "en", messages: { en: enMessages } });
+			localI18n.setMessagesCompiler(undefined as never);
+			const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+			try {
+				const screen = await render(
+					listWithColumns([{ id: "review-status", label: "Review status", cell: () => null }]),
+					{
+						wrapper: ({ children }) => <I18nProvider i18n={localI18n}>{children}</I18nProvider>,
+					},
+				);
+
+				await expect
+					.element(screen.getByRole("columnheader", { name: "Review status" }))
+					.toBeVisible();
+				expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Review status"));
+			} finally {
+				warn.mockRestore();
+			}
+		});
+
+		it("translates a contributed label found in the active catalog", async () => {
+			const localI18n = setupI18n({
+				locale: "en",
+				messages: { en: { ...enMessages, "Review status": ["Prüfstatus"] } },
+			});
+			localI18n.setMessagesCompiler(undefined as never);
+			const screen = await render(
+				listWithColumns([{ id: "review-status", label: "Review status", cell: () => null }]),
+				{
+					wrapper: ({ children }) => <I18nProvider i18n={localI18n}>{children}</I18nProvider>,
+				},
+			);
+
+			await expect.element(screen.getByRole("columnheader", { name: "Prüfstatus" })).toBeVisible();
 		});
 
 		it("updates contributed header labels when the shared catalog changes", async () => {
@@ -1415,7 +2051,7 @@ describe("ContentList", () => {
 			await screen.rerender(listWithColumns(columns, { items: [], isLoading: true, listColumns }));
 			await expect
 				.element(screen.getByRole("cell", { name: "Loading..." }))
-				.toHaveAttribute("colspan", "6");
+				.toHaveAttribute("colspan", "7");
 		});
 
 		it("isolates broken headers and cells while healthy columns and core rows remain", async () => {
@@ -1479,7 +2115,7 @@ describe("ContentList", () => {
 
 			await expect
 				.element(screen.getByRole("cell", { name: "Loading..." }))
-				.toHaveAttribute("colspan", "5");
+				.toHaveAttribute("colspan", "6");
 		});
 
 		it("does not render contributed columns in Trash", async () => {
@@ -1495,7 +2131,7 @@ describe("ContentList", () => {
 
 			await screen.getByText("Trash").click();
 			await expect
-				.element(screen.getByRole("cell", { name: "Deleted", exact: true }))
+				.element(firstRowCell("Title").getByText("Deleted", { exact: true }))
 				.toBeVisible();
 			expect(screen.getByRole("columnheader", { name: "Review status" }).query()).toBeNull();
 			expect(screen.getByText("Plugin value").query()).toBeNull();

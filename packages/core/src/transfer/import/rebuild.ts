@@ -15,20 +15,13 @@
 
 import { sql } from "kysely";
 
+import { invalidateAllContentObjectCaches } from "../../cache/all-content-object-caches.js";
 import { isSqlite } from "../../database/dialect-helpers.js";
 import { parseTaxonomyCollections } from "../../database/repositories/taxonomy-def.js";
 import { markContentMediaUsageCollectionStale } from "../../media/usage/content-refresh.js";
-import {
-	CacheNamespace,
-	invalidateCollectionCache,
-	invalidateObjectCache,
-} from "../../object-cache/index.js";
-import { resetRegisteredCollectionsCache } from "../../schema/collection-slugs-cache.js";
-import { invalidateSchemaCache } from "../../schema/zod-generator.js";
 import { FTSManager } from "../../search/fts-manager.js";
 import type { SearchTokenizer } from "../../search/types.js";
 import { SEARCH_TOKENIZERS } from "../../search/types.js";
-import { invalidateSiteSettingsCache } from "../../settings/index.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
 import { TransferError } from "../errors.js";
 import { compareIds, type CollectionRecord } from "../format/kinds.js";
@@ -282,23 +275,8 @@ async function taxonomyUnit(
 
 async function invalidateCaches(context: ImportContext): Promise<void> {
 	await unpublishRedirectArtifacts(context);
-	for (const namespace of Object.values(CacheNamespace)) invalidateObjectCache(namespace);
-	for (const collection of await collections(context)) {
-		invalidateCollectionCache(collection.slug);
-		invalidateSchemaCache(collection.slug);
-	}
-	invalidateSiteSettingsCache();
-	resetRegisteredCollectionsCache();
-	const { invalidateTermCache, invalidateTaxonomyDefsCache } =
-		await import("../../taxonomies/index.js");
-	const { invalidateBylineCache } = await import("../../bylines/index.js");
-	const { invalidateRedirectCache } = await import("../../redirects/cache.js");
-	const { invalidateUrlPatternCache } = await import("../../query.js");
-	invalidateTermCache();
-	invalidateTaxonomyDefsCache();
-	invalidateBylineCache();
-	invalidateRedirectCache();
-	invalidateUrlPatternCache();
+	const collectionSlugs = (await collections(context)).map((collection) => collection.slug);
+	await invalidateAllContentObjectCaches(collectionSlugs);
 }
 
 /** Point redirect readers at the imported rules table until a repair republishes. */

@@ -18,7 +18,7 @@ export const wpPluginAnalyzeBody = z.object({
 export const wpPluginExecuteBody = z.object({
 	url: httpUrl,
 	token: z.string().min(1),
-	config: z.record(z.string(), z.unknown()),
+	config: z.object({ rewriteBatchId: z.string().uuid().optional() }).catchall(z.unknown()),
 	// --- Chunked mode (issue #475). Absent phase = single-shot legacy run. ---
 	// The admin drives the import in a loop of bounded requests; cross-chunk
 	// state travels with the client so the server stays stateless.
@@ -52,6 +52,8 @@ export const wxrImportConfig = z.object({
 	importSections: z.boolean().optional(),
 	authorMappings: z.record(z.string(), z.string().min(1).nullable()).optional(),
 	locale: z.string().min(1).optional(),
+	importMenus: z.boolean().optional(),
+	rewriteBatchId: z.string().uuid().optional(),
 });
 
 export const wxrChunkCursor = z.object({
@@ -64,6 +66,11 @@ export const wxrChunkState = z.object({
 	translationGroups: z
 		.record(z.string().max(1024), z.string().min(1).max(256))
 		.refine((groups) => Object.keys(groups).length <= 100_000, "Too many translation groups"),
+	/** WordPress author -> the byline earlier chunks of this import gave them */
+	bylines: z
+		.record(z.string().max(2048), z.string().min(1).max(256))
+		.refine((bylines) => Object.keys(bylines).length <= 100_000, "Too many bylines")
+		.optional(),
 });
 
 const wpPrepareField = z.object({
@@ -102,6 +109,9 @@ export const wpMediaImportBody = z.object({
 });
 
 export const wpRewriteUrlsBody = z.object({
+	rewriteBatchId: z.string().uuid().optional(),
+	rewriteTokens: z.array(z.string()).optional(),
+	metadataOnly: z.boolean().optional(),
 	urlMap: z.record(z.string(), z.string()),
 	collections: z.array(z.string()).optional(),
 });

@@ -69,6 +69,8 @@ export interface PluginManagerOptions {
 	 * resolution in plugin route handlers. Thread through from the runtime.
 	 */
 	trustedProxyHeaders?: string[];
+	/** Whether media uploads should generate server-side image placeholders. */
+	imagePlaceholders?: boolean;
 }
 
 /**
@@ -89,6 +91,7 @@ export class PluginManager {
 			storage: options.storage,
 			getUploadUrl: options.getUploadUrl,
 			trustedProxyHeaders: options.trustedProxyHeaders,
+			imagePlaceholders: options.imagePlaceholders,
 		};
 	}
 
@@ -310,12 +313,22 @@ export class PluginManager {
 		id?: string,
 		actor?: ActorInfo,
 		details?: ContentSaveHookDetails,
+		fieldSlugs?: ReadonlySet<string>,
 	): Promise<{
 		content: Record<string, unknown>;
+		slug?: string;
 		results: HookResult<Record<string, unknown>>[];
 	}> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentBeforeSave(content, collection, isNew, id, actor, details);
+		return this.hookPipeline!.runContentBeforeSave(
+			content,
+			collection,
+			isNew,
+			id,
+			actor,
+			details,
+			fieldSlugs,
+		);
 	}
 
 	/**
@@ -345,9 +358,10 @@ export class PluginManager {
 	async runContentBeforeDelete(
 		id: string,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<{ allowed: boolean; results: HookResult<boolean>[] }> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentBeforeDelete(id, collection);
+		return this.hookPipeline!.runContentBeforeDelete(id, collection, actor);
 	}
 
 	/**
@@ -357,9 +371,10 @@ export class PluginManager {
 		id: string,
 		collection: string,
 		permanent: boolean,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentAfterDelete(id, collection, permanent);
+		return this.hookPipeline!.runContentAfterDelete(id, collection, permanent, actor);
 	}
 
 	/**
@@ -368,9 +383,10 @@ export class PluginManager {
 	async runContentAfterPublish(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentAfterPublish(content, collection);
+		return this.hookPipeline!.runContentAfterPublish(content, collection, actor);
 	}
 
 	/**
@@ -379,9 +395,10 @@ export class PluginManager {
 	async runContentAfterUnpublish(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentAfterUnpublish(content, collection);
+		return this.hookPipeline!.runContentAfterUnpublish(content, collection, actor);
 	}
 
 	/**
@@ -390,9 +407,10 @@ export class PluginManager {
 	async runContentAfterRestore(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentAfterRestore(content, collection);
+		return this.hookPipeline!.runContentAfterRestore(content, collection, actor);
 	}
 
 	/**
@@ -401,9 +419,10 @@ export class PluginManager {
 	async runContentAfterSchedule(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentAfterSchedule(content, collection);
+		return this.hookPipeline!.runContentAfterSchedule(content, collection, actor);
 	}
 
 	/**
@@ -412,9 +431,10 @@ export class PluginManager {
 	async runContentAfterUnschedule(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentAfterUnschedule(content, collection);
+		return this.hookPipeline!.runContentAfterUnschedule(content, collection, actor);
 	}
 
 	/**
@@ -431,9 +451,9 @@ export class PluginManager {
 	/**
 	 * Run media:afterUpload hooks across all active plugins
 	 */
-	async runMediaAfterUpload(media: MediaItem): Promise<HookResult<void>[]> {
+	async runMediaAfterUpload(media: MediaItem, actor?: ActorInfo): Promise<HookResult<void>[]> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runMediaAfterUpload(media);
+		return this.hookPipeline!.runMediaAfterUpload(media, actor);
 	}
 
 	/**

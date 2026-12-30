@@ -10,6 +10,7 @@
  * authoring shape.
  */
 
+import { findDarkVariantErrors } from "@emdash-cms/blocks/server";
 import {
 	isJsonPostRouteContract,
 	PLUGIN_CAPABILITIES,
@@ -26,6 +27,7 @@ import type {
 	HookConfig,
 	PluginRouteDefinition,
 	PluginStorageConfig,
+	PortableTextBlockConfig,
 } from "./types.js";
 
 const MCP_TOOL_NAME_PATTERN = /^[a-zA-Z0-9_-]+$/;
@@ -46,7 +48,7 @@ const MCP_TOOL_NAME_PATTERN = /^[a-zA-Z0-9_-]+$/;
  * export default definePlugin({
  *   id: "my-plugin",
  *   version: "1.0.0",
- *   capabilities: ["content:read"],
+ *   capabilities: ["content:write"],
  *   hooks: {
  *     "content:beforeSave": async (event, ctx) => {
  *       ctx.log.info("Saving content", { collection: event.collection });
@@ -129,6 +131,8 @@ function defineNativePlugin<TStorage extends PluginStorageConfig>(
 
 	const {
 		id,
+		displayName,
+		description,
 		version,
 		capabilities = [],
 		allowedHosts = [],
@@ -204,6 +208,8 @@ function defineNativePlugin<TStorage extends PluginStorageConfig>(
 		}
 	}
 
+	assertPortableTextBlockFields(id, admin.portableTextBlocks);
+
 	// Validate capabilities. Both current names and deprecated aliases are
 	// accepted; aliases are rewritten to current names below so the runtime only
 	// ever sees the canonical form.
@@ -222,6 +228,8 @@ function defineNativePlugin<TStorage extends PluginStorageConfig>(
 
 	return {
 		id,
+		displayName,
+		description,
 		version,
 		capabilities: normalizedCapabilities,
 		allowedHosts,
@@ -231,6 +239,33 @@ function defineNativePlugin<TStorage extends PluginStorageConfig>(
 		mcp,
 		admin,
 	};
+}
+
+/**
+ * Reject Portable Text block fields whose `media_picker` `dark_action_id` is
+ * invalid or collides with another key at the top level or inside a repeater.
+ */
+export function assertPortableTextBlockFields(
+	pluginId: string,
+	portableTextBlocks: readonly PortableTextBlockConfig[] | undefined,
+): void {
+	for (const block of portableTextBlocks ?? []) {
+		// Configs from JavaScript plugins and sandboxed descriptors aren't type-checked, so
+		// entries can be null.
+		if (!block || !Array.isArray(block.fields)) continue;
+		const lists: Array<readonly unknown[]> = [block.fields];
+		for (const field of block.fields) {
+			if (field?.type === "repeater" && Array.isArray(field.fields)) lists.push(field.fields);
+		}
+		for (const list of lists) {
+			const [issue] = findDarkVariantErrors(list);
+			if (issue) {
+				throw new Error(
+					`Plugin "${pluginId}" Portable Text block "${block.type}": ${issue.message}.`,
+				);
+			}
+		}
+	}
 }
 
 /**
