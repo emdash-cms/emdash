@@ -1,4 +1,4 @@
-import { hasPermission, Role, scopesForRole } from "@emdash-cms/auth";
+import { hasPermission, Permissions, Role, scopesForRole } from "@emdash-cms/auth";
 import type { Permission } from "@emdash-cms/auth";
 import type { APIRoute } from "astro";
 import type { Kysely } from "kysely";
@@ -733,7 +733,7 @@ async function restErrorCode(operation: Operation, role: number): Promise<string
 }
 
 describe.each(OPERATIONS)("$tool and its REST route", (operation) => {
-	it.each(ROLES)("check the same permission for %s", async (_name, role) => {
+	it.each(ROLES)("admit or refuse %s alike", async (_name, role) => {
 		const allowed = operation.permissions.some((permission) => hasPermission({ role }, permission));
 
 		const mcp = await mcpErrorCode(operation, role);
@@ -745,6 +745,20 @@ describe.each(OPERATIONS)("$tool and its REST route", (operation) => {
 		} else {
 			expect(mcp).toBe("INSUFFICIENT_PERMISSIONS");
 			expect(rest).toBe("FORBIDDEN");
+		}
+	});
+
+	it("both check the permission the table names", async () => {
+		const levels: Record<string, number> = Permissions;
+		const saved = operation.permissions.map((permission) => levels[permission]!);
+		for (const permission of operation.permissions) levels[permission] = Number.POSITIVE_INFINITY;
+		try {
+			expect(await mcpErrorCode(operation, Role.ADMIN)).toBe("INSUFFICIENT_PERMISSIONS");
+			expect(await restErrorCode(operation, Role.ADMIN)).toBe("FORBIDDEN");
+		} finally {
+			operation.permissions.forEach((permission, i) => {
+				levels[permission] = saved[i]!;
+			});
 		}
 	});
 });
