@@ -11,6 +11,7 @@ import {
 	MarketplaceUpdateMcpConsentRequiredError,
 } from "../../src/lib/api/marketplace";
 import { RegistryUpdateEscalationError } from "../../src/lib/api/registry";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.tsx";
 
 // Mock router
@@ -91,7 +92,12 @@ const currentUser = vi.hoisted(() => ({ role: 50 }));
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
 	useCurrentUser: () => ({
-		data: { id: "user-1", email: "user@example.com", role: currentUser.role },
+		data: {
+			id: "user-1",
+			email: "user@example.com",
+			role: currentUser.role,
+			permissions: permissionsFor(currentUser.role),
+		},
 		isLoading: false,
 	}),
 }));

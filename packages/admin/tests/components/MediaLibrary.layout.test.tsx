@@ -7,6 +7,7 @@ import "../../dist/styles.css";
 import { MediaLibrary } from "../../src/components/MediaLibrary.js";
 import type { LocalMediaItem, MediaFolder, MediaItem } from "../../src/lib/api/media.js";
 import { formatFileSize } from "../../src/lib/media-utils.js";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 
 vi.mock("../../src/lib/api", async (importOriginal) => ({
@@ -30,7 +31,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
-	useCurrentUser: () => ({ data: { id: "user-1", role: 30 } }),
+	useCurrentUser: () => ({ data: { id: "user-1", role: 30, permissions: permissionsFor(30) } }),
 }));
 
 const items: MediaItem[] = Array.from({ length: 35 }, (_, index) => ({

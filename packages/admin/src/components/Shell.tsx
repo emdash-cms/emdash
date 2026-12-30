@@ -7,6 +7,7 @@ import * as React from "react";
 import type { AdminManifest } from "../lib/api/client.js";
 import { useCurrentUser } from "../lib/api/current-user";
 import type { BreadcrumbRouteMeta } from "../lib/breadcrumb-trail.js";
+import { can } from "../lib/permissions.js";
 import { getLocaleDir } from "../locales/config.js";
 import { useLocale } from "../locales/useLocale.js";
 import { BreadcrumbProvider } from "./AdminBreadcrumbs.js";
@@ -125,7 +126,7 @@ export function Shell({ children, manifest }: ShellProps) {
 	React.useEffect(() => {
 		if (!user) return;
 		try {
-			if (user.role >= 30) {
+			if (can(user, "content:edit_own") && can(user, "content:read_drafts")) {
 				localStorage.setItem("emdash-editor", "1");
 				localStorage.setItem(
 					"emdash-toolbar-labels",

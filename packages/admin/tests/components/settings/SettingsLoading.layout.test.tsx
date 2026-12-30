@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import "../../../dist/styles.css";
 import type { BackupOverview } from "../../../src/lib/api/backups.js";
 import type { AdminManifest, SiteSettings } from "../../../src/lib/api/index.js";
+import { permissionsFor } from "../../utils/permissions.js";
 import { render } from "../../utils/render.js";
 
 const deferred = vi.hoisted(() => ({
@@ -50,7 +51,9 @@ vi.mock("../../../src/lib/api/backups.js", async () => ({
 }));
 
 vi.mock("../../../src/lib/api/current-user.js", () => ({
-	useCurrentUser: () => ({ data: { id: "admin", email: "admin@example.com", role: 50 } }),
+	useCurrentUser: () => ({
+		data: { id: "admin", email: "admin@example.com", role: 50, permissions: permissionsFor(50) },
+	}),
 }));
 
 const { GeneralSettings } = await import("../../../src/components/settings/GeneralSettings.js");

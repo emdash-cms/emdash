@@ -2,6 +2,7 @@ import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import "../../dist/styles.css";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 
 const ROLE_EDITOR = 40;
@@ -20,7 +21,12 @@ const fetchCoreUpdateStatus = vi.hoisted(() =>
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
 	useCurrentUser: () => ({
-		data: { id: "user-1", email: "user@example.com", role: currentUser.role },
+		data: {
+			id: "user-1",
+			email: "user@example.com",
+			role: currentUser.role,
+			permissions: permissionsFor(currentUser.role),
+		},
 		isLoading: false,
 	}),
 }));

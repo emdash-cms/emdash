@@ -9,6 +9,7 @@ import {
 	TRANSFER_APPROVALS_QUERY_KEY,
 	type TransferApproval,
 } from "../../../lib/api/transfer.js";
+import { useCan } from "../../../lib/permissions.js";
 import { ConfirmDialog } from "../../ConfirmDialog.js";
 import { getMutationError } from "../../DialogError.js";
 import { SettingRow, SettingsSection } from "../SettingsLayout.js";
@@ -20,6 +21,7 @@ const APPROVALS_REFRESH_MS = 30_000;
 export function ApprovalsSection() {
 	const { t, i18n } = useLingui();
 	const queryClient = useQueryClient();
+	const { can } = useCan();
 	const [approving, setApproving] = React.useState<TransferApproval | null>(null);
 	const approvalsQuery = useInfiniteQuery({
 		queryKey: TRANSFER_APPROVALS_QUERY_KEY,
@@ -28,7 +30,7 @@ export function ApprovalsSection() {
 		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		refetchInterval: APPROVALS_REFRESH_MS,
 	});
-	const usersQuery = useTransferUsers();
+	const usersQuery = useTransferUsers(can("users:read"));
 	const userNames = new Map(
 		(usersQuery.data ?? []).map((user) => [user.id, user.name || user.email]),
 	);
@@ -76,6 +78,8 @@ export function ApprovalsSection() {
 				pending.map((approval) => {
 					const requester = userNames.get(approval.userId) ?? approval.userId;
 					const expires = i18n.date(new Date(approval.expiresAt), { timeStyle: "short" });
+					const canDecide =
+						approval.action === "export" ? can("transfer:export") : can("transfer:import");
 					return (
 						<SettingRow key={approval.id}>
 							<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -98,26 +102,28 @@ export function ApprovalsSection() {
 										</p>
 									) : null}
 								</div>
-								<div className="flex shrink-0 gap-2 self-end sm:self-center">
-									<Button
-										size="sm"
-										variant="secondary"
-										disabled={decideMutation.isPending}
-										onClick={() => decideMutation.mutate({ id: approval.id, decision: "deny" })}
-									>
-										{t`Deny`}
-									</Button>
-									<Button
-										size="sm"
-										disabled={decideMutation.isPending}
-										onClick={() => {
-											decideMutation.reset();
-											setApproving(approval);
-										}}
-									>
-										{t`Approve`}
-									</Button>
-								</div>
+								{canDecide && (
+									<div className="flex shrink-0 gap-2 self-end sm:self-center">
+										<Button
+											size="sm"
+											variant="secondary"
+											disabled={decideMutation.isPending}
+											onClick={() => decideMutation.mutate({ id: approval.id, decision: "deny" })}
+										>
+											{t`Deny`}
+										</Button>
+										<Button
+											size="sm"
+											disabled={decideMutation.isPending}
+											onClick={() => {
+												decideMutation.reset();
+												setApproving(approval);
+											}}
+										>
+											{t`Approve`}
+										</Button>
+									</div>
+								)}
 							</div>
 						</SettingRow>
 					);

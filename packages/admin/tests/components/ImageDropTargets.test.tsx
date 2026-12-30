@@ -9,6 +9,7 @@ import {
 } from "../../src/components/ImageFieldRenderer.js";
 import { SeoImageField } from "../../src/components/SeoImageField.js";
 import { fetchMediaItem, uploadMedia, type LocalMediaItem } from "../../src/lib/api/media.js";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 
 vi.mock("../../src/lib/api/media.js", async (importOriginal) => ({
@@ -18,7 +19,7 @@ vi.mock("../../src/lib/api/media.js", async (importOriginal) => ({
 }));
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
-	useCurrentUser: () => ({ data: { id: "editor-1", role: 40 } }),
+	useCurrentUser: () => ({ data: { id: "editor-1", role: 40, permissions: permissionsFor(40) } }),
 }));
 
 vi.mock("../../src/components/MediaPickerModal", () => ({

@@ -16,6 +16,8 @@ export interface CurrentUser {
 	email: string;
 	name?: string;
 	role: number;
+	/** Names of the permissions the user holds. Read them through `can()` or `useCan()`. */
+	permissions?: string[];
 	avatarUrl?: string;
 	isFirstLogin?: boolean;
 	/**

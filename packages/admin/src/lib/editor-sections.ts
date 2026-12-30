@@ -25,8 +25,6 @@ import {
 	type ResolvedSandboxedEditorPanel,
 } from "./sandboxed-editor-extensions.js";
 
-const ROLE_EDITOR = 40;
-
 export const EDITOR_SECTION_LABELS: Record<BuiltInEditorSectionId, MessageDescriptor> = {
 	publish: msg`Publish`,
 	"url-language": msg`URL & language`,
@@ -44,12 +42,12 @@ type ManifestCollection = AdminManifest["collections"][string];
 
 interface SiteContext {
 	readonly manifest: EditorManifest;
-	readonly role: number;
+	readonly can: (permission: string) => boolean;
 }
 
 /**
  * A section is offered site-wide or by collection. Only the manifest and the
- * role count: entry-level conditions (a saved entry, a non-empty user list)
+ * user's permissions count: entry-level conditions (a saved entry, a non-empty user list)
  * stay with the editor.
  */
 type Availability =
@@ -65,8 +63,8 @@ type Availability =
 const AVAILABILITY: Record<BuiltInEditorSectionId, Availability> = {
 	publish: { site: () => true },
 	"url-language": { site: () => true },
-	ownership: { site: ({ role }) => role >= ROLE_EDITOR },
-	bylines: { site: ({ role }) => role >= ROLE_EDITOR },
+	ownership: { site: ({ can }) => can("content:edit_any") && can("users:read") },
+	bylines: { site: ({ can }) => can("bylines:manage") },
 	translations: { site: ({ manifest }) => manifest.i18n != null },
 	taxonomies: {
 		collection: ({ manifest }, slug) =>
@@ -157,8 +155,9 @@ export function listEditorSections(
 	manifest: EditorManifest,
 	pluginAdmins: PluginAdmins,
 	role: number,
+	can: (permission: string) => boolean,
 ): EditorSectionEntry[] {
-	const site: SiteContext = { manifest, role };
+	const site: SiteContext = { manifest, can };
 	const collections = Object.entries(manifest.collections);
 
 	const builtIns = BUILT_IN_EDITOR_SECTION_IDS.filter((id) => {

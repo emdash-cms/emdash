@@ -7,6 +7,7 @@ import type { AdminManifest } from "../../src/lib/api";
 import type { DashboardStats } from "../../src/lib/api/dashboard";
 import type { TransferCapabilities } from "../../src/lib/api/transfer.js";
 import { PluginAdminProvider } from "../../src/lib/plugin-context";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.tsx";
 
 vi.mock("@tanstack/react-router", async () => {
@@ -145,7 +146,7 @@ function transferCapabilities(empty: boolean): TransferCapabilities {
 describe("Dashboard", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockUseCurrentUser.mockReturnValue({ data: { role: 50 } });
+		mockUseCurrentUser.mockReturnValue({ data: { role: 50, permissions: permissionsFor(50) } });
 		mockDismissScheduledPolicyRejection.mockResolvedValue();
 		mockFetchTransferCapabilities.mockResolvedValue(transferCapabilities(false));
 		window.localStorage.clear();
@@ -162,7 +163,7 @@ describe("Dashboard", () => {
 	});
 
 	it("hides marketplace migration guidance from non-admins", async () => {
-		mockUseCurrentUser.mockReturnValue({ data: { role: 40 } });
+		mockUseCurrentUser.mockReturnValue({ data: { role: 40, permissions: permissionsFor(40) } });
 		mockFetchDashboardStats.mockResolvedValue(makeStats([]));
 
 		const screen = await render(<Dashboard manifest={{ ...manifest, marketplace: true }} />);
@@ -188,7 +189,7 @@ describe("Dashboard", () => {
 	});
 
 	it("does not link the scheduled summary for subscribers, who cannot open the calendar", async () => {
-		mockUseCurrentUser.mockReturnValue({ data: { role: 10 } });
+		mockUseCurrentUser.mockReturnValue({ data: { role: 10, permissions: permissionsFor(10) } });
 		mockFetchDashboardStats.mockResolvedValue(
 			makeStats([
 				{ slug: "pages", label: "Pages", total: 5, published: 2, draft: 3, scheduled: 2 },
@@ -215,7 +216,7 @@ describe("Dashboard", () => {
 	});
 
 	it("omits the users summary when the server leaves out the user count", async () => {
-		mockUseCurrentUser.mockReturnValue({ data: { role: 40 } });
+		mockUseCurrentUser.mockReturnValue({ data: { role: 40, permissions: permissionsFor(40) } });
 		const { userCount: _userCount, ...stats } = makeStats([]);
 		mockFetchDashboardStats.mockResolvedValue(stats);
 
@@ -363,7 +364,7 @@ describe("Dashboard", () => {
 	});
 
 	it("does not offer dismissal to authors", async () => {
-		mockUseCurrentUser.mockReturnValue({ data: { role: 30 } });
+		mockUseCurrentUser.mockReturnValue({ data: { role: 30, permissions: permissionsFor(30) } });
 		const stats = policyStats();
 		mockFetchDashboardStats.mockResolvedValue(stats);
 
@@ -577,8 +578,11 @@ describe("Dashboard", () => {
 				.not.toBeInTheDocument();
 		});
 
-		it("doesn't check import eligibility for non-admins", async () => {
-			mockUseCurrentUser.mockReturnValue({ data: { role: 40 } });
+		it.each([
+			["non-admins", permissionsFor(40)],
+			["a user who can't read the user list the import review needs", ["transfer:import"]],
+		])("doesn't check import eligibility for %s", async (_name, permissions) => {
+			mockUseCurrentUser.mockReturnValue({ data: { role: 40, permissions } });
 			mockFetchDashboardStats.mockResolvedValue(emptyStats());
 			mockFetchTransferCapabilities.mockResolvedValue(transferCapabilities(true));
 

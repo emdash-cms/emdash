@@ -7,6 +7,7 @@ import { RepeaterField } from "../../src/components/RepeaterField";
 import type { ContentItem } from "../../src/lib/api";
 import { type MediaItem } from "../../src/lib/api/media.js";
 import type { BlockFieldDefinition, BlockType } from "../../src/lib/api/schema.js";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 
 const pickerApi = vi.hoisted(() => ({
@@ -43,7 +44,7 @@ vi.mock("../../src/lib/api/current-user.js", async () => {
 	);
 	return {
 		...actual,
-		useCurrentUser: () => ({ data: { id: "editor-1", role: 40 } }),
+		useCurrentUser: () => ({ data: { id: "editor-1", role: 40, permissions: permissionsFor(40) } }),
 	};
 });
 

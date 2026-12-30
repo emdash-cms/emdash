@@ -42,7 +42,6 @@ import {
 	type AdminManifest,
 	CAPABILITY_LABELS,
 } from "../lib/api";
-import { useCurrentUser } from "../lib/api/current-user.js";
 import {
 	checkPluginUpdates,
 	MarketplaceUpdateEscalationError,
@@ -62,6 +61,7 @@ import {
 	type RegistryUpdateOpts,
 	type RegistryRecordVerificationSummary,
 } from "../lib/api/registry.js";
+import { useCan } from "../lib/permissions.js";
 import { safeIconUrl } from "../lib/url.js";
 import { cn, formatDate } from "../lib/utils.js";
 import { ADMIN_NAV_ICONS } from "./admin-navigation-icons.js";
@@ -83,8 +83,6 @@ export function RegistryInstallMessage() {
 		</Trans>
 	);
 }
-
-const ROLE_ADMIN = 50;
 
 const PLUGIN_INSTALL_DOCS_URL = "https://docs.emdashcms.com/plugins/installing/";
 
@@ -112,8 +110,8 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 	const toastManager = useKumoToastManager();
 	const hasRegistry = !!manifest?.registry;
 	const canInstallFromRegistry = hasRegistry && manifest?.sandboxEnabled === true;
-	const { data: currentUser } = useCurrentUser();
-	const canManage = (currentUser?.role ?? 0) >= ROLE_ADMIN;
+	const { can } = useCan();
+	const canManage = can("plugins:manage");
 
 	const {
 		data: plugins,

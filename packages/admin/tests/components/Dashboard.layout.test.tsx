@@ -6,6 +6,7 @@ import "../../dist/styles.css";
 import type { AdminManifest } from "../../src/lib/api";
 import type { DashboardStats } from "../../src/lib/api/dashboard";
 import { PluginAdminProvider } from "../../src/lib/plugin-context";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 
 vi.mock("@tanstack/react-router", async () => {
@@ -30,7 +31,9 @@ vi.mock("../../src/lib/api/dashboard", async () => ({
 
 vi.mock("../../src/lib/api/current-user", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../../src/lib/api/current-user")>()),
-	useCurrentUser: () => ({ data: currentUser }),
+	useCurrentUser: () => ({
+		data: { ...currentUser, permissions: permissionsFor(currentUser.role) },
+	}),
 }));
 
 const { Dashboard } = await import("../../src/components/Dashboard");

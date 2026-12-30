@@ -72,6 +72,7 @@ import {
 	fallbackToOriginalThumbnail,
 	metaNumber,
 } from "../lib/media-utils";
+import { can, canActOnOwn } from "../lib/permissions.js";
 import { cn } from "../lib/utils";
 import { NestedBreadcrumb } from "./AdminBreadcrumbs.js";
 import {
@@ -223,24 +224,24 @@ export function MediaLibrary({
 	const { t } = useLingui();
 	const currentUserQuery = useCurrentUser();
 	const currentUser = currentUserQuery.data;
-	const isAdmin = (currentUser?.role ?? 0) >= 50;
+	const canTrackUsage = can(currentUser, "schema:manage");
 	const [activeProvider, setActiveProvider] = React.useState<string>("local");
 	const activationQuery = useQuery({
 		queryKey: MEDIA_USAGE_ACTIVATION_QUERY_KEY,
 		queryFn: fetchMediaUsageActivationStatus,
-		enabled: isAdmin && activeProvider === "local",
+		enabled: canTrackUsage && activeProvider === "local",
 		retry: false,
 		staleTime: 60_000,
 		refetchOnMount: "always",
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
 	});
-	const setupStatus = isAdmin && !activationQuery.isError ? activationQuery.data : undefined;
+	const setupStatus = canTrackUsage && !activationQuery.isError ? activationQuery.data : undefined;
 	const progressQuery = useQuery({
 		queryKey: MEDIA_USAGE_PROGRESS_QUERY_KEY,
 		queryFn: fetchMediaUsageProgress,
 		enabled:
-			isAdmin &&
+			canTrackUsage &&
 			activeProvider === "local" &&
 			!activationQuery.isError &&
 			setupStatus?.state === "active",
@@ -255,7 +256,7 @@ export function MediaLibrary({
 		!setupDiscovered &&
 		activeProvider === "local" &&
 		(currentUserQuery.isPending ||
-			(isAdmin &&
+			(canTrackUsage &&
 				(activationQuery.isPending ||
 					activationQuery.isFetching ||
 					(setupStatus?.state === "active" &&
@@ -1314,13 +1315,11 @@ export function MediaLibrary({
 					providerName={detailItem.provider ? activeProviderInfo?.name : undefined}
 					canDelete={detailItem.provider ? activeProviderInfo?.capabilities.delete : undefined}
 					canMoveLocation={isLocalMediaItem(detailItem) ? canMoveMedia?.(detailItem) : undefined}
-					canReplaceOriginal={Boolean(
+					canReplaceOriginal={
 						isLocalMediaItem(detailItem) &&
-						currentUser &&
-						(currentUser.role >= 40 ||
-							(currentUser.role >= 30 && detailItem.authorId === currentUser.id)),
-					)}
-					canDuplicateCrop={Boolean(isLocalMediaItem(detailItem) && (currentUser?.role ?? 0) >= 20)}
+						canActOnOwn(currentUser, detailItem.authorId, "media:edit_own", "media:edit_any")
+					}
+					canDuplicateCrop={isLocalMediaItem(detailItem) && can(currentUser, "media:upload")}
 					restoreFocusTargetRef={mediaHeadingRef}
 					onClose={closeDetail}
 					onClosed={handleDetailClosed}

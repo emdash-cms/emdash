@@ -78,6 +78,7 @@ import { getEntryTitle } from "../lib/entryTitle.js";
 import { getFieldLabel } from "../lib/field-label.js";
 import { useStableCallback } from "../lib/hooks.js";
 import { formatFileSize, getFileIcon, localMediaFileUrl } from "../lib/media-utils";
+import { can } from "../lib/permissions.js";
 import { usePluginAdmins, type PluginAdmins } from "../lib/plugin-context.js";
 import {
 	resolveSandboxedEditorActions,
@@ -641,11 +642,6 @@ function buildReferencesPayload(
 	return any ? out : undefined;
 }
 
-/**
- * The lowest role with `editorial:comment` and `content:read_drafts`, which is all
- * commenting needs: someone who can't edit the entry may still comment on it.
- */
-const EDITORIAL_COMMENT_MIN_ROLE = 20;
 /** Narrower than this, the comments margin and the settings panel leave too little room to write. */
 const MARGIN_AND_SETTINGS_QUERY = "(min-width: 1680px)";
 
@@ -667,6 +663,7 @@ function useMediaQuery(query: string): boolean {
 export interface CurrentUserInfo {
 	id: string;
 	role: number;
+	permissions?: readonly string[];
 	name?: string | null;
 	avatarUrl?: string | null;
 }
@@ -1216,7 +1213,12 @@ export function ContentEditor({
 	// the panel data. When non-null the sidebar shows the block panel instead of the
 	// default content settings sections.
 	const [blockSidebarPanel, setBlockSidebarPanel] = React.useState<BlockSidebarPanel | null>(null);
-	const canComment = !isNew && !!item && (currentUser?.role ?? 0) >= EDITORIAL_COMMENT_MIN_ROLE;
+	// Someone who can't edit the entry may still comment on it.
+	const canComment =
+		!isNew &&
+		!!item &&
+		can(currentUser, "editorial:comment") &&
+		can(currentUser, "content:read_drafts");
 	const [commentsOpen, setCommentsOpen] = React.useState(Boolean(initialThreadId));
 	const threadLink = initialThreadId ? `${editorIdentity}:${initialThreadId}` : null;
 	const [shownThreadLink, setShownThreadLink] = React.useState(threadLink);

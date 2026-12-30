@@ -2,6 +2,7 @@ import * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Shell } from "../../src/components/Shell";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.tsx";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
@@ -19,7 +20,9 @@ const mocks = vi.hoisted(() => ({ user: null as null | { role: number } }));
 
 vi.mock("../../src/lib/api/current-user", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../../src/lib/api/current-user")>()),
-	useCurrentUser: () => ({ data: mocks.user }),
+	useCurrentUser: () => ({
+		data: mocks.user && { ...mocks.user, permissions: permissionsFor(mocks.user.role) },
+	}),
 }));
 
 vi.mock("../../src/locales/useLocale.js", () => ({

@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import type { AdminManifest } from "../../src/lib/api";
 import { listEditorSections } from "../../src/lib/editor-sections";
 import type { PluginAdmins } from "../../src/lib/plugin-context";
+import { permissionsFor } from "../utils/permissions.js";
 
 type Collection = AdminManifest["collections"][string];
 
 const Panel = () => null;
+
+const canAs = (role: number) => (permission: string) => permissionsFor(role).includes(permission);
 
 function collection(overrides: Partial<Collection> = {}): Collection {
 	return {
@@ -34,7 +37,10 @@ const ids = (entries: ReturnType<typeof listEditorSections>) => entries.map((ent
 
 describe("listEditorSections", () => {
 	it("lists only the site-wide sections when there are no collections", () => {
-		expect(ids(listEditorSections(manifest(), {}, 30))).toEqual(["publish", "url-language"]);
+		expect(ids(listEditorSections(manifest(), {}, 30, canAs(30)))).toEqual([
+			"publish",
+			"url-language",
+		]);
 	});
 
 	it("places plugin sections between SEO and Outline", () => {
@@ -54,6 +60,7 @@ describe("listEditorSections", () => {
 			}),
 			pluginAdmins,
 			30,
+			canAs(30),
 		);
 
 		expect(ids(entries)).toEqual([
@@ -80,17 +87,23 @@ describe("listEditorSections", () => {
 			}),
 			{},
 			30,
+			canAs(30),
 		);
 
 		expect(ids(entries)).toContain("revisions");
 	});
 
-	it("lists Ownership and Bylines only from the editor role up", () => {
+	it("lists Bylines from the editor role up and Ownership only for admins", () => {
 		const site = manifest({ collections: { posts: collection() } });
 
-		expect(ids(listEditorSections(site, {}, 30))).not.toContain("ownership");
-		expect(ids(listEditorSections(site, {}, 30))).not.toContain("bylines");
-		expect(ids(listEditorSections(site, {}, 40))).toEqual([
+		expect(ids(listEditorSections(site, {}, 30, canAs(30)))).not.toContain("ownership");
+		expect(ids(listEditorSections(site, {}, 30, canAs(30)))).not.toContain("bylines");
+		expect(ids(listEditorSections(site, {}, 40, canAs(40)))).toEqual([
+			"publish",
+			"url-language",
+			"bylines",
+		]);
+		expect(ids(listEditorSections(site, {}, 50, canAs(50)))).toEqual([
 			"publish",
 			"url-language",
 			"ownership",
@@ -110,6 +123,7 @@ describe("listEditorSections", () => {
 			}),
 			{},
 			30,
+			canAs(30),
 		);
 
 		expect(ids(entries)).toEqual(["publish", "url-language", "translations", "taxonomies"]);
@@ -138,16 +152,16 @@ describe("listEditorSections", () => {
 			plugins: { insights: { enabled: true } },
 		});
 
-		expect(ids(listEditorSections(withPosts, pluginAdmins, 40))).not.toContain(
+		expect(ids(listEditorSections(withPosts, pluginAdmins, 40, canAs(40)))).not.toContain(
 			"plugin:insights:pages-only",
 		);
-		expect(ids(listEditorSections(withPages, pluginAdmins, 40))).toContain(
+		expect(ids(listEditorSections(withPages, pluginAdmins, 40, canAs(40)))).toContain(
 			"plugin:insights:pages-only",
 		);
-		expect(ids(listEditorSections(withPosts, pluginAdmins, 40))).not.toContain(
+		expect(ids(listEditorSections(withPosts, pluginAdmins, 40, canAs(40)))).not.toContain(
 			"plugin:insights:admins",
 		);
-		expect(ids(listEditorSections(withPosts, pluginAdmins, 50))).toContain(
+		expect(ids(listEditorSections(withPosts, pluginAdmins, 50, canAs(50)))).toContain(
 			"plugin:insights:admins",
 		);
 	});
@@ -174,6 +188,7 @@ describe("listEditorSections", () => {
 			}),
 			{},
 			30,
+			canAs(30),
 		);
 
 		expect(ids(entries).filter((id) => id.includes("plugin:"))).toEqual([

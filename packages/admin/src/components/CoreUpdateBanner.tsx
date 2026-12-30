@@ -5,12 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState, type ReactNode } from "react";
 
 import { fetchCoreUpdateStatus } from "../lib/api/core-update.js";
-import { useCurrentUser } from "../lib/api/current-user.js";
+import { useCan } from "../lib/permissions.js";
 import { cn } from "../lib/utils.js";
 import { LogoIcon } from "./Logo.js";
-
-/** Matches Role.ADMIN in @emdash-cms/auth (same constant as Sidebar). */
-const ROLE_ADMIN = 50;
 
 const UPDATE_COMMAND = "npx upgrade-emdash@latest";
 const UPDATING_GUIDE_URL = "https://docs.emdashcms.com/deployment/updating/";
@@ -79,20 +76,20 @@ function MetaItem({ className, children }: { className?: string; children: React
 export function CoreUpdateBanner() {
 	const { t } = useLingui();
 	const titleId = useId();
-	const { data: user } = useCurrentUser();
-	const isAdmin = (user?.role ?? 0) >= ROLE_ADMIN;
+	const { can } = useCan();
+	const canSeeUpdates = can("updates:read");
 
 	const { data: status } = useQuery({
 		queryKey: ["core-update"],
 		queryFn: fetchCoreUpdateStatus,
-		enabled: isAdmin,
+		enabled: canSeeUpdates,
 		staleTime: 60 * 60 * 1000,
 		retry: false,
 	});
 
 	const [dismissedVersion, setDismissedVersion] = useState(readDismissedVersion);
 
-	if (!isAdmin || !status?.updateAvailable || !status.latest) return null;
+	if (!canSeeUpdates || !status?.updateAvailable || !status.latest) return null;
 	if (dismissedVersion === status.latest) return null;
 
 	const latest = status.latest;

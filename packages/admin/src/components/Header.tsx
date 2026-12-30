@@ -7,14 +7,13 @@ import * as React from "react";
 import { apiPath } from "../api-path.js";
 import { apiFetch } from "../lib/api/client";
 import { useCurrentUser } from "../lib/api/current-user";
+import { useCan } from "../lib/permissions";
 import { AdminBreadcrumbs } from "./AdminBreadcrumbs.js";
 import { Sidebar } from "./Sidebar";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserAvatar } from "./UserAvatar.js";
 
 export type { CurrentUser } from "../lib/api/current-user";
-
-const ROLE_ADMIN = 50;
 
 async function handleLogout() {
 	// Clear the public-site toolbar-bootstrap flag (see Shell.tsx).
@@ -40,6 +39,7 @@ export function Header({ staging = false, basePath }: { staging?: boolean; baseP
 	const [userMenuOpen, setUserMenuOpen] = React.useState(false);
 
 	const { data: user } = useCurrentUser();
+	const { can } = useCan();
 
 	const displayName = user?.name || user?.email || t`User`;
 
@@ -63,7 +63,7 @@ export function Header({ staging = false, basePath }: { staging?: boolean; baseP
 
 			<div className="flex shrink-0 items-center gap-2">
 				{staging &&
-					((user?.role ?? 0) >= ROLE_ADMIN ? (
+					(can("settings:manage") ? (
 						<Link to="/settings/general" title={t`Hidden from search engines until you go live`}>
 							{stagingBadge}
 						</Link>
