@@ -44,6 +44,7 @@ export function referenceFieldConstraints(
 			.where("_emdash_collections.slug", "=", collection)
 			.where("_emdash_fields.type", "=", "reference")
 			.execute();
+		if (fields.length === 0) return new Map();
 
 		// Cardinality lives on the relation, not the field: with both ends of a
 		// relation bindable, two fields carrying their own limits could disagree
