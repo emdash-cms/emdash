@@ -47,7 +47,7 @@ npx emdash-fleet init
 ```txt
 ┌  Set up your fleet
 │
-◇  1 of 4  Fleet
+◇  Step 1 of 3: Your fleet and its first site
 ◇  Fleet name
 │  example-agency
 │
@@ -65,7 +65,7 @@ npx emdash-fleet init
 ◇  Where is the project?
 │  ./site
 │
-◇  2 of 4  Cloudflare
+◇  Step 2 of 3: Cloudflare
 ◇  Not signed in to Cloudflare
 ◇  How do you want to sign in to Cloudflare?
 │  Sign in with Wrangler
@@ -76,10 +76,9 @@ npx emdash-fleet init
 │  Example Agency
 ◇  Can read Workers, D1, R2 and KV
 │
-◇  3 of 4  GitHub
+◇  Step 3 of 3: GitHub
 ●  Not needed: no site has a repository of its own.
 │
-◇  4 of 4  Done
 ◆  Wrote fleet.config.ts
 │
 ◇  Next steps
@@ -151,12 +150,13 @@ const result = await provision(fleet, "bakery", {
 
 ### The wizard
 
-`emdash-fleet init` has four steps. It first asks for everything the config needs, then writes the config once, so cancelling before that leaves no new file behind and an existing one as it was. Only the question about CI comes after the config is written.
+`emdash-fleet init` has three steps, which ask for everything the config needs. Then the wizard writes the config once, so cancelling before that leaves no new file behind and an existing one as it was. Only the question about CI comes after the config is written.
 
-1. **Fleet:** the fleet's name, the first site's key and URL, whether it is already running, and its layout. The prompt calls the key a short name and says where it is used. Before the site's questions, the wizard says that it asks for one site only and where the others go, and the next steps repeat it. A `shared` site then needs its project directory, a `repo` site its repository's URL. The prompts apply the rules that the config itself has.
+1. **Your fleet and its first site:** the fleet's name, the first site's key and URL, whether it is already running, and its layout. The prompt calls the key a short name and says where it is used. Before the site's questions, the wizard says that it asks for one site only and where the others go, and the next steps repeat it. A `shared` site then needs its project directory, a `repo` site its repository's URL. The prompts apply the rules that the config itself has.
 2. **Cloudflare:** looks for a credential in the order under [Where a credential comes from](#where-a-credential-comes-from) and says which one it found. Without one, the operator chooses between signing in with Wrangler, creating an API token, and doing it later. Then the wizard sets the account. When the credential reaches more than one account, the operator always chooses. The list shows each account's name and ID, because two accounts can have the same name, and replaces control characters in a name, as the tool's other output does. The sign-in comes from `@emdash-cms/cloudflare`. When that package isn't installed for the config's directory, this step asks only for the account ID.
-3. **GitHub:** the same for the GitHub CLI, only when the site has its own repository. For now, the wizard and `--repository` accept only a repository on github.com. For another Git server, the message says to add the site and its host under `repositoryHosts` to the config by hand, and links to the guide.
-4. **Done:** writes the config, prints the next command, and, when the operator used a sign-in, offers Cloudflare's form for an account API token for CI, with the account and the permissions filled in. It reminds the operator to limit the token to the sites' domains and to set an expiry, because the form starts with all domains and no expiry. For a new site the next command is `provision`, and the wizard says so when the project directory doesn't exist yet. A new `repo` site also needs a template, so the next steps say to add `template` to its entry first. For a running site it is `adopt`, which changes nothing, with a note to name the Worker and database under `resources` when they don't have the derived names. The answer isn't written to the config, so there is no flag for it. When the packages that the config imports aren't installed for its directory, the next steps start with the install command.
+3. **GitHub:** the same for the GitHub CLI, only when the site has its own repository. Otherwise the step says that it isn't needed, so the count is always the same. For now, the wizard and `--repository` accept only a repository on github.com. For another Git server, the message says to add the site and its host under `repositoryHosts` to the config by hand, and links to the guide.
+
+After the last step, the wizard writes the config, prints the next command, and, when the operator used a sign-in, offers Cloudflare's form for an account API token for CI, with the account and the permissions filled in. It reminds the operator to limit the token to the sites' domains and to set an expiry, because the form starts with all domains and no expiry. For a new site the next command is `provision`, and the wizard says so when the project directory doesn't exist yet. A new `repo` site also needs a template, so the next steps say to add `template` to its entry first. For a running site it is `adopt`, which changes nothing, with a note to name the Worker and database under `resources` when they don't have the derived names. Whether the site is already running isn't written to the config, so there is no flag for it. When the packages that the config imports aren't installed for its directory, the next steps start with the install command.
 
 For the API token, the wizard offers Cloudflare's [pre-filled form](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/): the operator opens it in the default browser, or copies the link for a different browser or profile. It prints the long link only when opening or copying fails. Then it prints the line for the `.env` file, says to keep that file out of Git, waits, and looks again. The operator pastes the token into the file, never into the wizard.
 
