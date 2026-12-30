@@ -512,6 +512,8 @@ Each step looks for its result first and skips what exists.
 
 ### Interfaces
 
+[Set up a fleet with emdash-fleet init](fleet-setup.md#interfaces) adds two optional members to these contracts: `login()` on a provider and on a repository host, which the tool calls without a context, and `renewCredential` in both contexts. With a sign-in, `env` holds its token.
+
 #### Provider
 
 ```ts

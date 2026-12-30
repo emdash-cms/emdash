@@ -24,7 +24,7 @@ This amends [Run many sites from one place with emdash fleet](fleet-tooling.md),
 
 ## Problem and user case
 
-Before the first `provision`, an operator writes `fleet.config.ts` by hand, looks up an account ID, works out which of the permissions in the fleet RFC apply, creates a Cloudflare token with them, puts it into a `.env` file, and does the same on GitHub for sites with their own repository. A mistake in any of these shows up later, as an error from a command that was meant to create a site.
+Before the first `provision`, an operator writes `fleet.config.ts` by hand, looks up an account ID, creates a Cloudflare token with the permissions that the guide lists, puts it into a `.env` file, and does the same on GitHub for sites with their own repository. A mistake in any of these shows up later, as an error from a command that was meant to create a site.
 
 Someone who has set up an EmDash site already knows a wizard for this: the admin asks for the site, then the account, then the sign-in. The CLIs `emdash-plugin init`, `create-emdash` and `upgrade-emdash` ask their questions with the same prompt library.
 
@@ -37,7 +37,7 @@ Two kinds of operators run a fleet, and they need different things:
 
 ### An agency
 
-The operator installs the packages in a new, private repository and starts the wizard:
+The operator installs the packages in the private repository that holds the shared project, here in `./site`, and starts the wizard:
 
 ```bash
 npm install --save-dev @emdash-cms/fleet @emdash-cms/cloudflare wrangler
@@ -103,7 +103,7 @@ npx emdash-fleet init
 Cloudflare: using your Wrangler profile emdash-fleet-example-agency (CLOUDFLARE_API_TOKEN isn't set)
 ```
 
-The operator commits `fleet.config.ts`. For CI, an administrator of the Cloudflare account creates an [account API token](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/), which belongs to the account and keeps working when a person leaves. It becomes the CI secret `CLOUDFLARE_API_TOKEN`, and CI runs `deploy`, `status`, `update` and `provision` with it.
+The operator commits `fleet.config.ts`. For CI, a Super Administrator of the Cloudflare account, or a member who may create API tokens for it, creates an [account API token](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/), which belongs to the account and keeps working when a person leaves. It becomes the CI secret `CLOUDFLARE_API_TOKEN`, and CI runs `deploy`, `status` and `provision` with it.
 
 ### A SaaS
 
@@ -154,11 +154,11 @@ const result = await provision(fleet, "bakery", {
 `emdash-fleet init` has four steps. It asks everything first and writes the config once, at the end, so cancelling at any prompt leaves no file behind.
 
 1. **Fleet:** the fleet's name, the first site's key and URL, whether it is already running, and its layout. The prompt calls the key a short name and says where it is used. Before the site's questions, the wizard says that it asks for one site only and where the others go, and the next steps repeat it. A `shared` site then needs its project directory, a `repo` site its repository's URL. The prompts apply the rules that the config itself has.
-2. **Cloudflare:** looks for a credential in the order under [Where a credential comes from](#where-a-credential-comes-from) and says which one it found. Without one, the operator chooses between signing in with Wrangler, creating an API token, and doing it later. Then the wizard sets the account. When the credential reaches more than one account, the operator always chooses. The sign-in comes from `@emdash-cms/cloudflare`. When that package isn't installed for the config's directory, this step asks only for the account ID.
+2. **Cloudflare:** looks for a credential in the order under [Where a credential comes from](#where-a-credential-comes-from) and says which one it found. Without one, the operator chooses between signing in with Wrangler, creating an API token, and doing it later. Then the wizard sets the account. When the credential reaches more than one account, the operator always chooses. The list shows each account's name and ID, because two accounts can have the same name, and replaces control characters in a name, as the tool's other output does. The sign-in comes from `@emdash-cms/cloudflare`. When that package isn't installed for the config's directory, this step asks only for the account ID.
 3. **GitHub:** the same for the GitHub CLI, only when the site has its own repository.
 4. **Done:** writes the config, prints the next command, and, when the operator used a sign-in, offers Cloudflare's form for an account API token for CI, with the account and the permissions filled in. It reminds the operator to limit the token to the sites' domains and to set an expiry, because the form starts with all domains and no expiry. For a new site the next command is `provision`, and the wizard says so when the project directory doesn't exist yet. A new `repo` site also needs a template, so the next steps say to add `template` to its entry first. For a running site it is `adopt`, which changes nothing, with a note to name the Worker and database under `resources` when they don't have the derived names. The answer isn't written to the config, so there is no flag for it. When the packages that the config imports aren't installed for its directory, the next steps start with the install command.
 
-For the API token, the wizard offers Cloudflare's [pre-filled form](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/): the operator opens it in the default browser, or copies the link for a different browser or profile. It prints the long link only when opening or copying fails. Then it prints the line for the `.env` file, waits, and looks again. The operator pastes the token into the file, never into the wizard.
+For the API token, the wizard offers Cloudflare's [pre-filled form](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/): the operator opens it in the default browser, or copies the link for a different browser or profile. It prints the long link only when opening or copying fails. Then it prints the line for the `.env` file, says to keep that file out of Git, waits, and looks again. The operator pastes the token into the file, never into the wizard.
 
 The Cloudflare check sends read requests only: it lists Workers, databases, buckets, KV namespaces and zones in the chosen account, and warns when no zone covers the site's hostname. It can't show that the credential may also write, so the wizard says what it read and doesn't promise more. A failed check doesn't stop the wizard. The config is still correct, and the last line says that a sign-in is missing or incomplete.
 
@@ -218,7 +218,7 @@ A sign-in's token is short-lived: in a test it was valid for 60 minutes. Wrangle
 - The tool asks for the token when a run starts, and again before it starts a tool that gets the token, such as `emdash migrate` or a deploy.
 - When Cloudflare refuses the token of a sign-in with HTTP 401, the tool asks Wrangler once more. It goes by the status, because Cloudflare returns error code 10000 for an expired token and also, with HTTP 403, for an account the token can't reach. If it gets another token, it repeats the request once. If not, the command stops and says to sign in again.
 - Sites in a wave share one lookup, so two renewals never run at the same time.
-- A process that is already running keeps the token it started with. If that token expires, the process fails, the site fails with it, and running the command again continues from the first missing step.
+- A process that is already running keeps the token it started with. If that token expires, the process fails, the site fails with it, and running the command again continues from the first missing step. `emdash migrate` on D1 is the exception: the request that releases the migration lock is refused too, so the lock can stay held. Someone then has to release it or take it over, as after a rate limit during **migrate** in the fleet RFC.
 
 Every token the tool has held in a run is redacted from its output, not only the current one.
 
@@ -232,7 +232,7 @@ A template that contains workflow files needs the `workflow` scope, which a GitH
 
 ### Interfaces
 
-A provider and a repository host can each offer a sign-in. Both fields are optional, so existing providers and hosts stay valid. Listing the accounts, checking the access and building the token link are part of the wizard itself, which supports only Cloudflare for now. The provider contract doesn't grow for them.
+A provider and a repository host can each offer a sign-in. Both fields are optional, so existing providers and hosts stay valid. The tool calls `login()` on the provider or host as the config holds it, without a run's context, because there's no credential yet. `login()` can't rely on the account either: `init` signs in before it knows one. Listing the accounts, checking the access and building the token link are part of the wizard itself, which supports only Cloudflare for now. The provider contract doesn't grow for them.
 
 ```ts
 interface VendorLogin {
@@ -262,7 +262,7 @@ The run options and both contexts gain one optional function, which the CLI pass
 renewCredential?: (variable: string) => Promise<string | undefined>;
 ```
 
-Without it, a provider uses the value in `env` for the whole run, as today. A SaaS that rotates its tokens can pass one too.
+At the start of a run, `env` holds the sign-in's token under the credential's variable. Without `renewCredential`, a provider uses that value for the whole run, as today. A SaaS that rotates its tokens can pass one too.
 
 ### Running a fleet from a SaaS
 
@@ -270,7 +270,7 @@ The library needs nothing new for this. The guide gains a section with the examp
 
 - **500 Workers per account** on Workers Paid, so at most 500 sites. More need another account and another config, or a higher limit from Cloudflare.
 - **100 custom domains per zone.** Customers who bring their own domain need its zone in the same account.
-- **About 620 API requests for a new site, against 1,200 per five minutes.** One new site fits into every two to three minutes, so a sign-up form queues the job and doesn't wait for it.
+- **About 620 API requests for a new site, against 1,200 per five minutes.** Two new sites within five minutes can go over the limit, and Cloudflare then refuses every API call for the next five. So the job waits five minutes between two sites, and a sign-up form queues it and doesn't wait for it.
 - **Builds need a machine.** `provision` and `deploy` start the project's deploy tool, so the job runs in CI or a container, not in a Worker.
 
 ## Compatibility and migration
@@ -286,7 +286,7 @@ The line on stderr says so in both cases.
 
 This proposal follows the first release of `@emdash-cms/fleet`.
 
-In [fleet-tooling.md](fleet-tooling.md), this pull request changes the sentences about writing the config, the sources of a credential, where the Cloudflare token stays, what `status` and `update` do without a token, and what the output redacts.
+In [fleet-tooling.md](fleet-tooling.md), this pull request changes the sentences about writing the config, the sources of a credential, where the Cloudflare token stays, what `status` and `update` do without a token, what the output redacts, and the provider and repository host contracts.
 
 ## Security and privacy
 
@@ -331,7 +331,7 @@ Each slice is usable without the next.
 
 ### Pre-filled token links only
 
-The guide can link to Cloudflare's and GitHub's token forms with the permissions filled in. CI needs those links in any case. They leave the config, the account ID and the check to the operator, and a long-lived token in a file on each person's machine.
+The guide links to Cloudflare's and GitHub's token forms with the permissions filled in, and CI needs those links in any case. They leave the config, the account ID and the check to the operator, and a long-lived token in a file on each person's machine.
 
 ### An OAuth client of EmDash's own
 
