@@ -60,6 +60,7 @@ import {
 } from "../../transfer/format/plan.js";
 import type { SiteImportReceipt } from "../../transfer/format/receipt.js";
 import { SUPPORTED_FORMAT_VERSIONS } from "../../transfer/format/version.js";
+import { assertImportNotReadOnly } from "../../transfer/import/advance.js";
 import { advanceImport, requestImportExecution } from "../../transfer/import/index.js";
 import {
 	TransferApprovalRepository,
@@ -1110,6 +1111,7 @@ export async function handleImportExecute(
 				});
 			}
 		}
+		await assertImportNotReadOnly(db);
 		const approvals = new TransferApprovalRepository(db);
 		if (input.approval) {
 			await approvals.consume(input.approval.id, {

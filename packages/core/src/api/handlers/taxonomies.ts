@@ -14,6 +14,7 @@
 import { sql, type Kysely, type Selectable } from "kysely";
 import { ulid } from "ulidx";
 
+import { isReadOnlyGuardError } from "../../database/read-only-guard.js";
 import {
 	findTaxonomyStructure,
 	parseTaxonomyCollections,
@@ -26,6 +27,7 @@ import { withTransaction } from "../../database/transaction.js";
 import type { Database, TaxonomyDefTable } from "../../database/types.js";
 import { getI18nConfig, getLocaleChainRank, resolveConfiguredLocale } from "../../i18n/config.js";
 import { localeMatches } from "../../i18n/query.js";
+import { SITE_READ_ONLY_FAILURE } from "../../read-only.js";
 import { invalidateTaxonomyDefsCache, invalidateTermCache } from "../../taxonomies/index.js";
 import { fetchVisibleTermCounts } from "../../taxonomies/term-counts.js";
 import type { ApiResult } from "../types.js";
@@ -1100,6 +1102,7 @@ export async function handleTermCreate(
 			},
 		};
 	} catch (error) {
+		if (isReadOnlyGuardError(error)) return SITE_READ_ONLY_FAILURE;
 		if (isTermTranslationLocaleUniqueViolation(error)) {
 			return {
 				success: false,

@@ -258,6 +258,7 @@ Three guarded tables need narrower triggers. Exact names are compared with `=` a
   - `system:scheduler:last_completed_at`, the scheduler heartbeat;
   - `emdash:preview_secret` and `emdash:ip_salt`, secrets generated on first use (`packages/core/src/config/secrets.ts`);
   - `emdash:core_update_check`;
+  - `emdash:plugins:generation`, the plugin state clock that disabling a plugin advances with its `_plugin_state` row;
   - `_redirect_loop_ids`, the redirect loop cache that the admin's redirects page rebuilds;
   - names starting with `emdash:exclusive_hook:`, which runtime start-up writes when it picks an exclusive hook provider.
 

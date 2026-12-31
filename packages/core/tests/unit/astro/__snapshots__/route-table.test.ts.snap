@@ -214,6 +214,7 @@ exports[`injected route table > matches the snapshot for the default build 1`] =
 /_emdash/api/admin/plugins/[id]/uninstall  api/admin/plugins/[id]/uninstall.ts
 /_emdash/api/admin/plugins/updates  api/admin/plugins/updates.ts
 /_emdash/api/admin/core-update  api/admin/core-update.ts
+/_emdash/api/admin/read-only  api/admin/read-only.ts
 /_emdash/api/admin/hooks/exclusive  api/admin/hooks/exclusive/index.ts
 /_emdash/api/admin/hooks/exclusive/[hookName]  api/admin/hooks/exclusive/[hookName].ts
 /_emdash/api/themes/preview  api/themes/preview.ts

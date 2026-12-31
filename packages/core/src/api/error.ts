@@ -5,7 +5,9 @@
  * `new Response(JSON.stringify({ error: ... }), ...)` patterns.
  */
 
+import { isReadOnlyGuardError } from "../database/read-only-guard.js";
 import { InvalidCursorError } from "../database/repositories/types.js";
+import { SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE } from "../read-only.js";
 import { SearchUnavailableError } from "../search/errors.js";
 import { mapErrorStatus } from "./errors.js";
 import type { ApiResult } from "./types.js";
@@ -74,8 +76,16 @@ export function handleError(
 	if (error instanceof SearchUnavailableError) {
 		return apiError("SEARCH_UNAVAILABLE", error.message, 503);
 	}
+	if (isReadOnlyGuardError(error) || hasSiteReadOnlyCode(error)) {
+		return apiError(SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE, 503);
+	}
 	console.error(`[${fallbackCode}]`, error);
 	return apiError(fallbackCode, fallbackMessage, 500);
+}
+
+/** A write refused by the site write fence, such as `SiteWriteBlockedError`. */
+function hasSiteReadOnlyCode(error: unknown): boolean {
+	return error instanceof Error && Reflect.get(error, "code") === SITE_READ_ONLY_CODE;
 }
 
 /**

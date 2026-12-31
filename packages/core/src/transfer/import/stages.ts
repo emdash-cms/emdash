@@ -53,7 +53,7 @@ export const STAGE_STREAMS: Readonly<Record<ImportRecordStage, readonly RecordKi
 
 const DEFAULT_BATCH = 100;
 const ENTRY_BATCH = 50;
-const COLLECTION_STATEMENTS = 81;
+const COLLECTION_STATEMENTS = 84;
 const COLLECTION_DELETION_STATEMENTS = 40;
 
 /** Thrown out of a stage when the operation was asked to cancel. */

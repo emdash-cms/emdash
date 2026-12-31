@@ -276,6 +276,7 @@ const SANDBOX_ROUTE_ERROR_MESSAGES = {
 	MEDIA_USAGE_ACTIVATION_CHECK_FAILED: "Unable to verify media usage activation state",
 	TRANSFER_IMPORT_IN_PROGRESS: "A site import is in progress or incomplete; writes are disabled",
 	TRANSFER_FENCE_CHECK_FAILED: "Unable to verify whether site writes are allowed",
+	SITE_READ_ONLY: "This site is read-only",
 };
 
 function sandboxRouteErrorDetails(value) {

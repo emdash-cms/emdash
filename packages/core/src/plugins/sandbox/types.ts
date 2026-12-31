@@ -10,8 +10,10 @@
 import type { PluginUiContext } from "@emdash-cms/blocks/server";
 import type { Kysely } from "kysely";
 
+import { isReadOnlyGuardError } from "../../database/read-only-guard.js";
 import type { Database } from "../../database/types.js";
 import type { DatabaseDescriptor } from "../../db/adapters.js";
+import { SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE } from "../../read-only.js";
 import type { ContentActionCallbacks } from "../context.js";
 import type {
 	ContentCreateOptions,
@@ -237,6 +239,10 @@ const SANDBOX_ROUTE_ERROR_DEFINITIONS = {
 		message: "Unable to verify whether site writes are allowed",
 		status: 503,
 	},
+	[SITE_READ_ONLY_CODE]: {
+		message: SITE_READ_ONLY_MESSAGE,
+		status: 503,
+	},
 } as const;
 
 export type SandboxRouteErrorCode = keyof typeof SANDBOX_ROUTE_ERROR_DEFINITIONS;
@@ -260,8 +266,16 @@ function isSandboxRouteErrorCode(value: unknown): value is SandboxRouteErrorCode
 	return typeof value === "string" && value in SANDBOX_ROUTE_ERROR_DEFINITIONS;
 }
 
+/**
+ * The route error a sandboxed plugin receives for `error`, or null when it
+ * gets none. A write refused by a read-only guard trigger counts as
+ * `SITE_READ_ONLY`, so the database's own text never reaches the plugin.
+ */
 export function getSandboxRouteErrorDetails(error: unknown): SandboxRouteErrorDetails | null {
 	if (!isRecord(error)) return null;
+	if (isReadOnlyGuardError(error)) {
+		return { code: SITE_READ_ONLY_CODE, ...SANDBOX_ROUTE_ERROR_DEFINITIONS[SITE_READ_ONLY_CODE] };
+	}
 
 	const propertyCode = isSandboxRouteErrorCode(error.code) ? error.code : null;
 	const nameCode =

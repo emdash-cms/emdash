@@ -24,6 +24,21 @@ Use the method for the site's configured [database adapter](/deployment/database
 
 Keep the recovery point with the matching application artifact, media backup, and key-list version. Before a planned migration, record the exact database and environment, stop application writes when the provider's procedure requires it, and confirm that the recovery point remains available for the intended rollback window.
 
+## Stop writes before a move or restore
+
+Turn on [read-only mode](/guides/read-only-mode/) before you take a backup to move the site to another deployment, and before you restore a site from a backup. Edits made after the recovery point would otherwise be lost when the copy replaces the site. The public site and the admin stay readable.
+
+The following command makes the site read-only:
+
+```bash
+npx emdash site read-only on --url https://example.com \
+  --message "The site is being restored. Editing reopens when the restore is verified."
+```
+
+The command returns when every write that started earlier has finished, so take the backup after it returns. Signing in and removing access still write while the mode is on. A backup misses such changes made after it, such as a revoked token, so repeat them on the restored site.
+
+A backup taken while the site is read-only restores with read-only mode on. A recovery point from before the mode was turned on, such as a Time Travel bookmark recorded earlier, restores with it off, and the restored site accepts writes immediately. After you verify the restored site, turn the mode off with `npx emdash site read-only off`.
+
 ## Back up and restore media objects
 
 R2 and S3-compatible buckets need an object-level backup in addition to the database. The following AWS CLI command copies every object, including EmDash JSON archives under `backups/`, to a local backup directory. For AWS S3, omit `--endpoint-url`.
@@ -56,7 +71,7 @@ npx wrangler d1 time-travel info my-database
 
 Time Travel recovery points expire. Cloudflare currently retains them for 7 days on the Workers Free plan and 30 days on the Workers Paid plan. Create an [offsite D1 dump](#create-an-offsite-d1-dump) when the rollback window must last longer.
 
-If recovery is required, stop writes to the site and restore the exact bookmark recorded before the migration:
+If recovery is required, stop writes to the site, for example with [read-only mode](#stop-writes-before-a-move-or-restore), and restore the exact bookmark recorded before the migration:
 
 ```bash
 npx wrangler d1 time-travel restore my-database \

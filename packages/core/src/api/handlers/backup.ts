@@ -22,6 +22,7 @@ import type { Kysely } from "kysely";
 
 import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
+import type { ReadOnlyState } from "../../read-only.js";
 import type { Storage } from "../../storage/types.js";
 import { VERSION } from "../../version.js";
 import { ErrorCode } from "../errors.js";
@@ -293,6 +294,7 @@ export async function deleteBackupArchive(
 export async function maybeRunScheduledBackup(
 	db: Kysely<Database>,
 	storage: Storage | undefined,
+	readOnly: ReadOnlyState | null = null,
 ): Promise<void> {
 	try {
 		if (!storage) return;
@@ -303,8 +305,14 @@ export async function maybeRunScheduledBackup(
 		const options = new OptionsRepository(db);
 		const lastRun = await options.get<string>(BACKUP_LAST_RUN_KEY);
 		if (lastRun) {
-			const elapsed = Date.now() - Date.parse(lastRun);
+			const lastRunAt = Date.parse(lastRun);
+			const elapsed = Date.now() - lastRunAt;
 			if (Number.isFinite(elapsed) && elapsed < SCHEDULED_BACKUP_INTERVAL_MS) return;
+			// The data can't change while the site is read-only, so one archive
+			// since the mode turned on is enough, and skipping the rest keeps the
+			// archives from before it from being pruned.
+			const enabledAt = readOnly?.enabledAt ? Date.parse(readOnly.enabledAt) : Number.NaN;
+			if (lastRunAt > enabledAt) return;
 		}
 
 		const result = await runBackupToStorage(db, storage, settings.retention);

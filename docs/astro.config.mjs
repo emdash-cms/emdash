@@ -95,6 +95,7 @@ export default defineConfig({
 						{ label: "Preview Mode", slug: "guides/preview" },
 						{ label: "Backups", slug: "guides/backups" },
 						{ label: "Site Transfer", slug: "guides/site-transfer" },
+						{ label: "Read-only Mode", slug: "guides/read-only-mode" },
 						{
 							label: "Internationalization (i18n)",
 							slug: "guides/internationalization",

@@ -56,9 +56,11 @@ import { enrichImageMetadata } from "../media/enrich.js";
 import { isRouteCachedMedia } from "../media/image-endpoint.js";
 import { matchesMimeAllowlist, normalizeMime } from "../media/mime.js";
 import { markContentMediaUsageCollectionStaleSafely } from "../media/usage/content-refresh.js";
+import { SITE_READ_ONLY_CODE } from "../read-only.js";
 import { SchemaRegistry } from "../schema/registry.js";
 import { invalidateSiteSettingsCache } from "../settings/index.js";
 import type { Storage } from "../storage/types.js";
+import { readOnlyGuardBlockedError, siteReadOnlyRefusal } from "../transfer/fence.js";
 import { createBylineAccess } from "./byline-access.js";
 import { assertStorageKey } from "./conditional-storage.js";
 import { createContentAccess } from "./content-access.js";
@@ -555,6 +557,7 @@ async function readVersionedRedirect(
 }
 
 function throwRedirectResult(error: { code: string; message: string }): never {
+	if (error.code === SITE_READ_ONLY_CODE) throw siteReadOnlyRefusal();
 	throw new RedirectAccessError(error.code, error.message);
 }
 
@@ -640,6 +643,7 @@ export function createRedirectAccess(
 const MAX_TAXONOMY_DELTA_TERMS = 64;
 
 function taxonomyAccessError(code: string, message: string): Error {
+	if (code === SITE_READ_ONLY_CODE) return siteReadOnlyRefusal();
 	return Object.assign(new Error(message), { code });
 }
 
@@ -1550,6 +1554,40 @@ export function createUserAccess(db: Kysely<Database>): UserAccess {
 }
 
 // =============================================================================
+// Read-only refusals
+// =============================================================================
+
+/**
+ * `access` with every method reporting a write that a read-only guard trigger
+ * refused as `SiteWriteBlockedError` (`SITE_READ_ONLY`), whose message is safe
+ * for a plugin to return to any caller.
+ */
+function reportReadOnlyRefusals<T extends object>(access: T): T {
+	return new Proxy(access, {
+		get(target, property, receiver) {
+			const value: unknown = Reflect.get(target, property, receiver);
+			if (typeof value !== "function") return value;
+			return (...args: unknown[]) => {
+				try {
+					const result: unknown = Reflect.apply(value, target, args);
+					return result instanceof Promise ? result.catch(rethrowReadOnlyRefusal) : result;
+				} catch (error) {
+					return rethrowReadOnlyRefusal(error);
+				}
+			};
+		},
+	});
+}
+
+function rethrowReadOnlyRefusal(error: unknown): never {
+	throw readOnlyGuardBlockedError(error) ?? error;
+}
+
+function reportReadOnlyRefusalsIn<T extends object>(access: T | undefined): T | undefined {
+	return access === undefined ? undefined : reportReadOnlyRefusals(access);
+}
+
+// =============================================================================
 // Plugin Context Factory
 // =============================================================================
 
@@ -1945,21 +1983,26 @@ export class PluginContextFactory {
 				id: plugin.id,
 				version: plugin.version,
 			},
-			storage,
-			kv,
-			settings,
-			content,
+			storage: Object.fromEntries(
+				Object.entries(storage).map(([name, collection]) => [
+					name,
+					reportReadOnlyRefusals(collection),
+				]),
+			),
+			kv: reportReadOnlyRefusals(kv),
+			settings: reportReadOnlyRefusals(settings),
+			content: reportReadOnlyRefusalsIn(content),
 			schema,
-			taxonomies,
+			taxonomies: reportReadOnlyRefusalsIn(taxonomies),
 			bylines,
-			redirects,
-			media,
+			redirects: reportReadOnlyRefusalsIn(redirects),
+			media: reportReadOnlyRefusalsIn(media),
 			http,
 			log,
 			site: this.site,
 			url: this.urlHelper,
 			users,
-			comments,
+			comments: reportReadOnlyRefusalsIn(comments),
 			cron,
 			email,
 		};

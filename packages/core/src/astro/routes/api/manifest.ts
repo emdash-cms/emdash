@@ -14,8 +14,8 @@ import { getBasePath } from "#api/public-url.js";
 import { resolveSiteTitle } from "#api/site-title.js";
 import { getAuthMode } from "#auth/mode.js";
 import { MediaRepository } from "#db/repositories/media.js";
-import { OptionsRepository } from "#db/repositories/options.js";
 
+import { parseReadOnlyState, READ_ONLY_OPTION } from "../../../read-only.js";
 import { COMMIT, VERSION } from "../../../version.js";
 import type { EmDashManifest } from "../../types.js";
 
@@ -55,6 +55,7 @@ export const GET: APIRoute = async ({ locals }) => {
 		let siteTitle: string | undefined;
 		let siteTimezone = "UTC";
 		let staging = false;
+		let readOnly: EmDashManifest["readOnly"] = null;
 
 		// Read the site timezone alongside the title fallback so datetime controls
 		// and branding share one options query. When no build-time `admin.siteName`
@@ -65,14 +66,28 @@ export const GET: APIRoute = async ({ locals }) => {
 		// captured by the setup wizard → the bundled "EmDash" default in the SPA.
 		if (emdash?.db) {
 			try {
-				const options = new OptionsRepository(emdash.db);
-				const titles = await options.getMany<string | boolean>([
-					"site:title",
-					"emdash:site_title",
-					"site:timezone",
-					"site:staging",
-					"site:logo",
-				]);
+				const rows = await emdash.db
+					.selectFrom("options")
+					.select(["name", "value"])
+					.where("name", "in", [
+						"site:title",
+						"emdash:site_title",
+						"site:timezone",
+						"site:staging",
+						"site:logo",
+						READ_ONLY_OPTION,
+					])
+					.execute();
+				const readOnlyState = parseReadOnlyState(
+					rows.find((row) => row.name === READ_ONLY_OPTION)?.value,
+				);
+				if (readOnlyState) {
+					readOnly = { message: readOnlyState.message, enabledAt: readOnlyState.enabledAt };
+				}
+				const titles = new Map<string, unknown>();
+				for (const row of rows) {
+					if (row.name !== READ_ONLY_OPTION) titles.set(row.name, JSON.parse(row.value));
+				}
 				const savedSiteTitle = titles.get("site:title");
 				siteTitle =
 					typeof savedSiteTitle === "string"
@@ -135,6 +150,7 @@ export const GET: APIRoute = async ({ locals }) => {
 					authMode: authMode.type === "external" ? authMode.providerType : "passkey",
 					providerManagedName,
 					signupEnabled,
+					readOnly,
 					admin: adminBranding,
 				}
 			: {
@@ -152,6 +168,7 @@ export const GET: APIRoute = async ({ locals }) => {
 					authMode: "passkey",
 					providerManagedName,
 					signupEnabled,
+					readOnly,
 					admin: adminBranding,
 				};
 

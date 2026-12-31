@@ -4,6 +4,7 @@
 
 import type { Kysely } from "kysely";
 
+import { isReadOnlyGuardError } from "../../database/read-only-guard.js";
 import { OptionsRepository } from "../../database/repositories/options.js";
 import {
 	RedirectRepository,
@@ -16,6 +17,7 @@ import {
 import { InvalidCursorError } from "../../database/repositories/types.js";
 import type { FindManyResult } from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
+import { SITE_READ_ONLY_FAILURE } from "../../read-only.js";
 import { publishRedirectChanges } from "../../redirects/artifacts.js";
 import { wouldCreateLoop, detectLoops, type RedirectEdge } from "../../redirects/loops.js";
 import { validatePattern, validateDestinationParams, isPattern } from "../../redirects/patterns.js";
@@ -176,7 +178,8 @@ export async function handleRedirectCreate(
 		});
 		if (result.success) await publishRedirectChanges(db);
 		return result;
-	} catch {
+	} catch (error) {
+		if (isReadOnlyGuardError(error)) return SITE_READ_ONLY_FAILURE;
 		return {
 			success: false,
 			error: { code: "REDIRECT_CREATE_ERROR", message: "Failed to create redirect" },
@@ -353,7 +356,8 @@ export async function handleRedirectUpdate(
 		});
 		if (result.success) await publishRedirectChanges(db);
 		return result;
-	} catch {
+	} catch (error) {
+		if (isReadOnlyGuardError(error)) return SITE_READ_ONLY_FAILURE;
 		return {
 			success: false,
 			error: { code: "REDIRECT_UPDATE_ERROR", message: "Failed to update redirect" },
@@ -404,7 +408,8 @@ export async function handleRedirectDelete(
 		});
 		if (result.success) await publishRedirectChanges(db);
 		return result;
-	} catch {
+	} catch (error) {
+		if (isReadOnlyGuardError(error)) return SITE_READ_ONLY_FAILURE;
 		return {
 			success: false,
 			error: { code: "REDIRECT_DELETE_ERROR", message: "Failed to delete redirect" },
