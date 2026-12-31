@@ -42,6 +42,7 @@ import {
 import {
 	readBuildOutput,
 	readWorkerConfig,
+	requireNoLinks,
 	siteRootConfig,
 	siteWorkerConfig,
 	usesBuildOutput,
@@ -890,6 +891,7 @@ class CloudflareProvider implements FleetProvider {
 		this.#projects.set(site.key, build.projectDir);
 		this.#formats.set(site.key, project.format);
 		if (project.format === "build-output") {
+			await requireNoLinks(project.output);
 			const worker = siteWorkerConfig(project.output.worker, input);
 			const path = workerConfigPath(this.#siteDir(site));
 			if (this.#run.dryRun) {

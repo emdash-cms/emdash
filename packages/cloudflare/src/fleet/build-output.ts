@@ -286,17 +286,26 @@ export function siteRootConfig(
 	return { ...root, settings: { ...root.settings, accountId } };
 }
 
+/** Stops at a symbolic link in the deployed Worker's files, which Cloudflare refuses. */
+export async function requireNoLinks(source: BuildOutput): Promise<void> {
+	const entries = await readdir(join(source.dir, WORKER_DIR), {
+		recursive: true,
+		withFileTypes: true,
+	});
+	const found = entries.find((entry) => entry.isSymbolicLink());
+	if (found) {
+		throw new FleetProviderError(
+			"BUILD_INVALID",
+			`${join(found.parentPath, found.name)} is a symbolic link, which Cloudflare's Build Output doesn't allow. Build the project again.`,
+		);
+	}
+}
+
 async function linkTree(from: string, to: string): Promise<void> {
 	await mkdir(to, { recursive: true });
 	for (const entry of await readdir(from, { withFileTypes: true })) {
 		const source = join(from, entry.name);
 		const target = join(to, entry.name);
-		if (entry.isSymbolicLink()) {
-			throw new FleetProviderError(
-				"BUILD_INVALID",
-				`${source} is a symbolic link, which Cloudflare's Build Output doesn't allow. Build the project again.`,
-			);
-		}
 		if (entry.isDirectory()) {
 			// oxlint-disable-next-line no-await-in-loop -- one directory at a time
 			await linkTree(source, target);
@@ -316,7 +325,7 @@ async function linkTree(from: string, to: string): Promise<void> {
 /**
  * Writes a site's copy of the Build Output below `siteDir`: the two configs as
  * new files, everything else hard-linked to the build (copied where that fails).
- * Only the deployed Worker is copied.
+ * Only the deployed Worker is copied. `requireNoLinks` has to have passed.
  */
 export async function writeSiteBuildOutput(
 	source: BuildOutput,
@@ -335,11 +344,6 @@ export async function writeSiteBuildOutput(
 		if (entry.isDirectory()) {
 			// oxlint-disable-next-line no-await-in-loop -- one directory at a time
 			await linkTree(from, join(workerDir, entry.name));
-		} else if (entry.isSymbolicLink()) {
-			throw new FleetProviderError(
-				"BUILD_INVALID",
-				`${from} is a symbolic link, which Cloudflare's Build Output doesn't allow. Build the project again.`,
-			);
 		} else {
 			// oxlint-disable-next-line no-await-in-loop -- a few files
 			await copyFile(from, join(workerDir, entry.name));

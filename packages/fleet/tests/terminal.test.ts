@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { hasControlCharacters, printableJson, withoutControlCharacters } from "../src/terminal.js";
+import {
+	hasControlCharacters,
+	printableJson,
+	printsSignInLink,
+	withoutControlCharacters,
+} from "../src/terminal.js";
 
 describe("withoutControlCharacters", () => {
 	it("keeps letters of every script", () => {
@@ -39,5 +44,21 @@ describe("printableJson", () => {
 
 	it("reads back as the same result", () => {
 		expect(JSON.parse(printableJson(result))).toEqual(result);
+	});
+});
+
+describe("printsSignInLink", () => {
+	it.each([
+		{ name: "a terminal", isTTY: true, env: {}, expected: true },
+		{ name: "a pipe", isTTY: false, env: {}, expected: false },
+		{ name: "a CI job's pseudo-terminal", isTTY: true, env: { CI: "true" }, expected: false },
+	])("is $expected for $name without the option", ({ isTTY, env, expected }) => {
+		expect(printsSignInLink(undefined, { isTTY }, env)).toBe(expected);
+	});
+
+	it("follows the option wherever the output goes", () => {
+		expect(printsSignInLink(true, { isTTY: true }, { CI: "true" })).toBe(true);
+		expect(printsSignInLink(true, { isTTY: false }, {})).toBe(true);
+		expect(printsSignInLink(false, { isTTY: true }, {})).toBe(false);
 	});
 });

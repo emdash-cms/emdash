@@ -7,13 +7,25 @@ export type FleetUsageErrorCode =
 	| "ENV_FILE_UNREADABLE"
 	| "ENV_FILE_TRACKED"
 	| "ENV_FILE_UNCHECKED"
+	| "OPTION_INVALID"
 	| "PROVIDER_REQUIRED"
 	| "CREDENTIAL_MISSING"
-	| "CREDENTIAL_UNSENDABLE";
+	| "CREDENTIAL_UNSENDABLE"
+	| "LAYOUT_UNSUPPORTED"
+	| "BUILD_MISSING"
+	| "PROVIDER_VERSION_MISMATCH"
+	| "EMDASH_VERSION_MISMATCH"
+	| "ADMIN_REQUIRED"
+	| "ENCRYPTION_KEY_INVALID"
+	| "LIMIT_REACHED"
+	| "SITE_NOT_OWNED"
+	| "SITE_REMOVED";
 
 /**
- * A command stopped before it changed anything: a wrong selection, an env
- * file it won't read, or a missing provider or credential.
+ * A command stopped before it changed anything: a wrong selection or option,
+ * an env file it won't read, a missing provider, credential or build, a limit
+ * reached, a site that isn't this fleet's to change, or a request to a site
+ * that can't be sent.
  */
 export class FleetUsageError extends Error {
 	override readonly name = "FleetUsageError";

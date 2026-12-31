@@ -62,10 +62,11 @@ export type Operation = Exclude<keyof FleetProvider, "name" | "credentialEnv" | 
 
 /** What the provider in the fleet config was asked to do during a test. */
 export interface Observed {
+	/** What a run created, without what a dry run would create. */
 	created: ResourceRef[];
 	deploySecrets: (Record<string, string> | undefined)[];
 	calls: Operation[];
-	/** Fails the next call of this operation, once. */
+	/** Fails the next call of this operation outside a dry run, once. */
 	failNext?: Operation;
 	/** What that call throws. Default: an error that names the operation. */
 	failure?: Error;
@@ -76,19 +77,20 @@ export interface Observed {
  * operation fail. Methods run on the provider itself, which keeps a class's
  * private fields working.
  */
-function observe(provider: FleetProvider, observed: Observed): FleetProvider {
+function observe(provider: FleetProvider, observed: Observed, dryRun = false): FleetProvider {
 	return new Proxy(provider, {
 		get(target, property) {
 			const value: unknown = Reflect.get(target, property, target);
 			if (typeof value !== "function") return value;
 			if (property === "withContext") {
-				return (context: ProviderContext) => observe(target.withContext(context), observed);
+				return (context: ProviderContext) =>
+					observe(target.withContext(context), observed, context.dryRun);
 			}
 			return async (...args: unknown[]) => {
 				// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every other function member is an operation
 				const operation = property as Operation;
 				observed.calls.push(operation);
-				if (observed.failNext === operation) {
+				if (!dryRun && observed.failNext === operation) {
 					observed.failNext = undefined;
 					throw observed.failure ?? new Error(`injected failure in ${operation}`);
 				}
@@ -97,6 +99,7 @@ function observe(provider: FleetProvider, observed: Observed): FleetProvider {
 					observed.deploySecrets.push(args[2] as Record<string, string> | undefined);
 				}
 				const result: unknown = await Reflect.apply(value, target, args);
+				if (dryRun) return result;
 				const refs = Array.isArray(result) ? result : [result];
 				for (const ref of refs) {
 					if (ref && typeof ref === "object" && "created" in ref && ref.created === true) {

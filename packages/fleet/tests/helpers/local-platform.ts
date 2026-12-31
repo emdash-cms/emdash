@@ -5,6 +5,12 @@ import {
 	type LocalProviderOptions,
 } from "../../src/conformance/index.js";
 import { splitLocalDeployment } from "../../src/conformance/local-provider.js";
+import type {
+	FleetProvider,
+	ProviderContext,
+	ResourceReport,
+	SiteSpec,
+} from "../../src/provider.js";
 
 export const LOCAL_TOKEN = "local-token-5f1c0d9e7a";
 
@@ -39,4 +45,34 @@ export function localHarness(overrides: Partial<LocalProviderOptions> = {}): Con
 			};
 		},
 	};
+}
+
+/** The provider, with `change` applied to each report of what exists for a site. */
+export function reporting(
+	provider: FleetProvider,
+	change: (report: ResourceReport) => ResourceReport,
+): FleetProvider {
+	return new Proxy(provider, {
+		get(target, property) {
+			if (property === "withContext") {
+				return (context: ProviderContext) => reporting(target.withContext(context), change);
+			}
+			if (property === "inspect") {
+				return async (site: SiteSpec) => change(await target.inspect(site));
+			}
+			const value: unknown = Reflect.get(target, property, target);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+}
+
+/**
+ * The provider, made unable to name a site's other storage outside a checkout,
+ * like a provider that reads the bindings from the project's config.
+ */
+export function namingStorageFromCheckout(provider: FleetProvider): FleetProvider {
+	return reporting(provider, ({ otherStorage: _, staleBindings, ...report }) => {
+		const stale = staleBindings?.filter(({ kind }) => kind !== "otherStorage");
+		return stale?.length ? { ...report, staleBindings: stale } : report;
+	});
 }
