@@ -146,6 +146,24 @@ function configuredCtx() {
 }
 
 describe("sandbox hooks", () => {
+	it("re-saves an existing app password on install so it is stored encrypted", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = createCtx({ "settings:appPassword": "legacy-plaintext" });
+
+		await (plugin as any).hooks["plugin:install"]({}, ctx);
+
+		expect(ctx.kv.set).toHaveBeenCalledWith("settings:appPassword", "legacy-plaintext");
+	});
+
+	it("does not write a password on install when none is set", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = createCtx();
+
+		await (plugin as any).hooks["plugin:install"]({}, ctx);
+
+		expect(ctx.kv.set).not.toHaveBeenCalled();
+	});
+
 	it("does not create syndication records from afterSave when published content has not been synced", async () => {
 		const { default: plugin } = await import("../src/plugin.js");
 		const ctx = createCtx();

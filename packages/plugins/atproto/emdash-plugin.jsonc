@@ -19,6 +19,22 @@
 	},
 
 	"admin": {
+		// Declared so the host stores the app password with the site's
+		// encryption key (EMDASH_ENCRYPTION_KEY) instead of as plain text.
+		// The plugin's own admin page remains the UI for these values.
+		"settingsSchema": {
+			"handle": { "type": "string", "label": "Account handle" },
+			"appPassword": { "type": "secret", "label": "App password" },
+			"pdsHost": { "type": "string", "label": "PDS host" },
+			"siteUrl": { "type": "url", "label": "Site URL" },
+			"siteName": { "type": "string", "label": "Publication name" },
+			"collections": { "type": "string", "label": "Collections to syndicate" },
+			"enableBskyCrosspost": { "type": "boolean", "label": "Cross-post to Bluesky" },
+			"crosspostTemplate": { "type": "string", "label": "Cross-post template" },
+			"langs": { "type": "string", "label": "Post languages" },
+			"syncOnUpdate": { "type": "boolean", "label": "Update records on edit" },
+			"deleteOnUnpublish": { "type": "boolean", "label": "Delete records on unpublish" },
+		},
 		"pages": [{ "path": "/status", "label": "AT Protocol", "icon": "globe" }],
 		"widgets": [{ "id": "sync-status", "title": "AT Protocol", "size": "third" }],
 	},
