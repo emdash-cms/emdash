@@ -388,7 +388,7 @@ export function WordPressImport() {
 				!mediaOnlySelection || mediaGrantStore.current.get(rewriteBatchId).length > 0;
 			if (Object.keys(data.urlMap).length > 0 && canRewrite) {
 				setStep("rewriting");
-				rewriteMutation.mutate(data.urlMap);
+				rewriteMutation.mutate(data);
 			} else {
 				setStep("complete");
 			}
@@ -402,7 +402,7 @@ export function WordPressImport() {
 
 	// URL rewrite mutation
 	const rewriteMutation = useMutation({
-		mutationFn: (urlMap: Record<string, string>) => {
+		mutationFn: ({ urlMap, imported }: MediaImportResult) => {
 			const cached = mediaGrantStore.current.get(rewriteBatchId);
 			return rewriteContentUrls(
 				urlMap,
@@ -417,7 +417,7 @@ export function WordPressImport() {
 					setResult((current) => (current ? { ...current, rewriteTokens: cachedTokens } : current));
 				},
 				rewriteBatchId,
-				{ batchOnly: mediaOnlySelection },
+				{ batchOnly: mediaOnlySelection, imported },
 			);
 		},
 		onSuccess: (data) => {

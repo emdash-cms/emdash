@@ -83,7 +83,7 @@ function makeSplitWxr(item: string): string {
 }
 
 function splitPost(): string {
-	return `<item><title>Split import post</title><wp:post_id>10</wp:post_id><wp:post_type>post</wp:post_type><wp:status>publish</wp:status><wp:post_name>split-import</wp:post_name><content:encoded><![CDATA[<figure class="wp-block-image"><img src="${splitImage}" alt="Photo A" /></figure><figure class="wp-block-image"><img src="${splitImageB}" alt="Photo B" /></figure>]]></content:encoded><excerpt:encoded><![CDATA[Split import excerpt]]></excerpt:encoded></item>`;
+	return `<item><title>Split import post</title><wp:post_id>10</wp:post_id><wp:post_type>post</wp:post_type><wp:status>publish</wp:status><wp:post_name>split-import</wp:post_name><wp:postmeta><wp:meta_key>_thumbnail_id</wp:meta_key><wp:meta_value>20</wp:meta_value></wp:postmeta><content:encoded><![CDATA[<figure class="wp-block-image"><img src="${splitImage}" alt="Photo A" /></figure><figure class="wp-block-image"><img src="${splitImageB}" alt="Photo B" /></figure>]]></content:encoded><excerpt:encoded><![CDATA[Split import excerpt]]></excerpt:encoded></item>`;
 }
 
 function splitAttachment(): string {
@@ -115,6 +115,11 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 			slug: "excerpt",
 			label: "Excerpt",
 			type: "text",
+		});
+		await new SchemaRegistry(ctx.db).createField("post", {
+			slug: "featured_image",
+			label: "Featured image",
+			type: "image",
 		});
 		const runtime = createTestRuntime(ctx.db);
 		emdash = handlersFromRuntime(runtime);
@@ -195,6 +200,7 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 		const response = await rewriteUrlsPost(
 			rewriteRequest(ctx.db, emdash, {
 				urlMap: { [splitImage]: `/_emdash/api/media/file/${media.storageKey}` },
+				attachmentSources: { "19": splitImage },
 				rewriteTokens: firstResult.rewriteTokens,
 				rewriteBatchId: REWRITE_BATCH_ID,
 				metadataOnly: true,
@@ -202,6 +208,8 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 		);
 		expect(response.status).toBe(200);
 		const refreshedRewriteTokens = (await response.json()).data.rewriteTokens as string[];
+		const interim = await new ContentRepository(ctx.db).findBySlug("post", "split-import", "en");
+		expect(interim!.data.featured_image ?? null).toBeNull();
 		const mediaB = await new MediaRepository(ctx.db).create({
 			filename: "photo-b.jpg",
 			mimeType: "image/jpeg",
@@ -215,6 +223,7 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 		const secondResponse = await rewriteUrlsPost(
 			rewriteRequest(ctx.db, emdash, {
 				urlMap: { [splitImageB]: `/_emdash/api/media/file/${mediaB.storageKey}` },
+				attachmentSources: { [attachment.id]: attachment.url },
 				rewriteTokens: refreshedRewriteTokens,
 				rewriteBatchId: REWRITE_BATCH_ID,
 				metadataOnly: true,
@@ -224,6 +233,13 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 
 		const imported = await new ContentRepository(ctx.db).findBySlug("post", "split-import", "en");
 		expect(imported).toBeDefined();
+		expect(imported!.data.featured_image).toMatchObject({
+			provider: "local",
+			id: mediaB.id,
+			width: 64,
+			height: 64,
+			blurhash: "split-placeholder-b",
+		});
 		const image = (imported!.data.content as Array<Record<string, unknown>>)[0]!;
 		expect(image).toMatchObject({
 			_type: "image",

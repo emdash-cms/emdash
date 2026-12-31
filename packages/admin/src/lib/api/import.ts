@@ -738,7 +738,7 @@ export async function rewriteContentUrls(
 	rewriteTokens?: string[],
 	onTokenProgress?: (consumed: readonly string[], replacement: readonly string[]) => void,
 	rewriteBatchId?: string,
-	options?: { batchOnly?: boolean },
+	options?: { batchOnly?: boolean; imported?: MediaImportResult["imported"] },
 ): Promise<RewriteUrlsResult> {
 	const combined: RewriteUrlsResult = {
 		updated: 0,
@@ -755,6 +755,18 @@ export async function rewriteContentUrls(
 		}
 	};
 
+	const sources = new Map<number, string | null>();
+	for (const { wpId, originalUrl, newUrl } of options?.imported ?? []) {
+		if (!wpId || !Number.isSafeInteger(wpId) || wpId < 1) continue;
+		const previous = sources.get(wpId);
+		sources.set(
+			wpId,
+			urlMap[originalUrl] === newUrl && (previous === undefined || previous === originalUrl)
+				? originalUrl
+				: null,
+		);
+	}
+	const attachmentSources = Object.fromEntries([...sources].filter(([, url]) => url !== null));
 	const tokens = [...new Set(rewriteTokens ?? [])];
 	const refreshedTokens: string[] = [];
 	for (let offset = 0; offset < tokens.length; offset += 4) {
@@ -770,6 +782,7 @@ export async function rewriteContentUrls(
 					rewriteTokens: batch,
 					rewriteBatchId,
 					metadataOnly: true,
+					attachmentSources: sources.size ? attachmentSources : undefined,
 				}),
 			});
 			result = await parseApiResponse<RewriteUrlsResult>(

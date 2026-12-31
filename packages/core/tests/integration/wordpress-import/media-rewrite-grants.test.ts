@@ -124,6 +124,50 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 		expect(emptyScope.entries).toEqual(new Map());
 	});
 
+	it.each(["-scaled", "-e1505746021385"])(
+		"limits %s aliases to unchanged granted entries across both rewrite passes",
+		async (suffix) => {
+			const { db } = ctx;
+			const original = source + "?size=large";
+			const local = "/_emdash/api/media/file/" + storageKey;
+			const urlMap = { [source.replace(".jpg", suffix + ".jpg")]: local };
+			const create = (slug: string) =>
+				addPost(
+					db,
+					[image({ asset: { provider: "external", url: original, _ref: original } })],
+					slug,
+				);
+			const existing = await create("existing");
+			const edited = await create("edited");
+			const fresh = await create("fresh");
+			const rewriteTokens = await signCreatedEntries(
+				db,
+				actor.id,
+				new Map([
+					["posts:" + fresh.id, fresh.version],
+					["posts:" + edited.id, edited.version],
+				]),
+				REWRITE_BATCH_ID,
+			);
+			await db
+				.updateTable("ec_posts")
+				.set({ version: edited.version + 1 })
+				.where("id", "=", edited.id)
+				.execute();
+			const scoped = { rewriteBatchId: REWRITE_BATCH_ID, rewriteTokens };
+			for (const options of [{ ...scoped, metadataOnly: true }, {}, scoped]) {
+				const response = await POST(requestContext(db, { urlMap, ...options }));
+				expect(response.status).toBe(200);
+				const rows = await db.selectFrom("ec_posts").select(["id", "body", "version"]).execute();
+				const row = (id: string) => rows.find((item) => item.id === id)!;
+				expect(firstImage(row(fresh.id).body)).toMatchObject({ asset: { url: local } });
+				expect(firstImage(row(edited.id).body)).toMatchObject({ asset: { url: original } });
+				expect(firstImage(row(existing.id).body)).toMatchObject({ asset: { url: original } });
+				expect(row(existing.id).version).toBe(existing.version);
+			}
+		},
+	);
+
 	it("hydrates only the row and version authorized by the grant", async () => {
 		const { db } = ctx;
 		const media = await new MediaRepository(db).create({
