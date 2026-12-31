@@ -520,37 +520,29 @@ export async function importContent(
 			if (siteUrl) relativizeContentLinks(content, siteUrl);
 
 			const slug = wxrPostSlug(post);
+			const postLocale = resolveContentCreateLocale(post.locale ?? locale);
 
-			// Per-post locale: prefer the value extracted from WPML/Polylang
-			// metadata; fall back to the upload-wide locale. Two translations
-			// sharing `post_name` (e.g. /en/hello + /ar/hello) collide on the
-			// `UNIQUE(slug, locale)` constraint when they share a locale, so
-			// honouring the per-post value is what makes multilingual imports
-			// land correctly. See issue #1080.
-			const postLocale = post.locale ?? locale;
-
-			// Check if already exists (idempotency). Match against the
-			// per-post locale so the same slug in different locales doesn't
-			// false-positive as duplicate.
-			if (config.skipExisting) {
+			const skipIfPresent = async (translationSourceId?: string) => {
 				const existing = await contentRepo.findBySlug(collection, slug, postLocale);
-				if (existing) {
-					// Record the translation group mapping so later
-					// translations in this WXR can link to the existing
-					// item. We deliberately trust the WXR's grouping over
-					// the existing row's `translation_group`: a singleton
-					// existing row gets folded into the WXR's group when
-					// `handleContentCreate` resolves the new translation's
-					// `translationOf`. Pre-existing translations that
-					// already belong to a different group are left alone --
-					// the user is responsible for reconciling those through
-					// the admin if they don't match the WXR.
-					if (post.translationGroup) {
-						translationGroupMap.set(post.translationGroup, existing.id);
+				if (!existing) return false;
+
+				if (translationSourceId) {
+					const source = await contentRepo.findById(collection, translationSourceId);
+					if (!source || existing.translationGroup !== (source.translationGroup ?? source.id)) {
+						return false;
 					}
-					result.skipped++;
-					continue;
 				}
+
+				// Later translations in this export need an anchor even when we skip the post.
+				if (post.translationGroup) {
+					translationGroupMap.set(post.translationGroup, existing.id);
+				}
+				result.skipped++;
+				return true;
+			};
+
+			if (config.skipExisting && (await skipIfPresent())) {
+				continue;
 			}
 
 			// Resolve translation group: if this post belongs to a group and
@@ -690,6 +682,12 @@ export async function importContent(
 					}
 				}
 			} else {
+				// A concurrent translation can hit the group constraint before the slug constraint.
+				const { code } = createResult.error;
+				const mayExist = code === "SLUG_CONFLICT" || (translationOf && code === "CONFLICT");
+				if (config.skipExisting && mayExist && (await skipIfPresent(translationOf))) {
+					continue;
+				}
 				result.errors.push({
 					title: post.title || "Untitled",
 					error: createResult.error.message || "Unknown error",

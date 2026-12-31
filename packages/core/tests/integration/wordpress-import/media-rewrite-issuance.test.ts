@@ -154,6 +154,117 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 		await expectOnlyNewRowGrant(ctx.db, result.rewriteTokens);
 	});
 
+	it.each(["post", "translation", "different group"])(
+		"checks a concurrent WXR insert without granting rewrites (%s)",
+		async (scenario) => {
+			const { posts } = await parseWxrString(makeSplitWxr(splitPost()));
+			const repo = new ContentRepository(ctx.db);
+			const groups = new Map<string, string>();
+			const locale = scenario === "post" ? "en" : "fr";
+			const source = await repo.findBySlug("post", "existing", "en");
+			if (scenario !== "post") groups.set("group", source!.id);
+			const result = await importWxrContent(
+				[{ ...posts[0]!, locale, translationGroup: "group" }],
+				CONFIG,
+				{
+					...emdash,
+					async handleContentCreate(collection, body) {
+						// Commit the other import between the existence check and the insert.
+						if (scenario === "different group") {
+							await repo.create({
+								type: collection,
+								slug: "other",
+								locale,
+								translationOf: source!.id,
+								data: {},
+							});
+						}
+						await repo.create({
+							type: collection,
+							slug: body.slug,
+							locale,
+							translationOf: scenario === "translation" ? source!.id : undefined,
+							data: { title: "Other import" },
+						});
+						return emdash.handleContentCreate(collection, body);
+					},
+				},
+				manifest,
+				new Map(),
+				undefined,
+				undefined,
+				EMPTY_TAXONOMY_PLAN,
+				groups,
+				undefined,
+				undefined,
+				ACTOR_ID,
+			);
+
+			expect(result.imported).toBe(0);
+			expect(result.rewriteTokens).toEqual([]);
+			const winner = await repo.findBySlug("post", "split-import", locale);
+			expect(winner?.data.title).toBe("Other import");
+			if (scenario === "different group") {
+				expect(result.errors[0]?.error).toMatch(/translation already exists/i);
+				expect(result.skipped).toBe(0);
+				expect(groups.get("group")).toBe(source!.id);
+			} else {
+				expect(result.errors).toEqual([]);
+				expect(result.skipped).toBe(1);
+				expect(groups.get("group")).toBe(winner?.id);
+			}
+		},
+	);
+
+	it.each(["skip disabled", "trashed"])("keeps WXR slug errors for %s", async (scenario) => {
+		const { posts } = await parseWxrString(makeWxr());
+		if (scenario === "trashed") {
+			const repo = new ContentRepository(ctx.db);
+			const existing = await repo.findBySlug("post", "existing", "en");
+			await repo.delete("post", existing!.id);
+		}
+		const result = await importWxrContent(
+			[posts[0]!],
+			{ ...CONFIG, skipExisting: scenario === "trashed" },
+			emdash,
+			manifest,
+			new Map(),
+			"en",
+			undefined,
+			EMPTY_TAXONOMY_PLAN,
+		);
+		expect(result.imported).toBe(0);
+		expect(result.skipped).toBe(0);
+		expect(result.errors).toHaveLength(1);
+		expect(result.errors[0]?.error).toMatch(/slug/i);
+	});
+
+	it("imports a default-locale WXR post when another language has the same slug", async () => {
+		const { posts } = await parseWxrString(makeSplitWxr(splitPost()));
+		const repo = new ContentRepository(ctx.db);
+		await repo.create({
+			type: "post",
+			slug: "split-import",
+			locale: "fr",
+			data: { title: "French" },
+		});
+		const result = await importWxrContent(
+			posts,
+			CONFIG,
+			emdash,
+			manifest,
+			new Map(),
+			undefined,
+			undefined,
+			EMPTY_TAXONOMY_PLAN,
+		);
+		expect(result.errors).toEqual([]);
+		expect(result.imported).toBe(1);
+		expect(result.skipped).toBe(0);
+		expect(await repo.findBySlug("post", "split-import", "en")).not.toBeNull();
+		expect((await repo.findBySlug("post", "split-import", "fr"))?.data.title).toBe("French");
+	});
+
 	it("retains grants across split WXR parts until the attachment is ready", async () => {
 		const first = await parseWxrString(makeSplitWxr(splitPost()));
 		const second = await parseWxrString(makeSplitWxr(splitAttachment()));
