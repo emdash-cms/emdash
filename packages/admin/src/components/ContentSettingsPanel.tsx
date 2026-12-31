@@ -54,6 +54,7 @@ import {
 import { useConfirmedRequest } from "../lib/dialog-form.js";
 import { resolveEditorExtensionSections } from "../lib/editor-sections.js";
 import { getSeoFallbackTitle } from "../lib/entryTitle.js";
+import { normalizeContentSlug } from "../lib/normalize-content-slug.js";
 import { usePluginAdmins } from "../lib/plugin-context";
 import {
 	formatPublishingInstant,
@@ -935,6 +936,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	room = null,
 }: ContentSettingsPanelProps) {
 	const { t, i18n: lingui } = useLingui();
+	const slugEdited = React.useRef(false);
 	const navigate = useNavigate();
 	const pluginAdmins = usePluginAdmins();
 	const revisionView = useRevisionViewContext();
@@ -1020,7 +1022,20 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 			label={t`Slug`}
 			data-settings-field="slug"
 			value={slug}
-			onChange={(event) => onSlugChange(event.target.value)}
+			onFocus={() => {
+				slugEdited.current = false;
+			}}
+			onChange={(event) => {
+				slugEdited.current = true;
+				onSlugChange(event.target.value);
+			}}
+			onBlur={(event) => {
+				if (!slugEdited.current) return;
+				slugEdited.current = false;
+				const value = event.currentTarget.value;
+				const normalized = normalizeContentSlug(value);
+				if (normalized !== value) onSlugChange(normalized);
+			}}
 			placeholder="my-post-slug"
 		/>
 	);

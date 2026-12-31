@@ -105,6 +105,32 @@ test.describe("Content CRUD", () => {
 			await expect(admin.page.getByRole("button", { name: "Save draft" })).toHaveCount(0);
 		});
 
+		test("normalizes a path-like slug before saving and publishes a reachable page", async ({
+			admin,
+			page,
+		}, testInfo) => {
+			await admin.goToNewContent("posts");
+			await admin.waitForLoading();
+			await admin.fillField("title", "Manually entered slug");
+			const slug = page.getByLabel("Slug", { exact: true });
+			await slug.fill(`/My Entry Blur ${testInfo.retry}/`);
+			await admin.clickSave();
+
+			await expect(page).toHaveURL(CONTENT_EDIT_URL_PATTERN, { timeout: 10000 });
+			const normalized = `My-Entry-Blur-${testInfo.retry}`;
+			await expect(slug).toHaveValue(normalized);
+			await page.getByRole("button", { name: "Publish now", exact: true }).click();
+			await page
+				.getByRole("dialog", { name: "Publish now?" })
+				.getByRole("button", { name: "Publish now", exact: true })
+				.click();
+			await expect(page.getByText("Live version", { exact: true })).toBeVisible();
+
+			const response = await page.request.get(`/posts/${normalized}`);
+			expect(response.status()).toBe(200);
+			expect(await response.text()).toContain("Manually entered slug");
+		});
+
 		test("auto-generates slug from title", async ({ admin }) => {
 			await admin.goToNewContent("posts");
 			await admin.waitForLoading();
