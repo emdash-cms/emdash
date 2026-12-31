@@ -274,11 +274,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			preview = await verifyPreview(playgroundDb as Kysely<Database>, url);
 		}
 		return runWithContext(
-			{ editMode: hasEditCookie, preview, db: playgroundDb, dbIsIsolated: true },
+			{ editMode: hasEditCookie, draftMode: true, preview, db: playgroundDb, dbIsIsolated: true },
 			async () => {
 				const response = keepDraftsUncached(await next(), {
 					hasPreviewToken,
-					servesDrafts: !!preview || (hasEditCookie && !isStoredMediaImageRequest(context)),
+					servesDrafts: !!preview || !isStoredMediaImageRequest(context),
 					routeCache: context.cache,
 					locals: context.locals,
 				});
@@ -303,9 +303,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// Fast path: check for CMS signals before doing any work
 	const hasEditCookie = !context.isPrerendered && cookies.get("emdash-edit-mode")?.value === "true";
 	const hasPreviewToken = url.searchParams.has("_preview");
-	// `_edit` requests a fresh (never cached) editor render; only meaningful in
-	// client toolbar mode where public HTML is otherwise identical for everyone.
-	const hasEditParam = toolbarMode === "client" && url.searchParams.has(EDIT_PARAM);
+	// `_edit` keeps the authenticated draft preview independent of the edit toggle.
+	const hasEditParam = url.searchParams.has(EDIT_PARAM);
 
 	if (hasEditParam) {
 		// `_edit` URLs are their own cache key. Never store them in the route
@@ -340,6 +339,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// Determine edit mode: cookie AND authenticated editor
 	const editMode = hasEditCookie && isEditor;
+	const draftMode = isEditor && (hasEditCookie || hasEditParam);
 
 	// Read locale from Astro's i18n routing
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Astro context includes currentLocale when i18n is configured
@@ -364,7 +364,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 
 	// If we have CMS signals, wrap in ALS context
-	const needsContext = hasEditCookie || hasPreviewToken;
+	const needsContext = hasEditCookie || hasPreviewToken || hasEditParam;
 
 	if (needsContext) {
 		// Merge with any outer ALS context (e.g. the per-request D1 session db
@@ -372,10 +372,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		// wholesale, so without the spread the outer `db` would be lost and
 		// loaders would fall back to the singleton non-session dialect.
 		const parent = getRequestContext();
-		return runWithContext({ ...parent, editMode, preview, locale }, async () => {
+		return runWithContext({ ...parent, editMode, draftMode, preview, locale }, async () => {
 			const response = keepDraftsUncached(await next(), {
 				hasPreviewToken,
-				servesDrafts: !!preview || (editMode && !isStoredMediaImageRequest(context)),
+				servesDrafts: !!preview || (draftMode && !isStoredMediaImageRequest(context)),
 				routeCache,
 				locals: context.locals,
 			});
@@ -387,7 +387,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			if (isEditor && toolbarMode !== false) {
 				return injectToolbar(
 					response,
-					() => renderEditorToolbar(context, { editMode, isPreview: !!preview }),
+					() => renderEditorToolbar(context, { editMode, isPreview: !!preview || draftMode }),
 					routeCache,
 				);
 			}
@@ -402,7 +402,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		});
 	}
 
-	// Editor without preview/edit-mode signals.
+	// Editor without an edit cookie, `_edit` param, or preview token.
 	if (isEditor) {
 		if (toolbarMode === false) {
 			return next();
@@ -412,13 +412,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		// byte-identical to the anonymous variant (plus the same bootstrap
 		// script), so shared caches serve one entry for everyone. The bootstrap
 		// pill is the editor's entry point into the fresh `_edit` render.
-		if (toolbarMode === "client" && !hasEditParam) {
+		if (toolbarMode === "client") {
 			return injectBootstrap(await next());
 		}
 
-		// Server mode, or an `_edit` request in client mode: inject the full
-		// toolbar (response becomes `private, no-store` and route-cache
-		// opted out).
+		// Server mode: inject the full toolbar (response becomes
+		// `private, no-store` and route-cache opted out).
 		const response = await next();
 		return injectToolbar(
 			response,

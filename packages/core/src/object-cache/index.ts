@@ -532,7 +532,7 @@ function epochsMatch(stored: readonly number[], current: readonly number[]): boo
 
 /**
  * Requests that must always read live data and never populate the cache:
- * visual edit mode, preview tokens, isolated databases (playground / DO
+ * draft access, visual edit mode, preview tokens, isolated databases (playground / DO
  * preview, whose schema and content diverge from the configured site), and
  * Astro route-cache fills that must not rebuild a purged page from a stale
  * object-cache snapshot.
@@ -542,6 +542,7 @@ function shouldBypass(): boolean {
 	if (!ctx) return false;
 	return (
 		ctx.editMode === true ||
+		ctx.draftMode === true ||
 		ctx.preview !== undefined ||
 		ctx.dbIsIsolated === true ||
 		ctx.routeCacheFill === true

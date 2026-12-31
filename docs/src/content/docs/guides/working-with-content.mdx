@@ -177,8 +177,11 @@ when available. Keep the page open until a successful retry clears the banner an
 settles. If you must leave first, copy the unsaved work elsewhere.
 
 For a published entry, saving changes updates its draft only. Visitors continue to receive the
-previous live revision. Use **Preview draft** to check the pending version, **Live View** to check
-the public version, and **Publish changes** when the draft is ready to replace it.
+previous live revision. Use **Preview draft** or **Live View** to check the pending version.
+**Live View** opens an authenticated draft preview: turning edit mode off hides editing controls
+without switching to the published revision. To check what visitors see, open the public URL
+without the `_edit` query parameter and with edit mode off. Use **Publish changes** when the draft
+is ready to replace the live revision.
 
 Changing the slug of a published entry follows the same draft flow. The public URL changes when you
 publish the draft, not when autosave runs.

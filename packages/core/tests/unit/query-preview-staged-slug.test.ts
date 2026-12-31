@@ -68,12 +68,37 @@ describeEachDialect("preview staged slugs", (dialect) => {
 	function read(
 		id: string,
 		preview?: { collection: string; id: string },
-		options: { editMode?: boolean; locale?: string } = {},
+		options: { editMode?: boolean; draftMode?: boolean; locale?: string } = {},
 	) {
-		return runWithContext({ db: ctx.db, editMode: options.editMode ?? false, preview }, () =>
-			getEmDashEntry("post", id, { locale: options.locale }),
+		return runWithContext(
+			{ db: ctx.db, editMode: options.editMode ?? false, draftMode: options.draftMode, preview },
+			() => getEmDashEntry("post", id, { locale: options.locale }),
 		);
 	}
+
+	it("serves a saved Portable Text code block with draft access outside edit mode", async () => {
+		const row = await publishedEntry("code-block", "Published");
+		await addDraft(row.id, {
+			title: "Draft",
+			content: [{ _type: "code", code: "const answer = 42;", language: "typescript" }],
+		});
+
+		const draft = await read("code-block", undefined, { draftMode: true });
+		const edit = await read("code-block", undefined, { editMode: true });
+		const publicEntry = await read("code-block");
+
+		expect(draft.entry).toMatchObject({
+			data: { title: "Draft", content: [{ _type: "code", code: "const answer = 42;" }] },
+		});
+		expect(edit.entry).toMatchObject({
+			data: { title: "Draft", content: [{ _type: "code", code: "const answer = 42;" }] },
+		});
+		expect(publicEntry.entry).toMatchObject({ data: { title: "Published" } });
+		expect(publicEntry.entry?.data.content).toBeNull();
+		expect(draft.isPreview).toBe(true);
+		expect(edit.isPreview).toBe(true);
+		expect(publicEntry.isPreview).toBe(false);
+	});
 
 	it("resolves a staged slug to the draft while retaining the old public slug", async () => {
 		const row = await publishedEntry("old-slug", "Published");

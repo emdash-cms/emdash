@@ -831,7 +831,9 @@ export const TOOLBAR_SCRIPT = `
 
   function updateStatus() {
     if (!isEditMode) {
-      statusEl.innerHTML = "";
+      statusEl.innerHTML = toolbar.getAttribute("data-preview") === "true"
+        ? badgeHtml("preview", toolbarLabels.draft)
+        : "";
       publishBtn.classList.add("emdash-tb-hidden");
       return;
     }
@@ -946,10 +948,12 @@ export const TOOLBAR_SCRIPT = `
       document.cookie = "emdash-edit-mode=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT";
     }
 
+    var previewUrl = new URL(location.href);
+    previewUrl.searchParams.set("_edit", "1");
     if (document.startViewTransition) {
-      document.startViewTransition(function() { location.replace(location.href); });
+      document.startViewTransition(function() { location.replace(previewUrl.href); });
     } else {
-      location.replace(location.href);
+      location.replace(previewUrl.href);
     }
   });
 

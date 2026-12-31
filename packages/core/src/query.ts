@@ -534,7 +534,7 @@ function canExposeRevisionMetadata(
 	collection: string,
 ): boolean {
 	const ctx = getRequestContext();
-	if (ctx?.editMode) return true;
+	if (ctx?.editMode || ctx?.draftMode) return true;
 	if (ctx?.preview?.collection !== collection) return false;
 	const dbId = entryDatabaseId(entry);
 	return ctx.preview.id === dbId || ctx.preview.id === entry.id;
@@ -567,7 +567,7 @@ export async function getEmDashCollection<T extends string, D = InferCollectionD
 	type: T,
 	filter?: CollectionFilter,
 ): Promise<CollectionResult<D>> {
-	// Cache per (type, filter) within a single request. Edit mode and
+	// Cache per (type, filter) within a single request. Draft access and
 	// preview are request-scoped and stable, so they don't need to be
 	// part of the key. Widgets and layouts frequently request the same
 	// collection shape as the page itself (e.g. a "recent posts" list
@@ -591,7 +591,8 @@ export async function getEmDashCollection<T extends string, D = InferCollectionD
 	// reason (see its `serveDrafts` branch). The request-scoped cache still
 	// collapses duplicate queries within the render.
 	const ctx = getRequestContext();
-	const serveDrafts = ctx?.editMode === true || ctx?.preview !== undefined;
+	const allDraftAccess = ctx?.draftMode === true || ctx?.editMode === true;
+	const serveDrafts = allDraftAccess || ctx?.preview !== undefined;
 
 	const cached = await requestCached(collectionCacheKey(type, bucketed.fetchFilter), () =>
 		serveDrafts
@@ -959,7 +960,8 @@ async function getEmDashCollectionUncached<T extends string, D = InferCollection
 				: {};
 	// Same draft access as `getEmDashEntry`: editors see every entry's draft,
 	// a preview token only the draft of the entry it was issued for.
-	const draftRevisions = ctx?.editMode
+	const allDraftAccess = ctx?.draftMode === true || ctx?.editMode === true;
+	const draftRevisions = allDraftAccess
 		? "all"
 		: ctx?.preview?.collection === type
 			? { id: ctx.preview.id }
@@ -1070,6 +1072,7 @@ export async function getEmDashEntry<
 		rawLocale === undefined ? null : resolveConfiguredLocale(rawLocale),
 		options?.references === undefined ? null : stableOrder(options.references),
 		ctx?.editMode ?? false,
+		ctx?.draftMode ?? false,
 		ctx?.preview?.collection ?? null,
 		ctx?.preview?.id ?? null,
 	])}`;
@@ -1213,9 +1216,9 @@ async function resolveEmDashEntry<T extends string, D = InferCollectionData<T>>(
 	const ctx = getRequestContext();
 	const preview = ctx?.preview;
 	const isEditMode = ctx?.editMode ?? false;
+	const allDraftAccess = ctx?.draftMode === true || isEditMode;
 	const isPreviewMode = !!preview && preview.collection === type;
-	// Edit mode implies preview — editors should see draft content
-	const serveDrafts = isPreviewMode || isEditMode;
+	const serveDrafts = isPreviewMode || allDraftAccess;
 
 	// Resolve locale: explicit option > ALS context > undefined (no filter)
 	const rawLocale = options?.locale ?? ctx?.locale;
@@ -1371,8 +1374,8 @@ async function resolveEmDashEntry<T extends string, D = InferCollectionData<T>>(
 			if (!baseEntry) continue; // Try next locale in chain
 
 			// Preview tokens are item-scoped: verify the resolved entry matches.
-			// Edit mode (authenticated editors) has collection-wide draft access.
-			if (isPreviewMode && !isEditMode) {
+			// All-entry draft access is collection-wide.
+			if (isPreviewMode && !allDraftAccess) {
 				const dbId = entryDatabaseId(baseEntry);
 				if (preview.id !== dbId && preview.id !== id) {
 					// Token doesn't match — serve only if publicly visible, without draft access
@@ -1520,8 +1523,8 @@ async function resolveEmDashEntry<T extends string, D = InferCollectionData<T>>(
  * `getEmDashEntry({ references })` returns the first page of each field it is
  * asked for; this is how a "load more" walks past it, using the `nextCursor`
  * that page carried. Draft visibility follows the same request context — a
- * preview token for this entry, or edit mode — so a walk started in preview
- * keeps seeing the pending selection.
+ * preview token for this entry, or all-entry draft access — so a walk started
+ * in preview keeps seeing the pending selection.
  *
  * @example
  * ```ts
@@ -1542,6 +1545,7 @@ export async function getEmDashReferences<D = Record<string, unknown>>(
 	const ctx = getRequestContext();
 	const preview = ctx?.preview;
 	const isEditMode = ctx?.editMode ?? false;
+	const allDraftAccess = ctx?.draftMode === true || isEditMode;
 	const rawLocale = options?.locale ?? ctx?.locale;
 	const locale = rawLocale === undefined ? undefined : resolveConfiguredLocale(rawLocale);
 
@@ -1560,10 +1564,10 @@ export async function getEmDashReferences<D = Record<string, unknown>>(
 		if (!entry?.translationGroup) return { entries: [] };
 
 		// Preview tokens are entry-scoped, so a token minted for another entry
-		// gives no draft access here; edit mode is collection-wide.
+		// gives no draft access here; all-entry draft access is collection-wide.
 		const previewMatches =
 			!!preview && preview.collection === type && (preview.id === entry.id || preview.id === id);
-		const serveDrafts = isEditMode || previewMatches;
+		const serveDrafts = allDraftAccess || previewMatches;
 		// Anchoring on an entry the caller may not see would let its links be
 		// probed. An unpublished anchor is simply empty, as a missing one is.
 		if (!serveDrafts && entry.status !== "published") return { entries: [] };
