@@ -39,7 +39,7 @@ The following built-in component widgets are available:
 | `core:categories` | Category links and optional entry counts |
 | `core:tags` | A limited list of tag links and optional counts |
 | `core:search` | A search form that submits to `/search` |
-| `core:archives` | Monthly or yearly post archive links |
+| `core:archives` | Links to monthly or yearly post archives, grouped in the site's timezone |
 
 The `core:recent-posts` link template accepts the same tokens as LiveSearch's `routeMap`: `:collection`, `:id` (the content ULID), `:slug` (the bare slug), and `:path` (slug or ID). Without a template, posts link to `/posts/<slug>`. On a multilingual site, both forms go under the page's locale prefix, such as `/en/posts/<slug>`, unless the template already starts with it. A template that starts with Astro's `base` gets the prefix after the base.
 
