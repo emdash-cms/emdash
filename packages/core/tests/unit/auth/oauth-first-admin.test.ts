@@ -2,6 +2,7 @@ import { Role } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { runSetup } from "../../../src/api/setup.js";
 import { GET as start } from "../../../src/astro/routes/api/auth/oauth/[provider].js";
 import { GET as callback } from "../../../src/astro/routes/api/auth/oauth/[provider]/callback.js";
 import type { Database } from "../../../src/database/types.js";
@@ -123,6 +124,27 @@ describe("first admin through an OAuth provider during setup", () => {
 			avatar_url: "https://avatars.example.com/owner.png",
 			email_verified: 1,
 		});
+	});
+
+	it("refuses a first sign-in on a site whose setup ran before its first request", async () => {
+		await runSetup(db, {
+			site: {
+				seed: { version: "1", collections: [] },
+				siteUrl: "http://localhost:4321",
+				title: "Site",
+				includeContent: false,
+				externalAuth: false,
+			},
+			admin: { email: "admin@example.com" },
+		});
+
+		const ownerReturns = await approve("owner", db);
+		expect(await ownerReturns()).toBe("/_emdash/admin/login?error=signup_not_allowed");
+
+		expect(await db.selectFrom("users").select(["email", "role"]).execute()).toEqual([
+			{ email: "admin@example.com", role: Role.ADMIN },
+		]);
+		expect(await db.selectFrom("oauth_accounts").select("user_id").execute()).toEqual([]);
 	});
 
 	async function storedClaim() {

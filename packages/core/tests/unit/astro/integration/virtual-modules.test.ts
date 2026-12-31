@@ -26,6 +26,8 @@ import {
 	createVirtualModulesPlugin,
 	type VitePluginOptions,
 } from "../../../../src/astro/integration/vite-config.js";
+import { defaultSeed } from "../../../../src/seed/default.js";
+import { resolveSeed } from "../../../../src/seed/resolve.js";
 
 describe("generateConfigModule", () => {
 	it("round-trips the serialisable config shape via default export", () => {
@@ -372,7 +374,37 @@ describe("generateSeedModule", () => {
 		collections: [],
 	});
 
-	it("prefers .emdash/seed.json over package.json#emdash.seed and seed/seed.json", () => {
+	/** The module's exports, as a build that embeds it would see them. */
+	async function embedded(source: string): Promise<{
+		seed: unknown;
+		userSeed: unknown;
+		mediaBasePath?: string;
+	}> {
+		const file = join(projectRoot, "embedded-seed.mjs");
+		writeFileSync(file, source);
+		return import(/* @vite-ignore */ pathToFileURL(file).href);
+	}
+
+	/** A direct lookup finds the seed the generated module embeds. */
+	async function expectSameSeed(
+		out: string,
+		expected: { source: string; name: string; directory: string },
+	) {
+		const mediaBasePath = join(projectRoot, expected.directory);
+		const resolved = resolveSeed(projectRoot);
+		expect(resolved).toMatchObject({
+			source: expected.source,
+			seed: sampleSeed(expected.name),
+			mediaBasePath,
+		});
+		expect(await embedded(out)).toMatchObject({
+			seed: resolved.seed,
+			userSeed: resolved.seed,
+			mediaBasePath,
+		});
+	}
+
+	it("prefers .emdash/seed.json over package.json#emdash.seed and seed/seed.json", async () => {
 		mkdirSync(join(projectRoot, ".emdash"));
 		writeFileSync(
 			join(projectRoot, ".emdash", "seed.json"),
@@ -397,24 +429,41 @@ describe("generateSeedModule", () => {
 		expect(out).toContain(
 			`export const mediaBasePath = ${JSON.stringify(join(projectRoot, ".emdash"))};`,
 		);
+
+		await expectSameSeed(out, {
+			source: ".emdash/seed.json",
+			name: "dot-emdash",
+			directory: ".emdash",
+		});
 	});
 
-	it("uses package.json#emdash.seed when .emdash/seed.json is absent", () => {
+	it("uses package.json#emdash.seed when .emdash/seed.json is absent", async () => {
 		writeFileSync(
 			join(projectRoot, "package.json"),
-			JSON.stringify({ name: "x", emdash: { seed: "seed/seed.json" } }),
+			JSON.stringify({ name: "x", emdash: { seed: "custom/site.json" } }),
 		);
+		mkdirSync(join(projectRoot, "custom"));
+		writeFileSync(join(projectRoot, "custom", "site.json"), JSON.stringify(sampleSeed("via-pkg")));
 		mkdirSync(join(projectRoot, "seed"));
-		writeFileSync(join(projectRoot, "seed", "seed.json"), JSON.stringify(sampleSeed("via-pkg")));
+		writeFileSync(
+			join(projectRoot, "seed", "seed.json"),
+			JSON.stringify(sampleSeed("conventional")),
+		);
 
 		const out = generateSeedModule(projectRoot);
 		expect(out).toContain(`"name":"via-pkg"`);
 		expect(out).toContain(
-			`export const mediaBasePath = ${JSON.stringify(join(projectRoot, "seed"))};`,
+			`export const mediaBasePath = ${JSON.stringify(join(projectRoot, "custom"))};`,
 		);
+
+		await expectSameSeed(out, {
+			source: "package.json",
+			name: "via-pkg",
+			directory: "custom",
+		});
 	});
 
-	it("falls back to seed/seed.json when no pointer is configured", () => {
+	it("falls back to seed/seed.json when no pointer is configured", async () => {
 		writeFileSync(join(projectRoot, "package.json"), JSON.stringify({ name: "x" }));
 		mkdirSync(join(projectRoot, "seed"));
 		writeFileSync(
@@ -428,6 +477,12 @@ describe("generateSeedModule", () => {
 		expect(out).toContain(
 			`export const mediaBasePath = ${JSON.stringify(join(projectRoot, "seed"))};`,
 		);
+
+		await expectSameSeed(out, {
+			source: "seed/seed.json",
+			name: "conventional-fallback",
+			directory: "seed",
+		});
 	});
 
 	it("embeds referenced local media and preserves the complete seed through ESM evaluation", async () => {
@@ -574,12 +629,43 @@ describe("generateSeedModule", () => {
 		expect(source).not.toContain("unused.bin");
 	});
 
-	it("falls through to the default seed when no user seed is found", () => {
+	it("falls through to the default seed when no user seed is found", async () => {
 		writeFileSync(join(projectRoot, "package.json"), JSON.stringify({ name: "x" }));
 
 		const out = generateSeedModule(projectRoot);
 		expect(out).toContain("export const userSeed = null;");
 		expect(out).toContain("export const seed = ");
 		expect(out).toContain("export const mediaBasePath = undefined;");
+
+		const resolved = resolveSeed(projectRoot);
+		expect(resolved).toEqual({ source: "default", seed: defaultSeed });
+		const module = await embedded(out);
+		expect(module.seed).toEqual(resolved.seed);
+		expect(module.userSeed).toBeNull();
+		expect(module.mediaBasePath).toBeUndefined();
+	});
+
+	it.each([
+		{
+			skipped: "a .emdash/seed.json that isn't valid JSON",
+			files: { ".emdash/seed.json": "{ not json" },
+		},
+		{
+			skipped: "a package.json pointer to a file that doesn't exist",
+			files: { "package.json": JSON.stringify({ name: "x", emdash: { seed: "missing.json" } }) },
+		},
+	])("passes over $skipped", async ({ files }) => {
+		mkdirSync(join(projectRoot, ".emdash"));
+		mkdirSync(join(projectRoot, "seed"));
+		writeFileSync(join(projectRoot, "seed", "seed.json"), JSON.stringify(sampleSeed("next")));
+		for (const [path, content] of Object.entries(files)) {
+			writeFileSync(join(projectRoot, path), content);
+		}
+
+		expect(resolveSeed(projectRoot)).toMatchObject({
+			source: "seed/seed.json",
+			seed: sampleSeed("next"),
+		});
+		expect((await embedded(generateSeedModule(projectRoot))).seed).toEqual(sampleSeed("next"));
 	});
 });

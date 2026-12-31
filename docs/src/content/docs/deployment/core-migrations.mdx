@@ -13,7 +13,7 @@ Core migrations are forward-only. They are written so a command can be retried a
 
 ## Build, migrate, deploy, check
 
-An Astro build or sync writes `.emdash/migrations.json`. This secret-free manifest records the exact EmDash version, ordered migration set, locale configuration, and adapter migration executor used by that build.
+An Astro build or sync writes `.emdash/migrations.json`. This secret-free manifest records the exact EmDash version, ordered migration set, locale configuration, and adapter migration executor used by that build, and whether the build signs people in through an external authentication provider.
 
 <Aside type="note" title="Ignore the generated manifest">
 	Add `.emdash/migrations.json` to `.gitignore`. Deployment jobs generate and consume this file from the build workspace; it does not belong in source control. EmDash templates already include this rule.

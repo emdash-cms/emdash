@@ -10,6 +10,7 @@ export type ManifestDatabaseDescriptor = Pick<DatabaseDescriptor, "type" | "migr
 export interface BuildMigrationManifestOptions {
 	identity: CoreMigrationIdentity;
 	i18n: I18nConfig | null;
+	externalAuth?: boolean;
 	database: ManifestDatabaseDescriptor;
 }
 
@@ -23,6 +24,7 @@ export class UnsupportedMigrationAdapterError extends Error {
 export async function buildMigrationManifest({
 	identity,
 	i18n,
+	externalAuth,
 	database,
 }: BuildMigrationManifestOptions): Promise<MigrationManifestV1> {
 	const identityFingerprint = await fingerprintMigrationSet(identity.emdashVersion, identity.names);
@@ -44,6 +46,7 @@ export async function buildMigrationManifest({
 				fingerprint: identity.fingerprint,
 			},
 			i18n,
+			externalAuth,
 			database: {
 				type: database.type,
 				executorEntrypoint: database.migrations.entrypoint,

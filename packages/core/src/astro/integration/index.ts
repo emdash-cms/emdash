@@ -876,6 +876,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				const manifest = await buildMigrationManifest({
 					identity,
 					i18n: normalizedI18n,
+					externalAuth: useExternalAuth,
 					database: migrationMetadata.database,
 				});
 				await writeMigrationManifest(fileURLToPath(finalConfig.root), manifest);

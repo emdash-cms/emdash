@@ -691,7 +691,7 @@ Programmatic application defaults `includeContent` to `false`. The setup wizard 
 
 With `onConflict: "update"`, content data is replaced and its byline and taxonomy assignments are reconciled to the seed. Test update mode on a copy before using it against an existing site.
 
-`applySeed()` returns counters for collections, fields, taxonomies, bylines, menus, redirects, widget areas, sections, settings, content, and media.
+`applySeed()` returns counters for collections, fields, taxonomies, bylines, menus, redirects, widget areas, sections, settings, content, and media. For media, `skipped` counts the `$media` references that created nothing, including files that were already in the library. `failed` is how many of them named a file that couldn't be read, downloaded, or stored.
 
 ## Validation behavior
 

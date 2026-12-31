@@ -13,14 +13,13 @@ export const prerender = false;
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { setupBody } from "#api/schemas.js";
+import { applySiteSetup } from "#api/setup.js";
 import { getConfiguredOrigin } from "#api/site-origin.js";
 import { getAuthMode } from "#auth/mode.js";
 import { OptionsRepository } from "#db/repositories/options.js";
-import { applySeedWithinBudget, type SeedApplyBudget } from "#seed/apply.js";
+import type { SeedApplyBudget } from "#seed/apply.js";
 import { SeedValidationError } from "#seed/errors.js";
 import { loadSeed, loadSeedMediaBasePath, loadSeedMediaFiles } from "#seed/load.js";
-import { validateSeed } from "#seed/validate.js";
-import { invalidateSiteSettingsCache, setSiteSettings } from "#settings/index.js";
 
 /**
  * What one setup request may spend on the seed before the rest continues in
@@ -91,84 +90,42 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 		const mediaBasePath = await loadSeedMediaBasePath();
 		const mediaFiles = await loadSeedMediaFiles();
 
-		// Override seed settings with form values
+		// On the loaded seed itself: the status route prefills the wizard from it.
 		seed.settings = {
 			...seed.settings,
 			title: body.title,
 			tagline: body.tagline,
 		};
 
-		// Apply seed
-		const validation = validateSeed(seed, { validateContent: false });
-		if (!validation.valid) {
-			return apiError("INVALID_SEED", `Invalid seed file: ${validation.errors.join(", ")}`, 400);
-		}
-
-		let seeded;
-		try {
-			seeded = await applySeedWithinBudget(
-				emdash.db,
-				seed,
-				{
-					includeContent: body.includeContent,
-					onConflict: "skip",
-					mediaBasePath,
-					mediaFiles,
-					storage: emdash.storage ?? undefined,
-				},
-				SEED_BUDGET_PER_REQUEST,
-			);
-		} catch (error) {
-			if (error instanceof SeedValidationError) return apiError("INVALID_SEED", error.message, 400);
-			return handleError(error, "Failed to apply seed", "SEED_ERROR");
-		}
-		const { result, complete: seedComplete, progress: seedProgress } = seeded;
-
-		if (seedComplete) {
-			// The seed only fills settings that are still unset, and the runtime
-			// has usually auto-seeded the template's title and tagline already.
-			await setSiteSettings({ title: body.title, tagline: body.tagline }, emdash.db);
-		}
-
-		// Store setup state
-		// In external auth mode, mark setup complete immediately (first user to login becomes admin)
-		// Otherwise, setup_complete is set after admin user is created (passkey or auth provider)
 		const authMode = getAuthMode(emdash.config);
 		const useExternalAuth = authMode.type === "external";
 
-		try {
-			const options = new OptionsRepository(emdash.db);
-
-			// Store the canonical site URL from the setup request.
-			// Write-once at the DB level so concurrent setup POSTs can't both
-			// observe an empty value and race to write. A spoofed Host header
-			// on a later call during the wizard window must not be able to
-			// replace the first value.
-			await options.setIfAbsent("emdash:site_url", siteUrl);
-			if (await options.setIfAbsent("site:staging", true)) invalidateSiteSettingsCache();
-
-			if (seedComplete) {
-				if (useExternalAuth) {
-					// External auth mode: mark setup complete now
-					// First user to log in via external provider will become admin
-					await options.set("emdash:setup_complete", true);
-					await options.set("emdash:site_title", body.title);
-					if (body.tagline) {
-						await options.set("emdash:site_tagline", body.tagline);
-					}
-				} else {
-					// Passkey/provider mode: store state for next step (admin creation)
-					await options.set("emdash:setup_state", {
-						step: "site_complete",
-						title: body.title,
-						tagline: body.tagline,
-					});
-				}
+		const site = await applySiteSetup(emdash.db, {
+			seed,
+			mediaBasePath,
+			mediaFiles,
+			storage: emdash.storage,
+			siteUrl,
+			title: body.title,
+			tagline: body.tagline,
+			includeContent: body.includeContent,
+			externalAuth: useExternalAuth,
+			seedBudget: SEED_BUDGET_PER_REQUEST,
+		});
+		if (site.status === "invalid_seed") {
+			return apiError("INVALID_SEED", `Invalid seed file: ${site.errors.join(", ")}`, 400);
+		}
+		if (site.status === "seed_failed") {
+			if (site.error instanceof SeedValidationError) {
+				return apiError("INVALID_SEED", site.error.message, 400);
 			}
-		} catch (error) {
-			console.error("Failed to save setup state:", error);
+			return handleError(site.error, "Failed to apply seed", "SEED_ERROR");
+		}
+		if (site.stateFailure) {
+			console.error("Failed to save setup state:", site.stateFailure.error);
 			// Non-fatal - continue anyway
 		}
+		const { seed: result, seedComplete, seedProgress } = site;
 
 		if (!seedComplete) {
 			// The wizard posts again; items already created are skipped.
