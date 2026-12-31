@@ -334,7 +334,8 @@ export async function updateContent(
 		{
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(input),
+			// The editor never shows credits without a byline in the entry's locale.
+			body: JSON.stringify(input.bylines ? { ...input, keepHiddenBylines: true } : input),
 		},
 	);
 	const data = await parseApiResponse<{ item: ContentItem; _rev?: string }>(

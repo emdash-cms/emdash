@@ -1690,6 +1690,8 @@ export async function handleContentUpdate(
 		status?: string;
 		authorId?: string | null;
 		bylines?: ContentBylineInput[];
+		/** Keep the credits a read leaves out, of people without a byline in the entry's locale. */
+		keepHiddenBylines?: boolean;
 		locale?: string;
 		_rev?: string;
 		seo?: ContentSeoInput;
@@ -1831,7 +1833,12 @@ export async function handleContentUpdate(
 			);
 
 			if (body.bylines !== undefined) {
-				const credits = await bylineRepo.setContentBylines(collection, resolvedId, body.bylines);
+				const credits = await bylineRepo.setContentBylines(
+					collection,
+					resolvedId,
+					body.bylines,
+					body.keepHiddenBylines ? { readLocale: updated.locale ?? undefined } : {},
+				);
 				// `setContentBylines` translates wire row ids to their
 				// `translation_group` before writing. Read the in-memory
 				// pointer from the persisted credit so the response shape
