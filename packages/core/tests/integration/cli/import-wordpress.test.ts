@@ -372,6 +372,45 @@ describe("emdash import wordpress", () => {
 		expect(readJson(progressPath)).toMatchObject({ errors: [], stats: { errorCount: 0 } });
 	});
 
+	it("uses WordPress GMT dates without pubDate and leaves unusable dates unset", () => {
+		const exportPath = writeExport(dir, (xml) =>
+			xml
+				.replace("<pubDate>Mon, 15 Jan 2025 10:00:00 +0000</pubDate>", "")
+				.replace("<wp:post_date><![CDATA[2025-01-15 10:00:00]]></wp:post_date>", "")
+				.replace("<pubDate>Wed, 17 Jan 2025 14:00:00 +0000</pubDate>", "<pubDate>invalid</pubDate>")
+				.replaceAll("2025-01-17 14:00:00", "invalid")
+				.replace(
+					"<wp:status><![CDATA[draft]]></wp:status>",
+					"<wp:status><![CDATA[future]]></wp:status>",
+				)
+				.replace("Thu, 18 Jan 2025 09:00:00 +0000", "invalid")
+				.replaceAll("2025-01-18 09:00:00", "invalid"),
+		);
+		expect(runCli("import", "wordpress", exportPath, "-o", outputDir).status).toBe(0);
+		const result = runCli(
+			"import",
+			"wordpress",
+			exportPath,
+			"-o",
+			outputDir,
+			"--execute",
+			"--skip-media",
+		);
+		expect(result.status).toBe(0);
+		expect(readJson(join(outputDir, "posts", "hello-world.json"))).toMatchObject({
+			createdAt: "2025-01-15T10:00:00.000Z",
+			publishedAt: "2025-01-15T10:00:00.000Z",
+		});
+		expect(readJson(join(outputDir, "posts", "advanced-features.json"))).toMatchObject({
+			status: "published",
+			createdAt: null,
+			publishedAt: null,
+		});
+		const unscheduled = readJson(join(outputDir, "posts", "work-in-progress.json"));
+		expect(unscheduled).toMatchObject({ status: "draft", publishedAt: null });
+		expect(unscheduled).not.toHaveProperty("scheduledAt");
+	});
+
 	it("keeps a future post scheduled", () => {
 		const exportPath = writeExport(dir, (xml) =>
 			xml

@@ -6,6 +6,7 @@
  */
 
 import { gutenbergToPortableText } from "@emdash-cms/gutenberg-to-portable-text";
+import { z } from "zod";
 
 import { parseWxrString, type WxrData, type WxrPost } from "../../cli/wxr/parser.js";
 import type {
@@ -344,6 +345,17 @@ function wxrPostToNormalizedItem(
  * (e.g. unpublished drafts). This must be treated as absent.
  */
 export const WXR_ZERO_DATE = "0000-00-00 00:00:00";
+const TIMEZONE_SUFFIX = /(?:Z|[+-]\d{2}:?\d{2})$/i;
+
+function parseWordPressTimestamp(value: string, utc: boolean): Date | undefined {
+	const timestamp = value.trim().replace(" ", "T");
+	// Date can roll an impossible day into the next month. Check it before applying the offset.
+	if (!z.regexes.date.test(timestamp.slice(0, 10))) return undefined;
+
+	const needsZone = utc && !TIMEZONE_SUFFIX.test(timestamp);
+	const date = new Date(needsZone ? timestamp + "Z" : timestamp);
+	return Number.isNaN(date.getTime()) ? undefined : date;
+}
 
 /**
  * Parse a WXR date with the correct fallback chain:
@@ -360,9 +372,8 @@ export function parseWxrDate(
 	localDate: string | undefined,
 ): Date | undefined {
 	if (gmtDate && gmtDate !== WXR_ZERO_DATE) {
-		// GMT dates from WordPress are "YYYY-MM-DD HH:MM:SS" in UTC.
-		// Append "Z" so the JS Date constructor treats them as UTC.
-		return new Date(gmtDate.replace(" ", "T") + "Z");
+		const date = parseWordPressTimestamp(gmtDate, true);
+		if (date) return date;
 	}
 
 	if (pubDate) {
@@ -371,15 +382,7 @@ export function parseWxrDate(
 		if (!isNaN(d.getTime())) return d;
 	}
 
-	if (localDate) {
-		// Site-local time without timezone. Normalize to ISO-like form so
-		// runtimes that reject "YYYY-MM-DD HH:MM:SS" can still parse it as
-		// local time. If parsing still fails, return undefined.
-		const d = new Date(localDate.replace(" ", "T"));
-		if (!isNaN(d.getTime())) return d;
-	}
-
-	return undefined;
+	return localDate ? parseWordPressTimestamp(localDate, false) : undefined;
 }
 
 // Export for use in other sources

@@ -189,6 +189,9 @@ describe("WordPress Plugin Source — fetch behaviour", () => {
 				contentResponse([
 					makePost({ date: "2099-06-01 11:30:00", date_gmt: "2099-06-01 09:30:00" }),
 					makePost({ id: 2, date: "2099-06-01 11:30:00", date_gmt: "0000-00-00 00:00:00" }),
+					makePost({ id: 3, date: "2099-06-01 11:30:00", date_gmt: "invalid" }),
+					makePost({ id: 4, date: "2099-06-01 11:30:00", date_gmt: "2099-06-01T09:30:00Z" }),
+					makePost({ id: 5, date: "2099-06-01 11:30:00", date_gmt: "2099-06-01T10:30:00+01:00" }),
 				]),
 			);
 
@@ -202,6 +205,9 @@ describe("WordPress Plugin Source — fetch behaviour", () => {
 
 			expect(items[0]!.date.toISOString()).toBe("2099-06-01T09:30:00.000Z");
 			expect(items[1]!.date.toISOString()).toBe(new Date("2099-06-01T11:30:00").toISOString());
+			expect(items[2]!.date.toISOString()).toBe(new Date("2099-06-01T11:30:00").toISOString());
+			expect(items[3]!.date.toISOString()).toBe("2099-06-01T09:30:00.000Z");
+			expect(items[4]!.date.toISOString()).toBe("2099-06-01T09:30:00.000Z");
 		} finally {
 			vi.unstubAllEnvs();
 		}

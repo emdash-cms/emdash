@@ -216,6 +216,38 @@ describeEachDialect("WordPress import dates", (dialect) => {
 		);
 	}
 
+	it("imports published posts with malformed GMT dates, with and without a usable pubDate", async () => {
+		const wxr = await parseWxrString(makeWxr());
+		const posts = wxr.posts.slice(0, 2).map((post, index) => ({
+			...post,
+			status: "publish",
+			postDateGmt: "invalid",
+			pubDate: index === 0 ? "Mon, 15 Jun 2020 14:30:00 +0200" : undefined,
+			postDate: undefined,
+		}));
+		const result = await importWxrContent(
+			posts,
+			CONFIG,
+			emdash,
+			manifest,
+			new Map(),
+			undefined,
+			new Map(),
+			EMPTY_TAXONOMY_PLAN,
+		);
+		expect(result.errors).toEqual([]);
+		const repo = new ContentRepository(ctx.db);
+		expect(await repo.findBySlug("post", "post-0")).toMatchObject({
+			status: "published",
+			publishedAt: ORIGINAL_DATE,
+			createdAt: ORIGINAL_DATE,
+		});
+		expect(await repo.findBySlug("post", "post-1")).toMatchObject({
+			status: "published",
+			publishedAt: null,
+		});
+	});
+
 	it("publishes a WXR draft with no date using the current time", async () => {
 		const wxr = await parseWxrString(makeWxr(false));
 		wxr.posts[0].postDateGmt = "0000-00-00 00:00:00";
