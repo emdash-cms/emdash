@@ -82,6 +82,7 @@ import { SetupWizard } from "./components/SetupWizard";
 import { Shell } from "./components/Shell";
 import { SignupPage } from "./components/SignupPage";
 import { TaxonomyManager } from "./components/TaxonomyManager";
+import { EMPTY_TERM_FILTER, type TermFilterState } from "./components/TermFilters.js";
 import { Widgets } from "./components/Widgets";
 import { WordPressImport } from "./components/WordPressImport";
 import { useAdminBranding } from "./lib/admin-branding-context.js";
@@ -666,6 +667,37 @@ function ContentListPage() {
 	const [authorFilter, setAuthorFilter] = React.useState("");
 	const [dateFilter, setDateFilter] = React.useState<ContentDateFilter>(EMPTY_DATE_FILTER);
 	const [bylineFilter, setBylineFilter] = React.useState<BylineFilterState>(EMPTY_BYLINE_FILTER);
+	// Term filters belong to one collection and locale. Another collection may
+	// not have the same taxonomies applied, and the API rejects one that is not;
+	// another locale's picker offers different slugs, so it could neither show
+	// nor keep the selection. The page stays mounted across both, so the
+	// selection is stored with its scope and reads as empty anywhere else, from
+	// the first render. It is cleared on a scope change too, as the sort is on a
+	// collection change, so coming back does not bring an old selection with it.
+	const termFilterScope = JSON.stringify([collection, activeLocale]);
+	const [termFilterState, setTermFilterState] = React.useState<{
+		scope: string;
+		value: TermFilterState;
+	}>({ scope: termFilterScope, value: EMPTY_TERM_FILTER });
+	const termFilter =
+		termFilterState.scope === termFilterScope ? termFilterState.value : EMPTY_TERM_FILTER;
+	const setTermFilter = React.useCallback(
+		(value: TermFilterState) => setTermFilterState({ scope: termFilterScope, value }),
+		[termFilterScope],
+	);
+	React.useEffect(
+		() => setTermFilterState({ scope: termFilterScope, value: EMPTY_TERM_FILTER }),
+		[termFilterScope],
+	);
+
+	// Only a taxonomy with a selection belongs in the query key or the request:
+	// an untouched control filters nothing, and an empty array would filter
+	// everything out.
+	const termApiParams = React.useMemo(() => {
+		const active = Object.entries(termFilter).filter(([, slugs]) => slugs.length > 0);
+		if (active.length === 0) return undefined;
+		return { termFilters: Object.fromEntries(active) };
+	}, [termFilter]);
 
 	// Only the parts that change the result set belong in the query key —
 	// `includeInferred` alone, with nothing selected, filters nothing.
@@ -711,6 +743,7 @@ function ContentListPage() {
 				author: authorFilter,
 				date: dateApiParams,
 				byline: bylineApiParams,
+				terms: termApiParams,
 			},
 		],
 		queryFn: ({ page, perPage }) =>
@@ -725,6 +758,7 @@ function ContentListPage() {
 				authorId: authorFilter || undefined,
 				...dateApiParams,
 				...bylineApiParams,
+				...termApiParams,
 			}),
 		pageSizes: CONTENT_LIST_PAGE_SIZES,
 		enabled: !!manifest,
@@ -931,6 +965,8 @@ function ContentListPage() {
 			dateFilter={dateFilter}
 			onDateFilterChange={setDateFilter}
 			bylineFilter={bylineFilter}
+			termFilter={termFilter}
+			onTermFilterChange={setTermFilter}
 			onBylineFilterChange={setBylineFilter}
 			onBulkPublish={(ids) => bulkPublishMutation.mutateAsync(ids).then((r) => r.failedIds)}
 			onBulkUnpublish={(ids) => bulkUnpublishMutation.mutateAsync(ids).then((r) => r.failedIds)}
