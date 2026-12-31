@@ -7610,6 +7610,7 @@ export class EmDashRuntime {
 			new PluginStateRepository(this.db).getAll(),
 		]);
 		const stateByPlugin = new Map(states.map((state) => [state.pluginId, state]));
+		const consentByPlugin = new Map<string, string>();
 		return tools.filter((tool) => {
 			const state = stateByPlugin.get(tool.pluginId);
 			if (
@@ -7619,8 +7620,12 @@ export class EmDashRuntime {
 			) {
 				return false;
 			}
-			const consented = state.mcpToolsConsent;
-			return consented === this.serializePluginMcpConsent(tools, tool.pluginId);
+			let consent = consentByPlugin.get(tool.pluginId);
+			if (consent === undefined) {
+				consent = this.serializePluginMcpConsent(tools, tool.pluginId);
+				consentByPlugin.set(tool.pluginId, consent);
+			}
+			return state.mcpToolsConsent === consent;
 		});
 	}
 
