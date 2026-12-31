@@ -26,6 +26,8 @@ export interface MigrationRun {
 	target: string[];
 	/** The environment of the `emdash migrate` process. */
 	env: Record<string, string>;
+	/** Hides every secret the command knows, in what `emdash migrate` printed before it's cut. */
+	redact(text: string): string;
 }
 
 export interface MigrationState {
@@ -131,14 +133,17 @@ function runEmdashMigrate(
 			(error, stdout, stderr) => {
 				for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
 				if (error) {
-					const said = tail(stderr);
+					const printed = run.redact(stderr);
+					const said = tail(printed);
 					reject(
-						RATE_LIMIT_PATTERN.test(stderr)
+						RATE_LIMIT_PATTERN.test(printed)
 							? new FleetProviderError(
 									"RATE_LIMITED",
 									`emdash migrate failed for the platform's rate limit. Run the command again in a few minutes. It printed: ${shortLines(said)}`,
 								)
-							: new Error(`emdash migrate failed: ${shortLines(said) || error.message}`),
+							: new Error(
+									`emdash migrate failed: ${shortLines(said) || run.redact(error.message)}`,
+								),
 					);
 					return;
 				}

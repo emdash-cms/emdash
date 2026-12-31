@@ -10,7 +10,20 @@ import { findOnPath } from "./executable.js";
 const DEFAULT_ENV_FILES = [".env", ".env.local"];
 const GIT_TIMEOUT_MS = 10_000;
 
+const GUIDE = "https://docs.emdashcms.com/deployment/fleet/";
+/** The guide's section on the token, by the name of the provider. */
+const TOKEN_SECTIONS = new Map([["cloudflare", "create-the-cloudflare-token"]]);
+
 export type FleetEnv = Record<string, string | undefined>;
+
+/** What to do about a credential that is `unset` or set but empty, and how to create it when the guide says so. */
+export function credentialAdvice(platform: string, configPath: string, unset: boolean): string {
+	const section = TOKEN_SECTIONS.get(platform);
+	const where = unset
+		? `set it in the environment, or in .env or .env.local beside ${configPath}, or with --env-file in the file it names`
+		: "give it a value where it's set. An empty variable in the environment wins over an env file";
+	return `${where}.${section ? ` To create the token, see ${GUIDE}#${section}` : ""}`;
+}
 
 export type EnvVariable = { state: "unset" | "empty" } | { state: "set"; value: string };
 

@@ -742,7 +742,12 @@ describe("the provider of a command run", () => {
 			},
 			PATH,
 		);
-	const context = (env: Record<string, string>) => ({ env, dryRun: false, log: () => {} });
+	const context = (env: Record<string, string>) => ({
+		env,
+		dryRun: false,
+		log: () => {},
+		redact: (text: string) => text,
+	});
 	const usageError = (run: () => unknown): FleetUsageError => {
 		try {
 			run();
@@ -769,6 +774,17 @@ describe("the provider of a command run", () => {
 
 		expect(error.code).toBe("CREDENTIAL_MISSING");
 		expect(error.message).toContain("LOCAL_PLATFORM_TOKEN isn't set");
+	});
+
+	it("says where the guide explains the Cloudflare token", () => {
+		const loaded = fleet();
+		loaded.provider = { ...loaded.provider!, name: "cloudflare" };
+
+		const error = usageError(() => requireProvider(loaded, "provision", context({})));
+
+		expect(error.message).toContain(
+			"https://docs.emdashcms.com/deployment/fleet/#create-the-cloudflare-token",
+		);
 	});
 
 	it("says that a credential of only whitespace is empty", () => {

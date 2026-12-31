@@ -25,27 +25,52 @@ export function adoptTests(run: ConformanceRun): void {
 		return { ...options(), fetch };
 	};
 
-	const writeMarker = async (
-		fleet: LoadedFleet,
-		marker: { origin: string; removedAt?: string },
-	) => {
+	const writeOption = async (fleet: LoadedFleet, name: string, value: unknown) => {
 		const db = await run.provider().connectDatabase(run.spec(fleet));
 		try {
 			await db
 				.insertInto("options")
-				.values({
-					name: "emdash:fleet",
-					value: JSON.stringify({ fleet: fleet.name, key: "bakery", ...marker }),
-				})
+				.values({ name, value: JSON.stringify(value) })
 				.execute();
 		} finally {
 			await db.destroy();
 		}
 	};
+	const writeMarker = (fleet: LoadedFleet, marker: { origin: string; removedAt?: string }) =>
+		writeOption(fleet, "emdash:fleet", { fleet: fleet.name, key: "bakery", ...marker });
+	/** A site that exists on the platform and whose setup is complete, without a user. */
+	const setUpSite = async (fleet: LoadedFleet) => {
+		await run.createSite(fleet);
+		await writeOption(fleet, "emdash:setup_complete", true);
+	};
+
+	it("doesn't adopt a site whose setup never finished, and sends nothing to it", async () => {
+		const fleet = run.fleet();
+		await run.createSite(fleet);
+		const sent: string[] = [];
+
+		const result = await adopt(fleet, "bakery", counting(sent));
+
+		expect(statuses(result.sites[0]!)).toMatchObject({ marker: "failed" });
+		expect(result.sites[0]?.error?.message).toContain("the site's setup isn't complete");
+		expect(sent).toEqual([]);
+	});
+
+	it("names a database without a user in its marker step", async () => {
+		const fleet = run.fleet();
+		await setUpSite(fleet);
+
+		const result = await adopt(fleet, "bakery", options());
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(result.sites[0]?.steps.find((step) => step.name === "marker")?.detail).toContain(
+			"the database has no user yet",
+		);
+	});
 
 	it("adopts a site whose resources and database match, and changes nothing", async () => {
 		const fleet = run.fleet();
-		await run.createSite(fleet);
+		await setUpSite(fleet);
 
 		const result = await adopt(fleet, "bakery", options());
 
@@ -61,7 +86,7 @@ export function adoptTests(run: ConformanceRun): void {
 
 	it("doesn't adopt a URL that isn't an EmDash site", async () => {
 		const fleet = run.fleet();
-		await run.createSite(fleet);
+		await setUpSite(fleet);
 		await run.provider().detachDomain(run.spec(fleet));
 
 		const result = await adopt(fleet, "bakery", options());
@@ -240,7 +265,7 @@ export function adoptTests(run: ConformanceRun): void {
 	});
 
 	it("adopts a site whose other storage the provider can't name, and says it didn't check it", async () => {
-		await run.createSite(run.fleet());
+		await setUpSite(run.fleet());
 		const neighbour = `bakery-${OTHER_STORAGE.toLowerCase()}`;
 		const fleet = run.fleet({ bakery: {}, [neighbour]: {} });
 		expect((await run.inspect(fleet, "bakery")).otherStorage).toBeUndefined();

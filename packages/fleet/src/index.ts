@@ -44,3 +44,10 @@ export type {
 	SiteSetupOptions,
 } from "./provision.js";
 export type { MigrationRun, MigrationState, Migrator } from "./migrate.js";
+export { abandon, reconcile } from "./reconcile.js";
+export type {
+	AbandonOptions,
+	ReconcileOptions,
+	ReconcileResult,
+	UnnamedSite,
+} from "./reconcile.js";

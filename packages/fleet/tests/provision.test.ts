@@ -706,6 +706,89 @@ describe("provision", () => {
 		},
 	);
 
+	it("fails the deploy step when it creates media storage that the deployed site's Worker doesn't bind", async () => {
+		await provision(run.fleet(), "bakery", commands.options());
+		const fleet = run.fleet({ bakery: { resources: { mediaStorage: "bakery-uploads" } } });
+		const calls = run.observed.calls.length;
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(statuses(result.sites[0]!)).toMatchObject({ media: "done", deploy: "failed" });
+		expect(result.sites[0]?.error?.message).toContain(
+			"binds other storage than the media storage bakery-uploads, so it isn't bound to it",
+		);
+		expect(run.observed.calls.slice(calls)).not.toContain("deploy");
+	});
+
+	it("names storage it created once, when the deployed site's Worker binds other storage than it", async () => {
+		await provision(run.fleet(), "bakery", commands.options());
+		const fleet = run.fleet({ bakery: { resources: { mediaStorage: "bakery-uploads" } } });
+		await run.provider().deleteResources(run.spec(fleet), ["sessionStore"]);
+		const session = run.spec(fleet).names.sessionStore;
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(statuses(result.sites[0]!)).toMatchObject({
+			media: "done",
+			sessions: "done",
+			deploy: "failed",
+		});
+		const message = result.sites[0]?.error?.message ?? "";
+		expect(message.split(`the session store ${session}`)).toHaveLength(2);
+		expect(message.split("the media storage bakery-uploads")).toHaveLength(2);
+		expect(message).toContain("so it isn't bound to them");
+	});
+
+	it("names the storage that the deploy of a deployed site without its key binds", async () => {
+		const fleet = run.fleet();
+		await provision(fleet, "bakery", commands.options());
+		await run.provider().deleteResources(run.spec(fleet), ["sessionStore"]);
+		const path = join(run.root, "platform.json");
+		const platform = JSON.parse(await readFile(path, "utf8"));
+		platform.deployments[run.spec(fleet).names.deployment].secrets = [];
+		await writeFile(path, JSON.stringify(platform));
+		const named = `the session store ${run.spec(fleet).names.sessionStore}`;
+
+		const planned = await provision(fleet, "bakery", commands.options({ dryRun: true }));
+		const result = await provision(fleet, "bakery", commands.options());
+
+		const deployStep = (site: (typeof result.sites)[number] | undefined) =>
+			site?.steps.find((entry) => entry.name === "deploy");
+		expect(deployStep(planned.sites[0])?.detail).toContain(
+			`and bind the site to ${named}, which the running deployment may not be bound to`,
+		);
+		expect(deployStep(result.sites[0])).toMatchObject({
+			status: "done",
+			detail: expect.stringContaining(
+				`; the site now runs on ${named}, which the earlier deployment wasn't bound to`,
+			),
+		});
+	});
+
+	it("says that the earlier deployment may not have been bound to storage the new report doesn't list", async () => {
+		const fleet = run.fleet();
+		await provision(fleet, "bakery", commands.options());
+		const { names } = run.spec(fleet);
+		await run.provider().deleteResources(run.spec(fleet), ["sessionStore"]);
+		const path = join(run.root, "platform.json");
+		const platform = JSON.parse(await readFile(path, "utf8"));
+		platform.deployments[names.deployment].secrets = [];
+		await writeFile(path, JSON.stringify(platform));
+
+		const result = await provision(
+			{ ...fleet, provider: reporting(run.platform.provider, unlisted) },
+			"bakery",
+			commands.options(),
+		);
+
+		expect(result.sites[0]?.steps.find((entry) => entry.name === "deploy")).toMatchObject({
+			status: "done",
+			detail: expect.stringContaining(
+				`; the site now runs on the session store ${names.sessionStore}, which the earlier deployment may not have been bound to`,
+			),
+		});
+	});
+
 	it("issues no link on a site with external authentication, and creates the Admin by email", async () => {
 		const fleet = run.fleet();
 
@@ -1278,6 +1361,21 @@ describe("provision with headers that emdash login stored for the site", () => {
 		expect(result.sites[0]?.status).toBe("done");
 		expect(sent.length).toBeGreaterThan(0);
 		expect(sent.filter((value) => value !== "fleet")).toEqual([]);
+	});
+
+	it("keeps a stored header's value out of the site's answer in the health step's failure", async () => {
+		const secret = "access-client-secret-0123456789abcdef";
+		storeHeaders(run.platform.siteUrl("bakery"), secret);
+		commands.dependencies.fetch = async (_input, init) => {
+			const echoed = new Headers(init?.headers).get("cf-access-client-id");
+			return Response.json({ data: { product: "emdash", version: echoed, deploymentId: echoed } });
+		};
+
+		const result = await provision(run.fleet(), "bakery", commands.options());
+
+		expect(statuses(result.sites[0]!)).toMatchObject({ deploy: "done", health: "failed" });
+		expect(result.sites[0]?.error?.message).toContain("Its last answer: emdash ");
+		expect(JSON.stringify(result)).not.toContain(secret);
 	});
 
 	it("fails the health step at once and sends nothing when a stored header can't be sent", async () => {

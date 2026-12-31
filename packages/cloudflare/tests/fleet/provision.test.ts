@@ -2,7 +2,14 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { provision, resolveFleetConfig, siteSpec, type ProvisionOptions } from "@emdash-cms/fleet";
+import {
+	abandon,
+	provision,
+	reconcile,
+	resolveFleetConfig,
+	siteSpec,
+	type ProvisionOptions,
+} from "@emdash-cms/fleet";
 import { connectionMigrator, writeProjectFixture } from "@emdash-cms/fleet/conformance";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -304,5 +311,88 @@ describe("provision on Cloudflare", () => {
 		);
 		expect(JSON.stringify(result)).not.toContain(account.token);
 		expect(JSON.stringify(result)).not.toContain(key);
+	});
+
+	it("doesn't list a database an entry names as its other storage as an unnamed site", async () => {
+		await writeFile(
+			join(root, "site", "dist", "server", "wrangler.json"),
+			JSON.stringify({
+				name: "shared-project",
+				main: "entry.mjs",
+				d1_databases: [
+					{ binding: "DB", database_name: "shared-project" },
+					{ binding: "ANALYTICS", database_name: "shared-project-analytics" },
+				],
+				r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-project-media" }],
+				kv_namespaces: [{ binding: "SESSION" }],
+			}),
+		);
+		const { fleet, options } = setup();
+		const named = resolveFleetConfig(
+			{
+				...fleet.config,
+				sites: {
+					bakery: {
+						url: "https://bakery.example.com",
+						resources: { otherStorage: { ANALYTICS: "emdash-stats" } },
+					},
+				},
+			},
+			fleet.configPath,
+		);
+		expect((await provision(named, "bakery", options)).sites[0]?.status).toBe("done");
+
+		const result = await reconcile(named, { select: { all: true }, env: options.env });
+
+		expect(Array.from(account.databases.values(), (database) => database.name)).toContain(
+			"emdash-stats",
+		);
+		expect(result.unnamed).toEqual([]);
+	});
+
+	it("refuses to abandon a site whose Worker is bound to no database", async () => {
+		const { fleet, options } = setup();
+		expect((await provision(fleet, "bakery", options)).sites[0]?.status).toBe("done");
+		const [name, worker] = [...account.workers][0]!;
+		worker.bindings = worker.bindings.filter((binding) => binding.type !== "d1");
+		let asked = false;
+
+		await expect(
+			abandon(fleet, "bakery", {
+				env: options.env,
+				confirm: async () => {
+					asked = true;
+					return true;
+				},
+			}),
+		).rejects.toMatchObject({
+			code: "ABANDON_REFUSED",
+			message: expect.stringContaining("is bound to no database"),
+		});
+		expect(asked).toBe(false);
+		expect(account.workers.has(name)).toBe(true);
+	});
+
+	it("refuses to abandon a site whose other storage it can't tell, without the build or the generated config", async () => {
+		const { fleet, options } = setup();
+		expect((await provision(fleet, "bakery", options)).sites[0]?.status).toBe("done");
+		await rm(join(root, ".emdash"), { recursive: true, force: true });
+		await rm(join(root, "site", "dist"), { recursive: true, force: true });
+		let asked = false;
+
+		await expect(
+			abandon(fleet, "bakery", {
+				env: options.env,
+				confirm: async () => {
+					asked = true;
+					return true;
+				},
+			}),
+		).rejects.toMatchObject({
+			code: "ABANDON_REFUSED",
+			message: expect.stringContaining("can't tell which other storage the site has"),
+		});
+		expect(asked).toBe(false);
+		expect(account.databases.size).toBe(1);
 	});
 });
