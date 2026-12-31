@@ -20,6 +20,12 @@ jobs:
       contains(fromJSON('["opened","edited","synchronize","reopened"]'), github.event.workflow_run.display_title)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Runs for one PR are serialized so each triage reconciles against the labels and
+    # comments the previous run left. A newer event replaces a pending run, so every
+    # event, including edited, must run triage.
+    concurrency:
+      group: pr-maintenance-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -215,7 +221,7 @@ jobs:
             }
 
       - name: Triage PR
-        if: always() && steps.event.outputs.number && steps.event.outputs.action != 'edited'
+        if: always() && steps.event.outputs.number
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR_FILE: ${{ steps.event.outputs.pr-file }}
@@ -235,12 +241,16 @@ jobs:
               labels.add('type/design');
             }
             // --- Size labels ---
-            const { data: files } = await github.rest.pulls.listFiles({
+            const files = await github.paginate(github.rest.pulls.listFiles, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: pr.number,
               per_page: 100,
             });
+            const { isTranslationOnly, unexpectedTranslationFiles } = await import(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/translation-scope.mjs`
+            );
+            const filenames = files.map(f => f.filename);
 
             const linesChanged = files.reduce((sum, f) => sum + f.additions + f.deletions, 0);
             const sizeLabels = ['size/XS', 'size/S', 'size/M', 'size/L', 'size/XL'];
@@ -253,9 +263,10 @@ jobs:
             labels.add(sizeLabel);
 
             // --- Area labels ---
+            const translationOnly = isTranslationOnly(filenames, pr.changed_files);
             const areaMap = {
               'area/core': (f) => f.startsWith('packages/core/'),
-              'area/admin': (f) => f.startsWith('packages/admin/'),
+              [translationOnly ? 'area/translations' : 'area/admin']: (f) => f.startsWith('packages/admin/'),
               'area/plugins': (f) => f.startsWith('packages/plugins/'),
               'area/docs': (f) => f.startsWith('docs/'),
               'area/templates': (f) => f.startsWith('templates/'),
@@ -327,6 +338,7 @@ jobs:
               'area/ci': '000000',
               'area/auth': 'd4c5f9',
               'area/cloudflare': 'f9a825',
+              'area/translations': 'c2e0c6',
               'needs-rebase': 'e11d48',
             };
 
@@ -377,6 +389,12 @@ jobs:
               }
             }
 
+            // A translation-only PR has area/translations in place of area/admin.
+            const staleAreaLabel = translationOnly ? 'area/admin' : 'area/translations';
+            if (currentLabels.has(staleAreaLabel)) {
+              await safeRemoveLabel(staleAreaLabel);
+            }
+
             // Remove needs-rebase if PR is now mergeable
             if (!labels.has('needs-rebase') && currentLabels.has('needs-rebase')) {
               await safeRemoveLabel('needs-rebase');
@@ -396,10 +414,7 @@ jobs:
             core.info(`Applied labels: ${[...labels].join(', ')}`);
 
             // --- Translation scope ---
-            const { unexpectedTranslationFiles } = await import(
-              `${process.env.GITHUB_WORKSPACE}/.github/scripts/translation-scope.mjs`
-            );
-            const unexpected = unexpectedTranslationFiles(files.map(f => f.filename));
+            const unexpected = unexpectedTranslationFiles(filenames);
             const scopeMarker = '<!-- translation-scope -->';
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner: context.repo.owner,

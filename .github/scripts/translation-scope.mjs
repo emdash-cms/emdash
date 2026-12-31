@@ -21,3 +21,11 @@ export function unexpectedTranslationFiles(paths) {
 	if (!paths.some(isTranslationCatalog)) return [];
 	return paths.filter((path) => !isTranslationFile(path));
 }
+
+// Whether a PR changes a translation catalog and nothing outside the translation
+// scope. The pull request files API stops listing files past a limit, so a list
+// shorter than the PR's changed file count can't show that a PR is translation-only.
+export function isTranslationOnly(paths, changedFileCount) {
+	if (paths.length !== changedFileCount) return false;
+	return paths.some(isTranslationCatalog) && paths.every(isTranslationFile);
+}

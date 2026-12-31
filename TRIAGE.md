@@ -305,6 +305,7 @@ A `Design PR welcome` Idea stays open until its design is implemented. Automatio
 On PRs, area labels are applied automatically from the changed file paths. On issues, they are a human call — useful when they are obvious, but not the main goal of triage. Do not spend much time guessing; a clear comment and a good priority label are usually worth more than a perfect area label.
 
 - `area/admin` for the React admin UI.
+- `area/translations` for admin UI translations. On PRs, it replaces `area/admin` when the PR changes only translation catalogs, optionally with locale registration and a changeset.
 - `area/auth` for passkeys, sessions, users, roles, and login.
 - `area/cloudflare` for Workers, D1, R2, bindings, and deployment on Cloudflare.
 - `area/core` for the main `emdash` package, schema, content APIs, runtime, database, and rendering helpers.
