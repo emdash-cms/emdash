@@ -1,5 +1,6 @@
 export { defineFleet, FleetConfigError, loadFleetConfig, resolveFleetConfig } from "./config.js";
 export type {
+	CommitAuthor,
 	FleetConfig,
 	FleetConfigErrorCode,
 	FleetSite,
@@ -60,3 +61,20 @@ export type { Exporter, RemovedSite, RemoveOptions, SiteExport } from "./remove.
 export { onStopSignal } from "./stop-signals.js";
 export { runWaves } from "./waves.js";
 export type { WaveOptions, WaveRun } from "./waves.js";
+export { git } from "./hosts/git.js";
+export type { GitHostOptions } from "./hosts/git.js";
+export { github } from "./hosts/github.js";
+export type { GitHubOptions } from "./hosts/github.js";
+export { RepositoryHostError, sendableToken } from "./repository-host.js";
+export type {
+	GitCredentials,
+	PullRequestInput,
+	PullRequestState,
+	RepositoryHost,
+	RepositoryHostContext,
+	RepositoryHostErrorCode,
+	RepositoryRef,
+} from "./repository-host.js";
+export { update } from "./update.js";
+export type { UpdatedSite, UpdateDependencies, UpdateOptions, UpdateResult } from "./update.js";
+export type { PackageChange, UpgradePlan, Upgrader, UpgradeRun } from "./upgrade.js";

@@ -549,6 +549,28 @@ describe("status with a provider", () => {
 		},
 	);
 
+	it("says so too when a stored header couldn't have been sent", async () => {
+		await createDatabases();
+		sites.bakery = await serve((_request, response) => {
+			response.writeHead(302, { Location: "https://access.example.com/login" });
+			response.end();
+		});
+		saveCredentials(sites.bakery.url, {
+			accessToken: "ec_pat_stored_token",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Secret": "stored\r\nX-Injected: 1" },
+		});
+		refusal.failure = new Error("denied");
+
+		const result = await status(fleet(), { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "NOT_EMDASH",
+			message: expect.stringContaining("the headers stored for the site weren't sent"),
+		});
+	});
+
 	const notEmdash =
 		"the site's database doesn't have EmDash's tables, so it isn't known whether the site was removed";
 

@@ -192,12 +192,14 @@ describe("loadFleetEnv", () => {
 			});
 			vi.stubEnv("PATH", bin);
 			vi.stubEnv("EMDASH_TOKEN_CAFE", "exported");
+			vi.stubEnv("HTTPS_PROXY", "http://operator:secret@proxy.example.com");
 
 			await loadFleetEnv(fleet, { env: {} });
 
 			const names = (await readFile(seen, "utf8")).split("\n").map((line) => line.split("=")[0]);
 			expect(names).toContain("HOME");
 			expect(names).not.toContain("EMDASH_TOKEN_CAFE");
+			expect(names).not.toContain("HTTPS_PROXY");
 		});
 
 		it("stops at a file that Git tracks under the same name in another case", async (context) => {

@@ -20,6 +20,7 @@ import type { FleetSite, LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { cliMigrator, type Migrator } from "./migrate.js";
+import { shortLines } from "./process.js";
 import {
 	childEnvironment,
 	FleetProviderError,
@@ -238,6 +239,17 @@ async function chosenAdmin(db: Kysely<Database>, spec: SiteSpec, email: string) 
 	return admin;
 }
 
+/**
+ * What a step says about an error. Cuts a long line, which comes from the
+ * output of another program, and leaves the tool's own messages whole.
+ */
+export function failureText(error: unknown, redact: Redactor): string {
+	const text = redact(errorMessage(error));
+	return error instanceof FleetUsageError || error instanceof FleetProviderError
+		? text
+		: shortLines(text);
+}
+
 /** Whether setup still has work: it isn't complete, or it ended before the Admin existed. */
 export function needsSetup(state: SiteDatabaseState | undefined): boolean {
 	return !state?.setupComplete || state.users.length === 0;
@@ -435,7 +447,7 @@ export async function runProvisioning(
 		}
 		const changed = recorded.some((step) => step.status === "done" && step.name !== "limits");
 		if (error instanceof FleetUsageError && !changed) throw error;
-		const message = redact(errorMessage(error));
+		const message = failureText(error, redact);
 		provisioning.record(current, "failed", message);
 		const code =
 			error instanceof FleetProviderError || error instanceof FleetUsageError

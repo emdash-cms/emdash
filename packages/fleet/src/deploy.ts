@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
 import {
@@ -23,6 +21,7 @@ import {
 	type ResourceReport,
 } from "./provider.js";
 import {
+	failureText,
 	needsSetup,
 	shortId,
 	staleStorageName,
@@ -30,7 +29,8 @@ import {
 	type RunOptions,
 } from "./provision.js";
 import { resourcesWithoutDatabase } from "./reconcile.js";
-import { createRedactor, errorMessage, type Redactor } from "./redact.js";
+import { createRedactor, type Redactor } from "./redact.js";
+import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import {
 	commandResult,
 	type CommandResult,
@@ -393,7 +393,7 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 		);
 		return result("done", { version: build.version, deploymentId });
 	} catch (error) {
-		const message = redact(errorMessage(error));
+		const message = failureText(error, redact);
 		if (error instanceof FleetProviderError && error.code === "DEPLOYMENT_SPLIT") {
 			record(current, "waiting", message);
 			return result("waiting");
@@ -472,8 +472,8 @@ export async function deploy(fleet: LoadedFleet, options: DeployOptions): Promis
 	// A dry run reads the pending migrations through a deployment config, which
 	// it writes outside the fleet's directory. The provider that writes it isn't
 	// in dry-run mode, or it would only log the file: `writeDeployConfig` reads
-	// the platform and changes nothing on it.
-	const scratchDir = dryRun ? await mkdtemp(join(tmpdir(), "emdash-fleet-dry-run-")) : undefined;
+	// the platform and changes nothing on it. No process runs in that directory.
+	const scratchDir = dryRun ? makeTemporaryDirectory("dry-run", { private: false }) : undefined;
 	let run;
 	try {
 		const deployment: Deployment = {
@@ -524,7 +524,7 @@ export async function deploy(fleet: LoadedFleet, options: DeployOptions): Promis
 			},
 		});
 	} finally {
-		if (scratchDir) await rm(scratchDir, { recursive: true, force: true });
+		if (scratchDir) await removeTree(scratchDir);
 	}
 	for (const site of run.results) results.set(site.key, site);
 

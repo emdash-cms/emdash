@@ -1,3 +1,4 @@
+import type { FleetEnv } from "./env.js";
 import { withoutControlCharacters } from "./terminal.js";
 
 const REDACTED = "[redacted]";
@@ -5,6 +6,8 @@ const REDACTED = "[redacted]";
 const LAYOUT_CHARACTER = /([\t\n])/;
 const LINE_BREAK = /[\r\n]/;
 const MIN_SECRET_LENGTH = 6;
+// A long user name with a digit is rather a token than the name of a person.
+const TOKEN_NAME = /^(?=.*\d).{16}/s;
 const SECRET_PART = /[ \t]+|\r\n|[\r\n]|./gsu;
 const SPACE_OR_LINE_BREAK = /^[ \t\r\n]/;
 const SPACES = /^[ \t]/;
@@ -54,6 +57,117 @@ function wrappable(secret: string): RegExp {
 	return new RegExp(pattern.join(""), "g");
 }
 
+const PROXY_NAMES = new Set(["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]);
+const HOST_END = /[\s/?#]/;
+const ESCAPES = /(?:%[0-9A-Fa-f]{2})+/g;
+// A server that isn't one of these, such as SSH or a database, takes no token as the user name.
+const TOKEN_SCHEME = /(?:https?|socks\w{0,2})$/i;
+const LONGEST_TOKEN_SCHEME = "socks5h".length;
+
+function parserForm(password: string): string {
+	const url = new URL("http://proxy.invalid");
+	url.password = password;
+	return url.password;
+}
+
+/**
+ * Part of an address's user part as written, as it reads once decoded, and as
+ * the parsers print it. `URL` keeps the escapes that are there and adds its own
+ * to the rest. The older `url.parse` decodes first and escapes more characters.
+ */
+function writtenForms(part: string) {
+	// Unlike `decodeURIComponent`, this leaves a malformed escape as it is and decodes the others.
+	const decoded = part.replace(ESCAPES, (escapes) =>
+		Buffer.from(escapes.replaceAll("%", ""), "hex").toString(),
+	);
+	return {
+		decoded,
+		all: [part, decoded, parserForm(decoded), parserForm(part), encodeURIComponent(decoded)],
+	};
+}
+
+/**
+ * The secrets in the user part of an address, which is what stands before its
+ * `@`, in each form a program can print. A server can take a token as the user
+ * name, with no password, an empty one or a placeholder. So a user name counts
+ * as a secret when it stands alone or looks like a token. A value too short to
+ * be redacted counts only in its place in the address.
+ */
+function userSecrets(user: string, host: string, takesToken: boolean): string[] {
+	const colon = user.indexOf(":");
+	const name = writtenForms(colon === -1 ? user : user.slice(0, colon));
+	const password = writtenForms(colon === -1 ? "" : user.slice(colon + 1));
+	const isToken = (takesToken && password.decoded === "") || TOKEN_NAME.test(name.decoded);
+	// What a client sends, and prints in its verbose output, as `Authorization: Basic`.
+	const secrets = [Buffer.from(`${name.decoded}:${password.decoded}`).toString("base64")];
+	for (const [index, form] of password.all.entries()) {
+		const written = name.all[index]!;
+		if (isToken) secrets.push(written);
+		if (form !== "") secrets.push(form);
+		if (form.length < MIN_SECRET_LENGTH && (form !== "" || isToken)) {
+			const place = form === "" ? written : `${written}:${form}`;
+			if (form !== "") secrets.push(place);
+			secrets.push(`${place}@${host.slice(0, MIN_SECRET_LENGTH)}`);
+		}
+	}
+	return secrets;
+}
+
+/**
+ * The secrets in the addresses inside a value. An address that isn't valid, with
+ * a raw `/` or `#` in its password, can't be told from a valid one with an `@`
+ * in its path, so both readings of the user part count.
+ */
+function addressSecrets(value: string, isProxy: boolean): string[] {
+	const [first = "", ...afterScheme] = value.trim().split("://");
+	const addresses =
+		afterScheme.length === 0
+			? [{ scheme: "http", rest: isProxy ? first : "" }]
+			: afterScheme.map((rest, index) => ({
+					scheme: (index === 0 ? first : afterScheme[index - 1]!).slice(-LONGEST_TOKEN_SCHEME),
+					rest,
+				}));
+	return addresses.flatMap(({ scheme, rest }) => {
+		const hostEnd = rest.search(HOST_END);
+		const authority = hostEnd === -1 ? rest : rest.slice(0, hostEnd);
+		const ends = new Set([authority.lastIndexOf("@")]);
+		if (isProxy || authority.includes(":")) {
+			// What follows a slash is a package's scope, which a proxy's address doesn't have.
+			const isScope = (at: number) => !isProxy && rest[at - 1] === "/";
+			let end = rest.lastIndexOf("@");
+			while (end > 0 && isScope(end)) end = rest.lastIndexOf("@", end - 1);
+			ends.add(end);
+		}
+		return [...ends]
+			.filter((end) => end > 0)
+			.flatMap((end) =>
+				userSecrets(rest.slice(0, end), rest.slice(end + 1), TOKEN_SCHEME.test(scheme)),
+			);
+	});
+}
+
+const isProxyVariable = (name: string) => PROXY_NAMES.has(name.toUpperCase());
+
+/** The secrets in the proxy addresses that the processes of a run get. */
+export function proxySecrets(source: FleetEnv = process.env): string[] {
+	return Object.entries(source).flatMap(([name, value]) =>
+		value !== undefined && isProxyVariable(name) ? addressSecrets(value, true) : [],
+	);
+}
+
+/**
+ * The values of the variables that `--pass-env` passes on, and the secrets in
+ * the addresses inside them, such as the proxy variables that package managers
+ * have of their own.
+ */
+export function passedSecrets(passed: Record<string, string>): string[] {
+	return Object.entries(passed).flatMap(([name, value]) => [
+		value,
+		...addressSecrets(value, isProxyVariable(name)),
+	]);
+}
+
+/** Takes the given secrets out of a text, and those in the addresses of the environment's proxies. */
 export function createRedactor(secrets: Iterable<string | undefined> = []): Redactor {
 	const known = new Set<string>();
 	let patterns: RegExp[] | undefined;
@@ -72,14 +186,25 @@ export function createRedactor(secrets: Iterable<string | undefined> = []): Reda
 			}
 		}
 	};
-	for (const secret of secrets) add(secret);
+	for (const secret of [...secrets, ...proxySecrets()]) add(secret);
 
 	const redact = (text: string) => {
-		// A secret that contains another one no longer matches once the other is replaced.
-		patterns ??= [...known].toSorted((a, b) => b.length - a.length).map(wrappable);
+		patterns ??= Array.from(known, (secret) => wrappable(secret));
 		// A tool can print a colour code inside a secret, which then matches no pattern.
-		let result = text.replace(TERMINAL_CODE, "");
-		for (const pattern of patterns) result = result.replace(pattern, REDACTED);
+		const plain = text.replace(TERMINAL_CODE, "");
+		// Each secret is looked up in the whole text: one can contain or overlap another.
+		const found = patterns
+			.flatMap((pattern) =>
+				Array.from(plain.matchAll(pattern), ({ index, 0: { length } }) => [index, index + length]),
+			)
+			.toSorted(([a = 0], [b = 0]) => a - b);
+		let result = "";
+		let end = 0;
+		for (const [from = 0, to = 0] of found) {
+			if (from >= end) result += plain.slice(end, from) + REDACTED;
+			end = Math.max(end, to);
+		}
+		result += plain.slice(end);
 		return result
 			.split(LAYOUT_CHARACTER)
 			.map((part, index) => (index % 2 === 1 ? part : withoutControlCharacters(part)))

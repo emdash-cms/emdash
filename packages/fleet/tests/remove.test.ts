@@ -1402,6 +1402,24 @@ process.exit(1);`,
 		},
 	);
 
+	it("takes a credential out of a failed export's JSON error and cuts its long lines", async () => {
+		const cli = await stub(
+			`console.log(JSON.stringify({ error: { code: "FAILED", message: "sent site-token-4711 " + "x".repeat(5000) } })); process.exit(1);`,
+		);
+		const failing = cliExporter(cli).export({
+			...exported(join(dir, "bakery.emdash")),
+			redact: (text) => text.replaceAll("site-token-4711", "[redacted]"),
+		});
+
+		const failure = await failing.then(
+			() => undefined,
+			(error: Error) => error,
+		);
+
+		expect(failure?.message).toContain("sent [redacted] xxx");
+		expect(failure?.message.length).toBeLessThan(1000);
+	});
+
 	it("reports what a failed export printed", async () => {
 		const cli = await stub(`console.error("Token lacks required scope"); process.exit(1);`);
 

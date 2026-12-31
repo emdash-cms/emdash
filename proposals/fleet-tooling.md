@@ -192,7 +192,7 @@ A name alone can't say whose a database is: a database called `emdash-bakery` co
 
 - **A key names one site for good.** When `provision` finds an existing database under the derived name, it stops before changing anything if the marker names another fleet or key, or if setup is complete and there's no marker. It also stops at a database that holds tables but none of EmDash's migrations, and at a Worker under the site's name that runs on another database. When the database doesn't exist yet, it also stops before changing anything if the Worker, the bucket, the session store or other storage already exists under the site's derived names: the tool creates a site's database before anything else, and `reconcile --abandon` deletes it last, so such a resource isn't the tool's own. In the `repo` layout, whose other storage is known only after the checkout, the **storage** step stops at such a resource when its run created the database. A removed site keeps its resources and its key, so a new site always gets a new key.
 - **Provisioned or adopted** comes from the marker: a site whose marker says `provisioned` is one the tool created, and every other site counts as adopted. `reconcile` completes provisioning only for provisioned sites, and `adopt` stops at a database that carries another fleet's marker.
-- **Removed sites stay removed.** `deploy` and `reconcile` skip a site whose marker has `removedAt`, so neither can set its Cron Trigger or attach its domain again by accident. Only `reconcile --site <key> --restore` clears it.
+- **Removed sites stay removed.** `deploy` and `reconcile` skip a site whose marker has `removedAt`, so neither can set its Cron Trigger or attach its domain again by accident. `update` skips it too when the provider's credential is set, and sends it no request. Only `reconcile --site <key> --restore` clears it.
 
 ### Credentials
 
@@ -215,7 +215,7 @@ Prints the sites from the config with key, URL, layout and groups. It makes no n
 
 #### `adopt <key>`
 
-Checks an entry the operator added for an existing site. For a `shared` site, the tool finds the resources under the derived names or the names in `resources`, and checks that the database it found is the one the running Worker is bound to, holds a site whose setup is complete, carries no other fleet's marker and doesn't record the site as removed, and that the Worker binds no other media storage, session store or other storage than the ones found by name; when the provider can't name the other storage, it says that it didn't check it. Only then does it read `/_emdash/api/health`, and it stops unless the URL answers as EmDash, so nothing goes to the URL of a site the fleet removed. For a `repo` site, it checks that the repository exists and has a commit, because an empty repository can't be the one a running site was built from. It prints what it found and changes nothing.
+Checks an entry the operator added for an existing site. For a `shared` site, the tool finds the resources under the derived names or the names in `resources`, and checks that the database it found is the one the running Worker is bound to, holds a site whose setup is complete, carries no other fleet's marker and doesn't record the site as removed, and that the Worker binds no other media storage, session store or other storage than the ones found by name; when the provider can't name the other storage, it says that it didn't check it. Only then does it read `/_emdash/api/health`, and it stops unless the URL answers as EmDash, so nothing goes to the URL of a site the fleet removed. For a `repo` site, it reads the health route, and with a Cloudflare token it reads the site's database before that, as `update` does: a removed site fails the check, and a site whose database wasn't read is asked without the headers stored for it. It then checks that the repository exists and has a commit, because an empty repository can't be the one a running site was built from. It prints what it found and changes nothing.
 
 #### `status`
 
@@ -247,17 +247,17 @@ For each site, the documented "build, migrate, deploy, check" steps run against 
 
 Opens an update pull request in each selected `repo` site's repository, then waits until `/_emdash/api/health` reports the new version, for at most `--timeout` (default 60 minutes). With `--no-wait` it opens the pull requests and doesn't wait. `shared` sites in the selection are skipped and reported. The site's own pipeline builds, migrates and deploys the merged pull request, as it does for any other change. The site needs no trigger and no secret for this, and its repository needs no update workflow.
 
-Before the first site, the run stops with exit code 2 in three cases: a selected site's repository has no repository host in the config, or that host's token isn't set; Git has no author for the tool's commits, neither `commitAuthor` nor a configured identity, because the tool doesn't invent one; or two selected sites name the same repository, which has only one update branch. In the last case the operator updates one site, merges, and runs the other. A `repo` site whose entry names no `repository` is skipped and reported.
+Before the first site, the run stops with exit code 2 in six cases: Git isn't installed; the provider's credential is set but empty or blank; other users of the machine can write to or above both the temporary directory and the operator's cache directory, where the checkouts would go (on Windows the tool doesn't check this); a selected site's repository has no repository host in the config, or that host's token isn't set; Git has no author for the tool's commits, neither `commitAuthor` nor a configured identity, because the tool doesn't invent one; or two selected sites name the same repository, which has only one update branch. In the last case the operator updates one site, merges, and runs the other. A `repo` site whose entry names no `repository` is skipped and reported.
 
 Each site has one update branch, `emdash-update`, and at most one open update pull request. For each site:
 
-1. The tool reads `/_emdash/api/health`. A site that doesn't answer fails here, before anything is cloned.
+1. When the provider's credential is set, the tool reads the site's marker first, and again during a wait when the last read is more than five minutes old: a removed site is skipped and gets no request, and a site whose database can't be read is asked without its stored headers. `update` doesn't need that credential, and an operator leaves it unset where other people can push to a site's repository, because the repository's code can read the command's environment. Then the tool reads `/_emdash/api/health`. A site that doesn't answer fails here, before anything is cloned.
 2. It finds the repository through the [repository host](#repository-host) and clones it into a temporary directory, at the entry's `ref` or the default branch. A repository without a lockfile fails the site: without one, every install picks the newest release in range by itself, and a pull request has nothing to pin.
-3. It installs the dependencies from the lockfile with the repository's package manager, because `upgrade-emdash` reads the installed packages. This is where the repository's install scripts and dependencies first run. The install and `upgrade-emdash` start from a short list of variables, such as the path, the home directory, and proxy and certificate settings, so neither the tool's tokens nor anything else in the operator's environment reaches them. `--pass-env <NAME>`, which can be repeated, passes one more variable on, such as a private registry's token. It refuses the name of a variable that holds one of the fleet's credentials.
+3. It installs the dependencies from the lockfile with the repository's package manager, because `upgrade-emdash` reads the installed packages. This is where the repository's install scripts and dependencies first run. The install and `upgrade-emdash` start from a short list of variables, such as the path, the home directory, and proxy and certificate settings, so neither the tool's tokens nor anything else in the operator's environment reaches them. `--pass-env <NAME>`, which can be repeated, passes one more variable on, such as a private registry's token. It refuses the name of a variable that holds one of the fleet's credentials, and a variable that holds the value of one of them. A variable from the short list that holds such a value, such as a proxy address with a token in it, stops the command the same way. A name that isn't set in the environment or an env file stops the command with exit code 2 before the first site, and so does a value that holds a line break or another control character.
 4. It reads the plan with `upgrade-emdash --dry-run --json`, with `--cwd` set to the entry's `project` when the Astro project isn't at the repository's root. The run's version is the `emdash` version the plan installs. A plan that changes nothing means the repository is already on the release, and the site skips to step 8.
 5. It runs `upgrade-emdash --yes`, which updates the EmDash packages, installs them, refreshes the project's EmDash agent skills and writes the work order to `.emdash/UPGRADE.md`. The tool turns off the package manager's frozen-lockfile default for CI in that process, because the lockfile is what the update changes. Afterwards it checks that the installed `emdash` version is the one from the plan, and fails the site when it isn't.
-6. It commits the result to `emdash-update` with the tool's two trailers, `Emdash-Fleet: <key>` and `Emdash-Fleet-Tree: <tree>`, and pushes it. A commit counts as the tool's own only when the first names the site and the second equals the commit's tree, so a tool commit that a person amended with their own changes counts as theirs and is never replaced. Git runs with the repository's hooks turned off and with the author from `commitAuthor`, and the tool's commits aren't signed.
-7. It opens the pull request through the repository host, or updates the open one. The title names the version. The body lists the package changes, links the work order, and says which of the changed files are generated: the refreshed skills and the work order itself, which make up most of the diff.
+6. It commits the result to `emdash-update` with the tool's two trailers, `Emdash-Fleet: <key>` and `Emdash-Fleet-Tree: <tree>`, and pushes it. The work order is committed also when the repository ignores `.emdash/`. A commit counts as the tool's own only when the first names the site and the second equals the commit's tree, so a tool commit that a person amended with their own changes counts as theirs and is never replaced. Git runs with the repository's hooks turned off and with the author from `commitAuthor`, and the tool's commits aren't signed.
+7. It opens the pull request through the repository host, or updates the open one. The title names the version. The body lists the package changes, links the work order, and says which of the changed files an update writes: the skill directories and the work order itself, which make up most of the diff. A changed pipeline file of a common CI service, such as a workflow, is named first.
 8. It waits for the health route. Meanwhile it reads the pull request's state and checks through the repository host, so the output says whether a site waits for review, has failing checks, or is merged and not deployed yet.
 
 What counts as done, and what a later run does:
@@ -271,7 +271,7 @@ What counts as done, and what a later run does:
 - **At the timeout,** failing checks, or a merged pull request that never deployed, count as failed. A pull request that's still open otherwise leaves its site `waiting`. Either way no further wave starts, and a run with waiting sites and no failed one exits with code 3.
 - **Without waiting.** `--no-wait` is for fleets where a person reviews every update pull request. In step 8 the tool then reads the health route and the pull request once and moves on. A site that already reports the run's version is done. Every other site is `waiting`, and its line says what it waits for: review, failing checks, or a merged pull request that isn't deployed yet. Nothing counts as failed for taking too long. A waiting site doesn't hold back the next wave, and the run exits with code 0 unless a site failed. A later run, with or without `--no-wait`, shows which sites have caught up, and so does `status`.
 - **Other update tooling.** A site can keep its own, such as Renovate. `status` works either way, and the tool never touches another tool's branches.
-- **A host without pull requests.** With the plain Git host, the tool pushes the branch and prints where to open the pull request. The wait then reads only the health route.
+- **A host without pull requests.** With the plain Git host, the tool pushes the branch and prints where to open the pull request. The wait then reads only the health route. When the plan doesn't change `emdash` itself, health can't show the result either: the site is reported as waiting at once, and the operator runs `update` again after the merge.
 
 #### Waves
 
@@ -301,10 +301,10 @@ Compares each selected entry with the platform. It completes provisioning steps 
 Takes a site out of service without deleting its data. Before it changes anything, it checks that it holds a token with the `transfer:export` scope for the site, so a missing token can't leave a site detached without an export. It sends the token only after `/_emdash/api/health` answers as EmDash, and not when that answer names another deployment ID than the one the platform reports as running. That comparison catches an entry whose URL points at another EmDash site. For an adopted site whose hostname isn't a custom domain of its Worker, the first request carries none of the site's stored headers, and the run stops unless the answer names the running deployment. That ID is public, so it's a sign that the hostname is still the site's, and no proof. A site that `provision` set up is refused while its custom domain isn't attached, because another server can answer at its URL then. It also checks, as `deploy` does, that the database found by name is the one the running Worker is bound to. When they differ, the site is left `waiting`, and `--accept-database <id>` lets the run go on, except for a database in which setup never finished. When both still exist, its closing message then names them, so the operator doesn't later delete the wrong one. It also names storage found by name that the Worker isn't bound to. While the Worker's traffic is split between versions, the site is left `waiting` and nothing is changed. A site without a deployment, or whose deployment binds no database, is refused, because there's nothing to compare, unless an earlier run already marked it as removed. Then:
 
 1. Exports the site with `emdash site export` into `--out <dir>`. A run within a day of a stopped one goes on with that export, and a later run starts anew.
-2. Writes `removedAt` into the site's marker, so `deploy` and `reconcile` skip it from then on.
+2. Writes `removedAt` into the site's marker, so `deploy` and `reconcile` skip it from then on, and `update` when the provider's credential is set.
 3. Removes the custom domain, so a site the tool deployed stops serving: its generated config gives it no other public address. The tool doesn't look for a Workers Route or a `workers.dev` URL that someone added to the Worker by hand or that a `repo` site's repository config sets; the operator turns those off on the platform. An adopted site that has a deployment and no custom domain and still answers at its URL as EmDash is left `waiting` until that address is gone. An answer that doesn't tell, such as a sign-in page or a server error, doesn't hold the removal up: the step tells the operator to check the addresses.
 4. Removes the Cron Trigger, so it stops counting against the account limit.
-5. Tells the operator to delete the entry from every copy of the config at once, and to put it back before a restore. Until then, `update`, and `status` without a Cloudflare token, can't tell that the site was removed: they find it unreachable, and once someone else has its hostname, they send them the headers stored for the site, and `status` can send its token too.
+5. Tells the operator to delete the entry from every copy of the config at once, and to put it back before a restore. Until then, `update` and `status` can't tell without a Cloudflare token that the site was removed: they find it unreachable, and once someone else has its hostname, they send them the headers stored for the site, and `status` can send its token too.
 
 The database, the bucket, the Worker script and, for a `repo` site, the repository stay. Deleting them is left to the operator. For a `repo` site, the repository's pipeline would deploy the site again with its Cron Trigger and its custom domain on its next run, so `remove` tells the operator to disable that pipeline.
 
@@ -471,7 +471,7 @@ interface SiteEntry {
 }
 ```
 
-`provider` is optional because some commands don't need the platform. Every other command stops with exit code 2 when the config names none. `defaults` apply to every site that doesn't set the key itself. `defineFleet()` only types the config. The config is validated every time it's loaded, before a command runs, and loading stops with the path of the first wrong value. That also covers a config exported without `defineFleet()`.
+`provider` is optional because some commands don't need the platform. Every other command stops with exit code 2 when the config names none. `defaults` apply to every site that doesn't set the key itself. `defaults.project` applies to `shared` sites only, because a `repo` site's `project` is a path inside its own repository. `defineFleet()` only types the config. The config is validated every time it's loaded, before a command runs, and loading stops with the path of the first wrong value. That also covers a config exported without `defineFleet()`.
 
 ### Provision steps
 
@@ -645,8 +645,11 @@ interface RepositoryHost {
 	readonly origin: string | null;
 	/** Variables that hold the host's token: redacted in output, kept out of installs and builds. */
 	readonly credentialEnv: string[];
-	/** The host for one command run, as the provider has it. */
-	withContext(context: { env: Record<string, string | undefined> }): RepositoryHost;
+	/** The host for one command run, as the provider has it. `withheld` names the variables of all the fleet's credentials, for a host to keep out of a program it starts. */
+	withContext(context: {
+		env: Record<string, string | undefined>;
+		withheld?: Iterable<string>;
+	}): RepositoryHost;
 	/** `null`: no such repository. */
 	findRepository(site: SiteSpec): Promise<RepositoryRef | null>;
 	/** Creates the repository empty. Without it, the operator creates the repository. */
@@ -675,12 +678,12 @@ interface PullRequestState {
 	url: string;
 	title: string;
 	state: "open" | "merged" | "closed";
-	/** `unknown`: the token can't read them. */
+	/** `unknown`: the token can't read them, or their read failed. */
 	checks: "none" | "pending" | "passing" | "failing" | "unknown";
 }
 ```
 
-A repository host reports an error as a `RepositoryHostError` with one of the codes `RATE_LIMITED`, `CREDENTIAL_REFUSED`, `CREDENTIAL_MISSING`, `REPOSITORY_INVALID` and `HOST_ERROR`. Its message holds no credential, so the tool can print it.
+A repository host reports an error as a `RepositoryHostError` with one of the codes `RATE_LIMITED`, `CREDENTIAL_REFUSED`, `CREDENTIAL_MISSING`, `CREDENTIAL_UNSENDABLE`, `REPOSITORY_INVALID` and `HOST_ERROR`. Its message holds no credential, so the tool can print it.
 
 #### Command results
 

@@ -1,6 +1,8 @@
+import { requireCredentialsStayOut } from "./child-env.js";
 import type { LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
+import { shortLines } from "./process.js";
 import {
 	FleetProviderError,
 	requireProvider,
@@ -11,6 +13,7 @@ import {
 } from "./provider.js";
 import { staleStorageName } from "./provision.js";
 import { createRedactor, errorMessage } from "./redact.js";
+import { RepositoryHostError, requireRepositoryHosts } from "./repository-host.js";
 import {
 	commandResult,
 	type CommandResult,
@@ -21,6 +24,7 @@ import {
 import { readSiteDatabase, type SiteDatabaseState } from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
 import { siteTokenSource } from "./site-token.js";
+import { HEADERS_WITHHELD, platformReader } from "./status-platform.js";
 
 const HEALTH_TIMEOUT_MS = 10_000;
 
@@ -71,11 +75,21 @@ class CheckFailed extends Error {
 	}
 }
 
+function removedSite(key: string, removedAt: string): CheckFailed {
+	return new CheckFailed(
+		`the site was removed on ${removedAt}. To bring it back, run reconcile --site ${key} --restore`,
+		"SITE_REMOVED",
+	);
+}
+
 /**
  * Checks an entry for a site that already exists: for a `shared` site the
  * resources exist, the database found by name is the one the site runs on,
  * and it carries no other fleet's marker and no removal; then the URL answers
- * as EmDash. Changes nothing.
+ * as EmDash. A `repo` site's database is read too when the provider's
+ * credential is set: a removed site is refused, and a site whose database
+ * wasn't read is asked without the headers stored for it. When its entry
+ * names a repository, the repository exists and has a commit. Changes nothing.
  */
 export async function adopt(
 	fleet: LoadedFleet,
@@ -98,8 +112,25 @@ export async function adopt(
 				})
 			: undefined;
 	for (const credential of run?.credentials ?? []) redact.add(credential);
+	const platform =
+		site.layout === "repo"
+			? platformReader(
+					fleet,
+					env,
+					(provider) =>
+						`\`adopt\` reads with it whether the site was removed, for the ${provider} provider: set it to the credential, or unset it to have the site asked without that look.`,
+				)
+			: undefined;
+	const hosted =
+		site.layout === "repo" && site.repository
+			? requireRepositoryHosts(fleet, [site], "adopt", { env }).get(key)
+			: undefined;
+	if (hosted) requireCredentialsStayOut(fleet, "adopt", env);
+	for (const credential of hosted?.credentials ?? []) redact.add(credential);
 
 	const steps: SiteStep[] = [];
+	/** Text from a site, a host or the platform, which can be of any length. */
+	const foreign = (text: string) => shortLines(redact(text));
 	const record = (name: string, status: SiteStatus, detail: string) => {
 		const step: SiteStep = { name, status, detail: redact(detail) };
 		steps.push(step);
@@ -108,47 +139,85 @@ export async function adopt(
 	const adopted: AdoptedSite = { key, status: "done", steps, url: site.url };
 
 	let current = "health";
-	const checkHealth = async () => {
+	const checkHealth = async (withhold = false) => {
 		current = "health";
 		const credential = siteTokenSource(site, env);
-		if (credential.problem) throw new CheckFailed(credential.problem, "CREDENTIAL_UNSENDABLE");
+		if (credential.problem && !withhold) {
+			throw new CheckFailed(credential.problem, "CREDENTIAL_UNSENDABLE");
+		}
 		for (const value of Object.values(credential.headers)) redact.add(value);
 		const answer = await send(
 			new URL(HEALTH_PATH, site.url),
-			{ headers: credential.headers },
+			{ headers: withhold ? {} : credential.headers },
 			HEALTH_TIMEOUT_MS,
 			options.fetch,
 		);
+		const stored = credential.problem !== undefined || Object.keys(credential.headers).length > 0;
+		const withheld = withhold && stored ? HEADERS_WITHHELD : "";
 		if ("failure" in answer) {
-			throw new CheckFailed(`${site.url} didn't answer: ${answer.failure}`);
+			throw new CheckFailed(`${site.url} didn't answer: ${foreign(answer.failure)}${withheld}`);
 		}
 		const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
 		if (!health?.success) {
-			throw new CheckFailed(`${site.url} answered HTTP ${answer.status}, not as an EmDash site`);
+			throw new CheckFailed(
+				`${site.url} answered HTTP ${answer.status}, not as an EmDash site${withheld}`,
+			);
 		}
 		// A site can echo a header it was sent.
 		adopted.version = redact(health.data.data.version);
 		if (health.data.data.deploymentId) {
 			adopted.deploymentId = redact(health.data.data.deploymentId);
 		}
-		record("health", "done", `${site.url} reports emdash ${adopted.version}`);
+		record("health", "done", foreign(`${site.url} reports emdash ${adopted.version}`));
 	};
 
 	try {
+		const spec = siteSpec(fleet, site);
 		if (!run) {
-			await checkHealth();
-			record("repository", "skipped", "this version doesn't check a repo site's repository yet");
+			current = "marker";
+			const removal = await platform?.removal(site);
+			const unread = removal !== undefined && "unread" in removal;
+			if (removal && "unread" in removal) {
+				record(
+					"marker",
+					"skipped",
+					`the site is asked without the headers stored for it: ${foreign(removal.unread)}`,
+				);
+			} else if (removal?.removedAt) {
+				throw removedSite(key, foreign(removal.removedAt));
+			}
+			await checkHealth(unread);
+			if (!hosted) {
+				record(
+					"repository",
+					"skipped",
+					"the entry names no `repository`, so `update` skips the site",
+				);
+				return commandResult("adopt", [adopted]);
+			}
+			current = "repository";
+			const found = await hosted.host.findRepository(spec);
+			if (!found) throw new CheckFailed(`found no repository at ${site.repository}`);
+			if (found.empty) throw new CheckFailed(`${foreign(found.repository)} has no commit yet`);
+			record(
+				"repository",
+				"done",
+				foreign(
+					`found ${found.repository}; update pull requests go to ${site.ref ?? found.defaultBranch}`,
+				),
+			);
 			return commandResult("adopt", [adopted]);
 		}
-		const spec = siteSpec(fleet, site);
 
 		// The site's database says whether the fleet removed the site, so it is
 		// read before anything, the site's token included, goes to its URL.
 		current = "resources";
 		const report = await run.provider.inspect(spec);
 		const found = Object.entries(report.found)
-			// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the keys of a ResourceReport's `found` are resource kinds
-			.map(([kind, resource]) => `${RESOURCE_LABELS[kind as ResourceKind]} ${resource.name}`)
+			.map(
+				// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the keys of a ResourceReport's `found` are resource kinds
+				([kind, resource]) => `${RESOURCE_LABELS[kind as ResourceKind]} ${foreign(resource.name)}`,
+			)
 			.join(", ");
 		const database = report.found.database;
 		let state: SiteDatabaseState | undefined;
@@ -170,10 +239,7 @@ export async function adopt(
 				marker.key === key &&
 				marker.removedAt
 			) {
-				throw new CheckFailed(
-					`the site was removed on ${marker.removedAt}. To bring it back, run reconcile --site ${key} --restore`,
-					"SITE_REMOVED",
-				);
+				throw removedSite(key, foreign(marker.removedAt));
 			}
 			current = "resources";
 		}
@@ -238,7 +304,7 @@ export async function adopt(
 		}
 		if (marker && (marker.fleet !== fleet.name || marker.key !== key)) {
 			throw new CheckFailed(
-				`the database belongs to the site "${marker.key}" of the fleet "${marker.fleet}"`,
+				`the database belongs to the site "${foreign(marker.key)}" of the fleet "${foreign(marker.fleet)}"`,
 			);
 		}
 		if (!state.setupComplete) {
@@ -254,14 +320,16 @@ export async function adopt(
 
 		await checkHealth();
 	} catch (error) {
-		const message = redact(errorMessage(error));
+		// A failed check can list more storage than one short line holds.
+		const message =
+			error instanceof CheckFailed ? redact(error.message) : foreign(errorMessage(error));
 		record(current, "failed", message);
 		adopted.status = "failed";
 		adopted.error = {
 			code:
 				error instanceof CheckFailed
 					? error.code
-					: error instanceof FleetProviderError
+					: error instanceof FleetProviderError || error instanceof RepositoryHostError
 						? error.code
 						: `${current.toUpperCase()}_FAILED`,
 			message,

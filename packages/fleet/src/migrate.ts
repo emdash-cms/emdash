@@ -5,14 +5,12 @@ import { dirname, join, resolve } from "node:path";
 
 import { z } from "zod";
 
+import { shortLines } from "./process.js";
 import { FleetProviderError, type SiteSpec } from "./provider.js";
 import { onStopSignal } from "./stop-signals.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
-const STDERR_LINE_CHARACTERS = 500;
-/** How much of a cut line comes from its end, where a message says why it failed. */
-const STDERR_LINE_END_CHARACTERS = 200;
 // The Cloudflare provider's pattern for a deploy: only phrasings that name the API's
 // rate limit, since a bare 429, 971 or "rate limit" turns up in other output.
 const RATE_LIMIT_PATTERN =
@@ -68,18 +66,6 @@ const reportSchema = z.object({
 
 function tail(text: string): string {
 	return text.trim().split("\n").slice(-STDERR_TAIL_LINES).join("\n");
-}
-
-/** Cuts the middle out of each line that is longer than a message can carry. */
-function shortLines(text: string): string {
-	return text
-		.split("\n")
-		.map((line) =>
-			line.length > STDERR_LINE_CHARACTERS
-				? `${line.slice(0, STDERR_LINE_CHARACTERS - STDERR_LINE_END_CHARACTERS)}...${line.slice(-STDERR_LINE_END_CHARACTERS)}`
-				: line,
-		)
-		.join("\n");
 }
 
 const PROJECT_ROOT_MARKERS = [

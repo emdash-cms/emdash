@@ -4,6 +4,7 @@ import { readFile, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 
+import { gitEnvironment } from "./child-env.js";
 import { FleetUsageError } from "./errors.js";
 import { findOnPath } from "./executable.js";
 
@@ -11,8 +12,11 @@ const DEFAULT_ENV_FILES = [".env", ".env.local"];
 const GIT_TIMEOUT_MS = 10_000;
 
 const GUIDE = "https://docs.emdashcms.com/deployment/fleet/";
-/** The guide's section on the token, by the name of the provider. */
-const TOKEN_SECTIONS = new Map([["cloudflare", "create-the-cloudflare-token"]]);
+/** The guide's section on the token, by the name of the provider or repository host. */
+const TOKEN_SECTIONS = new Map([
+	["cloudflare", "create-the-cloudflare-token"],
+	["GitHub", "create-the-github-token"],
+]);
 
 export type FleetEnv = Record<string, string | undefined>;
 
@@ -76,37 +80,19 @@ function insideRepository(directory: string): boolean {
 
 type Tracking = "tracked" | "untracked" | "unchecked";
 
-/** What Git needs to find its own configuration and to accept the repository's owner. */
-const GIT_NAMES = new Set([
-	"PATH",
-	"HOME",
-	"XDG_CONFIG_HOME",
-	"GIT_CONFIG_GLOBAL",
-	"GIT_CONFIG_SYSTEM",
-	"GIT_CONFIG_NOSYSTEM",
-	"SUDO_UID",
-	"SYSTEMROOT",
-	"USERPROFILE",
-	"HOMEDRIVE",
-	"HOMEPATH",
-	"PROGRAMDATA",
-]);
-
-// A caller's GIT_DIR, GIT_WORK_TREE or GIT_INDEX_FILE would make Git answer
-// for that repository instead of the one the file is in. The fleet's
-// credentials stay out, because Git starts programs that its configuration names.
-function gitEnvironment(): NodeJS.ProcessEnv {
-	return Object.fromEntries(
-		Object.entries(process.env).filter(([name]) => GIT_NAMES.has(name.toUpperCase())),
-	);
-}
+/** The question below reaches no server, and a proxy's address can hold a password. */
+const PROXY_NAMES = ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"];
 
 function askGit(git: string, path: string, file: string, timeoutMs: number): Promise<Tracking> {
 	return new Promise((resolveTracking, reject) => {
 		execFile(
 			git,
 			["--literal-pathspecs", "ls-files", "--error-unmatch", "--", basename(path)],
-			{ cwd: dirname(path), env: gitEnvironment(), timeout: timeoutMs },
+			{
+				cwd: dirname(path),
+				env: gitEnvironment(process.env, {}, { withheld: PROXY_NAMES }),
+				timeout: timeoutMs,
+			},
 			(error, _stdout, stderr) => {
 				if (!error) return resolveTracking("tracked");
 				// `ls-files --error-unmatch` exits with 1 for a path that isn't in the index.

@@ -13,6 +13,7 @@ import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
 import { staleStorage } from "./deploy.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
+import { shortLines } from "./process.js";
 import {
 	childEnvironment,
 	differentDatabase,
@@ -25,7 +26,7 @@ import {
 	type ResourceReport,
 	type SiteSpec,
 } from "./provider.js";
-import { needsSetup } from "./provision.js";
+import { failureText, needsSetup } from "./provision.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import {
 	commandResult,
@@ -113,10 +114,10 @@ function exportFailure(
 ): string {
 	try {
 		const { error } = exportFailureSchema.parse(JSON.parse(stdout));
-		return error.code ? `${error.message} (${error.code})` : error.message;
+		return shortLines(redact(error.code ? `${error.message} (${error.code})` : error.message));
 	} catch {
-		return (
-			redact(stderr.trim()).split("\n").slice(-STDERR_TAIL_LINES).join("\n") || redact(fallback)
+		return shortLines(
+			redact(stderr.trim()).split("\n").slice(-STDERR_TAIL_LINES).join("\n") || redact(fallback),
 		);
 	}
 }
@@ -800,7 +801,7 @@ export async function remove(
 				removed.status === "waiting",
 			);
 		} catch (error) {
-			const reason = redact(errorMessage(error));
+			const reason = failureText(error, redact);
 			const unmarked = (current === "export" || current === "marker") && existsSync(exportPath);
 			const message = `${reason}${reason.endsWith(".") ? "" : "."} ${
 				unmarked
