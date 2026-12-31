@@ -23,6 +23,7 @@
 		"@astrojs/check": "catalog:",
 		"@cloudflare/workers-types": "catalog:",
 		"cf": "catalog:",
+		"lightningcss": "catalog:",
 		"wrangler": "catalog:"
 	},
 	"emdash": {

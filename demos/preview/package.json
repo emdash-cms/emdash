@@ -27,6 +27,7 @@
     "@cloudflare/workers-types": "catalog:",
     "@types/node": "catalog:",
     "cf": "catalog:",
+    "lightningcss": "catalog:",
     "wrangler": "catalog:"
   }
 }
