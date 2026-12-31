@@ -92,9 +92,9 @@ function preferLocalizedRows<T extends LocalizedBylineRow>(rows: T[], locale?: s
 
 /**
  * A byline row optionally augmented with the avatar's media columns, folded in
- * by the `LEFT JOIN media` in the credit-hydration and single-row finder
- * queries. `findMany` selects without the join, so the keys are optional and
- * `rowToByline` defaults them to null.
+ * by the `LEFT JOIN media` in the credit-hydration, single-row finder and
+ * `findMany` queries. `findByTranslationGroup` selects without the join, so
+ * the keys are optional and `rowToByline` defaults them to null.
  */
 type BylineRowWithAvatar = BylineRow & {
 	avatar_storage_key?: string | null;
@@ -536,8 +536,8 @@ export class BylineRepository {
 
 	/**
 	 * Every byline column plus the avatar's media columns, folded in by the
-	 * same `LEFT JOIN media` the credit-hydration queries use. Only the
-	 * single-row finders select this; `findMany` stays a single-table scan.
+	 * same `LEFT JOIN media` the credit-hydration queries use. The single-row
+	 * finders and `findMany` select this.
 	 */
 	private selectBylineWithAvatar() {
 		return this.db
@@ -606,11 +606,9 @@ export class BylineRepository {
 	}): Promise<FindManyResult<BylineSummary>> {
 		const limit = Math.min(Math.max(options?.limit ?? 50, 1), 100);
 
-		let query = this.db
-			.selectFrom("_emdash_bylines")
-			.selectAll()
-			.orderBy("created_at", "desc")
-			.orderBy("id", "desc")
+		let query = this.selectBylineWithAvatar()
+			.orderBy("b.created_at", "desc")
+			.orderBy("b.id", "desc")
 			.limit(limit + 1);
 
 		if (options?.search) {
@@ -620,28 +618,28 @@ export class BylineRepository {
 				.replaceAll("_", "\\_");
 			const term = `%${escaped}%`;
 			query = query.where((eb) =>
-				eb.or([eb("display_name", "like", term), eb("slug", "like", term)]),
+				eb.or([eb("b.display_name", "like", term), eb("b.slug", "like", term)]),
 			);
 		}
 
 		if (options?.isGuest !== undefined) {
-			query = query.where("is_guest", "=", options.isGuest ? 1 : 0);
+			query = query.where("b.is_guest", "=", options.isGuest ? 1 : 0);
 		}
 
 		if (options?.userId !== undefined) {
-			query = query.where("user_id", "=", options.userId);
+			query = query.where("b.user_id", "=", options.userId);
 		}
 
 		if (options?.locale !== undefined) {
-			query = query.where(localeMatches("locale", options.locale));
+			query = query.where(localeMatches("b.locale", options.locale));
 		}
 
 		if (options?.cursor) {
 			const decoded = decodeCursor(options.cursor);
 			query = query.where((eb) =>
 				eb.or([
-					eb("created_at", "<", decoded.orderValue),
-					eb.and([eb("created_at", "=", decoded.orderValue), eb("id", "<", decoded.id)]),
+					eb("b.created_at", "<", decoded.orderValue),
+					eb.and([eb("b.created_at", "=", decoded.orderValue), eb("b.id", "<", decoded.id)]),
 				]),
 			);
 		}

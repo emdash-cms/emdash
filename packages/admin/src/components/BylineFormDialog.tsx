@@ -13,7 +13,13 @@ import {
 	type UserListItem,
 } from "../lib/api";
 import { listBylineFields, type BylineFieldDefinition } from "../lib/api/byline-fields.js";
-import { guardUnsavedInput, useSingleFlight } from "../lib/dialog-form.js";
+import {
+	focusesFieldOnOpen,
+	focusOnceOpen,
+	guardUnsavedInput,
+	useSingleFlight,
+} from "../lib/dialog-form.js";
+import { useStableCallback } from "../lib/hooks.js";
 import { isSafeUrl } from "../lib/url.js";
 import { BylineAvatarField } from "./BylineAvatarField.js";
 import { DialogError, getMutationError } from "./DialogError.js";
@@ -53,6 +59,17 @@ export function toBylineSlug(value: string): string {
 			? `byline-${normalized}`
 			: `byline-${stableHash(value.normalize("NFKC").toLowerCase())}`;
 	return withLeadingLetter.slice(0, BYLINE_SLUG_MAX_LENGTH).replace(TRAILING_HYPHENS_PATTERN, "");
+}
+
+/** Whether a new byline called `name` would repeat this one. */
+export function isSameByline(
+	byline: Pick<BylineSummary, "displayName" | "slug">,
+	name: string,
+): boolean {
+	return (
+		byline.displayName.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase() ||
+		byline.slug === toBylineSlug(name)
+	);
 }
 
 /** The byline fields the form edits. Callers add the locale when creating. */
@@ -228,6 +245,11 @@ export function BylineFormDialog({
 	const displayNameRef = React.useRef<HTMLInputElement>(null);
 	const slugRef = React.useRef<HTMLInputElement>(null);
 	const websiteUrlRef = React.useRef<HTMLInputElement>(null);
+	const startOnName = useStableCallback((element: HTMLFormElement | null) => {
+		if (shownBylineId === null && focusesFieldOnOpen()) {
+			focusOnceOpen(element, () => displayNameRef.current);
+		}
+	});
 
 	if (open !== wasOpen) {
 		setWasOpen(open);
@@ -387,7 +409,18 @@ export function BylineFormDialog({
 				<LayerDialog.Title>{shownBylineId ? t`Edit byline` : t`New byline`}</LayerDialog.Title>
 				{description && <LayerDialog.Description>{description}</LayerDialog.Description>}
 				<LayerDialog.Body>
-					<form id={formId} noValidate onSubmit={submitForm} className="grid gap-5">
+					<form
+						ref={startOnName}
+						id={formId}
+						noValidate
+						onSubmit={submitForm}
+						onKeyDown={(event) => {
+							// The Enter that opened the dialog, still held down, would send the form unseen.
+							if (event.key === "Enter" && event.repeat && event.target instanceof HTMLInputElement)
+								event.preventDefault();
+						}}
+						className="grid gap-5"
+					>
 						<fieldset disabled={!formLoaded} className="min-w-0 space-y-5">
 							<Input
 								ref={displayNameRef}

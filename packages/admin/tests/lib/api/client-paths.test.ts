@@ -72,6 +72,7 @@ const HELPERS = new Set([
 	"getImageDimensions",
 	"getVideoDimensions",
 	"hostEnvFromManifest",
+	"isConnectionError",
 	"isListConflict",
 	"isTerminalRequestError",
 	"normalizeMediaSearch",

@@ -5,7 +5,7 @@
  */
 
 import { CLOSE_CODES, type Notice, type RoomAccess } from "../../co-editing/types.js";
-import { ApiResponseError, type AdminManifest } from "../api/client.js";
+import { ApiResponseError, isConnectionError, type AdminManifest } from "../api/client.js";
 import type { JoinOutcome, JoinRequest, RecoveryInput, RoomFingerprint } from "../api/rooms.js";
 import type { TransportHealth } from "./transport-health.js";
 import type { CoEditing, RoomEditing, RoomEvent } from "./types.js";
@@ -881,5 +881,5 @@ function sessionView(
 /** A failed request, or a server error, which the same request may get past a moment later. */
 function isTransient(error: unknown): boolean {
 	if (error instanceof ApiResponseError) return error.status >= 500;
-	return error instanceof TypeError;
+	return isConnectionError(error);
 }

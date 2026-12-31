@@ -76,6 +76,11 @@ export class ApiResponseError extends Error {
 	}
 }
 
+/** A request that got no answer. `fetch` rejects with a `TypeError`, whose text each browser words its own way. */
+export function isConnectionError(error: unknown): boolean {
+	return error instanceof TypeError;
+}
+
 /** A list a change was based on changed on the server, so the change needs a fresh read. */
 export function isListConflict(error: unknown): boolean {
 	return error instanceof ApiResponseError && error.code === "LIST_CONFLICT";
