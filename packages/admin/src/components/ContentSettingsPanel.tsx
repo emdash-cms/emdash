@@ -2,6 +2,7 @@ import {
 	Badge,
 	Button,
 	Collapsible,
+	DropdownMenu,
 	Input,
 	Label,
 	LayerCard,
@@ -9,6 +10,7 @@ import {
 	Loader,
 	Select,
 	Text,
+	useKumoToastManager,
 } from "@cloudflare/kumo";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
@@ -386,6 +388,7 @@ export interface EditorActionsProps {
 	supportsPreview?: boolean;
 	isLoadingPreview?: boolean;
 	onPreview?: () => void;
+	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<string>;
 	onPublish?: () => void;
 	onUnpublish?: () => void;
 	/** Lets the publish confirmation name who edited the entry. Only for collections with revisions. */
@@ -396,6 +399,16 @@ export interface PreviewButtonProps {
 	hasPendingChanges: boolean;
 	isLoadingPreview?: boolean;
 	onPreview?: () => void;
+	/**
+	 * When set, the button becomes a split button: the main click still opens the preview
+	 * (the site's default, short-lived link) and the caret opens a menu that copies a
+	 * longer-lived preview link to the clipboard, e.g. to share a draft with a reviewer.
+	 * The handler must save pending edits first, return the absolute link URL, and reject
+	 * when the link can't be minted. PreviewButton starts the clipboard write synchronously
+	 * inside the item's click because some browsers expire clipboard access when the write
+	 * is reached through a promise chain.
+	 */
+	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<string>;
 	size?: "sm";
 	variant?: "outline" | "ghost";
 	/** Shows only the icon on small screens, for the editor bar. */
@@ -406,26 +419,115 @@ export function PreviewButton({
 	hasPendingChanges,
 	isLoadingPreview,
 	onPreview,
+	onCopyPreviewLink,
 	size,
 	variant = "outline",
 	compact,
 }: PreviewButtonProps) {
 	const { t } = useLingui();
 	const { blocked } = useRoomOperations();
-	return (
+
+	const disabled = isLoadingPreview || blocked;
+
+	const mainButton = (
 		<Button
 			type="button"
 			variant={variant}
 			size={size}
-			className={compact ? compactBarButtonClassName : undefined}
+			className={cn(
+				compact ? compactBarButtonClassName : undefined,
+				onCopyPreviewLink && "rounded-e-none",
+			)}
 			onClick={onPreview}
-			disabled={isLoadingPreview || blocked}
+			disabled={disabled}
 			icon={isLoadingPreview ? <Loader size="sm" /> : <Eye />}
 		>
 			<span className={compact ? compactBarLabelClassName : undefined}>
 				{hasPendingChanges ? t`Preview draft` : t`Preview`}
 			</span>
 		</Button>
+	);
+
+	if (!onCopyPreviewLink) return mainButton;
+
+	return (
+		<div className="inline-flex">
+			{mainButton}
+			<PreviewLinkMenu onCopyPreviewLink={onCopyPreviewLink} disabled={disabled} />
+		</div>
+	);
+}
+
+/**
+ * The split Preview button's duration menu. Selecting a duration closes the menu and
+ * reports the result by toast, since the clipboard write must start inside the item's
+ * click (some browsers expire clipboard access when the write is reached through a
+ * promise chain).
+ */
+function PreviewLinkMenu({
+	onCopyPreviewLink,
+	disabled,
+}: {
+	onCopyPreviewLink: (expiresIn: "24h" | "7d") => Promise<string>;
+	disabled: boolean;
+}) {
+	const { t } = useLingui();
+	const { add } = useKumoToastManager();
+
+	const copyLink = (expiresIn: "24h" | "7d") => {
+		const minted = onCopyPreviewLink(expiresIn);
+		const write =
+			typeof ClipboardItem === "function" && navigator.clipboard?.write
+				? navigator.clipboard
+						.write([
+							new ClipboardItem({
+								"text/plain": minted.then(
+									(url) => new Blob([url], { type: "text/plain" }),
+								),
+							}),
+						])
+						// ClipboardItem with a pending value is unsupported in some browsers.
+						.catch(() => minted.then((url) => navigator.clipboard.writeText(url)))
+				: minted.then((url) => navigator.clipboard.writeText(url));
+		void write.then(
+			() =>
+				add({
+					title:
+						expiresIn === "24h"
+							? t`Copied a 24-hour draft link`
+							: t`Copied a 7-day draft link`,
+					variant: "success",
+					timeout: 4000,
+				}),
+			() =>
+				add({
+					title: t`Couldn't copy a draft link`,
+					description: t`The draft link couldn't be copied. Try again.`,
+					variant: "error",
+				}),
+		);
+	};
+
+	return (
+		<DropdownMenu>
+			<DropdownMenu.Trigger
+				render={
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						className="w-7"
+						disabled={disabled}
+						aria-label={t`Copy a longer draft link`}
+						icon={<CaretDown className="size-3.5" aria-hidden="true" />}
+					/>
+				}
+			/>
+			<DropdownMenu.Content align="end" className="min-w-44">
+				<DropdownMenu.Item onClick={() => copyLink("24h")}>{t`Copy 24-hour link`}</DropdownMenu.Item>
+				<DropdownMenu.Item onClick={() => copyLink("7d")}>{t`Copy 7-day link`}</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu>
 	);
 }
 
@@ -705,6 +807,7 @@ export function EditorActions({
 	supportsPreview,
 	isLoadingPreview,
 	onPreview,
+	onCopyPreviewLink,
 	onPublish,
 	onUnpublish,
 	revisions,
@@ -780,6 +883,7 @@ export function EditorActions({
 						hasPendingChanges={hasPendingChanges}
 						isLoadingPreview={isLoadingPreview}
 						onPreview={onPreview}
+						onCopyPreviewLink={onCopyPreviewLink}
 					/>
 				)}
 				{!isNew && (
