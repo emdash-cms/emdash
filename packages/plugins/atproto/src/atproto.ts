@@ -488,6 +488,7 @@ export async function resolveHandle(ctx: PluginContext, handle: string): Promise
 
 /**
  * Upload a blob (image) to the PDS. Returns a blob reference for embedding.
+ * Retries once when the PDS reports an expired access token.
  */
 export async function uploadBlob(
 	ctx: PluginContext,
@@ -497,7 +498,7 @@ export async function uploadBlob(
 	mimeType: string,
 ): Promise<BlobRef> {
 	const http = requireHttp(ctx);
-	const res = await http.fetch(xrpcUrl(pdsHost, "com.atproto.repo.uploadBlob"), {
+	let res = await http.fetch(xrpcUrl(pdsHost, "com.atproto.repo.uploadBlob"), {
 		method: "POST",
 		headers: {
 			Authorization: `Bearer ${accessJwt}`,
@@ -505,6 +506,20 @@ export async function uploadBlob(
 		},
 		body: imageBytes,
 	});
+
+	if (await responseNeedsSessionRefresh(res)) {
+		const refreshed = await ensureSessionFresh(ctx, pdsHost);
+		if (refreshed) {
+			res = await http.fetch(xrpcUrl(pdsHost, "com.atproto.repo.uploadBlob"), {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${refreshed.accessJwt}`,
+					"Content-Type": mimeType,
+				},
+				body: imageBytes,
+			});
+		}
+	}
 
 	if (!res.ok) {
 		const body = await res.text().catch(() => "");
