@@ -268,6 +268,7 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 
 	// Track whether we need the adapter import
 	let needsAdapter = false;
+	let needsDescriptorAdmin = false;
 
 	descriptors.forEach((descriptor, index) => {
 		// Every `plugins: []` entry must resolve to a file/package entrypoint that
@@ -313,17 +314,48 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 			// Native format: import createPlugin and call with options
 			const varName = `createPlugin${index}`;
 			imports.push(`import { createPlugin as ${varName} } from "${descriptor.entrypoint}";`);
-			instantiations.push(
-				`({ ...${varName}(${JSON.stringify(descriptor.options ?? {})}), ...${JSON.stringify({
+			const instance = `({ ...${varName}(${JSON.stringify(descriptor.options ?? {})}), ...${JSON.stringify(
+				{
 					displayName: descriptor.displayName,
 					description: descriptor.description,
-				})} })`,
-			);
+				},
+			)} })`;
+			// The sidebar and the Plugins list read `admin.pages` / `admin.widgets`
+			// from the runtime definition, so fill gaps from the descriptor. The
+			// definition wins. `admin.entry` is not filled: it switches the plugin
+			// from Block Kit to React mode, which hides Block Kit editor extensions.
+			const descriptorAdmin = {
+				pages: descriptor.adminPages,
+				widgets: descriptor.adminWidgets,
+			};
+			if (descriptorAdmin.pages?.length || descriptorAdmin.widgets?.length) {
+				needsDescriptorAdmin = true;
+				instantiations.push(`withDescriptorAdmin(${instance}, ${JSON.stringify(descriptorAdmin)})`);
+			} else {
+				instantiations.push(instance);
+			}
 		}
 	});
 
 	const adapterImport = needsAdapter
 		? `import { adaptSandboxEntry } from "emdash/internal/plugins/adapt-sandbox-entry";\n`
+		: "";
+
+	const descriptorAdminHelper = needsDescriptorAdmin
+		? `
+function withDescriptorAdmin(plugin, fallback) {
+  const admin = plugin.admin ?? {};
+  const list = (own, given) => own ?? given;
+  return {
+    ...plugin,
+    admin: {
+      ...admin,
+      pages: list(admin.pages, fallback.pages),
+      widgets: list(admin.widgets, fallback.widgets),
+    },
+  };
+}
+`
 		: "";
 
 	// Share instances across duplicated SSR chunks, but not across plugin configurations.
@@ -334,7 +366,7 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 	return `
 // Auto-generated plugins module
 ${adapterImport}${imports.join("\n")}
-
+${descriptorAdminHelper}
 // Defer factories and adaptation until the runtime's module graph has initialized.
 export function plugins() {
   const key = Symbol.for("emdash:plugins");

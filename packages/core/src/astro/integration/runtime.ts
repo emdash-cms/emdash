@@ -111,9 +111,15 @@ export interface PluginDescriptor<TOptions extends object = object> {
 	adminEntry?: string;
 	/** Module specifier for site-side Astro rendering components (must export `blockComponents`) */
 	componentsEntry?: string;
-	/** Admin pages for navigation */
+	/**
+	 * Admin pages for navigation. For native plugins, used when the
+	 * `definePlugin()` definition has no `admin.pages`.
+	 */
 	adminPages?: PluginAdminPage[];
-	/** Dashboard widgets */
+	/**
+	 * Dashboard widgets. For native plugins, used when the `definePlugin()`
+	 * definition has no `admin.widgets`.
+	 */
 	adminWidgets?: PluginDashboardWidget[];
 	/** Saved-entry Block Kit panels. */
 	editorPanels?: PluginEditorPanel[];

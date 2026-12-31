@@ -123,6 +123,8 @@ export function createPlugin() {
 
 Keep `adminEntry` and `admin.entry` identical. The first is a build-time import; the second tells the runtime that the plugin uses trusted React admin components.
 
+If the runtime definition leaves out `admin.pages` or `admin.widgets`, EmDash uses the descriptor's `adminPages` or `adminWidgets` in its place. `admin.entry` is never filled from `adminEntry`: declare it in the definition to use React mode. A value in the runtime definition always takes precedence.
+
 ## Admin pages
 
 Each page declaration has the following fields:
