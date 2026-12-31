@@ -44,7 +44,7 @@ import {
 import { UserRepository } from "../../database/repositories/user.js";
 import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
-import { validateIdentifier } from "../../database/validate.js";
+import { IdentifierError, validateIdentifier } from "../../database/validate.js";
 import { getI18nConfig, isI18nEnabled, resolveConfiguredLocale } from "../../i18n/config.js";
 import { interpolateUrlPattern } from "../../i18n/resolve.js";
 import { invalidateTaxonomyAssignmentsObjectCache } from "../../object-cache/index.js";
@@ -1082,7 +1082,11 @@ export async function handleContentList(
 				error: { code: "INVALID_CURSOR", message: error.message },
 			};
 		}
-		if (error instanceof ContentCollectionNotFoundError || isMissingTableError(error)) {
+		if (
+			(error instanceof IdentifierError && error.identifier === collection) ||
+			error instanceof ContentCollectionNotFoundError ||
+			isMissingTableError(error)
+		) {
 			return {
 				success: false,
 				error: {
@@ -1164,7 +1168,10 @@ export async function handleContentAuthors(
 
 		return { success: true, data: { items } };
 	} catch (error) {
-		if (isMissingTableError(error)) {
+		if (
+			(error instanceof IdentifierError && error.identifier === collection) ||
+			isMissingTableError(error)
+		) {
 			return {
 				success: false,
 				error: {
@@ -1273,6 +1280,15 @@ export async function handleContentGet(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		if (error instanceof IdentifierError && error.identifier === collection) {
+			return {
+				success: false,
+				error: {
+					code: "COLLECTION_NOT_FOUND",
+					message: `Collection '${collection}' not found`,
+				},
+			};
+		}
 		console.error("Content get error:", error);
 		return {
 			success: false,
@@ -1355,6 +1371,15 @@ export async function handleContentGetIncludingTrashed(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		if (error instanceof IdentifierError && error.identifier === collection) {
+			return {
+				success: false,
+				error: {
+					code: "COLLECTION_NOT_FOUND",
+					message: `Collection '${collection}' not found`,
+				},
+			};
+		}
 		console.error("Content get error:", error);
 		return {
 			success: false,
@@ -2360,6 +2385,18 @@ export async function handleContentListTrashed(
 				error: { code: "INVALID_CURSOR", message: error.message },
 			};
 		}
+		if (
+			(error instanceof IdentifierError && error.identifier === collection) ||
+			isMissingTableError(error)
+		) {
+			return {
+				success: false,
+				error: {
+					code: "COLLECTION_NOT_FOUND",
+					message: `Collection '${collection}' not found`,
+				},
+			};
+		}
 		console.error("Content list trashed error:", error);
 		return {
 			success: false,
@@ -3021,6 +3058,15 @@ export async function handleContentCompare(
 			},
 		};
 	} catch (error) {
+		if (error instanceof IdentifierError && error.identifier === collection) {
+			return {
+				success: false,
+				error: {
+					code: "COLLECTION_NOT_FOUND",
+					message: `Collection '${collection}' not found`,
+				},
+			};
+		}
 		console.error("Content compare error:", error);
 		return {
 			success: false,
@@ -3100,6 +3146,15 @@ export async function handleContentTranslations(
 			},
 		};
 	} catch (error) {
+		if (error instanceof IdentifierError && error.identifier === collection) {
+			return {
+				success: false,
+				error: {
+					code: "COLLECTION_NOT_FOUND",
+					message: `Collection '${collection}' not found`,
+				},
+			};
+		}
 		if (error instanceof Error) {
 			console.error("Content translations error:", error);
 		}

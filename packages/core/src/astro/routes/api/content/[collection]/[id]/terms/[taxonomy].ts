@@ -27,7 +27,7 @@ import {
 	type TaxonomyAssignmentResolution,
 } from "#db/repositories/taxonomy.js";
 import { withTransaction } from "#db/transaction.js";
-import { validateIdentifier } from "#db/validate.js";
+import { IdentifierError, validateIdentifier } from "#db/validate.js";
 import { chunks } from "#utils/chunks.js";
 
 import { getI18nConfig } from "../../../../../../../i18n/config.js";
@@ -123,6 +123,9 @@ export const GET: APIRoute = async ({ params, locals }) => {
 			assignmentResponse(assignments, locale, hasPermission(user, "content:read_drafts")),
 		);
 	} catch (error) {
+		if (error instanceof IdentifierError && error.identifier === collection) {
+			return apiError("COLLECTION_NOT_FOUND", `Collection '${collection}' not found`, 404);
+		}
 		return handleError(error, "Failed to get entry terms", "TERMS_GET_ERROR");
 	}
 };

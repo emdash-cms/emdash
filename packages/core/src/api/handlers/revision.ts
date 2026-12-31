@@ -14,6 +14,7 @@ import {
 } from "../../database/repositories/revision.js";
 import { ContentMutationConflictError } from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
+import { IdentifierError } from "../../database/validate.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
 import { encodeRev } from "../rev.js";
 import type { ApiResult, ContentResponse } from "../types.js";
@@ -73,7 +74,16 @@ export async function handleRevisionList(
 			success: true,
 			data: { items, total },
 		};
-	} catch {
+	} catch (error) {
+		if (error instanceof IdentifierError && error.identifier === collection) {
+			return {
+				success: false,
+				error: {
+					code: "COLLECTION_NOT_FOUND",
+					message: `Collection '${collection}' not found`,
+				},
+			};
+		}
 		return {
 			success: false,
 			error: {

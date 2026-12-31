@@ -429,6 +429,18 @@ describeEachDialect("content terms route locale-awareness (#1218)", (dialect) =>
 		expect(fetched.description).toBe("");
 	});
 
+	it.each(["case-studies", "Posts"])(
+		"GET returns COLLECTION_NOT_FOUND for invalid collection name: %s",
+		async (collection) => {
+			const res = await getTerms(
+				buildGetContext(ctx.db, { collection, id: "entry-id", taxonomy: "tags" }),
+			);
+			expect(res.status).toBe(404);
+			const body = (await res.json()) as TermsResponse;
+			expect(body.error?.code).toBe("COLLECTION_NOT_FOUND");
+		},
+	);
+
 	it("GET returns only the FR variant for the FR entry", async () => {
 		const fx = await seedLocalizedTags(ctx.db);
 
