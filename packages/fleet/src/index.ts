@@ -16,7 +16,7 @@ export { list } from "./list.js";
 export type { ListedSite } from "./list.js";
 export type { CommandResult, SiteResult, SiteStatus } from "./result.js";
 export type { SiteSelection } from "./selection.js";
-export { trimHttpWhitespace } from "./site-http.js";
+export { isHeaderValue, trimHttpWhitespace } from "./site-http.js";
 export { status } from "./status.js";
 export type { StatusOptions, StatusSite, TokenSource } from "./status.js";
 export type { SiteResources } from "./config.js";
