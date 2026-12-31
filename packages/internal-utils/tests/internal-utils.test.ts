@@ -38,6 +38,7 @@ describe("slugifyIdentifier", () => {
 		expect(slugifyIdentifier(`${"a".repeat(62)}_b`)).toBe("a".repeat(62));
 		expect(slugifyIdentifier("æon")).toBe("aeon");
 		expect(slugifyIdentifier("Łódź")).toBe("lodz");
+		expect(slugifyIdentifier("Đường dẫn")).toBe("duong_dan");
 		expect(slugifyIdentifier("2024年")).toBe("");
 		expect(slugifyIdentifier("a".repeat(100))).toBe("a".repeat(63));
 	});

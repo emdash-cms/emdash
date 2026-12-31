@@ -269,6 +269,8 @@ describe("Sections", () => {
 		await expect.element(slug).toHaveValue("cafe-hero");
 		await dialog.getByRole("textbox", { name: "Title", exact: true }).fill("Straße Hero");
 		await expect.element(slug).toHaveValue("strasse-hero");
+		await dialog.getByRole("textbox", { name: "Title", exact: true }).fill("Đồng Tháp");
+		await expect.element(slug).toHaveValue("dong-thap");
 		await dialog.getByRole("textbox", { name: "Title", exact: true }).fill("بطاقة البطل");
 		await expect.element(slug).toHaveValue("");
 
