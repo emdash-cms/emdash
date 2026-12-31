@@ -32,20 +32,20 @@ The maintained templates use these runtime exports:
 
 ## Content queries
 
-EmDash's query functions follow Astro's [live content collections](https://docs.astro.build/en/reference/experimental-flags/live-content-collections/) pattern, returning `{ entries, error }` or `{ entry, error }` for graceful error handling.
+`getEmDashCollection()` and `getEmDashEntry()` follow Astro's [live content collections](https://docs.astro.build/en/reference/experimental-flags/live-content-collections/) pattern, returning `{ entries, error }` or `{ entry, error }` for content-loader failures. Unexpected database errors during byline or taxonomy term hydration reject the promise, as do unexpected Portable Text field lookup errors in edit mode. Missing-table fallbacks for pre-migration databases allow rendering to continue.
+
+If you catch a rejection to render a fallback, disable route caching with `Astro.cache?.set(false)` before streaming the response, and do not re-enable it for that fallback. The same applies when rendering a fallback for a returned `error`. See [Handle query failures](/guides/querying-content/#handle-query-failures) for guidance.
 
 ### `getEmDashCollection()`
 
-Fetch all entries from a collection. The following example loads all posts and checks for an error:
+Fetch all entries from a collection. The following example loads all posts and throws any returned content-loader error:
 
 ```ts
 import { getEmDashCollection } from "emdash";
 
 const { entries: posts, error } = await getEmDashCollection("posts");
 
-if (error) {
-	console.error("Failed to load posts:", error);
-}
+if (error) throw error;
 ```
 
 #### Parameters
@@ -86,17 +86,19 @@ The function resolves to a `CollectionResult`:
 
 ```ts
 interface CollectionResult<T> {
-	entries: ContentEntry<T>[]; // Empty array if error or none found
-	error?: Error; // Set if query failed
+	entries: ContentEntry<T>[]; // Empty array if the content loader failed or none found
+	error?: Error; // Set if the content loader failed
 	cacheHint: CacheHint; // Purge tags for Astro route caching
 	nextCursor?: string; // Cursor for the next keyset page, if any
 	hasMore?: boolean; // Whether more entries exist beyond this page (when `limit` is set)
 }
 ```
 
+Unexpected related-data hydration errors reject rather than returning a `CollectionResult`; see [Content queries](#content-queries).
+
 #### Examples
 
-The following examples filter by status and taxonomy, limit results, and handle errors:
+The following examples filter by status and taxonomy, limit results, and handle returned content-loader errors:
 
 ```ts
 // Get all published posts
@@ -165,16 +167,18 @@ The function resolves to an `EntryResult`:
 ```ts
 interface EntryResult<T, R> {
 	entry: ContentEntry<T, R> | null; // null if not found
-	error?: Error; // Set only for actual errors, not "not found"
+	error?: Error; // Set for content-loader failures, not "not found"
 	isPreview: boolean; // true if draft content is being served
 	fallbackLocale?: string; // Set when locale fallback returned another locale
 	cacheHint: CacheHint; // Purge tags for Astro route caching
 }
 ```
 
+Unexpected related-data hydration errors reject rather than returning an `EntryResult`; see [Content queries](#content-queries).
+
 #### Examples
 
-The following examples fetch by slug and ID, read preview state, and distinguish errors from not-found:
+The following examples fetch by slug and ID, read preview state, and distinguish returned content-loader errors from not-found:
 
 ```ts
 // Get by slug
@@ -766,7 +770,7 @@ With `scope: "title"` the query matches only each collection's title field inste
 
 ## Error handling
 
-Content queries return operational errors in their result instead of throwing. A missing entry is not an operational error: `entry` is `null` and `error` remains undefined.
+`getEmDashCollection()` and `getEmDashEntry()` return content-loader errors in their result; unexpected related-data hydration errors reject the promise. See [Content queries](#content-queries) for the rejection behavior and fallback caching requirements. A missing entry is not an operational error: `entry` is `null` and `error` remains undefined.
 
 ```ts
 const { entry, error } = await getEmDashEntry("posts", slug);
