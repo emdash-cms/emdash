@@ -8,10 +8,15 @@
  * explicit item cleanup for D1 safety).
  */
 
+import { sql } from "kysely";
 import type { Kysely } from "kysely";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MenuGoneError, MenuRepository } from "../../../src/database/repositories/menu.js";
+import {
+	MenuGoneError,
+	MenuItemParentError,
+	MenuRepository,
+} from "../../../src/database/repositories/menu.js";
 import type { Database } from "../../../src/database/types.js";
 import {
 	describeEachDialect,
@@ -451,6 +456,67 @@ describeEachDialect("MenuRepository createItem() default sortOrder", (dialect) =
 		expect(a.sortOrder).toBe(0);
 		expect(b.sortOrder).toBe(1);
 	});
+
+	it("assigns distinct positions within each parent when appends overlap", async () => {
+		const menu = await repo.create({ name: "primary", label: "Primary" });
+		const add = (label: string, parentId?: string, sortOrder?: number) =>
+			repo.createItem(menu.id, menu.locale, {
+				type: "custom",
+				label,
+				customUrl: "/",
+				parentId,
+				sortOrder,
+			});
+		const root = await add("Parent", undefined, 7);
+		const children = await Promise.all(["A", "B", "C", "D"].map((label) => add(label, root.id)));
+		expect(children.map((item) => item.sortOrder).toSorted((a, b) => a - b)).toEqual([0, 1, 2, 3]);
+		const siblings = await Promise.all([add("Second"), add("Third")]);
+		expect(siblings.map((item) => item.sortOrder).toSorted((a, b) => a - b)).toEqual([8, 9]);
+	});
+
+	it.skipIf(dialect !== "postgres")(
+		"lets a menu replacement finish while a child append waits on its parent",
+		async () => {
+			const menu = await repo.create({ name: "primary", label: "Primary" });
+			const parent = await repo.createItem(menu.id, menu.locale, {
+				type: "custom",
+				label: "Parent",
+				customUrl: "/",
+			});
+			let append: Promise<unknown> | undefined;
+			await ctx.db.transaction().execute(async (trx) => {
+				// Pause a replacement between deleting the items and updating the menu.
+				const {
+					rows: [writer],
+				} = await sql<{ pid: number }>`select pg_backend_pid() as pid`.execute(trx);
+				await trx.deleteFrom("_emdash_menu_items").where("menu_id", "=", menu.id).execute();
+				append = repo
+					.createItem(menu.id, menu.locale, {
+						type: "custom",
+						label: "Child",
+						customUrl: "/",
+						parentId: parent.id,
+					})
+					.catch((error: unknown) => error);
+				await vi.waitFor(
+					async () => {
+						const waiting = await sql`
+							SELECT pid FROM pg_stat_activity
+							WHERE ${writer!.pid}::int = ANY(pg_blocking_pids(pid))
+						`.execute(ctx.db);
+						expect(waiting.rows.length).toBeGreaterThan(0);
+					},
+					{ timeout: 3000, interval: 10 },
+				);
+				await trx
+					.updateTable("_emdash_menus")
+					.set({ updated_at: new Date().toISOString() })
+					.where("id", "=", menu.id)
+					.execute();
+			});
+			expect(await append).toBeInstanceOf(MenuItemParentError);
+		},
+	);
 
 	it("calculates sortOrder per parent scope", async () => {
 		const menu = await repo.create({ name: "primary", label: "Primary" });

@@ -13,6 +13,7 @@
  * single menu item survives content translations.
  */
 
+import { sql } from "kysely";
 import type { Compilable, Insertable, Kysely, Selectable } from "kysely";
 import { ulid } from "ulidx";
 
@@ -271,6 +272,18 @@ function rowToMenu(row: Selectable<MenuTable>): Menu {
 		locale: row.locale,
 		translationGroup: row.translation_group,
 	};
+}
+
+function nextItemOrder(db: Kysely<Database>, menuId: string, parentId?: string) {
+	const items = db
+		.selectFrom("_emdash_menu_items")
+		.select(({ fn }) => fn.max("sort_order").as("max"))
+		.where("menu_id", "=", menuId);
+	const siblings =
+		parentId == null
+			? items.where("parent_id", "is", null)
+			: items.where("parent_id", "=", parentId);
+	return sql<number>`coalesce((${siblings}), -1) + 1`;
 }
 
 function rowToMenuItem(row: Selectable<MenuItemTable>): MenuItem {
@@ -576,40 +589,53 @@ export class MenuRepository {
 		if (input.parentId !== undefined) {
 			await validateItemParents(this.db, menuId, [{ id, parentId: input.parentId }], id);
 		}
-		let sortOrder = input.sortOrder ?? 0;
-		if (input.sortOrder === undefined) {
-			const query = this.db
-				.selectFrom("_emdash_menu_items")
-				.select(({ fn }) => fn.max("sort_order").as("max"))
-				.where("menu_id", "=", menuId);
-			const maxOrder = await (
-				input.parentId == null
-					? query.where("parent_id", "is", null)
-					: query.where("parent_id", "=", input.parentId)
-			).executeTakeFirst();
-			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Kysely fn.max returns unknown; always a number for sort_order column
-			sortOrder = ((maxOrder?.max as number) ?? -1) + 1;
-		}
+		const insert = (db: Kysely<Database>) =>
+			db
+				.insertInto("_emdash_menu_items")
+				.values({
+					id,
+					menu_id: menuId,
+					parent_id: input.parentId ?? null,
+					sort_order: input.sortOrder ?? nextItemOrder(db, menuId, input.parentId),
+					type: input.type,
+					reference_collection: input.referenceCollection ?? null,
+					reference_id: input.referenceId ?? null,
+					custom_url: input.customUrl ?? null,
+					label: input.label,
+					title_attr: input.titleAttr ?? null,
+					target: input.target ?? null,
+					css_classes: input.cssClasses ?? null,
+					locale,
+					translation_group: id,
+				})
+				.execute();
 
-		await this.db
-			.insertInto("_emdash_menu_items")
-			.values({
-				id,
-				menu_id: menuId,
-				parent_id: input.parentId ?? null,
-				sort_order: sortOrder,
-				type: input.type,
-				reference_collection: input.referenceCollection ?? null,
-				reference_id: input.referenceId ?? null,
-				custom_url: input.customUrl ?? null,
-				label: input.label,
-				title_attr: input.titleAttr ?? null,
-				target: input.target ?? null,
-				css_classes: input.cssClasses ?? null,
-				locale,
-				translation_group: id,
-			})
-			.execute();
+		if (input.sortOrder === undefined && isPostgres(this.db)) {
+			// Lock the row shared by siblings before reading their maximum position.
+			// Locking the menu for a submenu would invert the item-first order of setItems.
+			await withTransaction(this.db, async (trx) => {
+				if (input.parentId == null) {
+					await trx
+						.selectFrom("_emdash_menus")
+						.select("id")
+						.where("id", "=", menuId)
+						.forNoKeyUpdate()
+						.executeTakeFirstOrThrow();
+				} else {
+					const parent = await trx
+						.selectFrom("_emdash_menu_items")
+						.select("id")
+						.where("menu_id", "=", menuId)
+						.where("id", "=", input.parentId)
+						.forNoKeyUpdate()
+						.executeTakeFirst();
+					if (!parent) throw new MenuItemParentError("Parent item must exist in the same menu");
+				}
+				await insert(trx);
+			});
+		} else {
+			await insert(this.db);
+		}
 
 		invalidateMenuObjectCache();
 

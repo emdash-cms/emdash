@@ -49,6 +49,18 @@ async function itemRows() {
 }
 
 describe("menu writes on D1", () => {
+	it("appends concurrent items at distinct positions", async () => {
+		const { menu } = await createMenu(["First"]);
+		await Promise.all(
+			["A", "B"].map((label) =>
+				repo.createItem(menu.id, menu.locale, { type: "custom", label, customUrl: "/" }),
+			),
+		);
+		expect((await itemRows()).map((row) => row.sort_order).toSorted((a, b) => a - b)).toEqual([
+			0, 1, 2,
+		]);
+	});
+
 	it("leaves every item in place when a reorder fails partway", async () => {
 		const { menu, items } = await createMenu(["A", "B"]);
 		const [a, b] = items;
