@@ -1,5 +1,7 @@
+import { encode } from "blurhash";
 import { describe, it, expect } from "vitest";
 
+import { encodePlaceholderBlurhash } from "../../../src/media/placeholder-blurhash.js";
 import { generatePlaceholder } from "../../../src/media/placeholder.js";
 import {
 	PNG_PARTIALLY_TRANSPARENT_64x64,
@@ -26,7 +28,50 @@ const JPEG_100x100 = Buffer.from(
 	"base64",
 );
 
+describe("encodePlaceholderBlurhash", () => {
+	it.each([
+		[1, 1],
+		[6, 4],
+		[32, 18],
+		[32, 32],
+		[32, 57],
+		[17, 64],
+		[1, 256],
+		[1, 257],
+	])("matches the reference encoder for %i × %i pixels", (width, height) => {
+		const pixels = new Uint8ClampedArray(width * height * 4);
+		for (let y = 0; y < height; y++) {
+			for (let x = 0; x < width; x++) {
+				const offset = (y * width + x) * 4;
+				pixels[offset] = (31 * x + 17 * y) % 256;
+				pixels[offset + 1] = (x + y) % 2 ? 255 : 0;
+				pixels[offset + 2] = y % 256;
+				pixels[offset + 3] = 255;
+			}
+		}
+		expect(encodePlaceholderBlurhash(pixels, width, height)).toBe(
+			encode(pixels, width, height, 4, 3),
+		);
+	});
+});
+
 describe("generatePlaceholder", () => {
+	it("averages all pixels even when downsampling selects only the red columns", async () => {
+		// A 64 × 1 PNG with alternating red and blue columns.
+		const png = new Uint8Array(
+			Buffer.from(
+				"iVBORw0KGgoAAAANSUhEUgAAAEAAAAABCAYAAABubagXAAAAEUlEQVR4nGP4z8AAQv9HKg0AxLJ/gac7a4AAAAAASUVORK5CYII=",
+				"base64",
+			),
+		);
+		const red = new Uint8ClampedArray(32 * 4);
+		for (let i = 0; i < red.length; i += 4) red.set([255, 0, 0, 255], i);
+		expect(await generatePlaceholder(png, "image/png")).toEqual({
+			dominantColor: "rgb(128,0,128)",
+			blurhash: encode(red, 32, 1, 4, 3),
+		});
+	});
+
 	it("generates blurhash and dominantColor from a JPEG", async () => {
 		const result = await generatePlaceholder(new Uint8Array(JPEG_4x4), "image/jpeg");
 

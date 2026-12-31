@@ -6,10 +6,10 @@
  * deflate). No Node-specific dependencies — works in Workers and Node SSR.
  */
 
-import { encode } from "blurhash";
 import { imageSize } from "image-size";
 
 import { normalizeMime } from "./mime.js";
+import { encodePlaceholderBlurhash } from "./placeholder-blurhash.js";
 
 export interface PlaceholderData {
 	blurhash: string;
@@ -57,32 +57,19 @@ async function decodePng(buffer: Uint8Array): Promise<DecodedImage> {
 	return { width: img.width, height: img.height, data: rgba };
 }
 
-/**
- * Extract the dominant color from RGBA pixel data.
- * Simple average of all non-transparent pixels.
- */
-function extractDominantColor(data: Uint8Array, width: number, height: number): string {
-	let r = 0;
-	let g = 0;
-	let b = 0;
-	let count = 0;
-
-	const len = width * height * 4;
-	for (let i = 0; i < len; i += 4) {
-		const a = data[i + 3];
-		if (a < 128) continue; // skip mostly-transparent pixels
-		r += data[i];
-		g += data[i + 1];
-		b += data[i + 2];
-		count++;
+function opaqueAverageColor(data: Uint8Array): string | null {
+	let red = 0;
+	let green = 0;
+	let blue = 0;
+	for (let i = 0; i < data.length; i += 4) {
+		if (data[i + 3] !== 255) return null;
+		red += data[i];
+		green += data[i + 1];
+		blue += data[i + 2];
 	}
 
-	if (count === 0) return "rgb(0,0,0)";
-
-	const avgR = Math.round(r / count);
-	const avgG = Math.round(g / count);
-	const avgB = Math.round(b / count);
-	return `rgb(${avgR},${avgG},${avgB})`;
+	const count = data.length / 4;
+	return `rgb(${Math.round(red / count)},${Math.round(green / count)},${Math.round(blue / count)})`;
 }
 
 /**
@@ -145,11 +132,11 @@ export async function generatePlaceholder(
 		const imageData = format === "jpeg" ? await decodeJpeg(buffer) : await decodePng(buffer);
 		const { width, height, data } = imageData;
 
-		if (width === 0 || height === 0) return null;
+		// A decoded APNG frame can cover only part of the canvas.
+		if (width === 0 || height === 0 || data.length !== width * height * 4) return null;
 
-		for (let i = 3; i < data.length; i += 4) {
-			if (data[i] !== 255) return null;
-		}
+		const dominantColor = opaqueAverageColor(data);
+		if (!dominantColor) return null;
 
 		// Downsample for blurhash encoding if needed
 		let encodePixels: Uint8ClampedArray;
@@ -167,8 +154,7 @@ export async function generatePlaceholder(
 			encodePixels = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
 		}
 
-		const blurhash = encode(encodePixels, encodeWidth, encodeHeight, 4, 3);
-		const dominantColor = extractDominantColor(data, width, height);
+		const blurhash = encodePlaceholderBlurhash(encodePixels, encodeWidth, encodeHeight);
 
 		return { blurhash, dominantColor };
 	} catch {
