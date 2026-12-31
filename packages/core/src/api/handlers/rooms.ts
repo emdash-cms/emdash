@@ -10,6 +10,7 @@ import { EntryLockRepository } from "../../database/repositories/entry-locks.js"
 import { RevisionRepository } from "../../database/repositories/revision.js";
 import { EmDashValidationError, type ContentItem } from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
+import { IdentifierError } from "../../database/validate.js";
 import { resolveConfiguredLocale } from "../../i18n/config.js";
 import { roomId, type RoomAccess, type RoomHost } from "../../rooms/types.js";
 import { apiPath } from "../../utils/api-path.js";
@@ -107,6 +108,9 @@ export async function handleRoomJoin(
 		return second === "stale" ? roomBusy() : second;
 	} catch (error) {
 		if (isMissingTableError(error)) return failure(ErrorCode.NOT_FOUND, "Content item not found");
+		if (error instanceof IdentifierError && error.identifier === input.collection) {
+			return failure(ErrorCode.COLLECTION_NOT_FOUND, `Collection '${input.collection}' not found`);
+		}
 		console.error(`${LOG} join failed:`, error);
 		return failure("ROOM_JOIN_ERROR", "Failed to join the room");
 	}
@@ -231,6 +235,9 @@ export async function handleRecoveryRevisionCreate(
 		return { success: true, data: { id: revision.id } };
 	} catch (error) {
 		if (isMissingTableError(error)) return failure(ErrorCode.NOT_FOUND, "Content item not found");
+		if (error instanceof IdentifierError && error.identifier === input.collection) {
+			return failure(ErrorCode.COLLECTION_NOT_FOUND, `Collection '${input.collection}' not found`);
+		}
 		if (error instanceof EmDashValidationError) {
 			return failure(ErrorCode.VALIDATION_ERROR, error.message);
 		}
