@@ -150,6 +150,58 @@ export class BylineSchemaRegistry {
 		return rows.map((row) => mapFieldRow(row));
 	}
 
+	/**
+	 * Read `options.byline_fields_version` and `_emdash_byline_fields` in a
+	 * single statement so the version and field definitions come from the same
+	 * snapshot, even when `_emdash_byline_fields` is empty.
+	 */
+	async listFieldsWithVersion(): Promise<{ version: number; fields: BylineFieldDefinition[] }> {
+		type SnapshotRow =
+			| { version: string | null; id: null }
+			| {
+					version: string | null;
+					id: string;
+					slug: string;
+					label: string;
+					type: string;
+					required: number;
+					translatable: number;
+					validation: string | null;
+					sort_order: number;
+					created_at: string;
+					updated_at: string;
+			  };
+
+		const result = await sql<SnapshotRow>`
+			SELECT
+				(SELECT value FROM options WHERE name = ${VERSION_KEY}) AS version,
+				f.id,
+				f.slug,
+				f.label,
+				f.type,
+				f.required,
+				f.translatable,
+				f.validation,
+				f.sort_order,
+				f.created_at,
+				f.updated_at
+			FROM (SELECT 1 AS anchor) AS _
+			LEFT JOIN _emdash_byline_fields AS f ON 1 = 1
+			ORDER BY f.sort_order ASC, f.created_at ASC
+		`.execute(this.db);
+
+		const rawVersion = result.rows[0]?.version;
+		const parsed = rawVersion != null ? Number.parseInt(rawVersion, 10) : 0;
+		const version = Number.isFinite(parsed) ? parsed : 0;
+
+		const fields: BylineFieldDefinition[] = [];
+		for (const row of result.rows) {
+			if (row.id === null) continue;
+			fields.push(mapFieldRow(row));
+		}
+		return { version, fields };
+	}
+
 	async getField(slug: string): Promise<BylineFieldDefinition | null> {
 		const row = await this.db
 			.selectFrom("_emdash_byline_fields")
