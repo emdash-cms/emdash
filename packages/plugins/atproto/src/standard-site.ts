@@ -14,6 +14,8 @@ export interface StandardPublication {
 	url: string;
 	name: string;
 	description?: string;
+	/** Square icon, at least 256×256, max 1MB */
+	icon?: BlobRefLike;
 }
 
 export interface StandardDocument {
@@ -49,12 +51,14 @@ export function buildPublication(
 	siteUrl: string,
 	siteName: string,
 	description?: string,
+	icon?: BlobRefLike,
 ): StandardPublication {
 	return {
 		$type: "site.standard.publication",
 		url: stripTrailingSlash(siteUrl),
 		name: siteName,
 		...(description ? { description } : {}),
+		...(icon ? { icon } : {}),
 	};
 }
 

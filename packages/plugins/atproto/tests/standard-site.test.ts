@@ -22,6 +22,17 @@ describe("buildPublication", () => {
 		expect(pub.description).toBe("A personal blog");
 	});
 
+	it("includes an icon blob when provided", () => {
+		const icon = {
+			$type: "blob" as const,
+			ref: { $link: "bafy-icon" },
+			mimeType: "image/png",
+			size: 1024,
+		};
+		const pub = buildPublication("https://myblog.com", "My Blog", undefined, icon);
+		expect(pub.icon).toEqual(icon);
+	});
+
 	it("omits description when not provided", () => {
 		const pub = buildPublication("https://myblog.com", "My Blog");
 		expect(pub).not.toHaveProperty("description");

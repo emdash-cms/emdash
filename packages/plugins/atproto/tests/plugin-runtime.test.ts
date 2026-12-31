@@ -145,6 +145,181 @@ function configuredCtx() {
 	return ctx;
 }
 
+describe("publication metadata", () => {
+	const settingsCtx = (overrides: Record<string, unknown> = {}) =>
+		createCtx({
+			"settings:siteUrl": "https://example.com",
+			"settings:siteName": "Example",
+			"settings:siteDescriptionUnused": undefined,
+			"settings:pdsHost": "bsky.social",
+			"settings:handle": "writer.example.com",
+			"settings:appPassword": "app-password",
+			"state:accessJwt": "valid-access-jwt",
+			"state:did": "did:example",
+			...overrides,
+		});
+
+	it("persists description and icon URL from the settings form", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+
+		await (plugin as any).routes.admin.handler(
+			{
+				input: {
+					type: "form_submit",
+					page: "/status",
+					action_id: "save_settings",
+					values: {
+						siteName: "Example",
+						description: "Notes from the co-op",
+						iconUrl: " https://example.com/icon.png ",
+					},
+				},
+			},
+			ctx,
+		);
+
+		expect(ctx.kv.set).toHaveBeenCalledWith("settings:description", "Notes from the co-op");
+		expect(ctx.kv.set).toHaveBeenCalledWith("settings:iconUrl", "https://example.com/icon.png");
+	});
+
+	it("rejects a description over the lexicon limit", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+
+		const result = await (plugin as any).routes.admin.handler(
+			{
+				input: {
+					type: "form_submit",
+					page: "/status",
+					action_id: "save_settings",
+					values: { description: "x".repeat(30_001) },
+				},
+			},
+			ctx,
+		);
+
+		expect(result.toast.type).toBe("error");
+		expect(ctx.kv.set).not.toHaveBeenCalledWith("settings:description", expect.anything());
+	});
+
+	it("accepts a description at the lexicon limit", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+		const description = "x".repeat(30_000);
+
+		const result = await (plugin as any).routes.admin.handler(
+			{
+				input: {
+					type: "form_submit",
+					page: "/status",
+					action_id: "save_settings",
+					values: { description },
+				},
+			},
+			ctx,
+		);
+
+		expect(result.toast.type).toBe("success");
+		expect(ctx.kv.set).toHaveBeenCalledWith("settings:description", description);
+	});
+
+	it("rejects an icon URL that is not http(s)", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+
+		const result = await (plugin as any).routes.admin.handler(
+			{
+				input: {
+					type: "form_submit",
+					page: "/status",
+					action_id: "save_settings",
+					values: { iconUrl: "javascript:alert(1)" },
+				},
+			},
+			ctx,
+		);
+
+		expect(result.toast.type).toBe("error");
+		expect(ctx.kv.set).not.toHaveBeenCalledWith("settings:iconUrl", expect.anything());
+	});
+
+	it("writes description and the uploaded icon on the publication record", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = settingsCtx({
+			"settings:description": "Notes from the co-op",
+			"settings:iconUrl": "https://example.com/icon.png",
+		});
+
+		let publication: Record<string, unknown> | undefined;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (input === "https://example.com/icon.png") {
+				return new Response(new Uint8Array([137, 80, 78, 71]), {
+					headers: { "content-type": "image/png" },
+				});
+			}
+			if (input.endsWith("/com.atproto.repo.uploadBlob")) return jsonResponse({ blob: uploadedBlob });
+			if (input.endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.publication") publication = body.record;
+				return jsonResponse({ uri: "at://did:example/site.standard.publication/self", cid: "cid" });
+			}
+			throw new Error(`unexpected request: ${input}`);
+		});
+
+		await (plugin as any).routes["sync-publication"].handler({}, ctx);
+
+		expect(publication?.name).toBe("Example");
+		expect(publication?.description).toBe("Notes from the co-op");
+		expect(publication?.icon).toEqual(uploadedBlob);
+	});
+
+	it("still syncs the publication when the icon cannot be fetched", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = settingsCtx({
+			"settings:description": "Notes from the co-op",
+			"settings:iconUrl": "https://example.com/missing.png",
+		});
+
+		let publication: Record<string, unknown> | undefined;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (input === "https://example.com/missing.png") return new Response("nope", { status: 404 });
+			if (input.endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.publication") publication = body.record;
+				return jsonResponse({ uri: "at://did:example/site.standard.publication/self", cid: "cid" });
+			}
+			throw new Error(`unexpected request: ${input}`);
+		});
+
+		await (plugin as any).routes["sync-publication"].handler({}, ctx);
+
+		expect(publication?.description).toBe("Notes from the co-op");
+		expect(publication).not.toHaveProperty("icon");
+		expect(ctx.log.warn).toHaveBeenCalled();
+	});
+
+	it("omits both fields when they are not configured", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = settingsCtx();
+
+		let publication: Record<string, unknown> | undefined;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (input.endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.publication") publication = body.record;
+				return jsonResponse({ uri: "at://did:example/site.standard.publication/self", cid: "cid" });
+			}
+			throw new Error(`unexpected request: ${input}`);
+		});
+
+		await (plugin as any).routes["sync-publication"].handler({}, ctx);
+
+		expect(publication).not.toHaveProperty("description");
+		expect(publication).not.toHaveProperty("icon");
+	});
+});
+
 describe("sandbox hooks", () => {
 	it("does not create syndication records from afterSave when published content has not been synced", async () => {
 		const { default: plugin } = await import("../src/plugin.js");
