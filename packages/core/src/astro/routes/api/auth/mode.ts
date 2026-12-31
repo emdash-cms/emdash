@@ -1,12 +1,12 @@
 /**
  * GET /_emdash/api/auth/mode
  *
- * Public endpoint that returns the active authentication mode.
+ * Public endpoint that returns the active authentication mode and login capabilities.
  * Used by the login page to determine which login UI to render.
  *
  * Unlike the full manifest endpoint, this is intentionally public
- * and returns only the auth mode — no collection schemas, plugin
- * info, or other internal details.
+ * and returns only authentication-related information — no collection
+ * schemas, plugin info, or other internal details.
  */
 
 import type { APIRoute } from "astro";
@@ -44,6 +44,7 @@ export const GET: APIRoute = async ({ locals }) => {
 	return apiSuccess({
 		authMode: authMode.type === "external" ? authMode.providerType : "passkey",
 		signupEnabled,
+		magicLinkEnabled: emdash?.email?.isAvailable() ?? false,
 		providers,
 	});
 };

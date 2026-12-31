@@ -70,7 +70,7 @@ describe("LoginPage", () => {
 		window.history.replaceState({}, "", window.location.pathname);
 		// Reset auth mode mock to the default passkey response
 		mockFetchAuthMode.mockReset();
-		mockFetchAuthMode.mockResolvedValue({ authMode: "passkey" });
+		mockFetchAuthMode.mockResolvedValue({ authMode: "passkey", magicLinkEnabled: true });
 	});
 
 	it("shows passkey login button when authMode is passkey", async () => {
@@ -89,6 +89,40 @@ describe("LoginPage", () => {
 			</QueryWrapper>,
 		);
 		await expect.element(screen.getByText("Sign in with email link")).toBeInTheDocument();
+	});
+
+	it.each([false, undefined])(
+		"hides email sign-in when magicLinkEnabled is %s",
+		async (magicLinkEnabled) => {
+			mockFetchAuthMode.mockResolvedValue({ authMode: "passkey", magicLinkEnabled });
+			const screen = await render(
+				<QueryWrapper>
+					<LoginPage />
+				</QueryWrapper>,
+			);
+			await expect.element(screen.getByText("Sign in with Passkey")).toBeInTheDocument();
+			expect(screen.getByText("Sign in with email link").query()).toBeNull();
+			expect(screen.getByText("Or continue with").query()).toBeNull();
+		},
+	);
+
+	it("keeps other providers available without email delivery", async () => {
+		mockFetchAuthMode.mockResolvedValue({ authMode: "passkey", magicLinkEnabled: false });
+		const provider: AuthProviderModule = {
+			id: "custom",
+			label: "Custom Provider",
+			LoginButton: () => <button type="button">Custom Provider</button>,
+		};
+		const screen = await render(
+			<QueryWrapper>
+				<AuthProviderProvider authProviders={{ custom: provider }}>
+					<LoginPage />
+				</AuthProviderProvider>
+			</QueryWrapper>,
+		);
+		await expect.element(screen.getByText("Custom Provider")).toBeInTheDocument();
+		await expect.element(screen.getByText("Or continue with")).toBeInTheDocument();
+		expect(screen.getByText("Sign in with email link").query()).toBeNull();
 	});
 
 	it("clicking email link button switches to magic link form", async () => {

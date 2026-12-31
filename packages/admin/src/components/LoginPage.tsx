@@ -214,6 +214,7 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 
 	// All providers with a LoginButton show in the button grid
 	const buttonProviders = authProviderList.filter((p) => p.LoginButton);
+	const magicLinkEnabled = authInfo?.magicLinkEnabled === true;
 
 	const activeProviderEntry = activeProvider
 		? authProviderList.find((p) => p.id === activeProvider)
@@ -278,14 +279,16 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 							/>
 
 							{/* Divider */}
-							<div className="relative">
-								<div className="absolute inset-0 flex items-center">
-									<span className="w-full border-t" />
+							{(magicLinkEnabled || buttonProviders.length > 0) && (
+								<div className="relative">
+									<div className="absolute inset-0 flex items-center">
+										<span className="w-full border-t" />
+									</div>
+									<div className="relative flex justify-center text-xs uppercase">
+										<span className="bg-kumo-base px-2 text-kumo-subtle">{t`Or continue with`}</span>
+									</div>
 								</div>
-								<div className="relative flex justify-center text-xs uppercase">
-									<span className="bg-kumo-base px-2 text-kumo-subtle">{t`Or continue with`}</span>
-								</div>
-							</div>
+							)}
 
 							{/* Auth provider buttons */}
 							{buttonProviders.length > 0 && (
@@ -306,14 +309,16 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 							)}
 
 							{/* Magic Link Option */}
-							<Button
-								variant="ghost"
-								className="w-full justify-center"
-								type="button"
-								onClick={() => setMethod("magic-link")}
-							>
-								{t`Sign in with email link`}
-							</Button>
+							{magicLinkEnabled && (
+								<Button
+									variant="ghost"
+									className="w-full justify-center"
+									type="button"
+									onClick={() => setMethod("magic-link")}
+								>
+									{t`Sign in with email link`}
+								</Button>
+							)}
 						</div>
 					)}
 
