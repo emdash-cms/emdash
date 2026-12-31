@@ -734,6 +734,8 @@ export interface ContentEditorProps {
 	itemResetToken?: number;
 	/** Whether the latest item reset follows a discard, which replaces unsaved edits too. */
 	itemResetDiscards?: boolean;
+	/** Whether a publish or unpublish of this entry is running, also one started before the entry was reopened. */
+	isPublishRunning?: boolean;
 	/** Called without a payload in a room, where the room saves the edits first. */
 	onPublish?: (payload?: {
 		data: Record<string, unknown>;
@@ -907,6 +909,7 @@ export function ContentEditor({
 	onItemApplied,
 	itemResetToken = 0,
 	itemResetDiscards = false,
+	isPublishRunning,
 	onPublish,
 	onUnpublish,
 	onDiscardDraft,
@@ -1370,8 +1373,8 @@ export function ContentEditor({
 	const sentSaveKeyRef = React.useRef<string | null>(null);
 	/** Counts entry switches, a switch back to the same entry included: each one reloads the form. */
 	const entrySwitchesRef = React.useRef(0);
-	/** The entry switch count when the last autosave was sent. */
-	const autosaveSwitchesRef = React.useRef(0);
+	/** The entry switch count when this editor last sent an autosave, null until it has sent one. */
+	const autosaveSwitchesRef = React.useRef<number | null>(null);
 	/** The patch count when the pending autosave was sent. */
 	const pendingAutosavePatchesRef = React.useRef<number | null>(null);
 	const [rejectedAutosaveState, setRejectedAutosaveState] = React.useState<string | null>(null);
@@ -1380,6 +1383,8 @@ export function ContentEditor({
 	// and reference fields stay quiet until then.
 	const [saveAttempted, setSaveAttempted] = React.useState(false);
 	const isPublishingRef = React.useRef(false);
+	/** The entry switch count when the running publishing action sent the form's content, null if it sent none. */
+	const publishingSwitchesRef = React.useRef<number | null>(null);
 
 	// Synchronously reset form state when the underlying item changes (e.g. a
 	// translation switch where TanStack Router keeps ContentEditor mounted but
@@ -1533,10 +1538,11 @@ export function ContentEditor({
 			// While the notice is up the writer still has to choose between their copy
 			// and the newer version, so a refetch must not put the newer one into the
 			// form under them.
-			if (
-				restored ||
-				(!isPublishingRef.current && !autosaveJustCompleted && !hasSaveConflictRef.current)
-			) {
+			// An action still running from before a switch belongs to the entry it started on, and one
+			// that sent nothing from the form doesn't hold back what is read.
+			const publishingHere =
+				isPublishingRef.current && publishingSwitchesRef.current === entrySwitchesRef.current;
+			if (restored || (!publishingHere && !autosaveJustCompleted && !hasSaveConflictRef.current)) {
 				const saved =
 					itemReset && !discarded && !restored
 						? (JSON.parse(lastSavedData) as { data: Record<string, unknown>; slug: string })
@@ -1785,7 +1791,12 @@ export function ContentEditor({
 	// Read at call time, not captured: a control that has not re-rendered since the
 	// last autosave settled would otherwise flush a payload that is already saved.
 	const hasPendingSaveRef = React.useRef(false);
-	hasPendingSaveRef.current = Boolean(formIsDirty || saveFeedbackActive || autosaveFeedbackActive);
+	// After switching back to an entry, a save can still run that this form didn't send. What it
+	// carries is newer than the form.
+	hasPendingSaveRef.current = Boolean(
+		formIsDirty ||
+		((saveFeedbackActive || autosaveFeedbackActive) && sentSaveKeyRef.current !== null),
+	);
 	const hasSaveConflictRef = React.useRef(false);
 	hasSaveConflictRef.current = Boolean(hasSaveConflict);
 	const currentSaveKey = React.useMemo(
@@ -2438,6 +2449,7 @@ export function ContentEditor({
 		setSaveAttempted(true);
 		if (
 			isPublishingRef.current ||
+			isPublishRunning ||
 			isViewingRef.current ||
 			!onPublish ||
 			fieldsLoading ||
@@ -2458,6 +2470,7 @@ export function ContentEditor({
 				: undefined;
 		const saved = payload && beginSave(payload);
 		isPublishingRef.current = true;
+		publishingSwitchesRef.current = payload ? entrySwitchesRef.current : null;
 		setIsPublishing(true);
 		const result = onPublish(payload);
 		if (!result) {
@@ -2491,6 +2504,7 @@ export function ContentEditor({
 		revealBlockIssue,
 		hasUnsupportedPortableTextMarks,
 		onPublish,
+		isPublishRunning,
 		fieldsLoading,
 		room,
 		urlFields,
@@ -2507,7 +2521,7 @@ export function ContentEditor({
 			{ allowUnmodifiedConflict = false }: { allowUnmodifiedConflict?: boolean } = {},
 		) => {
 			if (hasPendingSaveRef.current) setSaveAttempted(true);
-			if (isPublishingRef.current) {
+			if (isPublishingRef.current || isPublishRunning) {
 				return Promise.reject(new Error(t`A publishing action is already in progress`));
 			}
 			if (isViewingRef.current) {
@@ -2539,6 +2553,7 @@ export function ContentEditor({
 			const payload = !room && hasPendingSaveRef.current ? createSavePayload() : undefined;
 			const saved = payload && beginSave(payload);
 			isPublishingRef.current = true;
+			publishingSwitchesRef.current = payload ? entrySwitchesRef.current : null;
 			setIsPublishing(true);
 
 			let result: void | Promise<void>;
@@ -2578,6 +2593,7 @@ export function ContentEditor({
 			hasUnsupportedPortableTextMarks,
 			t,
 			fieldsLoading,
+			isPublishRunning,
 			room,
 			urlFields,
 		],
@@ -2919,7 +2935,9 @@ export function ContentEditor({
 		hasPendingChanges,
 		scheduledAt: item?.scheduledAt,
 	});
-	const publishingPending = Boolean(isPublishing || isScheduling || isUnscheduling);
+	const publishingPending = Boolean(
+		isPublishing || isPublishRunning || isScheduling || isUnscheduling,
+	);
 	const [scheduleDialogOpen, setScheduleDialogOpen] = React.useState(false);
 	const scheduleEntryKey = `${item?.id ?? "new"}:${item?.locale ?? entryLocale ?? ""}`;
 	const handleOpenSchedule = React.useCallback(() => setScheduleDialogOpen(true), []);

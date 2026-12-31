@@ -217,9 +217,13 @@ interface ContentUpdateChanges {
 	_rev?: string;
 }
 
-interface ContentUpdateMutationInput {
+interface EntryMutationTarget {
+	targetCollection: string;
 	targetId: string;
 	targetLocale?: string;
+}
+
+interface ContentUpdateMutationInput extends EntryMutationTarget {
 	/** `outside`: a value outside a room's document, saved at once without `_rev`. */
 	source: "editor" | "auxiliary" | "outside";
 	changes: ContentUpdateChanges;
@@ -234,13 +238,16 @@ type OutsideValueChanges = Pick<
 /** How many times a list change is rebased on a fresh read before its failure shows. */
 const LIST_SAVE_ATTEMPTS = 3;
 
-interface AutosaveMutationInput {
-	targetId: string;
-	targetLocale?: string;
+interface AutosaveMutationInput extends EntryMutationTarget {
 	changes: Pick<ContentUpdateChanges, "data" | "slug" | "bylines" | "references" | "_rev">;
 	referenceRows?: Record<string, ReferenceEntryRow[]>;
 	/** Keep the draft revision this autosave replaces, as a manual save does. */
 	keepReplacedRevision?: boolean;
+}
+
+interface PublishMutationInput extends EntryMutationTarget {
+	revision: string | undefined;
+	savedReferences: boolean;
 }
 
 function isSaveConflict(error: unknown): boolean {
@@ -1566,7 +1573,10 @@ function ContentEditPage() {
 		handleEditorItemApplied(rawItem);
 	}, [rawItem?._rev, rawItem?.id, handleEditorItemApplied]);
 	const editorSaveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
-	const unpublishRequestRef = React.useRef<Promise<void> | null>(null);
+	/** What each entry last put in the queue, until it has finished. */
+	const queuedSavesRef = React.useRef(new Map<string, Promise<undefined>>());
+	/** Unpublish requests still running, by entry. */
+	const unpublishRequestsRef = React.useRef(new Map<string, Promise<void>>());
 	// Written together with the conflict state rather than on render, so a save
 	// that runs before the next render still sees the conflict.
 	const conflictedEntryIdRef = React.useRef("");
@@ -1579,8 +1589,13 @@ function ContentEditPage() {
 		};
 	}, [id]);
 	const serializeEditorSave = React.useCallback(
-		<T,>(operation: () => Promise<T>, { explicitSave = false, allowConflict = false } = {}) => {
+		<T,>(
+			// An action that sends nothing itself returns `earlierSave`, so it fails with that save.
+			operation: (earlierSave: Promise<undefined> | undefined) => Promise<T>,
+			{ explicitSave = false, allowConflict = false } = {},
+		) => {
 			const savesOverConflict = explicitSave && conflictedEntryIdRef.current === id;
+			const earlierSave = queuedSavesRef.current.get(id);
 			const result = editorSaveQueueRef.current.then(() => {
 				// The token the recovery fetched is only for a save the writer starts
 				// while the conflict shows; anything else would write over a version
@@ -1590,17 +1605,22 @@ function ContentEditPage() {
 						t`This entry changed somewhere else. Save anyway, or reload to get the newer version.`,
 					);
 				}
-				return operation();
+				return operation(earlierSave);
 			});
-			editorSaveQueueRef.current = result.then(
-				() => undefined,
-				() => undefined,
-			);
+			const queued = result.then(() => undefined);
+			queuedSavesRef.current.set(id, queued);
+			const finish = () => {
+				if (queuedSavesRef.current.get(id) === queued) queuedSavesRef.current.delete(id);
+			};
+			editorSaveQueueRef.current = queued.then(finish, finish);
 			return result;
 		},
 		[id, t],
 	);
-	const publishRequestRef = React.useRef<Promise<void> | null>(null);
+	/** Publish requests still running, by entry. */
+	const publishRequestsRef = React.useRef(new Map<string, Promise<void>>());
+	/** The entries with a publish or unpublish request still running. */
+	const [publishingEntries, setPublishingEntries] = React.useState<ReadonlySet<string>>(new Set());
 
 	const handleFieldFocused = React.useCallback(() => {
 		const { field: _, ...preservedSearch } = searchParams;
@@ -1740,37 +1760,39 @@ function ContentEditPage() {
 	});
 
 	const handleContentUpdateSuccess = React.useCallback(
-		async (targetId: string) => {
+		async (targetId: string, savedItem: ContentItem, targetCollection = collection) => {
 			// Invalidate by (collection, id) prefix without the locale object: the
 			// editor's read query is keyed `{ locale: activeLocale }` (undefined when
 			// i18n is off) while `rawItem.locale` is the DB default "en", so a
 			// locale-scoped invalidation key would not match and the item would never
 			// refetch — leaving the publish/save buttons stale until a hard refresh.
 			const contentRefresh = queryClient.invalidateQueries({
-				queryKey: ["content", collection, targetId],
+				queryKey: ["content", targetCollection, targetId],
 			});
-			void invalidateContentViews(queryClient, { collection, id: targetId });
+			void invalidateContentViews(queryClient, { collection: targetCollection, id: targetId });
 			// Also invalidate revisions since a new one was created
 			void queryClient.invalidateQueries({
-				queryKey: ["revisions", collection, targetId],
+				queryKey: ["revisions", targetCollection, targetId],
 			});
 			// Invalidate the cached draft revision so stale data doesn't overwrite the form
-			if (rawItem?.draftRevisionId) {
+			if (savedItem.draftRevisionId) {
 				await queryClient.invalidateQueries({
-					queryKey: ["revision", rawItem.draftRevisionId],
+					queryKey: ["revision", savedItem.draftRevisionId],
 				});
 			}
 			await contentRefresh;
 		},
-		[collection, queryClient, rawItem?.draftRevisionId],
+		[collection, queryClient],
 	);
 	const recoverFromSaveConflict = React.useCallback(
-		async (entryId: string) => {
+		async (
+			entryId: string,
+			targetCollection = collection,
+			targetLocale = rawItem?.locale ?? activeLocale,
+		) => {
 			setConflictedEntryId(entryId);
 			try {
-				const server = await fetchContent(collection, entryId, {
-					locale: rawItem?.locale ?? activeLocale,
-				});
+				const server = await fetchContent(targetCollection, entryId, { locale: targetLocale });
 				recordWriteRevision(entryId, server);
 				return true;
 			} catch {
@@ -1836,9 +1858,15 @@ function ContentEditPage() {
 	);
 
 	const updateMutation = useMutation({
-		mutationFn: async ({ targetId, targetLocale, source, changes }: ContentUpdateMutationInput) => {
+		mutationFn: async ({
+			targetCollection,
+			targetId,
+			targetLocale,
+			source,
+			changes,
+		}: ContentUpdateMutationInput) => {
 			const savedItem = await updateContent(
-				collection,
+				targetCollection,
 				targetId,
 				{
 					...changes,
@@ -1854,7 +1882,7 @@ function ContentEditPage() {
 				updateEditorSavePendingCount(variables.targetId, 1);
 			}
 		},
-		onSuccess: (_, variables) => {
+		onSuccess: (savedItem, variables) => {
 			// Only a save the writer started resolves the conflict. An author or SEO
 			// write carries the recovered token too, and clearing the notice for one
 			// would hand the editor's stale copy a token the server accepts.
@@ -1865,7 +1893,11 @@ function ContentEditPage() {
 				if (autosaveMutation.isError && autosaveMutation.variables?.targetId === variables.targetId)
 					autosaveMutation.reset();
 			}
-			void handleContentUpdateSuccess(variables.targetId).then(() => {
+			void handleContentUpdateSuccess(
+				variables.targetId,
+				savedItem,
+				variables.targetCollection,
+			).then(() => {
 				if (variables.source === "editor") resetEditorItem(variables.targetId);
 				return undefined;
 			});
@@ -1883,26 +1915,33 @@ function ContentEditPage() {
 		},
 	});
 	const publishedAtMutation = useMutation({
-		mutationFn: async (publishedAt: string) => {
+		mutationFn: async ({
+			targetCollection,
+			targetId,
+			targetLocale,
+			publishedAt,
+			startedInRoom,
+		}: EntryMutationTarget & { publishedAt: string; startedInRoom: boolean }) => {
 			const savedItem = await updateContent(
-				collection,
-				id,
+				targetCollection,
+				targetId,
 				{
 					publishedAt,
-					_rev: roomRef.current ? undefined : revisionTokensRef.current.get(id),
+					_rev: startedInRoom ? undefined : revisionTokensRef.current.get(targetId),
 				},
-				{ locale: rawItem?.locale ?? activeLocale },
+				{ locale: targetLocale },
 			);
-			recordWriteRevision(id, savedItem);
+			recordWriteRevision(targetId, savedItem);
 			return savedItem;
 		},
-		onSuccess: () => {
-			setConflictedEntryId((current) => (current === id ? "" : current));
-			void handleContentUpdateSuccess(id);
+		onSuccess: (savedItem, { targetCollection, targetId }) => {
+			setConflictedEntryId((current) => (current === targetId ? "" : current));
+			void handleContentUpdateSuccess(targetId, savedItem, targetCollection);
 		},
 		// The publication-date dialog shows the failure.
-		onError: async (error) => {
-			if (isSaveConflict(error)) await recoverFromSaveConflict(id);
+		onError: async (error, { targetCollection, targetId, targetLocale }) => {
+			if (isSaveConflict(error) && editorShows(targetId))
+				await recoverFromSaveConflict(targetId, targetCollection, targetLocale);
 		},
 	});
 
@@ -1910,27 +1949,28 @@ function ContentEditPage() {
 	const autosaveMutation = useMutation({
 		// Read when the autosave starts, after any autosave queued before it has landed. The cached
 		// entry can lag behind the token while a save's read of it is still on its way.
-		onMutate: ({ targetId }: AutosaveMutationInput) => {
+		onMutate: ({ targetCollection, targetId }: AutosaveMutationInput) => {
 			const tokenDrafts = tokenDraftRevisionsRef.current;
 			return {
 				previousDraftId: tokenDrafts.has(targetId)
 					? (tokenDrafts.get(targetId) ?? null)
 					: (queryClient.getQueryData<ContentItem>([
 							"content",
-							collection,
+							targetCollection,
 							targetId,
 							{ locale: activeLocale },
 						])?.draftRevisionId ?? null),
 			};
 		},
 		mutationFn: async ({
+			targetCollection,
 			targetId,
 			targetLocale,
 			changes,
 			keepReplacedRevision,
 		}: AutosaveMutationInput) => {
 			const savedItem = await updateContent(
-				collection,
+				targetCollection,
 				targetId,
 				{
 					...changes,
@@ -1947,7 +1987,7 @@ function ContentEditPage() {
 			setConflictedEntryId((current) => (current === variables.targetId ? "" : current));
 			recordAutosaveCompletion(variables.targetId);
 			patchAutosaveQueries(queryClient, {
-				collection,
+				collection: variables.targetCollection,
 				id: variables.targetId,
 				savedItem,
 				payload: {
@@ -1955,13 +1995,17 @@ function ContentEditPage() {
 					slug: variables.changes.slug,
 				},
 				referenceRows: variables.referenceRows,
-				fields: collectionFields,
+				fields: manifest?.collections[variables.targetCollection]?.fields ?? EMPTY_FIELDS,
 				previousDraftId: started?.previousDraftId ?? null,
 				keepPreviousDraft: Boolean(variables.keepReplacedRevision),
 			});
 			// Keep the cache fresh without refetching older server state back into the form
 			// while the user is still typing.
-			void invalidateContentViews(queryClient, { collection, id: variables.targetId }, "none");
+			void invalidateContentViews(
+				queryClient,
+				{ collection: variables.targetCollection, id: variables.targetId },
+				"none",
+			);
 		},
 		onError: async (err, variables) => {
 			if (await recoverInEditor(err, variables.targetId)) return;
@@ -1971,17 +2015,14 @@ function ContentEditPage() {
 	});
 
 	const publishMutation = useMutation({
-		mutationFn: ({ revision }: { revision: string | undefined; savedReferences: boolean }) =>
-			publishContent(collection, id, {
-				locale: rawItem?.locale ?? activeLocale,
-				_rev: revision,
-			}),
-		onSuccess: (publishedItem, { savedReferences }) => {
-			recordWriteRevision(id, publishedItem);
+		mutationFn: ({ targetCollection, targetId, targetLocale, revision }: PublishMutationInput) =>
+			publishContent(targetCollection, targetId, { locale: targetLocale, _rev: revision }),
+		onSuccess: (publishedItem, { targetCollection, targetId, savedReferences }) => {
+			recordWriteRevision(targetId, publishedItem);
 			// A selection the preceding save sent is in no cached page yet, so the
 			// entry is read again instead of keeping the pages from before it.
 			queryClient.setQueriesData<ContentItem>(
-				{ queryKey: ["content", collection, id] },
+				{ queryKey: ["content", targetCollection, targetId] },
 				(cached) => ({
 					...publishedItem,
 					references:
@@ -1989,14 +2030,14 @@ function ContentEditPage() {
 				}),
 			);
 			if (savedReferences) {
-				void queryClient.invalidateQueries({ queryKey: ["content", collection, id] });
+				void queryClient.invalidateQueries({ queryKey: ["content", targetCollection, targetId] });
 			}
-			void invalidateContentViews(queryClient, { collection, id });
-			void queryClient.invalidateQueries({ queryKey: ["revisions", collection, id] });
+			void invalidateContentViews(queryClient, { collection: targetCollection, id: targetId });
+			void queryClient.invalidateQueries({ queryKey: ["revisions", targetCollection, targetId] });
 			toastManager.add({ title: t`Published`, description: t`Content is now live` });
 		},
-		onError: (error) => {
-			if (entryLock.reportWriteError(error, id)) return;
+		onError: (error, { targetId }) => {
+			if (entryLock.reportWriteError(error, targetId)) return;
 			toastManager.add({
 				title: t`Failed to publish`,
 				description: error instanceof Error ? error.message : t`An error occurred`,
@@ -2006,22 +2047,24 @@ function ContentEditPage() {
 	});
 
 	const unpublishMutation = useMutation({
-		mutationFn: (_rev?: string) =>
-			unpublishContent(collection, id, {
-				locale: rawItem?.locale ?? activeLocale,
-				_rev,
-			}),
-		onSuccess: (unpublishedItem) => {
-			recordWriteRevision(id, unpublishedItem);
+		mutationFn: ({
+			targetCollection,
+			targetId,
+			targetLocale,
+			revision,
+		}: EntryMutationTarget & { revision: string | undefined }) =>
+			unpublishContent(targetCollection, targetId, { locale: targetLocale, _rev: revision }),
+		onSuccess: (unpublishedItem, { targetCollection, targetId }) => {
+			recordWriteRevision(targetId, unpublishedItem);
 			void queryClient.invalidateQueries({
-				queryKey: ["content", collection, id],
+				queryKey: ["content", targetCollection, targetId],
 			});
-			void invalidateContentViews(queryClient, { collection, id });
-			void queryClient.invalidateQueries({ queryKey: ["revisions", collection, id] });
+			void invalidateContentViews(queryClient, { collection: targetCollection, id: targetId });
+			void queryClient.invalidateQueries({ queryKey: ["revisions", targetCollection, targetId] });
 			toastManager.add({ title: t`Unpublished`, description: t`Content removed from public view` });
 		},
-		onError: (error) => {
-			if (entryLock.reportWriteError(error, id)) return;
+		onError: (error, { targetId }) => {
+			if (entryLock.reportWriteError(error, targetId)) return;
 			toastManager.add({
 				title: t`Failed to unpublish`,
 				description: error instanceof Error ? error.message : t`An error occurred`,
@@ -2031,16 +2074,17 @@ function ContentEditPage() {
 	});
 
 	const discardDraftMutation = useMutation({
-		mutationFn: () => discardDraft(collection, id, { locale: rawItem?.locale ?? activeLocale }),
-		onSuccess: async (discardedItem) => {
-			setConflictedEntryId((conflicted) => (conflicted === id ? "" : conflicted));
-			recordWriteRevision(id, discardedItem);
+		mutationFn: ({ targetCollection, targetId, targetLocale }: EntryMutationTarget) =>
+			discardDraft(targetCollection, targetId, { locale: targetLocale }),
+		onSuccess: async (discardedItem, { targetCollection, targetId }) => {
+			setConflictedEntryId((conflicted) => (conflicted === targetId ? "" : conflicted));
+			recordWriteRevision(targetId, discardedItem);
 			await queryClient.invalidateQueries({
-				queryKey: ["content", collection, id],
+				queryKey: ["content", targetCollection, targetId],
 			});
-			void invalidateContentViews(queryClient, { collection, id });
-			void queryClient.invalidateQueries({ queryKey: ["revisions", collection, id] });
-			resetEditorItem(id, { discarded: true });
+			void invalidateContentViews(queryClient, { collection: targetCollection, id: targetId });
+			void queryClient.invalidateQueries({ queryKey: ["revisions", targetCollection, targetId] });
+			resetEditorItem(targetId, { discarded: true });
 			toastManager.add({
 				title: t`Changes discarded`,
 				description: t`Reverted to published version`,
@@ -2053,11 +2097,27 @@ function ContentEditPage() {
 			savedItem?: ContentItem,
 			savedPayload?: { references?: Record<string, string[]> },
 		) => {
-			await queryClient.cancelQueries({ queryKey: ["content", collection, id] });
+			// An earlier save can have landed without its content being read yet. The cached copy is
+			// older than that save, so it must not take the new revision token. The entry is read
+			// again instead, which replaces a running read only while the entry is on screen.
+			const savedContentUnread =
+				!savedItem &&
+				queryClient
+					.getQueryCache()
+					.findAll({ queryKey: ["content", collection, id] })
+					.some(({ state }) => state.isInvalidated);
+			await queryClient.cancelQueries({
+				queryKey: ["content", collection, id],
+				type: savedContentUnread ? "inactive" : "all",
+			});
 			const currentChangedItem = changedItem._rev
 				? changedItem
 				: await fetchContent(collection, id, { locale: rawItem?.locale ?? activeLocale });
 			recordWriteRevision(id, currentChangedItem);
+			if (savedContentUnread) {
+				void queryClient.invalidateQueries({ queryKey: ["content", collection, id] });
+				return;
+			}
 			queryClient.setQueriesData<ContentItem>(
 				{ queryKey: ["content", collection, id] },
 				(existing) => {
@@ -2086,10 +2146,15 @@ function ContentEditPage() {
 		[activeLocale, collection, id, queryClient, rawItem?.locale, recordWriteRevision],
 	);
 	const scheduleMutation = useMutation({
-		mutationFn: (scheduledAt: string) =>
-			scheduleContent(collection, id, scheduledAt, { locale: rawItem?.locale ?? activeLocale }),
-		onSuccess: () => {
-			void invalidateContentViews(queryClient, { collection, id });
+		mutationFn: ({
+			targetCollection,
+			targetId,
+			targetLocale,
+			scheduledAt,
+		}: EntryMutationTarget & { scheduledAt: string }) =>
+			scheduleContent(targetCollection, targetId, scheduledAt, { locale: targetLocale }),
+		onSuccess: (_, { targetCollection, targetId }) => {
+			void invalidateContentViews(queryClient, { collection: targetCollection, id: targetId });
 			toastManager.add({
 				title: t`Scheduled`,
 				description: t`Content has been scheduled for publishing`,
@@ -2098,17 +2163,17 @@ function ContentEditPage() {
 	});
 
 	const unscheduleMutation = useMutation({
-		mutationFn: () =>
-			unscheduleContent(collection, id, { locale: rawItem?.locale ?? activeLocale }),
-		onSuccess: () => {
-			void invalidateContentViews(queryClient, { collection, id });
+		mutationFn: ({ targetCollection, targetId, targetLocale }: EntryMutationTarget) =>
+			unscheduleContent(targetCollection, targetId, { locale: targetLocale }),
+		onSuccess: (_, { targetCollection, targetId }) => {
+			void invalidateContentViews(queryClient, { collection: targetCollection, id: targetId });
 			toastManager.add({
 				title: t`Unscheduled`,
 				description: t`Content reverted to draft`,
 			});
 		},
-		onError: (error) => {
-			if (entryLock.reportWriteError(error, id)) return;
+		onError: (error, { targetId }) => {
+			if (entryLock.reportWriteError(error, targetId)) return;
 			toastManager.add({
 				title: t`Failed to unschedule`,
 				description: error instanceof Error ? error.message : t`An error occurred`,
@@ -2184,6 +2249,7 @@ function ContentEditPage() {
 			serializeEditorSave(
 				() =>
 					updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2191,7 +2257,14 @@ function ContentEditPage() {
 					}),
 				{ explicitSave: true },
 			),
-		[activeLocale, id, rawItem?.locale, serializeEditorSave, updateMutation.mutateAsync],
+		[
+			activeLocale,
+			collection,
+			id,
+			rawItem?.locale,
+			serializeEditorSave,
+			updateMutation.mutateAsync,
+		],
 	);
 
 	const handleAutosave = React.useCallback(
@@ -2206,6 +2279,7 @@ function ContentEditPage() {
 			const { referenceRows, keepReplacedRevision, ...changes } = payload;
 			const saved = serializeEditorSave(() =>
 				autosaveMutation.mutateAsync({
+					targetCollection: collection,
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
 					changes,
@@ -2216,7 +2290,14 @@ function ContentEditPage() {
 			void saved.catch(() => undefined);
 			return saved;
 		},
-		[activeLocale, autosaveMutation.mutateAsync, id, rawItem?.locale, serializeEditorSave],
+		[
+			activeLocale,
+			autosaveMutation.mutateAsync,
+			collection,
+			id,
+			rawItem?.locale,
+			serializeEditorSave,
+		],
 	);
 	const saveOutsideValues = React.useCallback(
 		async (
@@ -2244,6 +2325,7 @@ function ContentEditPage() {
 				try {
 					// oxlint-disable-next-line no-await-in-loop -- one attempt at a time
 					return await updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "outside",
@@ -2276,13 +2358,14 @@ function ContentEditPage() {
 				return;
 			}
 			updateMutation.mutate({
+				targetCollection: collection,
 				targetId: id,
 				targetLocale: rawItem?.locale ?? activeLocale,
 				source: "auxiliary",
 				changes: { authorId },
 			});
 		},
-		[activeLocale, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
+		[activeLocale, collection, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
 	);
 	const handlePublishedAtChange = React.useCallback(
 		async (
@@ -2293,10 +2376,12 @@ function ContentEditPage() {
 				bylines?: BylineCreditInput[];
 			},
 		) => {
+			const startedInRoom = roomRef.current !== null;
 			await serializeEditorSave(
-				async () => {
-					if (!payload) return;
+				async (earlierSave) => {
+					if (!payload) return earlierSave;
 					return updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2305,12 +2390,22 @@ function ContentEditPage() {
 				},
 				{ allowConflict: !payload },
 			);
-			await publishedAtMutation.mutateAsync(publishedAt).catch((error: unknown) => {
-				if (!entryLock.reportWriteError(error, id)) throw error;
-			});
+			await publishedAtMutation
+				.mutateAsync({
+					targetCollection: collection,
+					targetId: id,
+					targetLocale: rawItem?.locale ?? activeLocale,
+					publishedAt,
+					startedInRoom,
+				})
+				.catch((error: unknown) => {
+					if (!editorShows(id) || !entryLock.reportWriteError(error, id)) throw error;
+				});
 		},
 		[
 			activeLocale,
+			collection,
+			editorShows,
 			entryLock.reportWriteError,
 			id,
 			publishedAtMutation.mutateAsync,
@@ -2329,6 +2424,7 @@ function ContentEditPage() {
 				);
 			}
 			updateMutation.mutate({
+				targetCollection: collection,
 				targetId: id,
 				targetLocale: rawItem?.locale ?? activeLocale,
 				source: "auxiliary",
@@ -2336,7 +2432,7 @@ function ContentEditPage() {
 			});
 			return undefined;
 		},
-		[activeLocale, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
+		[activeLocale, collection, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
 	);
 
 	const handlePublish = React.useCallback(
@@ -2346,17 +2442,25 @@ function ContentEditPage() {
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
 		}) => {
-			if (publishRequestRef.current) return publishRequestRef.current;
+			const running = publishRequestsRef.current.get(id);
+			if (running) return running;
 
 			const request = (async () => {
 				if (roomRef.current) {
 					await prepareRoomOperation({ draft: true }).catch(failWithToast(t`Failed to publish`));
-					await publishMutation.mutateAsync({ revision: undefined, savedReferences: false });
+					await publishMutation.mutateAsync({
+						targetCollection: collection,
+						targetId: id,
+						targetLocale: rawItem?.locale ?? activeLocale,
+						revision: undefined,
+						savedReferences: false,
+					});
 					return;
 				}
-				const savedItem = await serializeEditorSave(async () => {
-					if (!payload) return;
+				const savedItem = await serializeEditorSave(async (earlierSave) => {
+					if (!payload) return earlierSave;
 					return updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2364,20 +2468,26 @@ function ContentEditPage() {
 					});
 				});
 				await publishMutation.mutateAsync({
+					targetCollection: collection,
+					targetId: id,
+					targetLocale: rawItem?.locale ?? activeLocale,
 					revision: savedItem?._rev ?? revisionTokensRef.current.get(id),
 					savedReferences: Boolean(payload?.references),
 				});
 			})();
-			publishRequestRef.current = request;
+			publishRequestsRef.current.set(id, request);
+			setPublishingEntries((entries) => new Set(entries).add(id));
 			void request
 				.catch(() => undefined)
 				.finally(() => {
-					if (publishRequestRef.current === request) publishRequestRef.current = null;
+					publishRequestsRef.current.delete(id);
+					setPublishingEntries((entries) => new Set([...entries].filter((entry) => entry !== id)));
 				});
 			return request;
 		},
 		[
 			activeLocale,
+			collection,
 			failWithToast,
 			id,
 			prepareRoomOperation,
@@ -2394,17 +2504,24 @@ function ContentEditPage() {
 			slug?: string;
 			bylines?: BylineCreditInput[];
 		}) => {
-			if (unpublishRequestRef.current) return unpublishRequestRef.current;
+			const running = unpublishRequestsRef.current.get(id);
+			if (running) return running;
 
 			const request = (async () => {
 				if (roomRef.current) {
 					await prepareRoomOperation().catch(failWithToast(t`Failed to unpublish`));
-					await unpublishMutation.mutateAsync(undefined);
+					await unpublishMutation.mutateAsync({
+						targetCollection: collection,
+						targetId: id,
+						targetLocale: rawItem?.locale ?? activeLocale,
+						revision: undefined,
+					});
 					return;
 				}
-				const savedItem = await serializeEditorSave(async () => {
-					if (!payload) return;
+				const savedItem = await serializeEditorSave(async (earlierSave) => {
+					if (!payload) return earlierSave;
 					return updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2412,18 +2529,26 @@ function ContentEditPage() {
 					});
 				});
 				const currentToken = savedItem?._rev ?? revisionTokensRef.current.get(id);
-				await unpublishMutation.mutateAsync(currentToken);
+				await unpublishMutation.mutateAsync({
+					targetCollection: collection,
+					targetId: id,
+					targetLocale: rawItem?.locale ?? activeLocale,
+					revision: currentToken,
+				});
 			})();
-			unpublishRequestRef.current = request;
+			unpublishRequestsRef.current.set(id, request);
+			setPublishingEntries((entries) => new Set(entries).add(id));
 			void request
 				.catch(() => undefined)
 				.finally(() => {
-					if (unpublishRequestRef.current === request) unpublishRequestRef.current = null;
+					unpublishRequestsRef.current.delete(id);
+					setPublishingEntries((entries) => new Set([...entries].filter((entry) => entry !== id)));
 				});
 			return request;
 		},
 		[
 			activeLocale,
+			collection,
 			failWithToast,
 			id,
 			prepareRoomOperation,
@@ -2438,10 +2563,25 @@ function ContentEditPage() {
 	// that resolves, so the confirmation closes and the lock notice takes over.
 	const handleDiscardDraft = React.useCallback(async () => {
 		if (roomRef.current) await prepareRoomOperation();
-		return discardDraftMutation.mutateAsync().catch((error: unknown) => {
-			if (!entryLock.reportWriteError(error, id)) throw error;
-		});
-	}, [discardDraftMutation.mutateAsync, entryLock.reportWriteError, id, prepareRoomOperation]);
+		return discardDraftMutation
+			.mutateAsync({
+				targetCollection: collection,
+				targetId: id,
+				targetLocale: rawItem?.locale ?? activeLocale,
+			})
+			.catch((error: unknown) => {
+				if (!editorShows(id) || !entryLock.reportWriteError(error, id)) throw error;
+			});
+	}, [
+		activeLocale,
+		collection,
+		discardDraftMutation.mutateAsync,
+		editorShows,
+		entryLock.reportWriteError,
+		id,
+		prepareRoomOperation,
+		rawItem?.locale,
+	]);
 	const handleSchedule = React.useCallback(
 		async (
 			scheduledAt: string,
@@ -2453,9 +2593,10 @@ function ContentEditPage() {
 			},
 		) => {
 			if (roomRef.current) await prepareRoomOperation({ draft: true });
-			const savedItem = await serializeEditorSave(async () => {
-				if (!payload) return;
+			const savedItem = await serializeEditorSave(async (earlierSave) => {
+				if (!payload) return earlierSave;
 				return updateMutation.mutateAsync({
+					targetCollection: collection,
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
 					source: "editor",
@@ -2464,9 +2605,14 @@ function ContentEditPage() {
 			});
 			// The schedule dialog shows the failure, unless the lock explains it.
 			const scheduledItem = await scheduleMutation
-				.mutateAsync(scheduledAt)
+				.mutateAsync({
+					targetCollection: collection,
+					targetId: id,
+					targetLocale: rawItem?.locale ?? activeLocale,
+					scheduledAt,
+				})
 				.catch((error: unknown) => {
-					if (entryLock.reportWriteError(error, id)) return null;
+					if (editorShows(id) && entryLock.reportWriteError(error, id)) return null;
 					throw error;
 				});
 			if (!scheduledItem) return;
@@ -2475,6 +2621,8 @@ function ContentEditPage() {
 		[
 			activeLocale,
 			applyScheduleChange,
+			collection,
+			editorShows,
 			entryLock.reportWriteError,
 			id,
 			prepareRoomOperation,
@@ -2494,21 +2642,27 @@ function ContentEditPage() {
 			if (roomRef.current) {
 				await prepareRoomOperation().catch(failWithToast(t`Failed to unschedule`));
 			}
-			const savedItem = await serializeEditorSave(async () => {
-				if (!payload) return;
+			const savedItem = await serializeEditorSave(async (earlierSave) => {
+				if (!payload) return earlierSave;
 				return updateMutation.mutateAsync({
+					targetCollection: collection,
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
 					source: "editor",
 					changes: payload,
 				});
 			});
-			const unscheduledItem = await unscheduleMutation.mutateAsync();
+			const unscheduledItem = await unscheduleMutation.mutateAsync({
+				targetCollection: collection,
+				targetId: id,
+				targetLocale: rawItem?.locale ?? activeLocale,
+			});
 			await applyScheduleChange(unscheduledItem, savedItem, payload);
 		},
 		[
 			activeLocale,
 			applyScheduleChange,
+			collection,
 			failWithToast,
 			id,
 			prepareRoomOperation,
@@ -2543,7 +2697,7 @@ function ContentEditPage() {
 		async (restoredItem: ContentItem) => {
 			recordWriteRevision(id, restoredItem);
 			setConflictedEntryId((conflicted) => (conflicted === id ? "" : conflicted));
-			await handleContentUpdateSuccess(id);
+			await handleContentUpdateSuccess(id, restoredItem);
 			resetEditorItem(id);
 		},
 		[id, recordWriteRevision, setConflictedEntryId, handleContentUpdateSuccess, resetEditorItem],
@@ -2677,6 +2831,7 @@ function ContentEditPage() {
 			hasAutosaveError={autosaveMutation.isError && autosaveMutation.variables?.targetId === id}
 			hasSaveConflict={conflictedEntryId === id}
 			saveError={editorSaveError?.entryId === id ? editorSaveError : undefined}
+			isPublishRunning={publishingEntries.has(id)}
 			onPublish={canPublish ? handlePublish : undefined}
 			onUnpublish={canPublish ? handleUnpublish : undefined}
 			onDiscardDraft={handleDiscardDraft}
