@@ -14,7 +14,7 @@ export { FleetUsageError } from "./errors.js";
 export type { FleetUsageErrorCode } from "./errors.js";
 export { list } from "./list.js";
 export type { ListedSite } from "./list.js";
-export type { CommandResult, SiteResult, SiteStatus } from "./result.js";
+export type { CommandResult, SiteResult, SiteStatus, SiteStep } from "./result.js";
 export type { SiteSelection } from "./selection.js";
 export { isHeaderValue, trimHttpWhitespace } from "./site-http.js";
 export { status } from "./status.js";
@@ -33,3 +33,14 @@ export type {
 	SiteSpec,
 	StaleBinding,
 } from "./provider.js";
+export { adopt } from "./adopt.js";
+export type { AdoptedSite, AdoptOptions } from "./adopt.js";
+export { provision } from "./provision.js";
+export type {
+	CommandDependencies,
+	ProvisionedSite,
+	ProvisionOptions,
+	RunOptions,
+	SiteSetupOptions,
+} from "./provision.js";
+export type { MigrationRun, MigrationState, Migrator } from "./migrate.js";

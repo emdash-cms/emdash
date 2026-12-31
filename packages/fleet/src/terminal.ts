@@ -1,3 +1,5 @@
+import type { FleetEnv } from "./env.js";
+
 // C0 controls, DEL and C1 controls, the characters that set or override text
 // direction, and the line and paragraph separators.
 const CONTROL_CHARACTER = /[\p{Cc}\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/u;
@@ -18,4 +20,17 @@ export function printableJson(result: unknown): string {
 	return JSON.stringify(result, null, 2).replace(EVERY_CONTROL_CHARACTER, (character) =>
 		character === "\n" ? character : `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
 	);
+}
+
+/**
+ * Whether a command prints the sign-in link: what its option says, or without
+ * the option, whether a person reads the output. A CI job can run on a
+ * pseudo-terminal, and its log keeps every line.
+ */
+export function printsSignInLink(
+	option: boolean | undefined,
+	stdout: { isTTY?: boolean },
+	env: FleetEnv,
+): boolean {
+	return option ?? (stdout.isTTY === true && !env.CI);
 }

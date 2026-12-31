@@ -29,6 +29,7 @@
 		"check": "publint"
 	},
 	"dependencies": {
+		"@emdash-cms/auth": "workspace:*",
 		"citty": "^0.2.2",
 		"emdash": "workspace:*",
 		"kysely": "catalog:",

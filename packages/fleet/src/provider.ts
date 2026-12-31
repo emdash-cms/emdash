@@ -285,6 +285,11 @@ export function otherStorageName(site: SiteSpec, binding: string): string {
 	return name;
 }
 
+/** Whether the database that a deployment is bound to no longer exists: the provider has only its ID to name it. */
+export function wasDeleted(bound: ResourceRef): boolean {
+	return bound.name === bound.id;
+}
+
 /** The prefix of the fleet's derived resource names: its `namePrefix`, or `emdash`. */
 export function namePrefix(fleet: LoadedFleet): string {
 	return fleet.namePrefix ?? DEFAULT_NAME_PREFIX;

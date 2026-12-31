@@ -2492,6 +2492,9 @@ importers:
 
   packages/fleet:
     dependencies:
+      '@emdash-cms/auth':
+        specifier: workspace:*
+        version: link:../auth
       citty:
         specifier: ^0.2.2
         version: 0.2.2

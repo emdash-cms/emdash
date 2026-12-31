@@ -9,13 +9,13 @@ import { isSecureOrigin } from "./site-http.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
-const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+export const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 // `<prefix>-<key>-session`, the longest name every site has, has to fit the 63
 // characters a resource name can have.
 const NAME_PREFIX_PATTERN = /^[a-z](?:[a-z0-9-]{0,12}[a-z0-9])?$/;
 // Each site's database records the fleet's name, and a record whose name holds
 // a control character isn't read back as the fleet's.
-const FLEET_NAME_PATTERN = /^\P{Cc}+$/u;
+export const FLEET_NAME_PATTERN = /^\P{Cc}+$/u;
 const TYPESCRIPT_EXTENSIONS = new Set([".ts", ".mts", ".cts"]);
 const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
@@ -50,7 +50,7 @@ export interface SiteEntry {
 }
 
 export interface FleetConfig {
-	/** Identifies the fleet. */
+	/** Stored in each site's marker; never changes once sites exist. */
 	name: string;
 	/** `list` and `status` run without one. */
 	provider?: FleetProvider;
