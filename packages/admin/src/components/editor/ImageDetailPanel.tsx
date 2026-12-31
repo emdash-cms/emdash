@@ -322,7 +322,7 @@ export function ImageDetailPanel({
 		{ value: "center", label: t`Center` },
 		{ value: "right", label: t`Right` },
 		{ value: "wide", label: t`Wide` },
-		{ value: "full", label: t`Full` },
+		{ value: "full", label: t({ message: "Full", context: "image alignment" }) },
 	];
 	const selectableAlignmentOptions = alignmentOptions.filter(
 		(option) => option.value !== "wide" && option.value !== "full",
