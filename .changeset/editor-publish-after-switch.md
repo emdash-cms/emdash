@@ -8,6 +8,10 @@ Fixes the entry you move to while **Publish** or **Unpublish** is still running 
 
 Fixes **Publish** and **Unpublish** doing nothing on an entry the editor had to load while the same action was still running on the previous one, and on that previous entry when you went back to it. Edits made there counted as saved but were never sent. When you go straight back to the previous entry, the action now shows as running, and you can't publish, unpublish, schedule or change the publication date there until it finishes.
 
+Fixes **Publish** putting old text live on an entry you go straight back to while its edits are still being saved. If you published it without typing there, the editor first saved the old text over your edits. **Unpublish**, **Schedule**, **Remove schedule** and **Change publication date** put the old text back the same way. Each action now keeps the edits that are being saved, and doesn't run if saving them fails.
+
+Fixes **Schedule** and **Remove schedule** bringing old text back into the editor when you used them right after **Save** in a collection without revisions.
+
 Fixes **Discard changes** when you open another entry before the discard finishes. The editor also reset the entry you had moved to, replacing anything you had typed there since, and that entry's next save could fail with a conflict. If that entry had draft changes too, the confirmation stayed open over it, and confirming again after a failed discard discarded its draft.
 
 Fixes the entry you move to turning read-only with "You no longer hold this entry" when another editor's lock refuses a publish, unpublish, schedule, publication date or discard you started on the previous entry.
