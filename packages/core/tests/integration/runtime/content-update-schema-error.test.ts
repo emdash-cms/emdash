@@ -103,6 +103,7 @@ describeEachDialect("content update schema read failures", (dialect) => {
 			expect(afterRetry.revisions).toHaveLength(before.revisions.length + 1);
 			expect(JSON.parse(afterRetry.revisions.at(-1)!.data)).toEqual({
 				title: body.data?.title ?? "Live title",
+				_emptyFields: ["content"],
 				_slug: "draft-post",
 			});
 		},

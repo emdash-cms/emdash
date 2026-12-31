@@ -1054,7 +1054,7 @@ async function applySeedWrites(
 									const trxBylineRepo = new BylineRepository(trx);
 									const trxRevisionRepo = new RevisionRepository(trx, datetimeContexts);
 
-									await trxContentRepo.update(collectionSlug, existing.id, {
+									const updated = await trxContentRepo.update(collectionSlug, existing.id, {
 										status,
 										data: columnData,
 									});
@@ -1091,6 +1091,7 @@ async function applySeedWrites(
 											collection: collectionSlug,
 											entryId: existing.id,
 											data: columnData,
+											liveData: updated.data,
 										});
 										try {
 											await trxContentRepo.setDraftRevision(collectionSlug, existing.id, draft.id);

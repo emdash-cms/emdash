@@ -167,7 +167,7 @@ export async function handleRevisionRestore(
 		const revisionRepo = new RevisionRepository(db);
 
 		// Get the revision
-		const revision = await revisionRepo.findById(revisionId);
+		const revision = await revisionRepo.findDraftBase(revisionId, { forRestore: true });
 		if (!revision) {
 			return {
 				success: false,

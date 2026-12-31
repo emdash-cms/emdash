@@ -5194,6 +5194,7 @@ export class EmDashRuntime {
 						collection,
 						entryId: resolvedId,
 						data: mergedData,
+						liveData: existing.data,
 						authorId: actor?.id,
 						kind: credit.kind,
 						editedBy: credit.editedBy,
@@ -6832,7 +6833,9 @@ export class EmDashRuntime {
 	async handleRevisionRestore(revisionId: string, callerUserId: string, role?: RoleLevel) {
 		// Discover the parent entry up front so we can branch on whether
 		// the collection uses draft revisions.
-		const revision = await new RevisionRepository(this.db).findDraftBase(revisionId);
+		const revision = await new RevisionRepository(this.db).findDraftBase(revisionId, {
+			forRestore: true,
+		});
 		if (!revision) {
 			return {
 				success: false as const,
