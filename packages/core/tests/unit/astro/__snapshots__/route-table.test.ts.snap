@@ -112,6 +112,7 @@ exports[`injected route table > matches the snapshot for the default build 1`] =
 /_emdash/api/content/[collection]/[id]/preview-url  api/content/[collection]/[id]/preview-url.ts
 /_emdash/api/content/[collection]/authors  api/content/[collection]/authors.ts
 /_emdash/api/content/[collection]/trash  api/content/[collection]/trash.ts
+/_emdash/api/content/[collection]/trash/empty  api/content/[collection]/trash/empty.ts
 /_emdash/api/content/[collection]/[id]/restore  api/content/[collection]/[id]/restore.ts
 /_emdash/api/content/[collection]/[id]/permanent  api/content/[collection]/[id]/permanent.ts
 /_emdash/api/content/[collection]/[id]/duplicate  api/content/[collection]/[id]/duplicate.ts

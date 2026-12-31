@@ -412,6 +412,26 @@ export async function permanentDeleteContent(collection: string, id: string): Pr
 }
 
 /**
+ * Permanently delete one batch of a collection's trash, limited to `locale` when given. Call it
+ * again until `remaining` is 0.
+ */
+export async function emptyContentTrash(
+	collection: string,
+	options?: { locale?: string },
+): Promise<{ deleted: number; remaining: number }> {
+	const response = await apiFetch(
+		withQuery(apiPath`${API_BASE_PATH}/content/${collection}/trash/empty`, {
+			locale: options?.locale || undefined,
+		}),
+		{ method: "POST" },
+	);
+	return parseApiResponse<{ deleted: number; remaining: number }>(
+		response,
+		i18n._(msg`Failed to empty the trash`),
+	);
+}
+
+/**
  * Duplicate content (creates a draft copy)
  */
 export async function duplicateContent(collection: string, id: string): Promise<ContentItem> {
