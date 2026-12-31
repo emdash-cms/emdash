@@ -269,6 +269,205 @@ describeEachDialect("public reference queries", (dialect) => {
 		expect(preview.related_pages?.entries.map((entry) => entry.slug)).toEqual(["page-two"]);
 	});
 
+	it("hydrates each published target from its draft snapshot without changing public renders", async () => {
+		const first = await createPage("Page One", { featured: false });
+		const second = await createPage("Page Two", { featured: false });
+		const unchanged = await createPage("Page Three");
+		const post = await createPost("Hello", [first.id, second.id, unchanged.id]);
+		const group = await groupOf("posts", post.id);
+
+		const updated = await runtime.handleContentUpdate("pages", first.id, {
+			data: { title: "Draft Page One", featured: true },
+			slug: "draft-page-one",
+		});
+		if (!updated.success) throw new Error("Page update failed");
+		const draftRevisionId = (await new ContentRepository(db).findById("pages", first.id))
+			?.draftRevisionId;
+		expect(draftRevisionId).toBeTruthy();
+		const secondUpdate = await runtime.handleContentUpdate("pages", second.id, {
+			data: { title: "Draft Page Two" },
+		});
+		if (!secondUpdate.success) throw new Error("Second page update failed");
+
+		const publicRender = await resolvePublic("posts", group, { related_pages: true });
+		expect(publicRender.related_pages?.entries.map((entry) => entry.data.title)).toEqual([
+			"Page One",
+			"Page Two",
+			"Page Three",
+		]);
+		expect(publicRender.related_pages?.entries[0]?.data.slug).toBe("page-one");
+
+		const recorder = new QueryRecorder();
+		const counted = db.withPlugin(recorder);
+		await runWithContext({ editMode: false, db: counted }, () =>
+			resolveReferencePages({
+				collection: "posts",
+				entryGroup: group,
+				locale: "en",
+				serveDrafts: false,
+				selection: { related_pages: true },
+			}),
+		);
+		const publicReads = recorder.statements.length;
+		recorder.statements = [];
+		const previewRender = await runWithContext({ editMode: false, db: counted }, () =>
+			resolveReferencePages({
+				collection: "posts",
+				entryGroup: group,
+				locale: "en",
+				serveDrafts: true,
+				selection: { related_pages: true },
+			}),
+		);
+		expect(previewRender.related_pages?.entries.map((entry) => entry.data.title)).toEqual([
+			"Draft Page One",
+			"Draft Page Two",
+			"Page Three",
+		]);
+		const draft = previewRender.related_pages?.entries[0];
+		expect(draft?.id).toBe("draft-page-one");
+		expect(draft?.slug).toBe("draft-page-one");
+		expect(draft?.data.slug).toBe("draft-page-one");
+		expect(draft?.data.featured).toBe(true);
+		expect(draft?.data.createdAt).toBeInstanceOf(Date);
+		expect(draft?.data.updatedAt).toBeInstanceOf(Date);
+		expect(draft?.data.id).toBe(first.id);
+		expect(draft?.data.status).toBe("published");
+		expect(draft?.data.draftRevisionId).toBe(draftRevisionId);
+		expect(draft?.data.translationGroup).toBe(await groupOf("pages", first.id));
+		expect(Object.keys(draft?.data ?? {}).some((key) => key.startsWith("_"))).toBe(false);
+		expect(recorder.statements.length).toBe(publicReads + 1);
+
+		const withCacheHint = await runWithContext({ editMode: true, db }, () =>
+			getEmDashReferences("posts", post.id, "related_pages"),
+		);
+		expect(withCacheHint.entries[0]?.data.title).toBe("Draft Page One");
+		expect(withCacheHint.entries[0]?.data.updatedAt).toBeInstanceOf(Date);
+		expect(withCacheHint.cacheHint?.tags).toEqual(expect.arrayContaining([first.id, second.id]));
+	});
+
+	it("serves referenced drafts only for a preview token matching the source entry", async () => {
+		const page = await createPage("Page One");
+		const post = await createPost("Hello", [page.id]);
+		const updated = await runtime.handleContentUpdate("pages", page.id, {
+			data: { title: "Draft Page One" },
+		});
+		if (!updated.success) throw new Error("Page update failed");
+
+		for (const [preview, expectedTitle] of [
+			[{ collection: "posts", id: post.id }, "Draft Page One"],
+			[{ collection: "posts", id: "another-entry" }, "Page One"],
+			[{ collection: "pages", id: post.id }, "Page One"],
+		] as const) {
+			const result = await runWithContext({ editMode: false, db, preview }, () =>
+				getEmDashReferences("posts", post.id, "related_pages"),
+			);
+			expect(result.error).toBeUndefined();
+			expect(result.entries.map((entry) => entry.data.title)).toEqual([expectedTitle]);
+		}
+	});
+
+	it("uses the target row ID when its draft removes the slug", async () => {
+		const page = await createPage("Page One");
+		const post = await createPost("Hello", [page.id]);
+		const updated = await runtime.handleContentUpdate("pages", page.id, { slug: null });
+		if (!updated.success) throw new Error("Page update failed");
+
+		const result = await resolvePublic(
+			"posts",
+			await groupOf("posts", post.id),
+			{ related_pages: true },
+			{ serveDrafts: true },
+		);
+		expect(result.related_pages?.entries[0]).toMatchObject({
+			id: page.id,
+			slug: null,
+			data: { slug: null, title: "Page One" },
+		});
+	});
+
+	it("hydrates a target draft when the source reference selection is staged", async () => {
+		const published = await createPage("Page One");
+		const selected = await createPage("Page Two");
+		const post = await createPost("Hello", [published.id]);
+		const changedTarget = await runtime.handleContentUpdate("pages", selected.id, {
+			data: { title: "Draft Page Two", featured: true },
+		});
+		if (!changedTarget.success) throw new Error("Target update failed");
+		const changedSource = await runtime.handleContentUpdate("posts", post.id, {
+			references: { related_pages: [selected.id] },
+		});
+		if (!changedSource.success) throw new Error("Source update failed");
+		const draftRevisionId = (await new ContentRepository(db).findById("posts", post.id))
+			?.draftRevisionId;
+		expect(draftRevisionId).toBeTruthy();
+
+		const result = await resolvePublic(
+			"posts",
+			await groupOf("posts", post.id),
+			{ related_pages: true },
+			{ serveDrafts: true, draftRevisionId },
+		);
+		expect(result.related_pages?.entries.map((entry) => entry.data.title)).toEqual([
+			"Draft Page Two",
+		]);
+		expect(result.related_pages?.entries[0]?.data.featured).toBe(true);
+	});
+
+	it("hydrates drafts for child-side references", async () => {
+		const page = await createPage("Page One");
+		const post = await createPost("Published Post", [page.id]);
+		const updated = await runtime.handleContentUpdate("posts", post.id, {
+			data: { title: "Draft Post" },
+		});
+		if (!updated.success) throw new Error("Post update failed");
+
+		const result = await resolvePublic(
+			"pages",
+			await groupOf("pages", page.id),
+			{ linking_posts: true },
+			{ serveDrafts: true },
+		);
+		expect(result.linking_posts?.entries.map((entry) => entry.data.title)).toEqual(["Draft Post"]);
+	});
+
+	it("uses the selected locale variant's own draft in a fallback chain", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"], fallback: { fr: "en" } });
+		try {
+			const english = await createPage("English Page");
+			const frenchResult = await handleContentCreate(db, "pages", {
+				data: { title: "Page Française" },
+				slug: "page-francaise",
+				locale: "fr",
+				translationOf: english.id,
+			});
+			if (!frenchResult.success) throw new Error("Translation setup failed");
+			const published = await runtime.handleContentPublish("pages", frenchResult.data.item.id);
+			if (!published.success) throw new Error("Translation publish failed");
+			const post = await createPost("Hello", [english.id]);
+			const englishDraft = await runtime.handleContentUpdate("pages", english.id, {
+				data: { title: "English Draft" },
+			});
+			if (!englishDraft.success) throw new Error("English update failed");
+			const frenchDraft = await runtime.handleContentUpdate("pages", frenchResult.data.item.id, {
+				data: { title: "French Draft" },
+			});
+			if (!frenchDraft.success) throw new Error("French update failed");
+
+			const result = await resolvePublic(
+				"posts",
+				await groupOf("posts", post.id),
+				{ related_pages: true },
+				{ locale: "fr", serveDrafts: true },
+			);
+			expect(result.related_pages?.entries.map((entry) => entry.data.title)).toEqual([
+				"French Draft",
+			]);
+		} finally {
+			setI18nConfig(null);
+		}
+	});
+
 	it("pages a selection and walks it with the cursor it returns", async () => {
 		const pageIds: string[] = [];
 		for (const title of ["Page One", "Page Two", "Page Three"]) {

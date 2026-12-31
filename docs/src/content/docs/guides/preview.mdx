@@ -16,6 +16,8 @@ EmDash's preview system lets editors view unpublished content through secure, ti
 
 The middleware verifies the token before rendering the page and records which content entry it authorizes. `getEmDashEntry()` reads that request context automatically. The same template therefore serves the draft for a valid, matching preview link and the published entry for an ordinary request. A token for another collection or entry never grants draft access to the requested page.
 
+When the previewed page selects [reference fields](/guides/querying-content/#reference-fields-in-preview), those references also show their own pending edits, including entries in other collections. Share the link only with reviewers who may see those edits. Independent entry and collection queries keep preview access scoped to the token's entry.
+
 ## Set up preview
 
 Preview works as soon as EmDash is installed. On first use, EmDash
