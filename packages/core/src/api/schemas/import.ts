@@ -57,6 +57,7 @@ export const wxrImportConfig = z.object({
 });
 
 export const wxrChunkCursor = z.object({
+	importId: z.string().uuid().optional(),
 	offset: z.number().int().min(0).max(10_000_000),
 	source: z.string().regex(/^[a-f0-9]{64}$/),
 	taxonomiesReady: z.literal(true),

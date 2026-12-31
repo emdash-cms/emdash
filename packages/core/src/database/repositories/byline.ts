@@ -788,7 +788,15 @@ export class BylineRepository {
 	}
 
 	async create(input: CreateBylineInput): Promise<BylineSummary> {
-		const id = ulid();
+		return this.insert(input);
+	}
+
+	async createImportedGuest(id: string, slug: string, displayName: string): Promise<BylineSummary> {
+		return this.insert({ slug, displayName, userId: null, isGuest: true }, id);
+	}
+
+	private async insert(input: CreateBylineInput, guestId?: string): Promise<BylineSummary> {
+		const id = guestId ?? ulid();
 		const now = new Date().toISOString();
 
 		// Validate customFields before opening the transaction so a bad
@@ -828,6 +836,7 @@ export class BylineRepository {
 					...(input.locale !== undefined ? { locale: input.locale } : {}),
 					translation_group: translationGroup,
 				})
+				.$if(guestId !== undefined, (q) => q.onConflict((oc) => oc.column("id").doNothing()))
 				.execute();
 
 			touchedGroupShared = await this.applyCustomFieldWritesInTrx(

@@ -43,6 +43,7 @@ const WXR_CONTENT_CHUNK_SIZE = 30;
 
 /** Phase/cursor payload for chunked WXR imports. */
 interface WxrChunkCursor {
+	importId?: string;
 	offset: number;
 	source: string;
 	taxonomiesReady: true;
@@ -261,7 +262,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				success: true,
 				result,
 				done: true,
-				cursor: { offset: 0, source, taxonomiesReady: true as const },
+				cursor: {
+					offset: 0,
+					source,
+					taxonomiesReady: true as const,
+					importId: config.skipExisting
+						? (config.rewriteBatchId ?? crypto.randomUUID())
+						: undefined,
+				},
 				chunk: { translationGroups: {} },
 			});
 		}
@@ -370,12 +378,12 @@ async function runContentChunk(
 	manifest: EmDashManifest,
 	attachmentMap: Map<string, string>,
 	authorDisplayNames: Map<string, string>,
-	cursor: WxrChunkCursor | undefined,
+	cursor: WxrChunkCursor,
 	incomingChunk: WxrChunkState | undefined,
 	source: string,
 	actorId: string,
 ): Promise<WxrChunkResponse | Response> {
-	const offset = cursor?.offset ?? 0;
+	const { offset, importId } = cursor;
 	if (offset > wxr.posts.length || (offset > 0 && offset % WXR_CONTENT_CHUNK_SIZE !== 0)) {
 		return apiError("VALIDATION_ERROR", "Invalid import cursor offset", 400);
 	}
@@ -387,8 +395,10 @@ async function runContentChunk(
 	const translationGroupMap = new Map<string, string>(
 		Object.entries(incomingChunk?.translationGroups ?? {}),
 	);
-	// Likewise for bylines: an author without a user mapping is matched only
-	// through this map, so a fresh one per chunk gives them a new byline each time.
+	// A retry after a lost response has the previous chunk's cache. Scope guest
+	// IDs to the import so those authors can be recovered without matching by slug.
+	const guestScope =
+		config.skipExisting && importId ? JSON.stringify([actorId, source, importId]) : undefined;
 	const bylineCache = new Map<string, string>(Object.entries(incomingChunk?.bylines ?? {}));
 
 	const result = await importContent(
@@ -404,6 +414,7 @@ async function runContentChunk(
 		wxr.site.link,
 		bylineCache,
 		actorId,
+		guestScope,
 	);
 
 	const nextOffset = offset + posts.length;
@@ -413,7 +424,7 @@ async function runContentChunk(
 		success: result.errors.length === 0,
 		result,
 		done,
-		cursor: { offset: nextOffset, source, taxonomiesReady: true },
+		cursor: { offset: nextOffset, source, taxonomiesReady: true, importId },
 		chunk: {
 			translationGroups: Object.fromEntries(translationGroupMap),
 			bylines: Object.fromEntries(bylineCache),
@@ -472,6 +483,7 @@ export async function importContent(
 	siteUrl = "",
 	bylineCache = new Map<string, string>(),
 	actorId?: string,
+	guestScope?: string,
 ): Promise<ImportResult> {
 	const createdEntries = new Map<string, number>();
 	const result: ImportResult = {
@@ -598,6 +610,7 @@ export async function importContent(
 				authorId,
 				bylineRepo,
 				bylineCache,
+				guestScope,
 			);
 
 			// Preserve original WordPress dates using the shared WXR date parser.

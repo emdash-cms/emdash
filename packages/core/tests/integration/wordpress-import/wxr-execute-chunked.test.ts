@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { POST as executePost } from "../../../src/astro/routes/api/import/wordpress/execute.js";
+import {
+	POST as executePost,
+	type ImportResult,
+} from "../../../src/astro/routes/api/import/wordpress/execute.js";
+import { BylineRepository } from "../../../src/database/repositories/byline.js";
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { handlersFromRuntime, createTestRuntime } from "../../utils/mcp-runtime.js";
@@ -78,7 +82,13 @@ function makeWxrWithReusableBlock(): string {
 
 function buildFormData(
 	wxrText: string,
-	extra: { phase?: string; cursor?: string; chunk?: string; skipExisting?: boolean } = {},
+	extra: {
+		phase?: string;
+		cursor?: string;
+		chunk?: string;
+		skipExisting?: boolean;
+		rewriteBatchId?: string;
+	} = {},
 ): FormData {
 	const formData = new FormData();
 	formData.append("file", new File([wxrText], "test.xml", { type: "text/xml" }));
@@ -87,6 +97,7 @@ function buildFormData(
 		JSON.stringify({
 			postTypeMappings: { post: { collection: "post", enabled: true } },
 			skipExisting: extra.skipExisting ?? false,
+			rewriteBatchId: extra.rewriteBatchId,
 		}),
 	);
 	if (extra.phase) formData.append("phase", extra.phase);
@@ -168,6 +179,51 @@ describe("WXR execute chunked import", () => {
 		const rows = await harness.db.selectFrom("ec_post").select("id").execute();
 		expect(rows.length).toBe(35);
 	});
+
+	it.each(["replay the cursor", "restart the admin batch"])(
+		"keeps the guest credit after a lost response: %s",
+		async (retry) => {
+			const rewriteBatchId = retry === "restart the admin batch" ? crypto.randomUUID() : undefined;
+			const unrelated = await new BylineRepository(harness.db).create({
+				slug: "guest",
+				displayName: "guest",
+				isGuest: true,
+			});
+			const wxr = makeWxr(31).replaceAll("<item>", "<item><dc:creator>guest</dc:creator>");
+			const send = async (phase: string, state?: { cursor: unknown; chunk: unknown }) => {
+				const form = buildFormData(wxr, {
+					phase,
+					skipExisting: true,
+					rewriteBatchId,
+					cursor: JSON.stringify(state?.cursor),
+					chunk: JSON.stringify(state?.chunk),
+				});
+				// eslint-disable-next-line typescript/no-unsafe-type-assertion
+				const response = await executePost(buildContext(form, harness.emdash) as any);
+				expect(response.status).toBe(200);
+				const { data }: { data: { cursor: unknown; chunk: unknown; result: ImportResult } } =
+					JSON.parse(await response.text());
+				expect(data.result.errors).toEqual([]);
+				return data;
+			};
+
+			const prepared = await send("taxonomy");
+			await send("content", prepared);
+			const replay = await send("content", rewriteBatchId ? await send("taxonomy") : prepared);
+			expect(replay.result.skipped).toBe(30);
+			const last = await send("content", replay);
+			expect(last.result.imported).toBe(1);
+
+			const credits: { byline_id: string }[] = await harness.db
+				.selectFrom("_emdash_content_bylines")
+				.select("byline_id")
+				.execute();
+			expect(credits).toHaveLength(31);
+			const authors = new Set(credits.map((credit) => credit.byline_id));
+			expect(authors.size).toBe(1);
+			expect(authors.has(unrelated.id)).toBe(false);
+		},
+	);
 
 	it("credits an unmapped author's posts to one byline across chunks", async () => {
 		const wxr = makeWxr(35)

@@ -510,6 +510,7 @@ export function isTypeCompatible(requiredType: string, existingType: string): bo
 // =============================================================================
 
 import type { BylineRepository } from "../database/repositories/byline.js";
+import { ulidFromHash } from "../transfer/import/ids.js";
 import { slugify as slugifyFn } from "../utils/slugify.js";
 
 const MAX_SLUG_COLLISION_ATTEMPTS = 1000;
@@ -546,11 +547,24 @@ export async function resolveImportByline(
 	mappedUserId: string | undefined,
 	bylineRepo: BylineRepository,
 	cache: Map<string, string>,
+	guestScope?: string,
 ): Promise<string | undefined> {
 	if (!authorLogin) return undefined;
 	const cacheKey = `${authorLogin}:${mappedUserId ?? ""}`;
 	const cached = cache.get(cacheKey);
-	if (cached) return cached;
+	const guestId =
+		guestScope && !mappedUserId
+			? await ulidFromHash("wxr-guest", guestScope, authorLogin)
+			: undefined;
+
+	if (cached && (!guestId || guestId === cached)) return cached;
+	if (guestId) {
+		const previous = await bylineRepo.findById(guestId);
+		if (previous) {
+			cache.set(cacheKey, previous.id);
+			return previous.id;
+		}
+	}
 
 	if (mappedUserId) {
 		const existingForUser = await bylineRepo.findByUserId(mappedUserId);
@@ -563,12 +577,14 @@ export async function resolveImportByline(
 	const name = displayName || authorLogin;
 	const slugBase = slugifyFn(authorLogin);
 	const slug = await ensureUniqueBylineSlug(bylineRepo, slugBase || "author");
-	const created = await bylineRepo.create({
-		slug,
-		displayName: name,
-		userId: mappedUserId ?? null,
-		isGuest: !mappedUserId,
-	});
+	const created = guestId
+		? await bylineRepo.createImportedGuest(guestId, slug, name)
+		: await bylineRepo.create({
+				slug,
+				displayName: name,
+				userId: mappedUserId ?? null,
+				isGuest: !mappedUserId,
+			});
 
 	cache.set(cacheKey, created.id);
 	return created.id;

@@ -59,6 +59,50 @@ describe("WordPressImport rewrite warnings", () => {
 		mockFetch.restore();
 	});
 
+	it("keeps the WXR configuration stable when retrying the same file in a batch", async () => {
+		const fetchSpy = vi.spyOn(globalThis, "fetch");
+		mockFetch.on("POST", "/_emdash/api/import/wordpress/analyze", {
+			data: { ...ANALYSIS, attachments: { count: 0, items: [] } },
+		});
+		mockFetch.on("POST", "/_emdash/api/import/wordpress/execute", {
+			data: {
+				success: false,
+				result: {
+					...IMPORT_RESULT,
+					success: false,
+					errors: [{ title: "Post", error: "Interrupted" }],
+				},
+				done: true,
+				cursor: { offset: 0, source: "wxr", taxonomiesReady: true },
+				chunk: { translationGroups: {} },
+			},
+		});
+		const screen = await render(
+			<I18nProvider i18n={i18n}>
+				<WordPressImport />
+			</I18nProvider>,
+			{ wrapper: TestWrapper },
+		);
+		const run = async () => {
+			await userEvent.upload(
+				screen.getByLabelText("Browse Files"),
+				new File(["<rss />"], "export.xml", { type: "text/xml" }),
+			);
+			await screen.getByRole("button", { name: "Start Import" }).click();
+			await expect.element(screen.getByText("Import Completed with Errors")).toBeVisible();
+			const request = fetchSpy.mock.calls.findLast(
+				([, init]) => init?.body instanceof FormData && init.body.get("phase") === "content",
+			);
+			const body = request?.[1]?.body;
+			if (!(body instanceof FormData)) throw new Error("Missing content request");
+			return body.get("config");
+		};
+		const before = await run();
+		await screen.getByRole("button", { name: "Continue This Split Import" }).click();
+		fetchSpy.mockClear();
+		expect(await run()).toBe(before);
+	});
+
 	it("renders without randomUUID and reports rewrite warnings with acknowledged counts", async () => {
 		const crypto = globalThis.crypto;
 		vi.stubGlobal("crypto", {
