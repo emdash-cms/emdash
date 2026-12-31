@@ -20,6 +20,7 @@ import {
 	Eye,
 	GlobeSimple,
 	GlobeSimpleX,
+	ShareNetwork,
 	Trash,
 	X,
 } from "@phosphor-icons/react";
@@ -386,6 +387,8 @@ export interface EditorActionsProps {
 	supportsPreview?: boolean;
 	isLoadingPreview?: boolean;
 	onPreview?: () => void;
+	/** Opens the share links dialog. */
+	onShare?: () => void;
 	onPublish?: () => void;
 	onUnpublish?: () => void;
 	/** Lets the publish confirmation name who edited the entry. Only for collections with revisions. */
@@ -705,6 +708,7 @@ export function EditorActions({
 	supportsPreview,
 	isLoadingPreview,
 	onPreview,
+	onShare,
 	onPublish,
 	onUnpublish,
 	revisions,
@@ -781,6 +785,18 @@ export function EditorActions({
 						isLoadingPreview={isLoadingPreview}
 						onPreview={onPreview}
 					/>
+				)}
+				{!isNew && supportsPreview && onShare && (
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						className={compactBarButtonClassName}
+						onClick={onShare}
+						icon={<ShareNetwork />}
+					>
+						<span className={compactBarLabelClassName}>{t`Share`}</span>
+					</Button>
 				)}
 				{!isNew && (
 					<PublishActions

@@ -203,6 +203,31 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/content/[collection]/[id]/preview-url.ts"),
 	});
 
+	injectRoute({
+		pattern: "/_emdash/api/content/[collection]/[id]/preview-links",
+		entrypoint: resolveRoute("api/content/[collection]/[id]/preview-links/index.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/api/content/[collection]/[id]/preview-links/revoke",
+		entrypoint: resolveRoute("api/content/[collection]/[id]/preview-links/revoke.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/api/preview-links",
+		entrypoint: resolveRoute("api/preview-links/index.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/api/preview-links/revoke",
+		entrypoint: resolveRoute("api/preview-links/revoke.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/api/preview-links/[linkId]",
+		entrypoint: resolveRoute("api/preview-links/[linkId].ts"),
+	});
+
 	// Content authors (for the admin author filter)
 	injectRoute({
 		pattern: "/_emdash/api/content/[collection]/authors",
@@ -559,6 +584,11 @@ export function injectCoreRoutes(
 	injectRoute({
 		pattern: "/_emdash/api/settings/cache/invalidate",
 		entrypoint: resolveRoute("api/settings/cache/invalidate.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/api/settings/preview-links",
+		entrypoint: resolveRoute("api/settings/preview-links.ts"),
 	});
 
 	// Email settings route

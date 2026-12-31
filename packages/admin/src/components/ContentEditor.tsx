@@ -47,7 +47,7 @@ import type {
 import {
 	fetchReferenceChildren,
 	fetchReferenceParents,
-	getPreviewUrl,
+	requestPreviewUrl,
 	getDraftStatus,
 } from "../lib/api";
 import {
@@ -72,6 +72,7 @@ import {
 	type EditorDraftHost,
 	type EditorDraftState,
 } from "../lib/content-editor-draft.js";
+import { canActOnOwnContent } from "../lib/content-permissions.js";
 import { getContentPublishingState } from "../lib/content-publishing-state.js";
 import { fromDatetimeLocalInputValue, toDatetimeLocalInputValue } from "../lib/datetime-local.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
@@ -148,6 +149,7 @@ import type {
 import { adoptSavedSeoText, createSeoTextBridge, seoTextInput } from "./SeoPanel.js";
 import { isSettingsField, SettingsFieldLink } from "./SettingsFieldLink.js";
 import { SettingsPanelToggle, useSettingsPanel } from "./SettingsPanelToggle.js";
+import { ShareLinksDialog } from "./ShareLinksDialog.js";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard.js";
 
 /** Autosave debounce delay in milliseconds */
@@ -869,6 +871,8 @@ export interface ContentEditorProps {
 	) => Promise<unknown>;
 	/** Preview didn't open because no save of this tab's edits arrived. */
 	onPreviewNotSaved?: () => void;
+	/** Preview didn't open because the preview link couldn't be made. */
+	onPreviewFailed?: (error: unknown) => void;
 	/** Set to read the form's data and slug, which the page keeps before it joins a room. */
 	readFormRef?: React.RefObject<
 		(() => { data: Record<string, unknown>; slug: string | null }) | null
@@ -953,6 +957,7 @@ export function ContentEditor({
 	roomBlocked = false,
 	onSaveOutsideValues,
 	onPreviewNotSaved,
+	onPreviewFailed,
 	readFormRef,
 	sendReferencesRef,
 	focusField,
@@ -2610,6 +2615,9 @@ export function ContentEditor({
 
 	// Preview URL state
 	const [isLoadingPreview, setIsLoadingPreview] = React.useState(false);
+	const [isShareOpen, setIsShareOpen] = React.useState(false);
+	// Mounted on first open, then kept so it can animate closed.
+	const [hasOpenedShare, setHasOpenedShare] = React.useState(false);
 
 	const urlPattern = manifest?.collections[collection]?.urlPattern;
 
@@ -2657,16 +2665,11 @@ export function ContentEditor({
 	const handlePreview = async () => {
 		if (!item?.id) return;
 		const entry = item;
-		const previewUrl = async (entrySlug: string) => {
-			const result = await getPreviewUrl(collection, entry.id).catch(() => null);
-			if (result?.url) return result.url;
-			return contentUrl(collection, entrySlug || entry.id, urlPattern, {
-				locale: entry.locale,
-				i18n,
-				id: entry.id,
-				date: entry.publishedAt,
-				basePath: manifest?.basePath,
-			});
+		// Opening the public URL without a token would show the published page as if it were the draft.
+		const previewUrl = async () => {
+			const result = await requestPreviewUrl(collection, entry.id);
+			if (!result?.url) throw new Error(t`Preview links aren’t available on this site.`);
+			return result.url;
 		};
 
 		flushPendingAutosave();
@@ -2684,13 +2687,16 @@ export function ContentEditor({
 				return;
 			}
 			try {
-				const url = await previewUrl(room ? slugText(room.fields.get("slug")) : slug);
+				const url = await previewUrl();
 				if (opened) {
 					opened.preview.location.href = url;
 					opened.preview.focus();
 				} else {
 					openPreviewWindow(url, collection, entry.id);
 				}
+			} catch (error) {
+				if (opened?.created) opened.preview.close();
+				onPreviewFailed?.(error);
 			} finally {
 				setIsLoadingPreview(false);
 			}
@@ -2699,7 +2705,9 @@ export function ContentEditor({
 
 		setIsLoadingPreview(true);
 		try {
-			openPreviewWindow(await previewUrl(slug), collection, entry.id);
+			openPreviewWindow(await previewUrl(), collection, entry.id);
+		} catch (error) {
+			onPreviewFailed?.(error);
 		} finally {
 			setIsLoadingPreview(false);
 		}
@@ -3058,6 +3066,10 @@ export function ContentEditor({
 						supportsPreview={supportsPreview}
 						isLoadingPreview={isLoadingPreview}
 						onPreview={handlePreview}
+						onShare={() => {
+							setHasOpenedShare(true);
+							setIsShareOpen(true);
+						}}
 						onPublish={onPublish ? handlePublish : undefined}
 						onUnpublish={onUnpublish ? handleUnpublish : undefined}
 						revisions={
@@ -3558,6 +3570,20 @@ export function ContentEditor({
 			<p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
 				{revisionView.announcement}
 			</p>
+			{item && supportsPreview && hasOpenedShare && (
+				<ShareLinksDialog
+					open={isShareOpen}
+					onClose={() => setIsShareOpen(false)}
+					collection={collection}
+					entryId={item.id}
+					canTurnOffAll={canActOnOwnContent(
+						currentUser,
+						item.authorId,
+						"content:edit_own",
+						"content:edit_any",
+					)}
+				/>
+			)}
 			<PublishingScheduleDialog
 				open={supportsScheduling && scheduleDialogOpen}
 				entryKey={scheduleEntryKey}

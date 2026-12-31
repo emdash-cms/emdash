@@ -34,7 +34,7 @@ vi.mock("../../../src/lib/api/content", async () => ({
 	publishContent: vi.fn(),
 	scheduleContent: vi.fn(),
 	unscheduleContent: vi.fn(),
-	getPreviewUrl: vi.fn().mockResolvedValue(null),
+	requestPreviewUrl: vi.fn().mockResolvedValue(null),
 }));
 
 const { CalendarEntryPanel } = await import("../../../src/components/calendar/CalendarEntryPanel");

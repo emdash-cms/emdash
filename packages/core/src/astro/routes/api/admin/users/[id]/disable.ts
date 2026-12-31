@@ -9,6 +9,7 @@ import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import type { APIRoute } from "astro";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { PreviewLinkRepository } from "#db/repositories/preview-links.js";
 import { withTransaction } from "#db/transaction.js";
 
 export const prerender = false;
@@ -53,6 +54,7 @@ export const POST: APIRoute = async ({ params, locals }) => {
 				if (adminCount <= 1) return true;
 			}
 			await trxAdapter.updateUser(id, { disabled: true });
+			await new PreviewLinkRepository(trx).revokeForCreator(id, currentUser.id, new Date());
 			return false;
 		});
 

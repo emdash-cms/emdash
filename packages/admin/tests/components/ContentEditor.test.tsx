@@ -18,6 +18,7 @@ import {
 	fetchReferenceChildren,
 	fetchRevisionEditors,
 	fetchRevisions,
+	requestPreviewUrl,
 	restoreRevision,
 } from "../../src/lib/api";
 import type {
@@ -224,7 +225,7 @@ vi.mock("../../src/lib/api", async () => {
 	const actual = await vi.importActual("../../src/lib/api");
 	return {
 		...actual,
-		getPreviewUrl: vi.fn().mockResolvedValue({ url: "https://example.com/preview" }),
+		requestPreviewUrl: vi.fn().mockResolvedValue({ url: "https://example.com/preview" }),
 		fetchBylines: vi.fn(async () => ({ items: [], nextCursor: null })),
 		fetchReferenceChildren: vi.fn(async () => ({ children: [] })),
 		fetchRevisionEditors: vi.fn(),
@@ -2978,6 +2979,27 @@ describe("ContentEditor", () => {
 				expect(first![0]).toBe("https://example.com/preview");
 				expect(first![1]).not.toBe("_blank");
 				expect(second![1]).toBe(first![1]);
+			} finally {
+				open.mockRestore();
+			}
+		});
+
+		it("Preview reports a failed preview link instead of opening the published page", async () => {
+			const open = vi.spyOn(window, "open").mockReturnValue(null);
+			const failure = new Error('expiresIn must be a duration such as "1h", up to 30 days');
+			vi.mocked(requestPreviewUrl).mockRejectedValueOnce(failure);
+			try {
+				const onPreviewFailed = vi.fn();
+				const item = makeItem({ status: "draft" });
+				const screen = await renderEditor({
+					isNew: false,
+					item,
+					supportsPreview: true,
+					onPreviewFailed,
+				});
+				await screen.getByRole("button", { name: "Preview" }).click();
+				await vi.waitFor(() => expect(onPreviewFailed).toHaveBeenCalledWith(failure));
+				expect(open).not.toHaveBeenCalled();
 			} finally {
 				open.mockRestore();
 			}

@@ -342,6 +342,26 @@ export const contentPreviewUrlBody = z
 	})
 	.meta({ id: "ContentPreviewUrlBody" });
 
+export const previewLinkCreateBody = z
+	.object({
+		label: z.string().max(80).optional(),
+		expiresIn: z.union([z.string(), z.number()]).optional(),
+	})
+	.meta({ id: "PreviewLinkCreateBody" });
+
+export const previewLinkExtendBody = z
+	.object({
+		expiresIn: z.union([z.string(), z.number()]).optional(),
+	})
+	.meta({ id: "PreviewLinkExtendBody" });
+
+export const previewLinkSettingsBody = z
+	.object({
+		defaultLifetime: z.number().int(),
+		maxLifetime: z.number().int(),
+	})
+	.meta({ id: "PreviewLinkSettingsBody" });
+
 export const contentTermsBody = z
 	.object({
 		termIds: z.array(z.string()),

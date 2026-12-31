@@ -14,6 +14,7 @@ import {
 	ArrowsLeftRight,
 	CaretDown,
 	Images,
+	LinkSimple,
 	SidebarSimple,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -68,6 +69,12 @@ export function Settings() {
 							icon={<MagnifyingGlass className="h-5 w-5" />}
 							title={t`SEO`}
 							description={t`Search engine optimization and verification`}
+						/>
+						<SettingsNavRow
+							to="/settings/preview-links"
+							icon={<LinkSimple className="h-5 w-5" />}
+							title={t`Preview links`}
+							description={t`How long draft share links last, and which are active`}
 						/>
 						<SettingsNavRow
 							to="/settings/cache"

@@ -1,20 +1,50 @@
 ---
 title: Preview Mode
-description: Enable secure previews of draft content before publishing.
+description: Share drafts through preview links, and control how long the links last.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 
-EmDash's preview system lets editors view unpublished content through secure, time-limited URLs. Preview links use HMAC-SHA256 signed tokens that you can share with reviewers without exposing your entire draft content.
+Preview links let people see an entry's latest saved draft on your site, including reviewers who don't have an EmDash account. Each link opens one entry, expires after a set time, and can be turned off at any time.
 
 ## How preview requests work
 
-1. The admin generates a preview URL for a draft post
-2. The URL contains a signed `_preview` query parameter with an expiration time
-3. EmDash's middleware automatically verifies the token and sets up the request context
-4. Your template code calls `getEmDashEntry()` as normal — draft content is served automatically
+1. An editor creates a preview link for an entry with **Preview** or **Share**.
+2. The URL carries a signed `_preview` query parameter.
+3. EmDash's middleware checks the link and sets up the request context.
+4. Your template calls `getEmDashEntry()` as normal, and the draft is served automatically.
 
-The middleware verifies the token before rendering the page and records which content entry it authorizes. `getEmDashEntry()` reads that request context automatically. The same template therefore serves the draft for a valid, matching preview link and the published entry for an ordinary request. A token for another collection or entry never grants draft access to the requested page.
+The middleware checks the link before rendering the page and records which content entry it authorizes. `getEmDashEntry()` reads that request context automatically. The same template therefore serves the draft for an active, matching preview link and the published entry for an ordinary request. A link for another collection or entry never grants draft access to the requested page.
+
+## Share a draft
+
+Open the entry in the admin and select **Share** in the editor bar. The **Share draft** dialog lists the entry's active links, when each one expires, and how many times it has been opened.
+
+To create a link, enter who it is for (optional), choose how long it lasts, and select **Create link**. EmDash copies the new link when the browser allows it; otherwise, select **Copy** next to it.
+
+**Preview** opens your own link for the entry in a new tab. Select it again while more than half of that link's lifetime remains, and it opens the same link. You can copy that tab's URL and share it like any other link.
+
+Anyone who can read drafts (Contributor and above) can create links and see an entry's links. Only the person who created a link, or an Editor or Administrator, can copy it, or extend it or turn it off from its **…** menu. Extending a link sets its expiry to the site's default lifetime from now, and never makes it shorter. The entry's author (Author role and above) and Editors can turn off all of an entry's links at once.
+
+A link stops working when any of the following happens:
+
+- It reaches its expiry time.
+- Someone turns it off.
+- The person who created it is disabled, deleted, or no longer has a role that can read drafts. Their links stay off if the account is restored later.
+- The site's preview secret changes. See [Preview secret](/deployment/secrets/#preview-secret).
+
+### What visitors see when a link stops working
+
+A browser that opens an expired or turned-off link gets a page that says so, with HTTP status `410`, instead of the published page. Signed-in team members also get an **Open in EmDash** link to the entry. Requests that are not a browser loading a page, such as a `fetch()` call, get the published content. A malformed or forged `_preview` value is ignored, and the visitor gets the published page.
+
+### Set how long links last
+
+Administrators set link lifetimes in **Settings** > **Preview links**:
+
+- **Default** is the lifetime the **Preview** button uses and the default in the **Share** dialog. The default is 7 days.
+- **Maximum** is the longest lifetime anyone can choose, from the admin or the preview URL endpoint. The default is 7 days. Administrators can raise it to 14 or 30 days; 30 days is the most EmDash allows.
+
+Both settings offer 1 hour, 1 day, 7 days, 14 days, and 30 days. The same page lists every active link on the site, where you can extend or turn off each one from its **…** menu. Select **Turn off all** to end access for all of them at once.
 
 ## Set up preview
 
@@ -68,9 +98,9 @@ The `isPreview` flag is `true` when a valid preview token matches the entry retu
 
 ## Generate preview URLs
 
-Most editors use **View on site** in the admin. That action calls the preview URL endpoint, which resolves the site secret without exposing it to the browser.
+Most editors create links in the admin, as described in [Share a draft](#share-a-draft). Those links are stored, so they appear in the admin and can be turned off.
 
-Use `getPreviewUrl()` when server-side application code must create a link. The helper requires the signing secret explicitly. Read secrets from `process.env`, and fail before generating a link if the variable is missing:
+Use `getPreviewUrl()` when server-side application code must create a link. A URL from `getPreviewUrl()` is a signed token that EmDash does not store: it does not appear in the admin, and it can't be turned off on its own. The helper requires the signing secret explicitly. Read secrets from `process.env`, and fail before generating a link if the variable is missing:
 
 ```ts
 import { getPreviewUrl } from "emdash";
@@ -143,7 +173,7 @@ await getPreviewUrl({
 // Returns: /hello?_preview=...
 ```
 
-The admin's **View on site** link goes through `POST /_emdash/api/content/{collection}/{id}/preview-url`. The endpoint uses the entry's database ID and supplies its locale automatically. Its token is signed for that database ID even when the request addresses the entry by slug, so the link never opens a different entry that takes the slug later. An API token needs both `content:read` and `content:write` to call it. Set `EMDASH_PREVIEW_PATH_PATTERN` when your public route differs from the default `/{collection}/{id}` pattern. For example, `/{locale}/posts/{id}` produces `/pt-br/posts/01ABC...` for a Portuguese entry and `/posts/01ABC...` for an unprefixed default-locale entry. The destination route can pass that database ID to `getEmDashEntry()`. A `pathPattern` in the request body overrides the environment value.
+The admin's **Preview** button goes through `POST /_emdash/api/content/{collection}/{id}/preview-url`. The endpoint returns the caller's own preview link for the entry, the same kind of link the **Share** dialog creates, with `url`, `expiresAt` (a Unix timestamp in seconds), and the link's `id`. It returns the caller's existing link again while more than half of the requested lifetime remains. The endpoint uses the entry's database ID and supplies its locale automatically. The link is tied to that database ID even when the request addresses the entry by slug, so it never opens a different entry that takes the slug later. An API token needs both `content:read` and `content:write` to call it. Set `EMDASH_PREVIEW_PATH_PATTERN` when your public route differs from the default `/{collection}/{id}` pattern. For example, `/{locale}/posts/{id}` produces `/pt-br/posts/01ABC...` for a Portuguese entry and `/posts/01ABC...` for an unprefixed default-locale entry. The destination route can pass that database ID to `getEmDashEntry()`. A `pathPattern` in the request body overrides the environment value.
 
 The endpoint cannot substitute the entry's slug separately from its database ID. If a preview URL must use the slug, generate it in server-side application code with `getPreviewUrl()` and pass the slug as `id`.
 
@@ -178,11 +208,17 @@ await getPreviewUrl({ ...preview, expiresIn: 3600 });
 
 Supported units: `s` (seconds), `m` (minutes), `h` (hours), `d` (days), `w` (weeks).
 
-The preview URL endpoint accepts the same `expiresIn` formats in its request body, from one second up to seven days (`"7d"`, `"1w"`, or `604800`). It responds with a `400` validation error for a longer, zero, negative, or unrecognized value. A preview link cannot be revoked on its own and stays valid until it expires, even if the account that requested it is later disabled. `getPreviewUrl()` and `generatePreviewToken()` apply no maximum.
+The preview URL endpoint accepts the same `expiresIn` formats in its request body, from one second up to the site's **Maximum** lifetime (7 days unless an administrator raises it, up to 30 days). Without `expiresIn`, the link lasts the site's **Default** lifetime. The endpoint responds with a `400` validation error for a longer, zero, negative, or unrecognized value.
+
+`getPreviewUrl()` and `generatePreviewToken()` apply no maximum, and their tokens stay valid until they expire, even if the account that requested them is later disabled. Keep their lifetimes short.
 
 ## Verify tokens in a custom flow
 
-Normal Astro pages do not call `verifyPreviewToken()`; the EmDash middleware already verifies `_preview`. Use this helper only when code outside that middleware must validate a token:
+Normal Astro pages do not call `verifyPreviewToken()`; the EmDash middleware already verifies `_preview`. Use this helper only when code outside that middleware must validate a token from `getPreviewUrl()` or `generatePreviewToken()`.
+
+`verifyPreviewToken()` doesn't check preview links created in the admin or through the preview URL endpoint. Their `_preview` value starts with `pl_`, and the helper reports them as `malformed`. Only the EmDash middleware checks those links.
+
+The following example verifies a token from the request URL or from a token string:
 
 ```ts
 import { verifyPreviewToken } from "emdash";
@@ -274,7 +310,9 @@ const { collection, id } = parseContentId("posts:my-draft-post");
 
 ## Token security
 
-Preview tokens are signed and time-limited. The admin endpoint and helper functions generate and verify them for you; you do not construct or parse them by hand. A token identifies one entry and stops working after it expires.
+Preview tokens are signed and time-limited. The admin, the endpoint, and the helper functions generate and verify them for you; you do not construct or parse them by hand. A token identifies one entry and stops working after it expires. A preview link created in the admin also stops working when it is turned off.
+
+EmDash stores a record of each admin-created link, but not its token. The token is derived from the record and the preview secret. Unless `EMDASH_PREVIEW_SECRET` is set in the environment, EmDash keeps the preview secret in the same database, so anyone with a copy of the database can produce working links. After a database leak, [rotate the preview secret](/deployment/secrets/#preview-secret).
 
 <Aside type="caution">
 	Keep your `EMDASH_PREVIEW_SECRET` secret. Anyone who has it can generate a
