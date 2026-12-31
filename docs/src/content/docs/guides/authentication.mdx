@@ -381,6 +381,28 @@ If you see this error on login, your passkey may have been deleted from your pas
 
 This usually means the passkey was created for a different domain. Passkeys are domain-bound — a passkey for `localhost:4321` won't work on `example.com`. Register a new passkey for each domain.
 
+### A registered passkey always fails to sign in
+
+If a passkey registers successfully but every sign-in at the same domain returns "Authentication failed", one possible cause is the ES256 public-key encoding bug in `@emdash-cms/auth`. The internal reason is `invalid_signature`, but the login response does not expose that code, so the visible error alone does not confirm the cause.
+
+Upgrading to a release containing the encoding fix prevents new affected registrations but does not repair incorrectly stored passkeys.
+
+If you have an active session, keep it open while replacing the affected passkey. Otherwise, sign in with another working passkey, a linked login provider, or a [magic link](#log-in-with-a-magic-link) if email is configured.
+
+<Steps>
+
+1. Upgrade the site to a release containing the `@emdash-cms/auth` ES256 public-key encoding fix before registering a replacement.
+
+2. In account settings, register a new replacement passkey. Each account can have up to 10 passkeys. If you have reached that limit, remove an unused or affected entry to make room, keeping any working passkeys.
+
+3. Test signing in with the replacement in a separate browser session, keeping your current session open.
+
+4. After confirming the replacement works, remove the affected passkey from account settings. EmDash refuses to remove your last registered passkey, so add the replacement first.
+
+</Steps>
+
+If the affected passkey is your only sign-in method and you have no active session, upgrading alone does not restore access. See [Lost all passkeys](#lost-all-passkeys) for recovery options.
+
 ### Lost all passkeys
 
 If you've lost access to all your registered passkeys:
