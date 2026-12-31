@@ -79,8 +79,10 @@ test.describe("Content Types", () => {
 			// Should show system fields section
 			await expect(admin.page.getByText("System Fields")).toBeVisible();
 
-			// Should show custom fields section
-			await expect(admin.page.getByText("Custom Fields", { exact: true })).toBeVisible();
+			// Custom fields show in the editor layout's areas
+			for (const area of ["Header", "Page", "Settings panel"]) {
+				await expect(admin.page.getByRole("heading", { name: area, exact: true })).toBeVisible();
+			}
 		});
 
 		test("shows expected custom fields for posts", async ({ admin }) => {

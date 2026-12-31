@@ -6,7 +6,13 @@ import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
 import { apiPath, withQuery } from "../../api-path.js";
-import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import {
+	API_BASE_PATH,
+	apiFetch,
+	ApiResponseError,
+	parseApiResponse,
+	throwResponseError,
+} from "./client.js";
 
 export type FieldType =
 	| "string"
@@ -71,6 +77,8 @@ export interface ResolvedEditorLayout {
 		panel: EditorLayoutSource;
 		body: EditorLayoutSource;
 	};
+	/** Header parts the setting lists that don't show, and why. Absent when they all show. */
+	notShown?: { item: string; reason: string }[];
 }
 
 export interface BlockFieldDefinition {
@@ -137,6 +145,8 @@ export interface SchemaCollection {
 	commentsAutoApproveUsers: boolean;
 	/** Opening an entry takes an edit lock unless this is false. */
 	editLocking: boolean;
+	/** The stored editor layout setting, when one is set. */
+	editorLayout?: CollectionEditorLayout;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -187,6 +197,7 @@ export interface SchemaField {
 
 export interface SchemaCollectionWithFields extends SchemaCollection {
 	fields: SchemaField[];
+	resolvedEditorLayout?: ResolvedEditorLayout;
 }
 
 export interface CreateCollectionInput {
@@ -226,6 +237,12 @@ export interface UpdateCollectionInput {
 	commentsClosedAfterDays?: number;
 	commentsAutoApproveUsers?: boolean;
 	editLocking?: boolean;
+	/** Replaces each key it sets; `null` removes a key, or the whole setting. */
+	editorLayout?:
+		| {
+				[Key in keyof CollectionEditorLayout]?: CollectionEditorLayout[Key] | null;
+		  }
+		| null;
 }
 
 export interface CreateFieldInput {
@@ -397,7 +414,7 @@ export async function fetchCollection(
 	const response = await apiFetch(url);
 	if (!response.ok) {
 		if (response.status === 404) {
-			throw new Error(i18n._(msg`Collection "${slug}" not found`));
+			throw new ApiResponseError(404, "NOT_FOUND", i18n._(msg`Collection "${slug}" not found`));
 		}
 		await throwResponseError(response, i18n._(msg`Failed to fetch collection`));
 	}
@@ -425,21 +442,20 @@ export async function createCollection(input: CreateCollectionInput): Promise<Sc
 }
 
 /**
- * Update a collection
+ * Update a collection. A server from before editor layouts leaves out `resolvedEditorLayout`.
  */
 export async function updateCollection(
 	slug: string,
 	input: UpdateCollectionInput,
-): Promise<SchemaCollection> {
+): Promise<SchemaCollection & { resolvedEditorLayout?: ResolvedEditorLayout }> {
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections/${slug}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
-	const data = await parseApiResponse<{ item: SchemaCollection }>(
-		response,
-		i18n._(msg`Failed to update collection`),
-	);
+	const data = await parseApiResponse<{
+		item: SchemaCollection & { resolvedEditorLayout?: ResolvedEditorLayout };
+	}>(response, i18n._(msg`Failed to update collection`));
 	return data.item;
 }
 

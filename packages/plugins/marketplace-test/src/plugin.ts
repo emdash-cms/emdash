@@ -1219,8 +1219,15 @@ const plugin: SandboxedPlugin = {
 						events: { items: Array.from(found, ([id, data]) => ({ id, data })) },
 					};
 				}
+				const cursor =
+					typeof route.input === "object" &&
+					route.input !== null &&
+					"cursor" in route.input &&
+					typeof route.input.cursor === "string"
+						? route.input.cursor
+						: undefined;
 				return {
-					events: await ctx.storage.events.query({ limit: 100 }),
+					events: await ctx.storage.events.query({ limit: 100, cursor }),
 					lifecycle: await ctx.storage.lifecycle.query({ limit: 100 }),
 				};
 			},
