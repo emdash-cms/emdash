@@ -91,6 +91,24 @@ export function normalizeRevisionLimit(value: unknown): number {
 	return Math.max(1, Math.min(Math.trunc(numeric), 100));
 }
 
+export async function prepareRevisionData(
+	datetimes: ContentDatetimeNormalizer,
+	input: Pick<CreateRevisionInput, "collection" | "data" | "liveData" | "kind">,
+): Promise<Record<string, unknown>> {
+	if (input.kind === "recovery") return input.data;
+	const { collection, liveData } = input;
+	const snapshot = await datetimes.normalizeDataWithFields(collection, input.data);
+	const { _emptyFields: _ignored, ...data } = snapshot.data;
+	if (!liveData) return data;
+
+	// Copying inherited values into the draft would pin them across later live updates.
+	const empty = [...snapshot.nullableFieldSlugs].filter(
+		(slug) => !Object.hasOwn(data, slug) && !Object.hasOwn(liveData, slug),
+	);
+	if (empty.length) data._emptyFields = empty;
+	return data;
+}
+
 /**
  * Revision repository for version history
  *
@@ -107,27 +125,12 @@ export class RevisionRepository {
 		this.datetimes = new ContentDatetimeNormalizer(db, datetimeContexts);
 	}
 
-	private async dataForStorage(input: CreateRevisionInput): Promise<Record<string, unknown>> {
-		if (input.kind === "recovery") return input.data;
-		const { collection, liveData } = input;
-		const snapshot = await this.datetimes.normalizeDataWithFields(collection, input.data);
-		const { _emptyFields: _ignored, ...data } = snapshot.data;
-		if (!liveData) return data;
-
-		// Copying inherited values into the draft would pin them across later live updates.
-		const empty = [...snapshot.writableFieldSlugs].filter(
-			(slug) => !Object.hasOwn(data, slug) && !Object.hasOwn(liveData, slug),
-		);
-		if (empty.length) data._emptyFields = empty;
-		return data;
-	}
-
 	/**
 	 * Create a new revision
 	 */
 	async create(input: CreateRevisionInput): Promise<Revision> {
 		const id = createRevisionId();
-		const data = await this.dataForStorage(input);
+		const data = await prepareRevisionData(this.datetimes, input);
 
 		const row: Insertable<RevisionTable> = {
 			id,
@@ -155,7 +158,7 @@ export class RevisionRepository {
 	 * Write a revision under a given id unless one with that id already exists.
 	 */
 	async createIfMissing(input: CreateRevisionInput & { id: string }): Promise<void> {
-		const data = await this.dataForStorage(input);
+		const data = await prepareRevisionData(this.datetimes, input);
 		await this.db
 			.insertInto("revisions")
 			.values({
@@ -217,13 +220,19 @@ export class RevisionRepository {
 	}
 
 	private async dataForRestore(collection: string, snapshot: Record<string, unknown>) {
-		const { data, writableFieldSlugs } = await this.datetimes.normalizeDataWithFields(
+		const { data, nullableFieldSlugs } = await this.datetimes.normalizeDataWithFields(
 			collection,
 			snapshot,
 		);
+		// A previous restore may have stored null before a field was removed or replaced.
+		for (const [slug, value] of Object.entries(data)) {
+			if (value === null && !slug.startsWith("_") && !nullableFieldSlugs.has(slug)) {
+				delete data[slug];
+			}
+		}
 		if (!Array.isArray(data._emptyFields)) return data;
 		for (const slug of data._emptyFields) {
-			if (typeof slug !== "string" || !writableFieldSlugs.has(slug)) continue;
+			if (typeof slug !== "string" || !nullableFieldSlugs.has(slug)) continue;
 			if (!Object.hasOwn(data, slug)) data[slug] = null;
 		}
 		return data;

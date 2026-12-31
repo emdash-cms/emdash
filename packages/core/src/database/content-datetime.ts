@@ -28,6 +28,7 @@ interface DatetimeContext {
 	urlFields: UrlFieldDescriptor[];
 	mediaFields: MediaFieldDescriptor[];
 	writableFieldSlugs: ReadonlySet<string>;
+	nullableFieldSlugs: ReadonlySet<string>;
 }
 
 function repeaterSubFieldsOfType(validation: string | null, type: FieldType): string[] {
@@ -88,7 +89,7 @@ export class ContentDatetimeNormalizer {
 			this.db
 				.selectFrom("_emdash_fields as field")
 				.innerJoin("_emdash_collections as collection", "collection.id", "field.collection_id")
-				.select(["field.slug", "field.type", "field.validation"])
+				.select(["field.slug", "field.type", "field.validation", "field.required"])
 				.where("collection.slug", "=", collection)
 				.execute(),
 			this.db
@@ -109,7 +110,13 @@ export class ContentDatetimeNormalizer {
 		const fields: DatetimeFieldDescriptor[] = [];
 		const urlFields: UrlFieldDescriptor[] = [];
 		const mediaFields: MediaFieldDescriptor[] = [];
+		const writableFieldSlugs = new Set<string>();
+		const nullableFieldSlugs = new Set<string>();
 		for (const row of rows) {
+			if (isStoragelessFieldRow(row)) continue;
+			writableFieldSlugs.add(row.slug);
+			if (!row.required && row.type !== "blocks") nullableFieldSlugs.add(row.slug);
+
 			if (row.type === "datetime") {
 				fields.push({ slug: row.slug, type: "datetime" });
 			} else if (row.type === "url") {
@@ -128,10 +135,7 @@ export class ContentDatetimeNormalizer {
 				if (mediaSubFields.length > 0) mediaFields.push({ slug: row.slug, mediaSubFields });
 			}
 		}
-		const writableFieldSlugs = new Set(
-			rows.filter((field) => !isStoragelessFieldRow(field)).map((field) => field.slug),
-		);
-		return { timezone, fields, urlFields, mediaFields, writableFieldSlugs };
+		return { timezone, fields, urlFields, mediaFields, writableFieldSlugs, nullableFieldSlugs };
 	}
 
 	async writableFieldSlugs(collection: string): Promise<ReadonlySet<string>> {
@@ -166,7 +170,7 @@ export class ContentDatetimeNormalizer {
 		const context = await this.context(collection);
 		return {
 			data: this.normalizeWithContext(context, [data])[0] ?? data,
-			writableFieldSlugs: context.writableFieldSlugs,
+			nullableFieldSlugs: context.nullableFieldSlugs,
 		};
 	}
 

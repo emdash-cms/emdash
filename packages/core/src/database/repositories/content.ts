@@ -25,7 +25,12 @@ import { executeAtomicBatchIfSupported, isPostgres, textPosition } from "../dial
 import { withTransaction } from "../transaction.js";
 import type { Database } from "../types.js";
 import { validateIdentifier } from "../validate.js";
-import { createRevisionId, RevisionRepository, startingRevisionId } from "./revision.js";
+import {
+	createRevisionId,
+	prepareRevisionData,
+	RevisionRepository,
+	startingRevisionId,
+} from "./revision.js";
 import type {
 	CreateContentInput,
 	UpdateContentInput,
@@ -1288,7 +1293,11 @@ export class ContentRepository {
 		const existing = await this.findById(type, id);
 		if (!existing) throw new EmDashValidationError("Content item not found");
 
-		const normalizedSnapshot = await this.datetimes.normalizeData(type, revisionData);
+		const normalizedSnapshot = await prepareRevisionData(this.datetimes, {
+			collection: type,
+			data: revisionData,
+			liveData: existing.data,
+		});
 		const { _slug } = normalizedSnapshot;
 		// Leading-underscore keys are staged metadata (`_slug`, `_references`), not columns.
 		const snapshotFields: Record<string, unknown> = {};
@@ -1397,7 +1406,11 @@ export class ContentRepository {
 		const existing = await this.findById(type, id);
 		if (!existing) return null;
 
-		const normalizedSnapshot = await this.datetimes.normalizeData(type, revisionData);
+		const normalizedSnapshot = await prepareRevisionData(this.datetimes, {
+			collection: type,
+			data: revisionData,
+			liveData: existing.data,
+		});
 		const revisionId = createRevisionId();
 		const buildQueries = () => {
 			const audit = sql`

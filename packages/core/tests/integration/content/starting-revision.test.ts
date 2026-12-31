@@ -1,10 +1,12 @@
 import { sql } from "kysely";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { handleSchemaFieldCreate } from "../../../src/api/handlers/schema.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { RevisionRepository } from "../../../src/database/repositories/revision.js";
 import { ContentMutationConflictError } from "../../../src/database/repositories/types.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
+import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { createTestRuntime } from "../../utils/mcp-runtime.js";
 import {
@@ -381,9 +383,11 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		]);
 	});
 
-	async function publish(id: string, data?: Record<string, string>) {
-		if (data) expect((await runtime.handleContentUpdate("posts", id, { data })).success).toBe(true);
-		const published = await runtime.handleContentPublish("posts", id);
+	async function publish(id: string, data?: Record<string, unknown>, collection = "posts") {
+		if (data) {
+			expect((await runtime.handleContentUpdate(collection, id, { data })).success).toBe(true);
+		}
+		const published = await runtime.handleContentPublish(collection, id);
 		if (!published.success) throw new Error(published.error.message);
 		if (data) expect(published.data.item.data).toMatchObject(data);
 		return published.data.item.data;
@@ -395,8 +399,8 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		return restored.data.item.data;
 	}
 
-	async function latestRevision(id: string) {
-		const revision = await new RevisionRepository(ctx.db).findLatest("posts", id);
+	async function latestRevision(id: string, collection = "posts") {
+		const revision = await new RevisionRepository(ctx.db).findLatest(collection, id);
 		if (!revision) throw new Error("Missing revision");
 		return revision;
 	}
@@ -431,6 +435,92 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 			expect(await publish(id)).toEqual({ title, venue: "Library" });
 		},
 	);
+
+	it.each(["posts", "pages"])(
+		"remembers fields left empty when restoring a revision in %s",
+		async (collection) => {
+			const id = await create(collection);
+			const publishEntry = (data?: Record<string, string>) => publish(id, data, collection);
+			const first = await publishEntry();
+			const original = await latestRevision(id, collection);
+			const registry = new SchemaRegistry(ctx.db);
+			await registry.createField(collection, { slug: "excerpt", label: "Excerpt", type: "string" });
+
+			await restore(original.id);
+			const copy = await latestRevision(id, collection);
+			expect(copy.id).not.toBe(original.id);
+			await publishEntry();
+			await publishEntry({ title: "Sunday", excerpt: "Moved to Sunday" });
+
+			await restore(copy.id);
+			expect(await publishEntry()).toEqual(first);
+		},
+	);
+
+	async function deleteExcerptAfterRestore(collection: string) {
+		const registry = new SchemaRegistry(ctx.db);
+		const field = { slug: "excerpt", label: "Excerpt" };
+		await registry.createField(collection, { ...field, type: "string" });
+		const id = await create(collection);
+		await publish(id, undefined, collection);
+		const original = await latestRevision(id, collection);
+		await restore(original.id);
+		const copy = await latestRevision(id, collection);
+		await publish(id, undefined, collection);
+		await registry.deleteField(collection, field.slug);
+		return { registry, field, id, original, copy };
+	}
+
+	it.each(["required text", "blocks"])(
+		"keeps the current value when an empty field is replaced by %s",
+		async (type) => {
+			const { registry, field, id, original, copy } = await deleteExcerptAfterRestore("posts");
+			if (type === "blocks") {
+				await new BlockTypeRegistry(ctx.db).createBlockType({
+					slug: "hero",
+					label: "Hero",
+					fields: [{ slug: "heading", label: "Heading", type: "string" }],
+				});
+				await registry.createField("posts", {
+					...field,
+					type: "blocks",
+					validation: { allowedTypes: ["hero"] },
+				});
+			} else {
+				await registry.createField("posts", { ...field, type: "string", required: true });
+			}
+			const excerpt =
+				type === "blocks" ? [{ _type: "hero", heading: "Reading club" }] : "Reading club";
+			const live = await publish(id, { title: "Sunday", excerpt });
+			const expected = { ...original.data, excerpt: live.excerpt };
+			expect(await restore(original.id)).toEqual(expected);
+			expect(await publish(id)).toEqual(expected);
+			expect(await restore(copy.id)).toEqual(expected);
+			expect(await publish(id)).toEqual(expected);
+		},
+	);
+
+	it.each([
+		["posts", "deleted"],
+		["posts", "replaced by a reference"],
+		["pages", "deleted"],
+		["pages", "replaced by a reference"],
+	])("restores a copy in %s after an empty field is %s", async (collection, change) => {
+		const { field, id, original, copy } = await deleteExcerptAfterRestore(collection);
+		if (change === "replaced by a reference") {
+			const reference = await handleSchemaFieldCreate(ctx.db, collection, {
+				...field,
+				type: "reference",
+				validation: { targetCollection: "posts", multiple: true },
+			});
+			expect(reference.success).toBe(true);
+		}
+		await publish(id, { title: "Sunday" }, collection);
+
+		const restored = await restore(copy.id);
+		expect(restored).toEqual(original.data);
+		expect(await publish(id, restored, collection)).toEqual(original.data);
+	});
 
 	it("ignores caller-supplied _emptyFields when restoring a revision", async () => {
 		const id = await create("posts", "published");
