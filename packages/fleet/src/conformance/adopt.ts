@@ -104,7 +104,12 @@ export function adoptTests(run: ConformanceRun): void {
 		const result = await adopt(fleet, "bakery", counting(sent));
 
 		expect(statuses(result.sites[0]!)).toEqual({ marker: "failed" });
-		expect(result.sites[0]?.error?.message).toContain("the site was removed on 2026-12-01");
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "SITE_REMOVED",
+			message: expect.stringContaining(
+				"the site was removed on 2026-12-01T09:00:00.000Z. To bring it back, run reconcile --site bakery --restore",
+			),
+		});
 		expect(sent).toEqual([]);
 	});
 
@@ -119,7 +124,7 @@ export function adoptTests(run: ConformanceRun): void {
 
 		const result = await adopt(renamed, "bakery", counting(sent));
 
-		expect(result.sites[0]?.error?.message).toContain("the site was removed on 2026-12-01");
+		expect(result.sites[0]?.error?.code).toBe("SITE_REMOVED");
 		expect(sent).toEqual([]);
 	});
 

@@ -132,6 +132,9 @@ export function provisionTests(run: ConformanceRun, commands: CommandRun): void 
 			apply: async () => {
 				throw new Error("the migrations were applied");
 			},
+			check: async () => {
+				throw new Error("the migrations were checked");
+			},
 		};
 
 		const again = await provision(loaded, "bakery", commands.options());
@@ -161,6 +164,7 @@ export function provisionTests(run: ConformanceRun, commands: CommandRun): void 
 							return migrator.status(migration);
 						},
 						apply: (migration, state) => migrator.apply(migration, state),
+						check: (migration) => migrator.check(migration),
 					},
 				},
 			}),
@@ -404,6 +408,7 @@ export function provisionTests(run: ConformanceRun, commands: CommandRun): void 
 				fail = false;
 				throw new Error("migration lock held");
 			},
+			check: (migration) => migrator.check(migration),
 		};
 
 		const first = await provision(loaded, "bakery", commands.options());
@@ -481,7 +486,7 @@ export function provisionTests(run: ConformanceRun, commands: CommandRun): void 
 				env: {},
 				redact: (text) => text,
 			},
-			{ pending: 1 },
+			{ pending: 1, names: [] },
 		);
 		const db = await bound.connectDatabase(run.spec(loaded));
 		await runSetup(db, {

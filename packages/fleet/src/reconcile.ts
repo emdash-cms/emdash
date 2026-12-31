@@ -74,7 +74,7 @@ interface Reconciliation {
  * How many resources exist for a site that has no database. Storage that the
  * site's entry names doesn't count: it can be there before the site is.
  */
-function resourcesWithoutDatabase(spec: SiteSpec, report: ResourceReport): number {
+export function resourcesWithoutDatabase(spec: SiteSpec, report: ResourceReport): number {
 	const { mediaStorage, sessionStore, otherStorage } = spec.resources;
 	const found = Object.keys(report.found).filter(
 		(kind) =>
@@ -172,7 +172,14 @@ async function reconcileSite(
 		// A removal can be recorded in the database found by name while the site runs on
 		// another one, so it counts first; past it, that database decides nothing.
 		if (own?.removedAt) {
-			return notify(settled(site, "skipped", "marker", `removed on ${own.removedAt}`));
+			return notify(
+				settled(
+					site,
+					"skipped",
+					"marker",
+					`removed on ${own.removedAt}: bring it back with reconcile --site ${site.key} --restore`,
+				),
+			);
 		}
 		if (report.staleBindings?.some((entry) => entry.kind === "database")) {
 			return notify(

@@ -18,9 +18,13 @@ export const FIXTURE_VERSION = toolEmdashVersion();
 /**
  * Writes what the fleet commands read from a built project: its manifest of
  * core migrations. The project has no seed file, so setup applies the default
- * seed. A provider's harness adds its own build output.
+ * seed. A provider's harness adds its own build output. The build uses EmDash's
+ * own sign-in; `null` for `externalAuth` stands for a build that doesn't say.
  */
-export async function writeProjectFixture(projectDir: string): Promise<void> {
+export async function writeProjectFixture(
+	projectDir: string,
+	externalAuth: boolean | null = false,
+): Promise<void> {
 	await mkdir(join(projectDir, ".emdash"), { recursive: true });
 	await writeFile(
 		join(projectDir, "package.json"),
@@ -33,6 +37,7 @@ export async function writeProjectFixture(projectDir: string): Promise<void> {
 			emdashVersion: FIXTURE_VERSION,
 			migrationSet: { names: MIGRATION_NAMES, fingerprint: "0".repeat(64) },
 			i18n: null,
+			...(externalAuth === null ? {} : { externalAuth }),
 			database: { type: "sqlite", executorEntrypoint: "fixture", executorConfig: {} },
 		}),
 	);
@@ -58,10 +63,16 @@ export function connectionMigrator(
 	};
 	return {
 		status: ({ site }) =>
-			withDatabase(site, async (db) => ({
-				pending: (await getMigrationStatus(db)).pending.length,
-			})),
+			withDatabase(site, async (db) => {
+				const { pending } = await getMigrationStatus(db);
+				return { pending: pending.length, names: pending };
+			}),
 		apply: ({ site }) =>
 			withDatabase(site, async (db) => ({ applied: (await runMigrations(db)).applied.length })),
+		check: ({ site }) =>
+			withDatabase(site, async (db) => ({
+				pending: (await getMigrationStatus(db)).pending,
+				unknownApplied: [],
+			})),
 	};
 }

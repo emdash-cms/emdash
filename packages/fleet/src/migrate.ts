@@ -6,13 +6,13 @@ import { dirname, join, resolve } from "node:path";
 import { z } from "zod";
 
 import { FleetProviderError, type SiteSpec } from "./provider.js";
+import { onStopSignal } from "./stop-signals.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
 const STDERR_LINE_CHARACTERS = 500;
 /** How much of a cut line comes from its end, where a message says why it failed. */
 const STDERR_LINE_END_CHARACTERS = 200;
-const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 // The Cloudflare provider's pattern for a deploy: only phrasings that name the API's
 // rate limit, since a bare 429, 971 or "rate limit" turns up in other output.
 const RATE_LIMIT_PATTERN =
@@ -32,6 +32,10 @@ export interface MigrationRun {
 
 export interface MigrationState {
 	pending: number;
+	/** The pending migrations, in the order they would run. */
+	names: string[];
+	/** Migrations in the database that the build doesn't know. Left out when the migrator can't tell. */
+	unknownApplied?: string[];
 	/** Identifies the database; `apply` passes it back so it can't run against another one. */
 	fingerprint?: string;
 }
@@ -40,11 +44,25 @@ export interface MigrationState {
 export interface Migrator {
 	status(run: MigrationRun): Promise<MigrationState>;
 	apply(run: MigrationRun, state: MigrationState): Promise<{ applied: number }>;
+	/** Compares the database with the build after a deploy, and changes nothing. */
+	check(run: MigrationRun): Promise<MigrationCheck>;
 }
+
+export interface MigrationCheck {
+	/** Migrations of the build that the database doesn't have. */
+	pending: string[];
+	/** Migrations in the database that the build doesn't know. */
+	unknownApplied: string[];
+}
+
+/** The exit codes of `emdash migrate --check` that come with a report. */
+const CHECK_PENDING = 2;
+const CHECK_UNKNOWN_APPLIED = 3;
 
 const reportSchema = z.object({
 	target: z.object({ fingerprint: z.string().min(1) }),
 	pending: z.array(z.string()),
+	unknownApplied: z.array(z.string()).default([]),
 	executed: z.array(z.string()),
 });
 
@@ -101,6 +119,7 @@ function installedPackage(directory: string, name: string): string | undefined {
 function runEmdashMigrate(
 	run: MigrationRun,
 	args: string[],
+	reportingExitCodes: number[] = [],
 ): Promise<z.infer<typeof reportSchema>> {
 	let cli: string;
 	try {
@@ -116,11 +135,7 @@ function runEmdashMigrate(
 	}
 	return new Promise((resolveReport, reject) => {
 		const running = new AbortController();
-		const stopOnSignal = (signal: NodeJS.Signals) => {
-			running.abort();
-			process.kill(process.pid, signal);
-		};
-		for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
+		const unregister = onStopSignal(() => running.abort());
 		execFile(
 			process.execPath,
 			[cli, "migrate", ...args, ...run.target, "--json"],
@@ -131,8 +146,8 @@ function runEmdashMigrate(
 				signal: running.signal,
 			},
 			(error, stdout, stderr) => {
-				for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
-				if (error) {
+				unregister();
+				if (error && !reportingExitCodes.some((code) => code === error.code)) {
 					const printed = run.redact(stderr);
 					const said = tail(printed);
 					reject(
@@ -161,7 +176,12 @@ function runEmdashMigrate(
 export const cliMigrator: Migrator = {
 	async status(run) {
 		const report = await runEmdashMigrate(run, ["--status"]);
-		return { pending: report.pending.length, fingerprint: report.target.fingerprint };
+		return {
+			pending: report.pending.length,
+			names: report.pending,
+			unknownApplied: report.unknownApplied,
+			fingerprint: report.target.fingerprint,
+		};
 	},
 	async apply(run, state) {
 		const report = await runEmdashMigrate(
@@ -169,5 +189,9 @@ export const cliMigrator: Migrator = {
 			state.fingerprint ? ["--expected-target-fingerprint", state.fingerprint] : [],
 		);
 		return { applied: report.executed.length };
+	},
+	async check(run) {
+		const report = await runEmdashMigrate(run, ["--check"], [CHECK_PENDING, CHECK_UNKNOWN_APPLIED]);
+		return { pending: report.pending, unknownApplied: report.unknownApplied };
 	},
 };
