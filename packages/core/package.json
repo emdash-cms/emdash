@@ -154,6 +154,10 @@
       "types": "./dist/database/migration-lock.d.mts",
       "default": "./dist/database/migration-lock.mjs"
     },
+    "./internal/cli/credentials": {
+      "types": "./dist/cli/credentials.d.mts",
+      "default": "./dist/cli/credentials.mjs"
+    },
     "./storage/local": {
       "types": "./dist/storage/local.d.mts",
       "default": "./dist/storage/local.mjs"
