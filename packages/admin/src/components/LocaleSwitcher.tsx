@@ -7,8 +7,9 @@
  * Only renders when i18n is configured (manifest.i18n is present).
  */
 
+import { Select } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
-import { CaretDown, GlobeSimple } from "@phosphor-icons/react";
+import { GlobeSimple } from "@phosphor-icons/react";
 import React from "react";
 
 import { cn } from "../lib/utils.js";
@@ -48,41 +49,35 @@ export function LocaleSwitcher({
 	size = "md",
 }: LocaleSwitcherProps) {
 	const { t } = useLingui();
+	const items = [
+		...(showAll ? [{ value: "", label: t`All locales` }] : []),
+		...locales.map((locale) => ({
+			value: locale,
+			label: `${locale.toUpperCase()}${locale === defaultLocale ? t` (default)` : ""}`,
+		})),
+	];
 	return (
 		<div className={cn("flex items-center gap-1.5", className)}>
 			<GlobeSimple
 				className={cn("text-kumo-subtle shrink-0", size === "sm" ? "size-3.5" : "size-4")}
+				aria-hidden="true"
 				weight="bold"
 			/>
-			<div className="relative flex items-center">
-				<select
-					value={value}
-					onChange={(e) => onChange(e.target.value)}
-					aria-label={t`Locale`}
-					className={cn(
-						"rounded-md border bg-transparent font-medium transition-colors",
-						"focus:ring-kumo-ring focus:outline-none focus:ring-2 focus:ring-offset-1",
-						"hover:bg-kumo-tint/50 cursor-pointer",
-						size === "sm"
-							? "px-1.5 py-0.5 text-xs"
-							: "h-9 appearance-none rounded-lg ps-3 pe-9 text-base",
-					)}
-				>
-					{showAll && <option value="">{t`All locales`}</option>}
-					{locales.map((locale) => (
-						<option key={locale} value={locale}>
-							{locale.toUpperCase()}
-							{locale === defaultLocale ? t` (default)` : ""}
-						</option>
-					))}
-				</select>
-				{size !== "sm" && (
-					<CaretDown
-						className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-kumo-subtle"
-						aria-hidden="true"
-					/>
-				)}
-			</div>
+			<Select
+				value={value}
+				onValueChange={(locale) => {
+					if (locale !== null) onChange(locale);
+				}}
+				aria-label={t`Locale`}
+				size={size === "sm" ? "xs" : "base"}
+				items={items}
+			>
+				{items.map(({ value: locale, label }) => (
+					<Select.Option key={locale} value={locale}>
+						{label}
+					</Select.Option>
+				))}
+			</Select>
 		</div>
 	);
 }

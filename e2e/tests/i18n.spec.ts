@@ -178,24 +178,37 @@ test.describe("i18n", () => {
 				expect(locale.trim().toLowerCase()).toBe("en");
 			}
 		});
-
-		test("has a locale filter switcher", async ({ admin }) => {
-			await admin.goToContent("posts");
-			await admin.waitForLoading();
-
-			// Should have a select element for locale filtering
-			const select = admin.page.locator("select").first();
-			await expect(select).toBeVisible();
-
-			// Should show available locale options
-			const options = select.locator("option");
-			const optionTexts = await options.allTextContents();
-			// Expect EN, FR, ES options (may also have "All locales")
-			expect(optionTexts.some((t) => t.includes("EN"))).toBe(true);
-			expect(optionTexts.some((t) => t.includes("FR"))).toBe(true);
-			expect(optionTexts.some((t) => t.includes("ES"))).toBe(true);
-		});
 	});
+
+	for (const screen of [
+		{ name: "content list", path: "/content/posts", api: "/content/posts" },
+		{ name: "menus", path: "/menus", api: "/menus" },
+		{ name: "taxonomies", path: "/taxonomies/category", api: "/taxonomies/category/terms" },
+		{ name: "bylines", path: "/bylines", api: "/admin/bylines" },
+	]) {
+		test(`switches locale through a themed popup on ${screen.name}`, async ({ admin, page }) => {
+			await admin.goto(screen.path);
+			await admin.waitForLoading();
+			const switcher = page.getByRole("combobox", { name: "Locale", exact: true });
+			await expect(switcher).toContainText("EN (default)");
+			await switcher.click();
+			await expect(page.getByRole("listbox")).toBeVisible();
+			await expect(page.getByRole("option")).toHaveText(["EN (default)", "FR", "ES"]);
+
+			const filtered = page.waitForResponse((response) => {
+				const url = new URL(response.url());
+				return (
+					url.pathname === `/_emdash/api${screen.api}` &&
+					url.searchParams.get("locale") === "fr" &&
+					response.ok()
+				);
+			});
+			await page.getByRole("option", { name: "FR", exact: true }).click();
+			await filtered;
+			await expect(switcher).toContainText("FR");
+			await expect(page.getByRole("listbox")).not.toBeVisible();
+		});
+	}
 
 	test.describe("Content Editor", () => {
 		test("shows translations sidebar for existing content", async ({ admin }) => {

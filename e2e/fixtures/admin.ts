@@ -591,25 +591,6 @@ export class AdminPage {
 			.catch(() => false);
 	}
 
-	/**
-	 * Get the locale switcher select value from the content list.
-	 */
-	async getLocaleFilterValue(): Promise<string | null> {
-		const select = this.page.locator("select").first();
-		if (await select.isVisible({ timeout: 3000 }).catch(() => false)) {
-			return select.inputValue();
-		}
-		return null;
-	}
-
-	/**
-	 * Change the locale filter in the content list.
-	 */
-	async setLocaleFilter(locale: string): Promise<void> {
-		await this.page.locator("select").first().selectOption(locale);
-		await this.waitForLoading();
-	}
-
 	// ============================================
 	// Assertions
 	// ============================================
