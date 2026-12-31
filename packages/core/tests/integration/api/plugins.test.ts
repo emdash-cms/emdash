@@ -199,4 +199,55 @@ describe("plugin admin handlers: runtime-installed plugins", () => {
 
 		expect(result).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
 	});
+
+	it("surfaces admin pages, widgets, hooks, settings, and capabilities from runtime manifest metadata", async () => {
+		const registryId = await makeRegistryPluginId("did:plc:abcdefghijklmnopqrstuvwx", "reviews");
+		const stateRepo = new PluginStateRepository(db);
+		await stateRepo.upsert(registryId, "0.2.0", "active", {
+			source: "registry",
+			displayName: "Reviews",
+			registryPublisherDid: "did:plc:abcdefghijklmnopqrstuvwx",
+			registrySlug: "reviews",
+		});
+
+		const manifestLookup = (pluginId: string) =>
+			pluginId === registryId
+				? {
+						capabilities: ["content:read", "media:read", "users:read"],
+						hasAdminPages: true,
+						hasDashboardWidgets: true,
+						hasHooks: true,
+						settingsSchema: { senderName: { type: "string", label: "Sender name" } },
+					}
+				: null;
+
+		const list = await handlePluginList(db, [], [], undefined, undefined, manifestLookup);
+		expect(list.success).toBe(true);
+		if (!list.success) return;
+
+		expect(list.data.items).toEqual([
+			expect.objectContaining({
+				id: registryId,
+				name: "Reviews",
+				source: "registry",
+				enabled: true,
+				capabilities: ["content:read", "media:read", "users:read"],
+				hasAdminPages: true,
+				hasDashboardWidgets: true,
+				hasHooks: true,
+				hasSettings: true,
+			}),
+		]);
+
+		const single = await handlePluginGet(
+			db,
+			[],
+			[],
+			registryId,
+			undefined,
+			undefined,
+			manifestLookup,
+		);
+		expect(single).toEqual({ success: true, data: { item: list.data.items[0] } });
+	});
 });

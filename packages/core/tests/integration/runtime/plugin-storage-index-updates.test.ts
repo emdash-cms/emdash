@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { Role } from "@emdash-cms/auth";
 import { sql, SqliteDialect } from "kysely";
 import type { KyselyPlugin } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,10 @@ import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
 import { handleMarketplaceUninstall } from "../../../src/api/handlers/marketplace.js";
 import { handleRegistryUninstall } from "../../../src/api/handlers/registry.js";
+import { GET as getAdminPlugin } from "../../../src/astro/routes/api/admin/plugins/[id]/index.js";
+import { PUT as putAdminPluginMcp } from "../../../src/astro/routes/api/admin/plugins/[id]/mcp.js";
+import { GET as getAdminPluginSettings } from "../../../src/astro/routes/api/admin/plugins/[id]/settings.js";
+import { GET as listAdminPlugins } from "../../../src/astro/routes/api/admin/plugins/index.js";
 import { PluginStorageRepository } from "../../../src/database/repositories/plugin-storage.js";
 import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-runtime.js";
 import { CronAccessImpl } from "../../../src/plugins/cron.js";
@@ -1527,6 +1532,312 @@ describe.each(["registry", "marketplace"] as const)(
 			expect(indexesSeenByRoute).toContain(
 				generateIndexName(pluginId, "records", ["externalId"], { unique: true }),
 			);
+		});
+
+		it("refreshes warm-isolate admin manifest and plugin metadata after external installs and toggles", async () => {
+			const storage = new MemoryStorage();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+
+			const adminManifest = {
+				id: pluginId,
+				version: "1.0.0",
+				capabilities: ["content:read", "media:read"],
+				allowedHosts: [],
+				storage: {},
+				hooks: ["content:afterPublish"],
+				routes: [
+					"admin",
+					{
+						name: "export-report",
+						public: false,
+						methods: ["POST"],
+						permission: "plugins:manage",
+					},
+				],
+				mcp: {
+					tools: [
+						{
+							name: "export_report",
+							description: "Export plugin report",
+							route: "export-report",
+							permission: "plugins:manage",
+							destructive: false,
+							inputSchema: { type: "object", properties: {} },
+						},
+					],
+				},
+				admin: {
+					pages: [{ path: "/reviews", label: "Reviews", icon: "star" }],
+					widgets: [{ id: "recent-reviews", title: "Recent reviews", size: "half" }],
+					settingsSchema: {
+						apiKey: { type: "secret", label: "API Key" },
+					},
+				},
+			};
+			storage.putText(`${source}/${pluginId}/1.0.0/manifest.json`, JSON.stringify(adminManifest));
+			storage.putText(`${source}/${pluginId}/1.0.0/backend.js`, "export default {};");
+
+			// Simulate an install committed on another Worker isolate: D1 and R2
+			// hold the new active plugin, while this warm runtime has not called sync*Plugins().
+			const states = new PluginStateRepository(runtime.db);
+			await states.upsert(pluginId, "1.0.0", "active", stateOptions(source, "1.0.0"));
+
+			const builtManifest = await runtime.getManifest();
+			expect(builtManifest.plugins[pluginId]).toMatchObject({
+				version: "1.0.0",
+				enabled: true,
+				sandboxed: true,
+				adminMode: "blocks",
+				adminPages: [{ path: "/reviews", label: "Reviews", icon: "star" }],
+				dashboardWidgets: [{ id: "recent-reviews", title: "Recent reviews", size: "half" }],
+			});
+
+			// When generation has not advanced, getManifest() checks generation once
+			// without re-reading _plugin_state or R2 bundles.
+			const counts = { generation: 0, snapshot: 0 };
+			const countedDb = countingDb(runtime.db, counts);
+			const downloadsBefore = storage.downloadCount;
+			await runWithContext({ db: countedDb, editMode: false }, () => runtime!.getManifest());
+			expect(counts.generation).toBe(1);
+			expect(counts.snapshot).toBe(0);
+			expect(storage.downloadCount).toBe(downloadsBefore);
+
+			// Reset to a fresh warm runtime that has NOT called getManifest() yet,
+			// then verify `/_emdash/api/admin/plugins`, `/:id`, and `/:id/settings`
+			// refresh from D1 + R2 and surface manifest-derived capabilities and flags.
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			const freshStates = new PluginStateRepository(runtime.db);
+			await freshStates.upsert(pluginId, "1.0.0", "active", stateOptions(source, "1.0.0"));
+
+			const makeAdminContext = (
+				params: Record<string, string> = {},
+				overrides: Record<string, unknown> = {},
+				request?: Request,
+			) =>
+				({
+					params,
+					request,
+					locals: {
+						user: { id: "admin-1", role: Role.ADMIN },
+						emdash: {
+							db: runtime!.db,
+							config: runtime!.config,
+							configuredPlugins: runtime!.configuredPlugins,
+							sandboxedPluginEntries: runtime!.sandboxedPluginEntries,
+							refreshPluginStateIfReady: runtime!.refreshPluginStateIfReady.bind(runtime!),
+							getRuntimePluginSettingsSchema: runtime!.getRuntimePluginSettingsSchema.bind(
+								runtime!,
+							),
+							getRuntimePluginManifestInfo: runtime!.getRuntimePluginManifestInfo.bind(runtime!),
+							getPluginMcpTools: runtime!.getPluginMcpTools.bind(runtime!),
+							serializePluginMcpConsent: runtime!.serializePluginMcpConsent.bind(runtime!),
+							...overrides,
+						},
+					},
+				}) as never;
+
+			const settingsRes = await getAdminPluginSettings(makeAdminContext({ id: pluginId }));
+			expect(settingsRes.status).toBe(200);
+
+			// Fresh warm isolate: PUT /_emdash/api/admin/plugins/:id/mcp must refresh
+			// before checking declared MCP tools so an external install does not 400 with NO_MCP_TOOLS.
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			await new PluginStateRepository(runtime.db).upsert(
+				pluginId,
+				"1.0.0",
+				"active",
+				stateOptions(source, "1.0.0"),
+			);
+
+			const makeMcpPutRequest = (enabled: boolean) =>
+				new Request(`http://localhost/_emdash/api/admin/plugins/${pluginId}/mcp`, {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ enabled }),
+				});
+
+			const mcpEnableRes = await putAdminPluginMcp(
+				makeAdminContext({ id: pluginId }, {}, makeMcpPutRequest(true)),
+			);
+			expect(mcpEnableRes.status).toBe(200);
+			expect(await mcpEnableRes.json()).toEqual({
+				success: true,
+				data: {
+					enabled: true,
+					tools: [
+						expect.objectContaining({
+							pluginId,
+							name: "export_report",
+							route: "export-report",
+							permission: "plugins:manage",
+						}),
+					],
+				},
+			});
+
+			const consentedState = await new PluginStateRepository(runtime.db).get(pluginId);
+			expect(consentedState?.mcpToolsEnabled).toBe(true);
+			expect(consentedState?.mcpToolsConsent).toEqual(expect.any(String));
+
+			// Fresh warm isolate: getEnabledPluginMcpTools() must refresh from D1 + R2 on its
+			// own before reading marketplaceManifestCache or isPluginEnabled().
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			await new PluginStateRepository(runtime.db).upsert(pluginId, "1.0.0", "active", {
+				...stateOptions(source, "1.0.0"),
+				mcpToolsEnabled: true,
+				mcpToolsConsent: consentedState?.mcpToolsConsent ?? null,
+			});
+
+			const enabledMcpTools = await runtime.getEnabledPluginMcpTools();
+			expect(enabledMcpTools).toEqual([
+				expect.objectContaining({
+					pluginId,
+					name: "export_report",
+					route: "export-report",
+					permission: "plugins:manage",
+				}),
+			]);
+
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			await new PluginStateRepository(runtime.db).upsert(
+				pluginId,
+				"1.0.0",
+				"active",
+				stateOptions(source, "1.0.0"),
+			);
+
+			const listRes = await listAdminPlugins(makeAdminContext());
+			expect(listRes.status).toBe(200);
+			const listBody = (await listRes.json()) as {
+				data: { items: Array<Record<string, unknown>> };
+			};
+			const expectedItem = {
+				id: pluginId,
+				enabled: true,
+				source,
+				capabilities: ["content:read", "media:read"],
+				hasAdminPages: true,
+				hasDashboardWidgets: true,
+				hasHooks: true,
+				hasSettings: true,
+				mcpTools: [
+					expect.objectContaining({
+						name: "export_report",
+						route: "export-report",
+						permission: "plugins:manage",
+					}),
+				],
+			};
+			expect(listBody.data.items).toEqual([expect.objectContaining(expectedItem)]);
+
+			const getRes = await getAdminPlugin(makeAdminContext({ id: pluginId }));
+			expect(getRes.status).toBe(200);
+			const getBody = (await getRes.json()) as { data: { item: Record<string, unknown> } };
+			expect(getBody.data.item).toMatchObject(expectedItem);
+
+			// Each full route handler (including getPluginMcpTools()) reads the generation
+			// key once per request when state is unchanged, and queries _plugin_state only
+			// once for the handler's own getAll()/get() read (zero refresh snapshot reads).
+			const listCounts = { generation: 0, snapshot: 0 };
+			const listCountedDb = countingDb(runtime.db, listCounts);
+			const listAgain = await runWithContext({ db: listCountedDb, editMode: false }, () =>
+				listAdminPlugins(makeAdminContext({}, { db: listCountedDb })),
+			);
+			expect(listAgain.status).toBe(200);
+			expect(listCounts.generation).toBe(1);
+			expect(listCounts.snapshot).toBe(1);
+
+			const getCounts = { generation: 0, snapshot: 0 };
+			const getCountedDb = countingDb(runtime.db, getCounts);
+			const getAgain = await runWithContext({ db: getCountedDb, editMode: false }, () =>
+				getAdminPlugin(makeAdminContext({ id: pluginId }, { db: getCountedDb })),
+			);
+			expect(getAgain.status).toBe(200);
+			expect(getCounts.generation).toBe(1);
+			expect(getCounts.snapshot).toBe(1);
+
+			// A transient sync failure during getManifest() logs and continues serving
+			// the current in-memory plugin state instead of failing the manifest build.
+			const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+			try {
+				const brokenGenerationDb = runtime.db.withPlugin({
+					transformQuery: ({ node }) => {
+						const q = runtime!.db.getExecutor().compileQuery(node);
+						if (q.parameters.includes(PLUGIN_STATE_GENERATION_OPTION)) {
+							throw new Error("transient generation read failure");
+						}
+						return node;
+					},
+					transformResult: async ({ result }) => result,
+				} satisfies KyselyPlugin);
+				const degradedManifest = await runWithContext(
+					{ db: brokenGenerationDb, editMode: false },
+					() => runtime!.getManifest(),
+				);
+				expect(degradedManifest.plugins[pluginId]).toMatchObject({
+					version: "1.0.0",
+					enabled: true,
+					adminPages: [{ path: "/reviews", label: "Reviews", icon: "star" }],
+				});
+				expect(errorSpy).toHaveBeenCalledWith(
+					"EmDash: Failed to refresh plugin state:",
+					expect.any(Error),
+				);
+
+				// Unexpected rejections at the route boundary return standard JSON envelopes.
+				const failingRefresh = async () => {
+					throw new Error("unexpected refresh rejection");
+				};
+				const failedList = await listAdminPlugins(
+					makeAdminContext({}, { refreshPluginStateIfReady: failingRefresh }),
+				);
+				expect(failedList.status).toBe(500);
+				expect(await failedList.json()).toEqual({
+					success: false,
+					error: { code: "PLUGIN_LIST_ERROR", message: "Failed to list plugins" },
+				});
+
+				const failedGet = await getAdminPlugin(
+					makeAdminContext({ id: pluginId }, { refreshPluginStateIfReady: failingRefresh }),
+				);
+				expect(failedGet.status).toBe(500);
+				expect(await failedGet.json()).toEqual({
+					success: false,
+					error: { code: "PLUGIN_GET_ERROR", message: "Failed to get plugin" },
+				});
+
+				const failedMcpPut = await putAdminPluginMcp(
+					makeAdminContext(
+						{ id: pluginId },
+						{ refreshPluginStateIfReady: failingRefresh },
+						makeMcpPutRequest(true),
+					),
+				);
+				expect(failedMcpPut.status).toBe(500);
+				expect(await failedMcpPut.json()).toEqual({
+					success: false,
+					error: {
+						code: "PLUGIN_MCP_UPDATE_ERROR",
+						message: "Failed to update plugin MCP tools",
+					},
+				});
+			} finally {
+				errorSpy.mockRestore();
+			}
+
+			// Disabling and re-enabling returns manifest-derived flags directly on enable.
+			await expect(disableRuntimePlugin(runtime, pluginId)).resolves.toMatchObject({
+				success: true,
+			});
+			const enabled = await enableRuntimePlugin(runtime, pluginId);
+			expect(enabled).toMatchObject({
+				success: true,
+				data: { item: expectedItem },
+			});
 		});
 	},
 );

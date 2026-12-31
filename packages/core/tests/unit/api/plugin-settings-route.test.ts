@@ -67,6 +67,7 @@ describe("plugin settings route", () => {
 			configuredPlugins: [PLUGIN],
 			sandboxedPluginEntries: [],
 			getRuntimePluginSettingsSchema: () => null,
+			refreshPluginStateIfReady: async () => undefined,
 		},
 		user,
 	});
@@ -122,6 +123,7 @@ describe("plugin settings route", () => {
 				configuredPlugins: [],
 				sandboxedPluginEntries: [],
 				getRuntimePluginSettingsSchema: (id: string) => (id === "emdash-forms" ? SCHEMA : null),
+				refreshPluginStateIfReady: async () => undefined,
 			},
 			user: { id: "u1", role: Role.ADMIN },
 		};
@@ -171,5 +173,57 @@ describe("plugin settings route", () => {
 		const stored = await new OptionsRepository(db).get("plugin:emdash-forms:settings:secretKey");
 		expect(stored).toMatchObject({ v: 1, kid: expect.any(String) });
 		expect(JSON.stringify(stored)).not.toContain("shh");
+	});
+
+	it("returns standard error envelopes when plugin refresh rejects on GET or PUT", async () => {
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+		try {
+			const failingLocals = {
+				emdash: {
+					db,
+					configuredPlugins: [PLUGIN],
+					sandboxedPluginEntries: [],
+					getRuntimePluginSettingsSchema: () => null,
+					refreshPluginStateIfReady: async () => {
+						throw new Error("refresh exploded");
+					},
+				},
+				user: { id: "u1", role: Role.ADMIN },
+			};
+
+			const getRes = await settingsGet({
+				params: { id: "emdash-forms" },
+				request: new Request("http://localhost/_emdash/api/admin/plugins/emdash-forms/settings"),
+				locals: failingLocals,
+			} as unknown as Parameters<typeof settingsGet>[0]);
+			expect(getRes.status).toBe(500);
+			expect(await getRes.json()).toEqual({
+				success: false,
+				error: {
+					code: "PLUGIN_SETTINGS_READ_ERROR",
+					message: "Failed to read plugin settings",
+				},
+			});
+
+			const putRes = await settingsPut({
+				params: { id: "emdash-forms" },
+				request: new Request("http://localhost/_emdash/api/admin/plugins/emdash-forms/settings", {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ values: { siteKey: "abc" } }),
+				}),
+				locals: failingLocals,
+			} as unknown as Parameters<typeof settingsPut>[0]);
+			expect(putRes.status).toBe(500);
+			expect(await putRes.json()).toEqual({
+				success: false,
+				error: {
+					code: "PLUGIN_SETTINGS_UPDATE_ERROR",
+					message: "Failed to update plugin settings",
+				},
+			});
+		} finally {
+			errorSpy.mockRestore();
+		}
 	});
 });

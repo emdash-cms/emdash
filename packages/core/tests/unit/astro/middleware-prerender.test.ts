@@ -55,6 +55,8 @@ const {
 	const runPluginActivateLifecycle = vi.fn(async () => undefined);
 	const runPluginUninstallLifecycle = vi.fn(async () => undefined);
 	const getRuntimePluginSettingsSchema = vi.fn(() => ({ apiKey: { type: "secret" } }));
+	const getRuntimePluginManifestInfo = vi.fn(() => null);
+	const refreshPluginStateIfReady = vi.fn(async () => undefined);
 	return {
 		MOCK_RUNTIME: {
 			storage: { getPublicUrl },
@@ -120,6 +122,8 @@ const {
 			runPluginActivateLifecycle,
 			runPluginUninstallLifecycle,
 			getRuntimePluginSettingsSchema,
+			getRuntimePluginManifestInfo,
+			refreshPluginStateIfReady,
 			setPluginStatus: async () => undefined,
 		},
 		mockGetPluginRouteMeta: getPluginRouteMeta,

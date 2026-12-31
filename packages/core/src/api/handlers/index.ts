@@ -164,6 +164,7 @@ export {
 	type PluginInfo,
 	type PluginListResponse,
 	type PluginResponse,
+	type RuntimePluginManifestInfo,
 } from "./plugins.js";
 export {
 	handlePluginSettingsGet,

@@ -1,6 +1,11 @@
 import type { Kysely } from "kysely";
 
-import { handlePluginDisable, handlePluginEnable } from "../api/handlers/plugins.js";
+import {
+	applyRuntimePluginManifestInfo,
+	handlePluginDisable,
+	handlePluginEnable,
+	type RuntimePluginManifestInfo,
+} from "../api/handlers/plugins.js";
 import type { Database } from "../database/types.js";
 import type { SandboxedPluginEntry } from "../emdash-runtime.js";
 import { setCronTasksEnabled } from "./cron.js";
@@ -18,6 +23,18 @@ export interface PluginLifecycleRuntime {
 	): Promise<void>;
 	syncMarketplacePlugins(): Promise<void>;
 	syncRegistryPlugins(): Promise<void>;
+	getRuntimePluginManifestInfo?: (pluginId: string) => RuntimePluginManifestInfo | null;
+	getPluginMcpTools?: (pluginId?: string) => Promise<
+		Array<{
+			pluginId: string;
+			name: string;
+			mcpName: string;
+			description: string;
+			route: string;
+			permission: string;
+			destructive: boolean;
+		}>
+	>;
 }
 
 export async function enableRuntimePlugin(runtime: PluginLifecycleRuntime, pluginId: string) {
@@ -58,6 +75,25 @@ export async function enableRuntimePlugin(runtime: PluginLifecycleRuntime, plugi
 		};
 	}
 	await setCronTasksEnabled(runtime.db, pluginId, true);
+	if (source === "registry" || source === "marketplace") {
+		result.data.item = applyRuntimePluginManifestInfo(
+			result.data.item,
+			runtime.getRuntimePluginManifestInfo?.(pluginId),
+		);
+		if (runtime.getPluginMcpTools) {
+			const tools = await runtime.getPluginMcpTools(pluginId);
+			result.data.item.mcpTools = tools
+				.filter((tool) => tool.pluginId === pluginId)
+				.map(({ pluginId: _, name, mcpName, description, route, permission, destructive }) => ({
+					name,
+					mcpName,
+					description,
+					route,
+					permission,
+					destructive,
+				}));
+		}
+	}
 	return result;
 }
 
