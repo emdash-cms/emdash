@@ -15,6 +15,11 @@ import { trimHttpWhitespace } from "./site-http.js";
 import type { StatusSite } from "./status.js";
 
 const MIGRATIONS_TABLE = "_emdash_migrations";
+const READ_AGAIN_AFTER_MS = 5 * 60_000;
+
+/** Ends the failure of a site that was asked without its stored headers. */
+export const HEADERS_WITHHELD =
+	"; the headers stored for the site weren't sent, because its database wasn't read, or isn't this site's. When the database has another name, set it under `resources` in the site's entry. When the site was removed, delete its entry";
 
 /** Adds what the platform knows about a site to its status. */
 export interface PlatformReader {
@@ -23,10 +28,17 @@ export interface PlatformReader {
 	/**
 	 * Whether the site's marker says it was removed, or `undefined` when the
 	 * site's database wasn't read or holds a marker that isn't this site's.
-	 * `status` asks before it contacts the site.
-	 * The site's database is read once, also for `read`.
+	 * `status` asks before it contacts the site. A command that asks again
+	 * more than five minutes after the site's database was read gets a new
+	 * read, so a long wait learns of a removal. `read` takes the last one.
 	 */
 	removed(site: FleetSite): Promise<boolean | undefined>;
+	/**
+	 * The day the site's marker says it was removed, nothing for a site in
+	 * service, or why the site's database wasn't read. Reads again as
+	 * `removed` does.
+	 */
+	removal(site: FleetSite): Promise<{ removedAt?: string } | { unread: string }>;
 	read(site: FleetSite, status: StatusSite): Promise<void>;
 }
 
@@ -64,9 +76,17 @@ async function appliedMigrations(db: Kysely<Database>): Promise<Set<string> | "e
  * credentials isn't set. Throws for a credential variable that is set but
  * empty or holds only whitespace, and passes on what the provider's
  * `withContext()` throws for a credential it refuses. It writes nothing and
- * starts no process.
+ * starts no process. `use` ends the message about a blank credential: what
+ * the command reads with it, and what leaving it unset means. `now` is the
+ * clock that says how old a read is.
  */
-export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReader | undefined {
+export function platformReader(
+	fleet: LoadedFleet,
+	env: FleetEnv,
+	use = (provider: string) =>
+		`\`status\` reads each site's database with it for the ${provider} provider: set it to the credential, or unset it to leave the MIGRATIONS and REMOVED columns out.`,
+	now: () => number = Date.now,
+): PlatformReader | undefined {
 	const unbound = fleet.provider;
 	if (!unbound) return undefined;
 	const credentials: string[] = [];
@@ -80,7 +100,7 @@ export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReade
 		} else {
 			throw new FleetUsageError(
 				"CREDENTIAL_MISSING",
-				`${name} is set but ${value === "" ? "empty" : "holds only whitespace"}. \`status\` reads each site's database with it for the ${unbound.name} provider: set it to the credential, or unset it to leave the MIGRATIONS and REMOVED columns out.`,
+				`${name} is set but ${value === "" ? "empty" : "holds only whitespace"}. ${use(unbound.name)}`,
 			);
 		}
 	}
@@ -172,20 +192,26 @@ export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReade
 		}
 		return facts;
 	};
-	const known = new Map<string, Promise<PlatformFacts>>();
-	const factsOf = (site: FleetSite) => {
-		let facts = known.get(site.key);
-		if (!facts) {
-			facts = readFacts(site);
-			known.set(site.key, facts);
-		}
+	const known = new Map<string, { at: number; facts: Promise<PlatformFacts> }>();
+	const factsOf = (site: FleetSite, maxAgeMs = Infinity) => {
+		const last = known.get(site.key);
+		if (last && now() - last.at <= maxAgeMs) return last.facts;
+		const facts = readFacts(site);
+		known.set(site.key, { at: now(), facts });
 		return facts;
 	};
 
 	return {
 		provider: unbound.name,
 		async removed(site) {
-			return (await factsOf(site)).removed;
+			return (await factsOf(site, READ_AGAIN_AFTER_MS)).removed;
+		},
+		async removal(site) {
+			const facts = await factsOf(site, READ_AGAIN_AFTER_MS);
+			if (facts.removed === undefined) {
+				return { unread: facts.step.detail ?? "the site's database wasn't read" };
+			}
+			return facts.removedAt === undefined ? {} : { removedAt: facts.removedAt };
 		},
 		async read(site, status) {
 			const facts = await factsOf(site);

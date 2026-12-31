@@ -14,10 +14,12 @@ import { FleetProviderError } from "./provider.js";
 import { provision } from "./provision.js";
 import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
 import { remove, type RemovedSite } from "./remove.js";
+import { RepositoryHostError } from "./repository-host.js";
 import { restore, type RestoredSite } from "./restore.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusResult, type StatusSite } from "./status.js";
 import { printableJson, printsSignInLink, withoutControlCharacters } from "./terminal.js";
+import { update, updateExitCode, type UpdateResult } from "./update.js";
 import { parseWaveSize, readSiteOrder } from "./waves.js";
 
 const EXIT_DONE = 0;
@@ -93,7 +95,7 @@ const signInArgs = {
 	},
 } as const;
 
-const REPEATABLE_OPTIONS = new Set(["site", "group", "env-file"]);
+const REPEATABLE_OPTIONS = new Set(["site", "group", "env-file", "pass-env"]);
 const LINK_TTL_PATTERN = /^(\d{1,4})(m|h)$/;
 const TIMEOUT_PATTERN = /^([1-9]\d{0,4})(s|m|h)$/;
 const TIMEOUT_UNIT_SECONDS = { s: 1, m: 60, h: 3600 };
@@ -216,12 +218,21 @@ function statusNote(site: StatusSite): string {
 	if (site.removed && site.status === "skipped") return "removed, not in service";
 	const step = (name: string) => site.steps.find((entry) => entry.name === name);
 	const health = step("health");
+	const waiting = site.steps.find((entry) => entry.status === "waiting")?.detail;
 	return [
 		health?.status === "done" ? health.detail : undefined,
-		site.error?.message ?? (site.updateAvailable ? "update available" : step("latest")?.detail),
+		site.error?.message ??
+			waiting ??
+			(site.updateAvailable ? "update available" : step("latest")?.detail),
 	]
 		.filter(Boolean)
 		.join("; ");
+}
+
+function pullRequestCell(site: StatusSite): string {
+	if (site.pullRequest) return `open, checks ${site.pullRequest.checks}`;
+	const step = site.steps.find((candidate) => candidate.name === "pull-request");
+	return step?.status === "done" ? "none" : "-";
 }
 
 function pendingMigrations(site: StatusSite): string {
@@ -237,7 +248,10 @@ function removedOn(site: StatusSite): string {
 function formatStatus(result: StatusResult, configPath: string): string {
 	if (result.sites.length === 0) return `${configPath} lists no sites.`;
 	const platform = result.provider !== undefined;
-	return formatTable([
+	const pullRequests = result.sites.some((site) =>
+		site.steps.some((step) => step.name === "pull-request" && step.status !== "skipped"),
+	);
+	const table = formatTable([
 		[
 			"KEY",
 			"VERSION",
@@ -246,6 +260,7 @@ function formatStatus(result: StatusResult, configPath: string): string {
 			"REACHABLE",
 			"HTTP",
 			...(platform ? ["MIGRATIONS", "REMOVED"] : []),
+			...(pullRequests ? ["PULL REQUEST"] : []),
 			"NOTE",
 		],
 		...result.sites.map((site) => [
@@ -260,9 +275,14 @@ function formatStatus(result: StatusResult, configPath: string): string {
 			site.reachable ? "yes" : "no",
 			site.httpStatus === undefined ? "-" : String(site.httpStatus),
 			...(platform ? [pendingMigrations(site), removedOn(site)] : []),
+			...(pullRequests ? [pullRequestCell(site)] : []),
 			withoutControlCharacters(statusNote(site)),
 		]),
 	]);
+	const open = result.sites.flatMap((site) =>
+		site.pullRequest ? [`  ${site.key}: ${printable(site.pullRequest.url)}`] : [],
+	);
+	return open.length === 0 ? table : [table, "", "Open update pull requests:", ...open].join("\n");
 }
 
 function formatSites(result: CommandResult<SiteResult & { signInLink?: string }>): string {
@@ -313,6 +333,26 @@ function formatDeploy(result: DeployResult): string {
 	if (result.stoppedAfter !== undefined) {
 		const unreached = result.sites.filter(
 			(site) => site.layout === "shared" && site.wave === undefined,
+		).length;
+		lines.push(
+			"",
+			`No wave started after wave ${result.stoppedAfter}: ${unreached} ${unreached === 1 ? "site wasn't" : "sites weren't"} reached.`,
+		);
+	}
+	return lines.join("\n");
+}
+
+function formatUpdate(result: UpdateResult): string {
+	const lines = [formatSites(result)];
+	const pullRequests = result.sites.flatMap((site) =>
+		site.pullRequest && site.pullRequest.state !== "merged"
+			? [`  ${site.key}: ${printable(site.pullRequest.url)} (${site.pullRequest.state})`]
+			: [],
+	);
+	if (pullRequests.length > 0) lines.push("", "Update pull requests:", ...pullRequests);
+	if (result.stoppedAfter !== undefined) {
+		const unreached = result.sites.filter(
+			(site) => site.steps[0]?.name === "wave" && site.wave === undefined,
 		).length;
 		lines.push(
 			"",
@@ -376,7 +416,8 @@ const listCommand = defineCommand({
 const statusCommand = defineCommand({
 	meta: {
 		name: "status",
-		description: "Show each site's running version, deployment and newest available version",
+		description:
+			"Show each site's running version, deployment, newest available version and open update pull request",
 	},
 	args: { ...commonArgs, ...selectionArgs, ...envArgs },
 	async run({ args, data }) {
@@ -649,6 +690,78 @@ const reconcileCommand = defineCommand({
 	},
 });
 
+const updateCommand = defineCommand({
+	meta: {
+		name: "update",
+		description:
+			"Open an update pull request in the repository of each selected repo site, in waves",
+	},
+	args: {
+		...commonArgs,
+		...selectionArgs,
+		...envArgs,
+		...waveArgs,
+		timeout: {
+			type: "string",
+			valueHint: "duration",
+			description:
+				"How long a site may take to report the new version, such as 30m or 2h (default: 1h)",
+		},
+		wait: {
+			type: "boolean",
+			default: true,
+			description: "Wait until each site reports the new version",
+			negativeDescription:
+				"Open the pull requests, read each site once, and exit with 0 unless a site failed",
+		},
+		release: {
+			type: "string",
+			valueHint: "version",
+			description: "Update to this emdash version only, and fail a site whose plan names another",
+		},
+		to: {
+			type: "string",
+			valueHint: "tag",
+			description: "The dist-tag to update to (default: latest)",
+		},
+		reopen: {
+			type: "boolean",
+			description: "Open a new pull request for a version whose pull request was closed unmerged",
+		},
+		"pass-env": {
+			type: "string",
+			valueHint: "name",
+			description:
+				"Pass this environment variable on to installs and upgrade-emdash, such as a private registry's token; its value is one line (repeatable)",
+		},
+	},
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		const waveSize = parseWaveSize(args["wave-size"]);
+		const timeoutMs = timeoutMilliseconds(args.timeout);
+		const order = args.order === undefined ? undefined : await readSiteOrder(fleet, args.order);
+		const result = await update(fleet, {
+			select: { sites: repeated(data, "site"), groups: repeated(data, "group"), all: args.all },
+			env: await loadEnv(fleet, data),
+			waveSize,
+			order,
+			timeoutMs,
+			noWait: !args.wait,
+			release: args.release,
+			to: args.to,
+			reopen: args.reopen,
+			passEnv: repeated(data, "pass-env"),
+			onStep: reportStep,
+		});
+		process.stdout.write(`${args.json ? printableJson(result) : formatUpdate(result)}\n`);
+		const code = updateExitCode(result, { noWait: !args.wait });
+		if (code === EXIT_USAGE) {
+			process.stderr.write("emdash-fleet: Nothing was updated: every selected site was skipped.\n");
+		}
+		return code;
+	},
+});
+
 const subCommands: Record<string, CommandDef> = {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	list: listCommand as CommandDef,
@@ -660,6 +773,8 @@ const subCommands: Record<string, CommandDef> = {
 	provision: provisionCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	deploy: deployCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	update: updateCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	remove: removeCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
@@ -779,7 +894,7 @@ async function run(rawArgs: string[]): Promise<number> {
 			process.stderr.write(`emdash-fleet: ${withoutControlCharacters(error.message)}\n`);
 			return EXIT_USAGE;
 		}
-		if (error instanceof FleetProviderError) {
+		if (error instanceof FleetProviderError || error instanceof RepositoryHostError) {
 			process.stderr.write(`emdash-fleet: ${withoutControlCharacters(error.message)}\n`);
 			return EXIT_FAILED;
 		}

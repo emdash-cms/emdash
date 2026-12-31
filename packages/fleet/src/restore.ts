@@ -12,7 +12,7 @@ import {
 	siteSpec,
 	wasDeleted,
 } from "./provider.js";
-import { needsSetup } from "./provision.js";
+import { failureText, needsSetup } from "./provision.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import { openSiteDatabase } from "./remove.js";
 import {
@@ -236,7 +236,7 @@ export async function restore(
 			];
 			if (next.length > 0) restored.next = next;
 		} catch (error) {
-			const reason = redact(errorMessage(error));
+			const reason = failureText(error, redact);
 			const message = `${reason}${reason.endsWith(".") ? "" : "."} The site is still marked as removed${current === "config" || current === "schedule" ? " and has no domain" : ""}: run reconcile --site ${key} --restore again${differs ? ` with --accept-database ${database.id}` : ""} to finish.${current === "config" ? " A restore creates no storage: if storage that the site doesn't have is named above, create it on the platform under that name first." : ""}`;
 			if (error instanceof FleetProviderError && error.code === "DEPLOYMENT_SPLIT") {
 				record(current, "waiting", message);

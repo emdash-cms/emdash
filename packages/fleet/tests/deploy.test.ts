@@ -16,6 +16,7 @@ import { cliMigrator } from "../src/migrate.js";
 import { FleetProviderError } from "../src/provider.js";
 import { provision } from "../src/provision.js";
 import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
+import { sharedDirectory } from "./helpers/private-directory.js";
 
 describe("deploy", () => {
 	const run = useConformancePlatform(localHarness());
@@ -533,6 +534,24 @@ describe("deploy", () => {
 		expect(JSON.stringify([result, reported])).not.toContain(LOCAL_TOKEN);
 	});
 
+	it("keeps a proxy's password out of a failed step", async () => {
+		const proxy = "http://proxyuser:pa#ss-proxy-7f3e9a@proxy.example.com:3128";
+		vi.stubEnv("HTTPS_PROXY", proxy);
+		const loaded = run.fleet();
+		await createSites(loaded, ["bakery"]);
+		run.observed.failNext = "deploy";
+		run.observed.failure = new Error(`fatal: Invalid proxy URL '${proxy}'`);
+		const reported: string[] = [];
+
+		const result = await deploy(
+			loaded,
+			options({ onStep: (_key, step) => reported.push(step.detail ?? "") }),
+		);
+
+		expect(result.sites[0]?.error?.message).toContain("Invalid proxy URL 'http://proxyuser:");
+		expect(JSON.stringify([result, reported])).not.toContain("pa#ss-proxy-7f3e9a");
+	});
+
 	it("leaves a site waiting whose deployment splits its traffic, and deploys the site after it", async () => {
 		const loaded = run.fleet({ bakery: {}, corner: {} });
 		await createSites(loaded, ["bakery", "corner"]);
@@ -660,6 +679,26 @@ describe("deploy", () => {
 		]);
 		expect(run.observed.calls).toEqual(["inspect"]);
 	});
+
+	it.skipIf(process.platform === "win32")(
+		"reads a dry run where other users can write above the temporary and the cache directory",
+		async () => {
+			const shared = sharedDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(shared, "cache"));
+				const loaded = run.fleet({ bakery: {} });
+				await createSites(loaded, ["bakery"]);
+
+				const result = await deploy(loaded, options({ dryRun: true }));
+
+				expect(result.sites.map((site) => [site.key, site.error])).toEqual([["bakery", undefined]]);
+				expect(result.sites[0]?.steps.map((step) => step.name)).toContain("migrate");
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+			}
+		},
+	);
 });
 
 describe("deploy with a provider that names its package", () => {

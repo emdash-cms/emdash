@@ -539,6 +539,31 @@ describe("provision", () => {
 		expect(result.sites[0]!.signInLink).toBeUndefined();
 	});
 
+	it("cuts a long line of another program's output in the error", async () => {
+		const { migrator } = commands.dependencies;
+
+		const result = await provision(
+			run.fleet(),
+			"bakery",
+			commands.options({
+				dependencies: {
+					...commands.dependencies,
+					migrator: {
+						status: (migration) => migrator!.status(migration),
+						check: (migration) => migrator!.check(migration),
+						apply: async () => {
+							throw new Error(`the migration failed: ${"x".repeat(10_000)}\nat the end`);
+						},
+					},
+				},
+			}),
+		);
+
+		expect(result.sites[0]?.error?.message).toMatch(
+			/^the migration failed: x{100,500}\.\.\.x{100,500}\nat the end$/,
+		);
+	});
+
 	it("ends the site as failed, with its steps, when the database becomes another fleet's during the run", async () => {
 		const fleet = run.fleet();
 		const { migrator } = commands.dependencies;

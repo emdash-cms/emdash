@@ -14,6 +14,7 @@ import {
 } from "./provider.js";
 import {
 	ENCRYPTION_KEY_SECRET,
+	failureText,
 	provisionSharedSite,
 	type ProvisionedSite,
 	type RunOptions,
@@ -313,7 +314,7 @@ async function reconcileSite(
 			url: site.url,
 		});
 	} catch (error) {
-		const message = redact(errorMessage(error));
+		const message = failureText(error, redact);
 		return notify(
 			settled(
 				site,

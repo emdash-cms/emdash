@@ -4,6 +4,7 @@ import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import type { CommandDependencies } from "./provision.js";
 import { createRedactor } from "./redact.js";
+import type { PullRequestState } from "./repository-host.js";
 import { commandResult, type CommandResult, type SiteResult, type SiteStatus } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import {
@@ -15,6 +16,7 @@ import {
 } from "./site-http.js";
 import { resolveSiteToken, siteTokenSource, type TokenSource } from "./site-token.js";
 import { platformReader } from "./status-platform.js";
+import { pullRequestReader } from "./status-pull-request.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
 const CORE_UPDATE_PATH = "/_emdash/api/admin/core-update";
@@ -46,6 +48,8 @@ export interface StatusSite extends SiteResult {
 	 * Only for a `shared` site whose project is built, when the platform was read.
 	 */
 	pendingMigrations?: number;
+	/** A `repo` site's open update pull request. Only when its repository host's token is set. */
+	pullRequest?: PullRequestState;
 }
 
 export interface StatusResult extends CommandResult<StatusSite> {
@@ -193,7 +197,8 @@ async function siteStatus(
 		reach.fetch,
 	);
 	const headersWithheld =
-		withhold === "unread" && Object.keys(credential.headers).length > 0
+		withhold === "unread" &&
+		(credential.problem !== undefined || Object.keys(credential.headers).length > 0)
 			? "; the headers stored for the site weren't sent, because it isn't known whether the site was removed"
 			: "";
 	if ("failure" in health) {
@@ -304,7 +309,8 @@ async function mapConcurrently<Item, Result>(
  * `skipped`, not `failed`. The site's database is read first: a removed site
  * is asked without its stored headers and its token, because its hostname may
  * be someone else's by now, and so is a site of which the database doesn't
- * say whether it was removed, because it may be a removed one.
+ * say whether it was removed, because it may be a removed one. A `repo` site
+ * whose repository host has its token also gets its open update pull request.
  */
 export async function status(
 	fleet: LoadedFleet,
@@ -315,11 +321,13 @@ export async function status(
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
 	const platform = platformReader(fleet, env);
+	const pullRequests = pullRequestReader(fleet, env, sites);
 	const read = await mapConcurrently(sites, concurrency, async (site) => {
 		const removed = await platform?.removed(site);
 		const withhold = removed ? "removed" : platform && removed === undefined ? "unread" : undefined;
 		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {}, withhold);
 		await platform?.read(site, result);
+		await pullRequests.read(site, result);
 		return result;
 	});
 	return { ...commandResult("status", read), ...(platform ? { provider: platform.provider } : {}) };

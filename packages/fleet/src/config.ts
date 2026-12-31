@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
-import { extname, resolve } from "node:path";
+import { extname, isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
 import { resourceNames, type FleetProvider } from "./provider.js";
-import { isSecureOrigin } from "./site-http.js";
+import type { RepositoryHost } from "./repository-host.js";
+import { isSecureOrigin, LOOPBACK_HOSTS } from "./site-http.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
@@ -19,6 +20,24 @@ export const FLEET_NAME_PATTERN = /^\P{Cc}+$/u;
 const TYPESCRIPT_EXTENSIONS = new Set([".ts", ".mts", ".cts"]);
 const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
+/** A branch name the tool passes to Git and to a Git host as it is. */
+export const BRANCH_NAME_PATTERN = /^(?![-/.])(?!.*(?:\.\.|\/\/|@\{))[A-Za-z0-9._/-]+(?<![/.])$/;
+// An address with a scheme and a server, as against `git@host:path` and a local path.
+const URL_ADDRESS_PATTERN = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
+/** The protocols the tool lets Git fetch and push over. */
+export const GIT_PROTOCOLS = ["file", "http", "https", "ssh"] as const;
+/** Git's other names for the scheme of an SSH URL. */
+export const SSH_SCHEME_ALIASES = ["git+ssh:", "ssh+git:"] as const;
+const REPOSITORY_SCHEMES = new Set<string>([
+	...GIT_PROTOCOLS.map((protocol) => `${protocol}:`),
+	...SSH_SCHEME_ALIASES,
+]);
+// Other schemes that someone means as a protocol, and Git without `//` reads as a server's name.
+const MISTAKEN_SCHEMES = new Set(["git:", "ftp:", "ftps:", "ws:", "wss:"]);
+// Git reads `<transport>::<address>` as a program to run.
+const REMOTE_HELPER_PATTERN = /^[A-Za-z0-9+.-]+::/;
+// oxlint-disable-next-line no-control-regex -- a repository address holds no control character
+const REPOSITORY_UNSAFE_PATTERN = /[\u0000-\u0020\u007f]/;
 
 export type SiteLayout = "shared" | "repo";
 
@@ -32,6 +51,11 @@ export interface SiteResources {
 	otherStorage?: Record<string, string>;
 }
 
+export interface CommitAuthor {
+	name: string;
+	email: string;
+}
+
 export interface SiteEntry {
 	url: string;
 	/** From the entry or `defaults`; every site needs one. */
@@ -41,8 +65,12 @@ export interface SiteEntry {
 	tokenEnv?: string;
 	/** Name of the environment variable that holds the encryption key `provision` gives a new site. Without it, the tool generates the key. */
 	encryptionKeyEnv?: string;
-	/** Path of the Astro project, relative to the fleet config. */
+	/** Path of the Astro project: relative to the fleet config for `shared`, inside the site's repository for `repo` (default: its root). */
 	project?: string;
+	/** `repo` layout: URL of the site's repository. */
+	repository?: string;
+	/** `repo` layout: the branch update pull requests target (default: the repository's default branch). */
+	ref?: string;
 	/** Storage bindings every site shares; every other binding gets a per-site resource. */
 	sharedBindings?: string[];
 	/** An adopted site whose resources don't have derived names. */
@@ -52,12 +80,16 @@ export interface SiteEntry {
 export interface FleetConfig {
 	/** Stored in each site's marker; never changes once sites exist. */
 	name: string;
-	/** `list` and `status` run without one. */
+	/** `list`, `status` and `update` run without one, and so does `adopt` for a `repo` site. */
 	provider?: FleetProvider;
+	/** The Git hosts of `repo` sites. A site's repository URL picks its host. */
+	repositoryHosts?: RepositoryHost[];
+	/** Author of the tool's commits (default: Git's configured identity). */
+	commitAuthor?: CommitAuthor;
 	/** Replaces `emdash` in derived resource names: up to 14 lower-case letters, digits and hyphens. */
 	namePrefix?: string;
-	/** Only the fields that can apply to every site. */
-	defaults?: Pick<SiteEntry, "layout" | "groups" | "project" | "sharedBindings">;
+	/** Only the fields that can apply to every site. `project` applies to `shared` sites. */
+	defaults?: Pick<SiteEntry, "layout" | "groups" | "project" | "ref" | "sharedBindings">;
 	/**
 	 * Keyed by site key: `^[a-z][a-z0-9-]{0,39}$`. A site's resources are
 	 * named after its key, so a key never changes and never names another site.
@@ -74,6 +106,8 @@ export interface FleetSite {
 	tokenEnv?: string;
 	encryptionKeyEnv?: string;
 	project?: string;
+	repository?: string;
+	ref?: string;
 	sharedBindings: string[];
 	resources: SiteResources;
 }
@@ -83,6 +117,9 @@ export interface LoadedFleet {
 	/** Absolute path of the config file. */
 	configPath: string;
 	provider?: FleetProvider;
+	/** The config's repository hosts, in its order; empty when it lists none. */
+	repositoryHosts: RepositoryHost[];
+	commitAuthor?: CommitAuthor;
 	namePrefix?: string;
 	/** Sites in the order the config lists them. */
 	sites: FleetSite[];
@@ -135,6 +172,71 @@ function isProvider(value: unknown): value is FleetProvider {
 	);
 }
 
+function isRepositoryHost(value: unknown): value is RepositoryHost {
+	if (typeof value !== "object" || value === null) return false;
+	const name: unknown = Reflect.get(value, "name");
+	const origin: unknown = Reflect.get(value, "origin");
+	const credentialEnv: unknown = Reflect.get(value, "credentialEnv");
+	return (
+		typeof name === "string" &&
+		name !== "" &&
+		(origin === null || (typeof origin === "string" && isHttpUrl(origin))) &&
+		Array.isArray(credentialEnv) &&
+		credentialEnv.every((item) => typeof item === "string" && ENV_NAME_PATTERN.test(item)) &&
+		typeof Reflect.get(value, "withContext") === "function" &&
+		typeof Reflect.get(value, "findRepository") === "function"
+	);
+}
+
+function repositoryProblem(value: string): string | undefined {
+	if (value.startsWith("-") || REPOSITORY_UNSAFE_PATTERN.test(value)) {
+		return "must be the URL of a Git repository";
+	}
+	if (REMOTE_HELPER_PATTERN.test(value)) {
+		return "must be the URL of a Git repository, not a remote helper";
+	}
+	if (!value.includes(":") && !isAbsolute(value)) {
+		return "must be a URL or an absolute path: a relative path has nothing to start from";
+	}
+	try {
+		const url = new URL(value);
+		if (
+			(REPOSITORY_SCHEMES.has(url.protocol) || MISTAKEN_SCHEMES.has(url.protocol)) &&
+			!URL_ADDRESS_PATTERN.test(value)
+		) {
+			return "must have `//` after its scheme: without it, Git reads the scheme as the name of a server";
+		}
+		const overHttp = url.protocol === "https:" || url.protocol === "http:";
+		// Over SSH the user name is part of the address; a password never is.
+		if (url.password !== "" || (overHttp && url.username !== "")) {
+			return "must not hold a user name or a token: the repository host reads its token from its own variable";
+		}
+		if (
+			url.protocol === "git:" ||
+			(url.protocol === "http:" && !LOOPBACK_HOSTS.has(url.hostname))
+		) {
+			return "must be an https or ssh address: over git:// or plain http, the code that the tool installs and runs can be changed on its way from another machine";
+		}
+		if (URL_ADDRESS_PATTERN.test(value)) {
+			if (!REPOSITORY_SCHEMES.has(url.protocol)) {
+				return "must be an https or ssh address, or a path on this machine: the tool runs Git over no other protocol";
+			}
+			if (url.protocol !== "file:" && value.includes("\\")) {
+				return "must not hold a backslash: Git reads another server from such an address than this tool does";
+			}
+			if (url.search !== "" || url.hash !== "") {
+				return "must not hold a query or a fragment: a repository's address ends with its path";
+			}
+			if (url.pathname.includes("//")) {
+				return "must not hold an empty path segment: write one slash between two names";
+			}
+		}
+	} catch {
+		// Not every Git address is a URL: `git@host:path` and a local path are fine.
+	}
+	return undefined;
+}
+
 // As a site's `tokenEnv` or `encryptionKeyEnv`, one of these would go to that
 // site as its EmDash token or its encryption key.
 const OTHER_CREDENTIAL_VARIABLES = new Set([
@@ -156,6 +258,14 @@ function siteUrlProblem(value: string): string | undefined {
 }
 
 const layoutSchema = z.enum(["shared", "repo"]);
+const repositorySchema = z
+	.string()
+	.min(1, "must not be empty")
+	.superRefine((value, context) => {
+		const problem = repositoryProblem(value);
+		if (problem) context.addIssue({ code: "custom", message: problem });
+	});
+const refSchema = z.string().regex(BRANCH_NAME_PATTERN, "must be the name of a branch");
 const groupsSchema = z.array(z.string().min(1, "must not be empty"));
 const envNameSchema = z
 	.string()
@@ -192,6 +302,8 @@ const siteEntrySchema = z.looseObject({
 		)
 		.optional(),
 	project: projectSchema.optional(),
+	repository: repositorySchema.optional(),
+	ref: refSchema.optional(),
 	sharedBindings: sharedBindingsSchema.optional(),
 	resources: z
 		.looseObject({
@@ -208,7 +320,9 @@ const defaultsSchema = z.looseObject({
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
 	project: projectSchema.optional(),
+	ref: refSchema.optional(),
 	sharedBindings: sharedBindingsSchema.optional(),
+	repository: z.undefined("belongs in a site's entry: each site has its own repository").optional(),
 	url: z.undefined("belongs in a site's entry: each site has its own URL").optional(),
 	tokenEnv: z.undefined("belongs in a site's entry: each site has its own token").optional(),
 	encryptionKeyEnv: z
@@ -227,6 +341,20 @@ const fleetConfigSchema = z.looseObject({
 			isProvider,
 			"must be a fleet provider, such as cloudflare() from @emdash-cms/cloudflare/fleet",
 		)
+		.optional(),
+	repositoryHosts: z
+		.array(
+			z.custom<RepositoryHost>(
+				isRepositoryHost,
+				"must be a repository host, such as github() or git() from @emdash-cms/fleet",
+			),
+		)
+		.optional(),
+	commitAuthor: z
+		.looseObject({
+			name: z.string().regex(/^[^<>\n\r]+$/, "must be a name without <, > or a line break"),
+			email: z.string().regex(/^[^<>\s]+@[^<>\s]+$/, "must be an email address"),
+		})
 		.optional(),
 	namePrefix: z
 		.string()
@@ -312,7 +440,26 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 		throw new FleetConfigError("CONFIG_INVALID", `${configPath}: ${issue.path}: ${issue.message}`);
 	}
 
-	const { name, provider, namePrefix, defaults, sites } = parsed.data;
+	const { name, provider, repositoryHosts, commitAuthor, namePrefix, defaults, sites } =
+		parsed.data;
+	const plainHosts = (repositoryHosts ?? []).filter((host) => host.origin === null);
+	if (plainHosts.length > 1) {
+		throw new FleetConfigError(
+			"CONFIG_INVALID",
+			`${configPath}: repositoryHosts: lists ${plainHosts.length} hosts for any other Git server; one handles every URL the others don't claim`,
+		);
+	}
+	const origins = new Set<string>();
+	for (const [index, host] of (repositoryHosts ?? []).entries()) {
+		if (host.origin === null) continue;
+		if (origins.has(host.origin)) {
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${configPath}: repositoryHosts[${index}]: ${host.origin} already has a repository host`,
+			);
+		}
+		origins.add(host.origin);
+	}
 	const resolved: FleetSite[] = [];
 	const variableOwners = new Map<string, { key: string; holds: string }>();
 	const claim = (variable: string, key: string, field: "tokenEnv" | "encryptionKeyEnv") => {
@@ -320,6 +467,15 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 			throw new FleetConfigError(
 				"CONFIG_INVALID",
 				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the provider "${provider.name}"; name a variable of the site's own`,
+			);
+		}
+		const host = repositoryHosts?.find((candidate) =>
+			namesVariable(candidate.credentialEnv, variable),
+		);
+		if (host) {
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the repository host "${host.name}"; name a variable of the site's own`,
 			);
 		}
 		const owner = variableOwners.get(variableKey(variable));
@@ -350,8 +506,12 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 			sharedBindings: entry.sharedBindings ?? defaults?.sharedBindings ?? [],
 			resources: entry.resources ?? {},
 		};
-		const project = entry.project ?? defaults?.project;
+		// A `repo` site's project is a path inside its own repository, which the shared project's path can't name.
+		const project = entry.project ?? (layout === "shared" ? defaults?.project : undefined);
 		if (project) site.project = project;
+		if (entry.repository) site.repository = entry.repository;
+		const ref = entry.ref ?? defaults?.ref;
+		if (ref) site.ref = ref;
 		if (entry.tokenEnv) {
 			claim(entry.tokenEnv, key, "tokenEnv");
 			site.tokenEnv = entry.tokenEnv;
@@ -366,11 +526,13 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 	const fleet: LoadedFleet = {
 		name,
 		configPath,
+		repositoryHosts: repositoryHosts ?? [],
 		sites: resolved,
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- validated above; loose objects keep later fields
 		config: value as FleetConfig,
 	};
 	if (provider) fleet.provider = provider;
+	if (commitAuthor) fleet.commitAuthor = { name: commitAuthor.name, email: commitAuthor.email };
 	if (namePrefix) fleet.namePrefix = namePrefix;
 	requireOwnResources(fleet);
 	return fleet;
