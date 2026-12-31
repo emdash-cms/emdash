@@ -886,6 +886,13 @@ describe("Bridge Handler Conformance", () => {
 				.addColumn("has_seo", "integer", (col) => col.notNull())
 				.execute();
 			await db.schema
+				.createTable("_emdash_fields")
+				.addColumn("id", "text", (col) => col.primaryKey())
+				.addColumn("collection_id", "text", (col) => col.notNull())
+				.addColumn("slug", "text", (col) => col.notNull())
+				.addColumn("type", "text", (col) => col.notNull())
+				.execute();
+			await db.schema
 				.createTable("_emdash_seo")
 				.addColumn("collection", "text", (col) => col.notNull())
 				.addColumn("content_id", "text", (col) => col.notNull())
@@ -899,6 +906,10 @@ describe("Bridge Handler Conformance", () => {
 			await db
 				.insertInto("_emdash_collections" as any)
 				.values({ id: "posts", slug: "posts", has_seo: 1 })
+				.execute();
+			await db
+				.insertInto("_emdash_fields" as any)
+				.values({ id: "title", collection_id: "posts", slug: "title", type: "string" })
 				.execute();
 			const now = new Date().toISOString();
 			await db
@@ -921,7 +932,7 @@ describe("Bridge Handler Conformance", () => {
 						slug: "b",
 						status: "published",
 						locale: "en",
-						title: "B",
+						title: "[2026]",
 						created_at: now,
 						updated_at: now,
 						published_at: now,
@@ -949,6 +960,7 @@ describe("Bridge Handler Conformance", () => {
 				where: { status: "published" },
 				orderBy: { slug: "asc" },
 			});
+			expect(result.error).toBeUndefined();
 			const list = result.result as { items: Array<Record<string, unknown>> };
 
 			expect(list.items).toHaveLength(1);
@@ -958,7 +970,17 @@ describe("Bridge Handler Conformance", () => {
 				status: "published",
 				publishedAt: now,
 				scheduledAt: null,
+				data: { title: "[2026]" },
 				seo: { title: "SEO B" },
+			});
+			expect(
+				await call(handler, "content/get", { collection: "posts", id: "post-b" }),
+			).toMatchObject({
+				result: {
+					id: "post-b",
+					data: { title: "[2026]" },
+					seo: { title: "SEO B" },
+				},
 			});
 		});
 
