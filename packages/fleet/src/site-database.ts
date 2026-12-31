@@ -24,6 +24,8 @@ const markerSchema = z.object({
 	fleet: z.string().regex(FLEET_NAME_PATTERN),
 	key: z.string().regex(SITE_KEY_PATTERN),
 	origin: z.enum(["provisioned", "adopted"]),
+	/** `repo` layout: the URL of the repository that the run which set the site up used. */
+	repository: z.string().min(1).optional(),
 	removedAt: z.string().min(1).optional(),
 });
 
@@ -192,14 +194,42 @@ export async function readMarker(db: Kysely<Database>): Promise<FleetMarker | "i
 	}
 }
 
-/** Writes the marker of a site this fleet provisions, unless the database already has one. */
-export async function writeProvisionedMarker(db: Kysely<Database>, site: SiteSpec): Promise<void> {
-	const marker: FleetMarker = { fleet: site.fleet, key: site.key, origin: "provisioned" };
+/**
+ * Writes the marker of a site this fleet provisions, unless the database
+ * already has one. The site's own marker gets the repository when it names
+ * another or none.
+ */
+export async function writeProvisionedMarker(
+	db: Kysely<Database>,
+	site: SiteSpec,
+	repository?: string,
+): Promise<void> {
+	const marker: FleetMarker = {
+		fleet: site.fleet,
+		key: site.key,
+		origin: "provisioned",
+		...(repository === undefined ? {} : { repository }),
+	};
 	await db
 		.insertInto("options")
 		.values({ name: MARKER_OPTION, value: JSON.stringify(marker) })
 		.onConflict((conflict) => conflict.column("name").doNothing())
 		.execute();
+	if (repository === undefined) return;
+	const stored = await readMarker(db);
+	if (!stored || stored === "invalid" || stored.repository === repository) return;
+	if (stored.fleet !== site.fleet || stored.key !== site.key) return;
+	await db
+		.updateTable("options")
+		.set({ value: JSON.stringify({ ...stored, repository }) })
+		.where("name", "=", MARKER_OPTION)
+		.execute();
+}
+
+/** Whether the site's marker says that a run set the site up with this repository. */
+export function markerNames(state: SiteDatabaseState | undefined, repository: string): boolean {
+	const marker = state?.marker;
+	return !!marker && marker !== "invalid" && marker.repository === repository;
 }
 
 /**

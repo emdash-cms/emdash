@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 
@@ -16,6 +16,8 @@ import {
 	type FleetProvider,
 	type LimitReport,
 	type ProviderContext,
+	type RepositoryConfig,
+	type RepositoryStorageRef,
 	type ResourceKind,
 	type ResourceRef,
 	type ResourceReport,
@@ -41,6 +43,7 @@ import {
 	type RequestBudget,
 } from "./api.js";
 import {
+	CLOUDFLARE_CONFIG_FILE,
 	readBuildOutput,
 	readWorkerConfig,
 	requireNoLinks,
@@ -56,8 +59,16 @@ import {
 	workerWorkflows,
 	writeSiteBuildOutput,
 	type BuildOutput,
+	type SiteWorkerConfigInput,
 } from "./build-output.js";
 import {
+	declaresSchedule,
+	readCloudflareConfig,
+	siteCloudflareConfig,
+	workerConfigDifference,
+} from "./cloudflare-config.js";
+import {
+	DEFAULT_CRON,
 	consumedQueues,
 	cronExpressions,
 	definedWorkflows,
@@ -72,6 +83,13 @@ import {
 	type WranglerConfig,
 } from "./deploy-config.js";
 import { r2RestStorage } from "./r2-storage.js";
+import {
+	parseRepositoryConfig,
+	REPOSITORY_CONFIG_FILES,
+	requireRepositoryConfig,
+	siteRepositoryConfig,
+	UNSUPPORTED_CONFIG_FILES,
+} from "./repository-config.js";
 
 const TOKEN_ENV = "CLOUDFLARE_API_TOKEN";
 /** Workers Paid limits, from Cloudflare's Workers limits page. */
@@ -161,6 +179,30 @@ function buildStorageBindings(build: ProjectBuild): StorageBinding[] {
 	return build.format === "wrangler"
 		? storageBindings(build.config)
 		: workerStorageBindings(build.output.worker);
+}
+
+/**
+ * Whether the project's config names this resource for the binding: a database
+ * or namespace by its ID, and a bucket by its name.
+ */
+function bindsResource(
+	build: ProjectBuild,
+	{ type, binding }: StorageBinding,
+	resource: { name: string; id: string },
+): boolean {
+	const wanted = type === "r2" ? resource.name : resource.id;
+	if (build.format === "wrangler") {
+		const [field, key] = {
+			d1: ["d1_databases", "database_id"],
+			r2: ["r2_buckets", "bucket_name"],
+			kv: ["kv_namespaces", "id"],
+		}[type];
+		const entries = records(build.config[field!]).filter((entry) => entry.binding === binding);
+		return entries.length > 0 && entries.every((entry) => entry[key!] === wanted);
+	}
+	const { env } = build.output.worker;
+	const declared = isRecord(env) ? env[binding] : undefined;
+	return isRecord(declared) && declared[type === "r2" ? "name" : "id"] === wanted;
 }
 
 const STORAGE_NOUN: Record<StorageType, string> = {
@@ -358,6 +400,12 @@ class CloudflareProvider implements FleetProvider {
 	readonly #projects = new Map<string, string>();
 	/** Site key to the format of that build. */
 	readonly #formats = new Map<string, ProjectBuild["format"]>();
+	/** Site key to the config file of its repository that the provider wrote the site into. */
+	readonly #repositoryFiles = new Map<string, string>();
+	/** Site key to the bindings that `writeRepositoryConfig` gave one of the site's resources. */
+	readonly #repositoryBindings = new Map<string, StorageBinding[]>();
+	/** Site key to what else `writeRepositoryConfig` left in a Cloudflare config, which the build can't be asked for. */
+	readonly #repositoryWritten = new Map<string, { objects: string[]; schedule: boolean }>();
 
 	constructor(
 		options: CloudflareFleetOptions,
@@ -847,15 +895,8 @@ class CloudflareProvider implements FleetProvider {
 		return records(found?.result).flatMap((secret) => text(secret.name) ?? []);
 	}
 
-	async writeDeployConfig(site: SiteSpec, build: BuildInfo): Promise<{ path: string }> {
-		if (site.names.domain.endsWith(".workers.dev")) {
-			throw new FleetProviderError(
-				"PLATFORM_ERROR",
-				`A site can't run at a workers.dev address such as ${site.names.domain}, because the deploys turn those addresses off. Set the site's url to a hostname on a zone of the account. If the site is running already, give ${site.names.deployment} that custom domain first.`,
-			);
-		}
-		const project = await readProjectBuild(build.projectDir);
-		this.#requireCopyable(site, project);
+	/** The site's name, resources and attached domain for the bindings of a build. */
+	async #siteInput(site: SiteSpec, project: ProjectBuild): Promise<SiteWorkerConfigInput> {
 		const own = this.#bindings;
 		const resources = new Map<string, SiteResource>();
 		for (const binding of buildStorageBindings(project)) {
@@ -883,11 +924,23 @@ class CloudflareProvider implements FleetProvider {
 		}
 
 		const attached = (await this.#domains(site)).length > 0;
-		const input = {
+		return {
 			workerName: site.names.deployment,
 			resource: (binding: StorageBinding) => resources.get(binding.binding),
 			...(attached ? { customDomain: site.names.domain } : {}),
 		};
+	}
+
+	async writeDeployConfig(site: SiteSpec, build: BuildInfo): Promise<{ path: string }> {
+		if (site.names.domain.endsWith(".workers.dev")) {
+			throw new FleetProviderError(
+				"PLATFORM_ERROR",
+				`A site can't run at a workers.dev address such as ${site.names.domain}, because the deploys turn those addresses off. Set the site's url to a hostname on a zone of the account. If the site is running already, give ${site.names.deployment} that custom domain first.`,
+			);
+		}
+		const project = await readProjectBuild(build.projectDir);
+		this.#requireCopyable(site, project);
+		const input = await this.#siteInput(site, project);
 		this.#projects.set(site.key, build.projectDir);
 		this.#formats.set(site.key, project.format);
 		if (project.format === "build-output") {
@@ -923,6 +976,231 @@ class CloudflareProvider implements FleetProvider {
 			await writeFile(path, json);
 		}
 		return { path };
+	}
+
+	async writeRepositoryConfig(site: SiteSpec, projectDir: string): Promise<RepositoryConfig> {
+		const [file, second] = [
+			CLOUDFLARE_CONFIG_FILE,
+			...REPOSITORY_CONFIG_FILES,
+			...UNSUPPORTED_CONFIG_FILES,
+		].filter((name) => existsSync(join(projectDir, name)));
+		if (file && second) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project has both ${file} and ${second}. The tool writes a site's resources into one deployment config, and a deploy that reads the other wouldn't get them. Use a template with one of the two.`,
+			);
+		}
+		if (!file || UNSUPPORTED_CONFIG_FILES.includes(file)) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				file
+					? `The project's Wrangler config is ${file}, which the tool can't write a site's resources into. Use a template with a ${CLOUDFLARE_CONFIG_FILE} or a wrangler.jsonc.`
+					: `The project has no ${CLOUDFLARE_CONFIG_FILE}, wrangler.jsonc or wrangler.json to write the site's resources into.`,
+			);
+		}
+		const path = join(projectDir, file);
+		if ((await lstat(path)).isSymbolicLink()) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project's ${file} is a symbolic link. The tool writes a site's resources into the file itself, never through a link. Replace the link with the file.`,
+			);
+		}
+		const current = await readFile(path, "utf8");
+		const own = this.#bindings;
+		const project: ProjectBuild =
+			file === CLOUDFLARE_CONFIG_FILE
+				? {
+						format: "build-output",
+						output: { dir: projectDir, root: {}, worker: readCloudflareConfig(current, file) },
+					}
+				: { format: "wrangler", config: parseRepositoryConfig(current, file) };
+		this.#requireCopyable(site, project);
+		const shared = (binding: StorageBinding) =>
+			!this.#isOther(site, binding) &&
+			binding.binding !== own.database &&
+			binding.binding !== own.media &&
+			binding.binding !== own.session;
+		const base = { file, workerName: site.names.deployment, sessionBinding: own.session };
+		if (project.format === "build-output") {
+			// A first pass with made-up resources, so that a file the tool can't edit
+			// stops the step before it creates any storage.
+			siteCloudflareConfig(current, {
+				...base,
+				resource: (binding) => (shared(binding) ? undefined : { name: "site", id: "site" }),
+			});
+		} else {
+			requireRepositoryConfig(project.config, file, shared);
+		}
+		const declared = buildStorageBindings(project);
+		// The adapter adds the session binding at build time when the config leaves it out.
+		if (!declared.some(({ type, binding }) => type === "kv" && binding === own.session)) {
+			declared.push({ type: "kv", binding: own.session });
+		}
+		if (!declared.some(({ type, binding }) => type === "d1" && binding === own.database)) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`${file} binds no D1 database as ${own.database}. Name the project's database binding in the provider's \`bindings\`.`,
+			);
+		}
+
+		const resources = new Map<string, SiteResource>();
+		const otherStorage: RepositoryStorageRef[] = [];
+		for (const binding of declared) {
+			if (this.#isOther(site, binding)) {
+				// oxlint-disable-next-line no-await-in-loop -- one resource at a time, within the request budget
+				const ref = await this.#ensure(
+					"otherStorage",
+					binding.type,
+					otherStorageName(site, binding.binding),
+					binding.binding,
+				);
+				otherStorage.push({ ...ref, bound: bindsResource(project, binding, ref) });
+				resources.set(binding.binding, { name: ref.name, id: ref.id });
+				continue;
+			}
+			let name: string | undefined;
+			if (binding.binding === own.database) name = site.names.database;
+			else if (binding.binding === own.media) name = site.names.mediaStorage;
+			else if (binding.binding === own.session) name = site.names.sessionStore;
+			if (!name) continue;
+			// oxlint-disable-next-line no-await-in-loop -- one lookup at a time, within the request budget
+			const found = await this.#find(binding.type, name);
+			if (!found && !this.#run.dryRun) {
+				throw new FleetProviderError(
+					"PLATFORM_ERROR",
+					`${name}, the site's resource for the binding ${binding.binding}, doesn't exist yet.`,
+				);
+			}
+			resources.set(binding.binding, found ?? { name, id: `<${binding.binding} id>` });
+		}
+
+		const attached = (await this.#domains(site)).length > 0;
+		const input = {
+			...base,
+			resource: (binding: StorageBinding) => resources.get(binding.binding),
+			...(attached ? { customDomain: site.names.domain } : {}),
+		};
+		const next =
+			project.format === "build-output"
+				? siteCloudflareConfig(current, input)
+				: siteRepositoryConfig(current, input);
+		this.#repositoryFiles.set(site.key, file);
+		this.#repositoryBindings.set(
+			site.key,
+			declared.filter(({ binding }) => resources.has(binding)),
+		);
+		if (project.format === "build-output") {
+			const { env } = readCloudflareConfig(next, file);
+			this.#repositoryWritten.set(site.key, {
+				objects: Object.entries(isRecord(env) ? env : {}).flatMap(([name, binding]) =>
+					isRecord(binding) &&
+					binding.type === "durable-object" &&
+					binding.worker === site.names.deployment
+						? [name]
+						: [],
+				),
+				schedule: !declaresSchedule(current, file),
+			});
+		}
+		if (next === current) return { files: [], otherStorage };
+		if (this.#run.dryRun) this.#run.log(`write ${file}\n${next}`);
+		else await writeFile(path, next);
+		return { files: [file], otherStorage };
+	}
+
+	async checkRepositoryBuild(site: SiteSpec, build: BuildInfo): Promise<void> {
+		// A Wrangler config is data. A Cloudflare config is code the build runs,
+		// and the tool edited it without running it.
+		if (this.#repositoryFiles.get(site.key) !== CLOUDFLARE_CONFIG_FILE) return;
+		const project: ProjectBuild = {
+			format: "build-output",
+			output: await readBuildOutput(build.projectDir),
+		};
+		const { output } = project;
+		await requireNoLinks(output);
+		// The comparison below starts from the build's bindings, so it sees neither one that is gone nor one of another type.
+		const built = buildStorageBindings(project);
+		const lost = this.#repositoryBindings
+			.get(site.key)
+			?.find(
+				(written) =>
+					!built.some(({ type, binding }) => type === written.type && binding === written.binding),
+			);
+		if (lost) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The build doesn't deploy the site as the tool wrote it into ${CLOUDFLARE_CONFIG_FILE}: it has no \`${lost.type}\` binding \`env.${lost.binding}\`, and the file binds one to the site's resource. Something in the file or in the build removes or replaces the binding after the tool's edit.`,
+			);
+		}
+		// The file as `writeRepositoryConfig` read it shows no Workflow, queue consumer or jurisdiction.
+		this.#requireCopyable(site, project);
+		const input = await this.#siteInput(site, project);
+		const difference = workerConfigDifference(
+			output.worker,
+			siteWorkerConfig(output.worker, input),
+		);
+		if (difference) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The build doesn't deploy the site as the tool wrote it into ${CLOUDFLARE_CONFIG_FILE}: ${difference}. Something in the file or in the build sets that value after the tool's edit. Write it out in ${CLOUDFLARE_CONFIG_FILE}.`,
+			);
+		}
+		// The site's config above takes these three from the build itself, so the comparison sees no change in them.
+		const written = this.#repositoryWritten.get(site.key);
+		const env = isRecord(output.worker.env) ? output.worker.env : {};
+		const moved = written?.objects.find((name) => {
+			const binding = env[name];
+			return !(
+				isRecord(binding) &&
+				binding.type === "durable-object" &&
+				binding.worker === site.names.deployment
+			);
+		});
+		if (moved) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The build doesn't deploy the site as the tool wrote it into ${CLOUDFLARE_CONFIG_FILE}: it has no Durable Object binding \`env.${moved}\` to ${site.names.deployment}, and the file points one at the site's Worker. Something in the file or in the build removes or replaces the binding after the tool's edit.`,
+			);
+		}
+		const schedules = workerCronExpressions(output.worker);
+		if (written?.schedule && !schedules.includes(DEFAULT_CRON)) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The build doesn't deploy the site as the tool wrote it into ${CLOUDFLARE_CONFIG_FILE}: its schedule is ${schedules.map((schedule) => JSON.stringify(schedule)).join(", ")}, and the tool wrote ${JSON.stringify(DEFAULT_CRON)} into the file, which had none. Something in the file or in the build sets that value after the tool's edit. Write it out in ${CLOUDFLARE_CONFIG_FILE}.`,
+			);
+		}
+		const account = isRecord(output.root.settings) ? output.root.settings.accountId : undefined;
+		if (account !== undefined && account !== this.#options.accountId) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The build doesn't deploy the site as the tool wrote it into ${CLOUDFLARE_CONFIG_FILE}: it names the account ${typeof account === "string" ? account : JSON.stringify(account)}, and the file as the tool left it names none. Something in the build sets it after the tool's edit.`,
+			);
+		}
+	}
+
+	pipelineSetup(site: SiteSpec): string[] {
+		const token = `The pipeline needs a Cloudflare API token of its own. Create it as an account-owned token under Manage Account > Account API Tokens, with the scope Specified Workers for ${site.names.deployment} and the role Editor. A token with Account: Workers Scripts: Write can change every Worker on the account. If the pipeline runs migrations, add Account: D1: Write, which covers every database on the account. A workflow reads the token from the secret ${TOKEN_ENV}, and the account from CLOUDFLARE_ACCOUNT_ID (${this.#options.accountId}).`;
+		const domain = `The token also needs Zone: Workers Routes: Write on the zone of ${site.names.domain}, because a deploy sends the site's custom domain along. That permission covers the whole zone.`;
+		const file = this.#repositoryFiles.get(site.key);
+		if (file === CLOUDFLARE_CONFIG_FILE) {
+			return [
+				`A workflow that builds the project and then runs \`cf deploy --prebuilt --no-provision\` can be that pipeline. Workers Builds can be too, with that as its deploy command: its default, \`npx wrangler deploy\`, doesn't read ${file}.`,
+				token,
+				`${domain} Check that \`domains\` in the committed ${file} names the domain, and leave it there.`,
+			];
+		}
+		if (file) {
+			return [
+				"Workers Builds, or a workflow that runs `wrangler deploy`, can be that pipeline.",
+				token,
+				`${domain} Check that \`routes\` in the committed Wrangler config names the domain, and leave it there.`,
+			];
+		}
+		return [
+			`Workers Builds, or a workflow that deploys with the project's own deploy command, can be that pipeline: \`wrangler deploy\`, or \`cf deploy --prebuilt --no-provision\` after a build for a project with ${CLOUDFLARE_CONFIG_FILE}.`,
+			token,
+			`${domain} Leave the domain in the committed deployment config as it is.`,
+		];
 	}
 
 	async migrationTarget(site: SiteSpec, _configPath: string): Promise<string[]> {
@@ -1348,14 +1626,23 @@ class CloudflareProvider implements FleetProvider {
 	 * starts with this site's.
 	 */
 	async #otherStorage(site: SiteSpec): Promise<(StorageBinding & { name: string })[]> {
-		const build =
-			(await this.#generated(site)) ??
-			(await readProjectBuild(
-				this.#projects.get(site.key) ?? resolve(this.#run.fleetDir, site.project ?? "."),
-			));
+		const build = (await this.#generated(site)) ?? (await readProjectBuild(this.#projectDir(site)));
 		return buildStorageBindings(build)
 			.filter((binding) => this.#isOther(site, binding))
 			.map((binding) => ({ ...binding, name: otherStorageName(site, binding.binding) }));
+	}
+
+	/** The built project that names the site's bindings. A `repo` site's `project` is a path inside its repository, so only a checkout this run built counts for one. */
+	#projectDir(site: SiteSpec): string {
+		const built = this.#projects.get(site.key);
+		if (built) return built;
+		if (site.layout === "repo") {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`"${site.key}" is a repo site, and this run has no build of its repository to read its bindings from.`,
+			);
+		}
+		return resolve(this.#run.fleetDir, site.project ?? ".");
 	}
 
 	async deleteResources(site: SiteSpec, which: ResourceKind[]): Promise<void> {

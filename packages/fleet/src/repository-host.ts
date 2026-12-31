@@ -10,6 +10,13 @@ export interface RepositoryRef {
 	cloneUrl: string;
 	defaultBranch: string;
 	empty: boolean;
+	/**
+	 * Whether only the people the host gave access can read it. Left out by a
+	 * host that doesn't say, such as a plain Git server.
+	 */
+	private?: boolean;
+	/** Set by `createRepository()` for a repository that was there already, so the call created none. */
+	existed?: true;
 }
 
 export interface PullRequestState {
@@ -54,7 +61,10 @@ export interface RepositoryHost {
 	withContext(context: RepositoryHostContext): RepositoryHost;
 	/** `null`: no such repository. */
 	findRepository(site: SiteSpec): Promise<RepositoryRef | null>;
-	/** Creates the repository empty. Without it, the operator creates the repository. */
+	/**
+	 * Creates the repository empty, or returns the one that is there with
+	 * `existed`. Without it, the operator creates the repository.
+	 */
 	createRepository?(site: SiteSpec): Promise<RepositoryRef>;
 	/**
 	 * Opens the pull request for `branch`, or sets the title, the text and the

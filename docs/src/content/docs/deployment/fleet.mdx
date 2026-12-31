@@ -5,9 +5,9 @@ description: Create and check many EmDash sites on Cloudflare from one site list
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-This guide is for operators who run several EmDash sites, such as an agency with one site per client. `emdash-fleet` reads a site list from `fleet.config.ts` and creates each site on Cloudflare from one shared Astro project. Every site is an ordinary EmDash site with its own Worker, D1 database, R2 bucket, users and content.
+This guide is for operators who run several EmDash sites, such as an agency with one site per client. `emdash-fleet` reads a site list from `fleet.config.ts` and creates each site on Cloudflare, from one shared Astro project or from a template in a repository of its own. Every site is an ordinary EmDash site with its own Worker, D1 database, R2 bucket, users and content.
 
-The guide covers creating a site, finishing a run that stopped, deploying a new build, adding a site that already exists, opening update pull requests for sites that have their own repository, and taking a site out of service.
+The guide covers creating a site, finishing a run that stopped, deploying a new build, adding a site that already exists, creating a site with its own repository, opening update pull requests for those sites, and taking a site out of service.
 
 ## Prerequisites
 
@@ -137,7 +137,7 @@ Right after the domain is attached, the computer that runs `provision` can hold 
 
 On a site that is set up, the link is for the site's first Admin. To issue it for another Admin, pass that Admin's address as `--admin`. The command stops when the site has no Admin with that address.
 
-On a project that signs users in through [Cloudflare Access](/guides/authentication/#cloudflare-access), the command issues no link, and the Admin signs in through Access with the `--admin` email. The command reads the sign-in from the project's build. To overrule that, pass `--external-auth` or `--no-external-auth`.
+On a project that signs users in through [Cloudflare Access](/guides/authentication/#cloudflare-access), the command issues no link, and the Admin signs in through Access with the `--admin` email. The command reads the sign-in from the project's build. A later run for a finished `repo` site builds nothing, so pass `--external-auth` there. To overrule the build, pass `--external-auth` or `--no-external-auth`.
 
 ### The encryption key
 
@@ -153,7 +153,7 @@ bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "BAKERY_ENCRYPTIO
 
 When two `provision` runs of one new site overlap, such as a CI job and a laptop, only one of them sends a key. That run claims the first deploy in the site's database. The other one ends as `waiting` at its **deploy** step while the claim lasts, and finishes the site when you run it again. A run that was killed during its deploy leaves its claim behind, and the claim ends after ten minutes. The message names the time. The claim also ends when the first run can't renew it for that long, for example because its computer sleeps. Let such a run end before you start another one for the site: it can still send its own key, and what the site encrypted with the other one can't be read then. This concerns only generated keys: with `encryptionKeyEnv`, both runs send the same one.
 
-A generated key is lost when the site's Worker is deleted, and nothing can bring it back. The next `provision` gives the site a new key, and the values the site stored encrypted, such as plugin secrets, can't be read anymore. A key kept in the variable `encryptionKeyEnv` names survives the Worker.
+A generated key is lost when the site's Worker is deleted, and nothing can bring it back. The next `provision` gives the site a new key, and the values the site stored encrypted, such as plugin secrets, can't be read anymore. For a `repo` site that is set up and has a commit of yours on its branch, that run stops instead, and you set the key on the Worker that the repository's pipeline deploys. A key kept in the variable `encryptionKeyEnv` names survives the Worker.
 
 ### Other storage the project binds
 
@@ -175,11 +175,11 @@ The **storage** step fails when a derived name is another site's database, bucke
 
 ## Finish a run that stopped
 
-Run `provision <key>` again. The command finds what exists by name and continues from the first missing step, and it sends no encryption key to a site that has one. After a run that was killed during the site's first deploy, the next one can report `waiting` for up to ten minutes; its message says until when. Once the site's Worker is deployed, another run applies no migrations and deploys nothing. The exception is a Worker that has lost its encryption key: the next run applies the pending migrations, deploys the site with a new key and names any storage the site moves to.
+Run `provision <key>` again. The command finds what exists by name and continues from the first missing step, and it sends no encryption key to a site that has one. After a run that was killed during the site's first deploy, the next one can report `waiting` for up to ten minutes; its message says until when. For a `repo` site, add [`--accept-repository`](#create-the-site) when the message of the stopped run asks for it. Once the site's Worker is deployed, another run applies no migrations and deploys nothing. The exception is a `shared` site whose Worker has lost its encryption key: the next run applies the pending migrations, deploys the site with a new key and names any storage the site moves to. A `repo` site that is set up [stops with `ENCRYPTION_KEY_MISSING`](#create-the-site) instead.
 
-A deployed Worker binds its session store and other storage on D1 or KV by their IDs. When one of them was deleted and created again under the same name since the last deploy, the Worker still runs on the old one, and `provision` and `reconcile` fail the site at its **deploy** step on every run, with the hint to deploy the site, which binds the storage found by name. An R2 bucket is bound by its name, so a bucket created again is bound without a deploy. A Worker that binds another bucket than the one found by name, for its media or its other storage, fails the same way. For a site added with `adopt`, the storage found by name can also be an old or empty copy, so `adopt` and `reconcile` fail the site and name both ways: name the storage the site runs on under `resources` in its entry, or deploy the site when it should move to the storage found. `reconcile` does the same for any site whose Worker runs on another database than the one found by name. A Worker that runs on another database than the one under the site's name stops `provision` before it changes anything, as described in [A database that belongs to another site](#a-database-that-belongs-to-another-site).
+A deployed Worker binds its session store and other storage on D1 or KV by their IDs. When one of them was deleted and created again under the same name since the last deploy, the Worker still runs on the old one, and `provision` and `reconcile` fail the site at its **deploy** step on every run, with the hint to deploy the site, which binds the storage found by name. For a `repo` site, the hint is to bind the storage in the repository's config and run the repository's deploy pipeline. An R2 bucket is bound by its name, so a bucket created again is bound without a deploy. A Worker that binds another bucket than the one found by name, for its media or its other storage, fails the same way. For a site added with `adopt`, the storage found by name can also be an old or empty copy, so `adopt` and `reconcile` fail the site and name both ways: name the storage the site runs on under `resources` in its entry, or deploy the site when it should move to the storage found. `reconcile` does the same for any site whose Worker runs on another database than the one found by name. A Worker that runs on another database than the one under the site's name stops `provision` before it changes anything, as described in [A database that belongs to another site](#a-database-that-belongs-to-another-site).
 
-`reconcile` does the same for several sites. It needs a selection: `--site <key>`, `--group <name>` or `--all`.
+`reconcile` does the same for several sites. It needs a selection: `--site <key>`, `--group <name>` or `--all`. It skips a site in the `repo` layout: run `provision <key>` again to finish that one.
 
 ```sh
 npx emdash-fleet reconcile --all
@@ -341,6 +341,198 @@ bakery: {
 },
 ```
 
+## Create a site with its own repository
+
+A site in the `repo` layout has its own repository. `provision` creates that repository, fills it from a template, and builds and deploys the site once from it. From then on, the repository's own pipeline deploys the site.
+
+### Prerequisites for a `repo` site
+
+- Git and the template's package manager on the machine that runs `provision`.
+- A template for an EmDash site on Cloudflare. It needs one deployment config: a `cloudflare.config.ts`, or a `wrangler.jsonc` or `wrangler.json` without `env` sections. It also needs a `build` script, and either a lockfile or a `packageManager` field in its `package.json`. The templates that `npm create emdash` offers for Cloudflare fit. For a template of your own, see [The template's deployment config](#the-templates-deployment-config).
+- A token for the Git host that can create the repository and push to it. See [Create the GitHub token](#create-the-github-token).
+
+### Add the site to the site list
+
+Name the repository and the template in the site's entry, and list the provider and the Git host. The following config adds one `repo` site on GitHub:
+
+```ts title="fleet.config.ts"
+import { cloudflare } from "@emdash-cms/cloudflare/fleet";
+import { defineFleet, github } from "@emdash-cms/fleet";
+
+export default defineFleet({
+	name: "example-agency",
+	provider: cloudflare({
+		accountId: "0123456789abcdef0123456789abcdef",
+		d1Location: "weur",
+	}),
+	repositoryHosts: [github()],
+	commitAuthor: { name: "Example Agency", email: "fleet@example.com" },
+	defaults: {
+		layout: "repo",
+		template: "github:emdash-cms/templates/starter-cloudflare",
+	},
+	sites: {
+		harbour: {
+			url: "https://harbour.example.com",
+			repository: "https://github.com/example-agency/harbour-site",
+		},
+	},
+});
+```
+
+- `repository` is the URL of the site's repository. It doesn't have to exist yet on GitHub.
+- `template` names a directory of a Git repository: `github:<owner>/<repo>/<directory>`, also with `gitlab:`, `bitbucket:` or `sourcehut:`. Add `#<ref>` for a branch, a tag or a commit other than the repository's `main`. A template in a private repository is read with the token of the listed Git host that serves it. For GitHub, the token needs Contents: read on the template's repository. The download stops while `GIGET_AUTH` is set in your shell, because that variable's token would replace the listed one.
+- `ref` names the branch that the site's commits go to. The default is the repository's default branch.
+
+The template has to install the `emdash` release that `@emdash-cms/fleet` depends on, and the same version of `@emdash-cms/cloudflare` as `fleet.config.ts`. With another version of either, the site fails at its **build** step and nothing is pushed to the repository.
+
+### Create the site
+
+<Steps>
+
+1. Check what the command would do. `--dry-run` changes nothing. It downloads the template, names the commit it resolved, and lists the pipeline files the template brings, which the Git host or a CI service runs from the first push on. To push exactly what you looked at, pass the template with that commit to `--template` in the next step.
+
+   ```sh
+   npx emdash-fleet provision harbour --admin owner@example.com --dry-run
+   ```
+
+2. Create the site.
+
+   ```sh
+   npx emdash-fleet provision harbour --admin owner@example.com --title "Harbour Cafe"
+   ```
+
+   The command prints one line per step on stderr:
+
+   ```txt
+   emdash-fleet: harbour: limits done: ok (Workers 4/500, custom domains on example.com 4/100)
+   emdash-fleet: harbour: database done: created emdash-harbour
+   emdash-fleet: harbour: media done: created emdash-harbour-media
+   emdash-fleet: harbour: sessions done: created emdash-harbour-session
+   emdash-fleet: harbour: repository done: created https://github.com/example-agency/harbour-site empty
+   emdash-fleet: harbour: checkout done: downloaded github:emdash-cms/templates/starter-cloudflare at 4f6d1c0a; it brings no pipeline file
+   emdash-fleet: harbour: storage skipped: the config binds no other storage
+   emdash-fleet: harbour: files done: wrote cloudflare.config.ts, named the package harbour
+   emdash-fleet: harbour: build done: pnpm installed and wrote pnpm-lock.yaml, and built emdash 1.6.0
+   emdash-fleet: harbour: push done: pushed main (82447611)
+   emdash-fleet: harbour: migrate done: applied 98 migrations
+   emdash-fleet: harbour: setup done: marked for example-agency, applied the default seed, title "Harbour Cafe", Admin owner@example.com, setup complete
+   emdash-fleet: harbour: deploy done: deployed emdash-harbour with EMDASH_ENCRYPTION_KEY, deployment 3f2a9c1e (no public URL yet)
+   emdash-fleet: harbour: schedule skipped: found Cron Trigger "* * * * *"
+   emdash-fleet: harbour: domain done: attached harbour.example.com and committed it to the deployment config (1de46691)
+   emdash-fleet: harbour: health done: https://harbour.example.com reports emdash 1.6.0, deployment 3f2a9c1e
+   emdash-fleet: harbour: sign-in-link done: open it within 1 hour to sign in as owner@example.com and add a passkey
+   emdash-fleet: harbour: handover done: later deploys come from the repository's own pipeline; what it needs is listed with the result
+   ```
+
+3. Open the sign-in link and add a passkey, as for a [`shared` site](#the-sign-in-link).
+
+4. Connect a deploy pipeline to the repository, as the command's last lines describe. See [Set up later deploys](#set-up-later-deploys).
+
+</Steps>
+
+The repository is created private. A repository that exists already has to be private too: until the site is set up and deployed, `provision` stops at one that GitHub reports as public or internal, because the template and the deployment config go into it. Who can read the repository is yours to change after that.
+
+For a new site, `provision` also stops with `REPOSITORY_EXISTS` when `github()` finds the repository there already, because whoever made it could read what the command pushes. If it's yours, check on GitHub who can read it, then run `provision harbour --accept-repository`. You need the option until the site is set up, also for a repository that `provision` created itself in a run that failed before that. The message of such a run says so. When you move the repository of a site that is set up and not deployed yet, pass the option once more.
+
+The repository's first commit holds the template, the site's deployment config with the IDs of the site's database and session namespace, and the lockfile. A second commit adds the custom domain to that config. Each commit's message carries the trailer `Emdash-Fleet: harbour`, and the first one records the template's commit as `Emdash-Fleet-Template`.
+
+To finish a run that stopped, run `provision harbour` again, with `--accept-repository` when the message asks for it. It continues from the first missing step. Until the site is set up and deployed, each run downloads the template again and builds that, never what the repository holds, so the entry or `--template` has to name the template on that run too. When what the run builds differs from the branch, it commits the difference on top.
+
+`provision` stops with `ENCRYPTION_KEY_MISSING`, before it reads the repository, when the site is set up and its Worker is deployed without `EMDASH_ENCRYPTION_KEY`. The command's own deploy sends the key, so this happens when the repository's pipeline deployed the Worker before the command did, after a run that stopped between setup and its deploy or after the Worker was deleted, or when the secret was deleted. A site that isn't set up yet gets the key with the deploy of the template's build. Set the secret on the Worker `emdash-harbour` yourself, to the site's earlier key if it had one, then run `provision harbour` again. [The encryption key](/deployment/secrets/#the-encryption-key) shows how to create a key and store it.
+
+### Set up later deploys
+
+`provision` deploys the site once. It creates no pipeline and stores no token in the repository, so until you connect a pipeline, a merged pull request doesn't deploy.
+
+A template can bring a pipeline of its own, such as a GitHub workflow. Its files are part of the first push, so the Git host can run them from that push on, with the secrets and variables that your organization gives a new repository. A dry run lists them before anything exists, and the run names them in its **checkout** and **push** lines and in the **handover** step. The list holds the files of well-known pipelines; a CI service that your organization installed for all its repositories doesn't show in it.
+
+- For a template with `cloudflare.config.ts`, add a workflow that builds the project and then runs `cf deploy --prebuilt --no-provision`. With [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), set that as the deploy command: its default, `npx wrangler deploy`, doesn't read `cloudflare.config.ts`.
+- For a template with a Wrangler config, connect Workers Builds to the repository, or add a workflow that runs `wrangler deploy`.
+- Give a workflow a Cloudflare API token of its own, as the repository secret `CLOUDFLARE_API_TOKEN`. Create it as an [account-owned token](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) with the scope **Specified Workers** for the site's Worker and the role **Editor**, and add Zone: Workers Routes: Write for the site's zone. If the workflow runs migrations, add Account: D1: Write. Set `CLOUDFLARE_ACCOUNT_ID` to the account's ID.
+- Leave `domains` in the committed `cloudflare.config.ts`, or `routes` in the committed Wrangler config, as it is. A deploy sends the site's custom domain along, which is why the token needs the permission on the zone. Without it, `cf deploy` uploads the new version and then fails at the domain.
+
+<Aside type="caution">
+	A token with Account: Workers Scripts: Write can change every Worker on the account, so limit the
+	workflow's token to the site's Worker. Zone: Workers Routes: Write covers the whole zone, and
+	Account: D1: Write covers every database on the account. Whoever can change the repository's
+	workflows can use that token.
+</Aside>
+
+`update` then opens the pull requests for new EmDash versions. See [Update sites that have their own repository](#update-sites-that-have-their-own-repository).
+
+### The template's deployment config
+
+`provision` writes the site's Worker name, its database, bucket and session namespace, and the custom domain into the template's deployment config. It also turns off the workers.dev and preview URLs and removes the template's account ID and routes. The rest of the file stays as it is, comments included.
+
+The command edits a `cloudflare.config.ts` as text and doesn't run it. The file has to have the shape that the EmDash templates use:
+
+- The default export is `defineConfig({ … })`, with `defineConfig` imported from `cf/config`.
+- `worker` and `worker.env` are written as objects in the file, without a spread of another object.
+- Each binding is a call of `bindings`, such as `bindings.d1({ … })`, and each entry of `triggers` is a call of `triggers`.
+- Each value that the command replaces is written out in the file and not computed, such as the Worker's `name`, the `name` and `id` of the site's storage, and the `worker` of a Durable Object binding.
+
+When the file doesn't fit, the site fails at its **files** step, and the message names the file's line and the reason. A run checks this first, so it has created nothing and pushed nothing.
+
+Code elsewhere in the project can still change the Worker config after the edit, for example an integration that runs during the build. For that reason the command compares the build with what it wrote: the Worker config, and the account the build names. When they differ, the site fails at its **build** step, the message names the first setting that differs, and nothing is pushed.
+
+The command reads `cloudflare.config.ts` without running it, so a Workflow, a queue consumer and a jurisdiction on a D1 or R2 binding show only in the build's Worker config. For such a template, the stops under [Other storage the project binds](#other-storage-the-project-binds) come at the **build** step too, with nothing pushed. With a Wrangler config, they come at **files**.
+
+A template with both a `cloudflare.config.ts` and a Wrangler config, or with a `wrangler.toml`, also fails at the **files** step. So do a deployment config that is a symbolic link and a template whose `package.json` is one: the command writes into the file itself, never through a link. A Wrangler config that has a key twice in one object fails that step too, because Wrangler reads the last one and the command would change the first.
+
+### The repository holds other commits
+
+The tool marks its commits with two trailers, `Emdash-Fleet: harbour` and `Emdash-Fleet-Tree` with the commit's tree. Until the site's setup is complete, `provision` uses the repository only when it has no commit, or when every commit on every branch and tag carries those trailers for this site. Any other repository stops the command with exit code 2 before it creates anything, and the message names the first commit without them. Name another repository in the entry, or remove those commits.
+
+Once setup is complete, the repository is yours. A later `provision` run leaves its commits alone. It commits the custom domain only while every commit on the branch still carries the tool's trailers. Once the branch has commits of yours, the command leaves the deployment config to you, and its **domain** line tells you to check that the config names the domain. For a site that is set up and deployed, `provision` creates no other storage either, and binds none that the config doesn't name yet, because storage under such a name can be what a removed site left behind. When the config on the branch has a binding for such storage, the **domain** line names it and the command leaves the config as it is. Put the ID or name of storage that belongs to the site into the config yourself. The command also doesn't compare that other storage with what the Worker binds, because the repository's config names it and the command doesn't build a finished site's repository. The **storage** line says so. When such a run finds the site without its Cron Trigger, it sets the default one, and the closing list says to run the repository's pipeline if its config names a schedule of its own.
+
+A site can be set up and have no deployment, for example when the first deploy failed. `provision` then deploys it only while the branch holds the tool's commits alone. With a commit of yours on the branch, the command stops with exit code 2 and lists what the repository's pipeline needs: it deploys what it builds from the template, never a repository's own commits. The pipeline's deploy sends no encryption key, so set `EMDASH_ENCRYPTION_KEY` on the new Worker yourself, to the site's earlier key if you have it.
+
+The trailers keep the command out of a repository that already holds someone's work. They don't prove who wrote a commit: anyone who can push to the repository can write them. For that reason no run builds what the repository holds. With the Cloudflare token, `provision` runs only the template's code, at the commit the run resolved. Until a site is set up and deployed, when a commit carries the trailers without being the tool's, the run's next commit holds the template, the deployment config and the lockfile again, and nothing else.
+
+### Storage that existed before the site
+
+`provision` stops at storage it didn't create, as it does for a [`shared` site](#a-resource-that-exists-without-the-sites-database). The command checks the Worker, the bucket and the session namespace, and then the other storage that the template's deployment config names. When one of them exists under the site's name and the site's database doesn't, the command stops with exit code 2 before it changes anything.
+
+Free the name: delete the resource when nothing else uses it, or rename it where Cloudflare allows that. To have the site use a resource for one of the template's other bindings, name it under `resources.otherStorage` in the site's entry. Then run `provision harbour` again.
+
+The command looks at the other storage once more before it creates any. When a resource has appeared under the site's name since the run started, the site fails at its **storage** step. The run has created the database, the bucket and the session namespace by then, and the repository where there was none. It has created no other storage and pushed nothing.
+
+<Aside type="caution">
+	After a run that failed at its **storage** step, free the name or name the resource before you run
+	`provision` again. The next run finds the site's database and takes the resource for the site's own.
+</Aside>
+
+Two `provision` runs of one new site that start at the same time can also end here: one of them fails at the **storage** step at a resource the other has just created. Let the other run finish, then run `provision harbour` again.
+
+### The branch refuses a push
+
+`provision` never replaces a commit that isn't its own.
+
+- When the branch refuses the first commit, the site fails at its **push** step, and nothing is deployed. Let the token push to the branch, then run `provision harbour --accept-repository`.
+- When the branch refuses the commit with the custom domain, for example because it is protected by then, the site is deployed and has its domain. The command pushes the commit to the branch `emdash-provision`, opens a pull request for it where the Git host can, and exits with code 3. With `git()`, the command names the branch, and you open the pull request.
+
+<Aside type="caution">
+	Merge that pull request before the first deploy from the repository, so that the repository's
+	deploys keep the custom domain as it is attached.
+</Aside>
+
+### What provision runs on your machine
+
+`provision` installs the template's dependencies and runs its `build` script in a temporary directory. Both get a reduced environment, without the Cloudflare token and without the Git host's token. A template that installs from a private registry needs that registry's token, which `--pass-env NPM_TOKEN` passes on by [the same rules as in `update`](#what-update-runs-on-your-machine). The rules there for the variables that the install gets anyway and for the temporary directory hold for `provision` too.
+
+The command then runs the template's `emdash migrate` and its deploy tool, `cf` or Wrangler, with the Cloudflare token. Both come from the template's dependencies, as this run installed them.
+
+<Aside type="caution">
+	Use a template whose code you would run in your own CI. Its dependencies run with the Cloudflare
+	token during the first deploy, and the install and the build run as your user. Name the template
+	at a tag or a commit: a branch is whatever its last push made it.
+</Aside>
+
+### Repositories on other Git servers
+
+`github()` creates the repository. When its token may not, create the repository yourself, private and without a first commit, and pass `--accept-repository` until the site is set up. With `git()`, create an empty repository on the Git server first, without a README or a first commit, and name its URL in the entry. `provision` then fills it. A plain Git server doesn't say who can read a repository, so with `git()` that check is yours.
+
 ## Update sites that have their own repository
 
 A site in the `repo` layout has its own repository, and its own pipeline builds and deploys it. `update` opens one pull request per site that updates the EmDash packages, and waits until each site reports the new version. Merging the pull request is the site's deploy: `update` deploys nothing itself.
@@ -374,25 +566,33 @@ export default defineFleet({
 - `repository` is the repository's HTTPS URL, without a user name or a token.
 - `ref` in an entry names the branch that update pull requests go to. The default is the repository's default branch.
 - `project` in an entry is the path of the Astro project inside the repository, for a repository that keeps it in a subdirectory. `project` in `defaults` applies to `shared` sites only.
-- `commitAuthor` is the author of the update commits. Without it, Git's configured identity is used. On a machine where Git has none, such as a CI runner, set `commitAuthor`: `update` stops with exit code 2 before it clones anything.
+- `commitAuthor` is the author of the tool's commits. Without it, Git's configured identity is used. On a machine where Git has none, such as a CI runner, set `commitAuthor`: `update` stops with exit code 2 before it clones anything, and `provision` before it creates anything.
 
-A `repo` site needs no `provider` in the config, and `update` needs no Cloudflare token. The machine that runs `update` needs Git and each repository's package manager.
+`update` needs no `provider` in the config and no Cloudflare token. The machine that runs `update` needs Git and each repository's package manager.
 
 Each repository needs a committed lockfile. `update` installs from it with the package manager it belongs to: npm, pnpm, Yarn or Bun.
 
 ### Create the GitHub token
 
-`update` reads the token from `GITHUB_TOKEN`, in the environment or in `.env` beside `fleet.config.ts`. `github({ tokenEnv: "NAME" })` reads another variable.
+`update` and `provision` read the token from `GITHUB_TOKEN`, in the environment or in `.env` beside `fleet.config.ts`. `github({ tokenEnv: "NAME" })` reads another variable.
 
-Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the sites' repositories. [This link](https://github.com/settings/personal-access-tokens/new?name=emdash-fleet&contents=write&pull_requests=write&statuses=read) opens GitHub's token form with the permissions filled in.
+Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the sites' repositories. These links open GitHub's token form with the permissions filled in:
 
-In the form, set **Resource owner** to the account or organization that owns the repositories, and choose the repositories under **Repository access**. Then compare the permissions with the following table:
+- [Token for `update`](https://github.com/settings/personal-access-tokens/new?name=emdash-fleet&contents=write&pull_requests=write&statuses=read)
+- [Token for `provision` and `update`](https://github.com/settings/personal-access-tokens/new?name=emdash-fleet&contents=write&pull_requests=write&statuses=read&administration=write)
 
-| Use                                 | Permission            |
-| ----------------------------------- | --------------------- |
-| Push the update branch              | Contents: write       |
-| Open and read update pull requests  | Pull requests: write  |
-| Read a pull request's commit status | Commit statuses: read |
+In the form, set **Resource owner** to the account or organization that owns the repositories, and choose the repositories under **Repository access**. A repository that `provision` creates doesn't exist yet, so you can't select it: **All repositories** covers it. The form leaves out **Workflows**, because a token with it can change what runs in your repositories: add it only when a template holds workflow files. Then compare the permissions with the following table:
+
+| Use                                           | Permission                                           |
+| --------------------------------------------- | ---------------------------------------------------- |
+| Push a site's first commit and update branch  | Contents: write                                      |
+| Open and read pull requests                   | Pull requests: write                                 |
+| Read a pull request's commit status           | Commit statuses: read                                |
+| Create a site's repository (`provision`)      | Administration: write, or Repository creation: write |
+| Push a template that holds workflow files     | Workflows: write                                     |
+| Read a template in a private repository       | Contents: read on the template's repository          |
+
+The first three are enough for `update`.
 
 A fine-grained personal access token can't read the check runs of GitHub Actions, so a pull request's checks show as `unknown`. A GitHub App installation token with the Checks: read permission can read them.
 
@@ -478,7 +678,7 @@ When `update` sets a pull request's text again, a description that someone edite
 
 `update` clones each repository into a temporary directory, installs its dependencies and runs `upgrade-emdash` there. The install runs the repository's install scripts. A repository that holds a symbolic link to a place outside its checkout or inside its `.git` directory fails the site, because a file written through such a link would land there. So does a link whose name or target isn't valid UTF-8, because `update` can't check where it leads.
 
-A package manager reads the directories above a checkout, and a file another user of the machine puts there would run as you. Where other users can write to the temporary directory, as with `/tmp` on Linux, `update` works in `emdash-fleet` in your cache directory instead, `$XDG_CACHE_HOME` or `~/.cache`. When others can write there too, the command stops with exit code 2 before it changes anything, and the message says which permission to change or how to set `TMPDIR`. On Windows, the command uses your temporary directory without this check: run it on a machine whose other users you trust.
+A package manager reads the directories above a checkout, and a file another user of the machine puts there would run as you. Where other users can write to the temporary directory, as with `/tmp` on Linux, `update` and `provision` work in `emdash-fleet` in your cache directory instead, `$XDG_CACHE_HOME` or `~/.cache`. When others can write there too, the command stops with exit code 2 before it changes anything, and the message says which permission to change or how to set `TMPDIR`. On Windows, the commands use your temporary directory without this check: run them on a machine whose other users you trust.
 
 <Aside type="caution">
 	Run `update` only for repositories whose code you would run in your own CI. The install and
@@ -632,8 +832,8 @@ Each site has its own users. To let one group of people sign in to every site wi
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Every site reached the target state.                                                                                                     |
 | 1    | At least one site failed. The output names the step and the reason.                                                                      |
-| 2    | The command stopped before it changed anything: a wrong option, a missing or refused credential, a missing build, a limit reached, a database it doesn't own, a `deploy` that skipped every selected site, an `update` with no selected `repo` site that names a `repository`, a `remove` without a token for the export. |
-| 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed, a site that runs on another database than the one found by name, an update pull request that was still open at the timeout, or an update whose merge neither the site nor the Git host can show. |
+| 2    | The command stopped before it changed anything: a wrong option, a missing or refused credential, a missing build, a limit reached, a database it doesn't own, a `deploy` that skipped every selected site, an `update` with no selected `repo` site that names a `repository`, a `remove` without a token for the export, a repository that holds someone's commits, a new site's repository that exists already. |
+| 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed, a site that runs on another database than the one found by name, an update pull request that was still open at the timeout, an update whose merge neither the site nor the Git host can show, or a pull request for a site's custom domain. |
 
 `update --no-wait` exits with code 0 when sites wait and none failed.
 
