@@ -17,6 +17,10 @@
 			"labelSingular": "Post",
 			"urlPattern": "/posts/{slug}",
 			"supports": ["drafts", "revisions", "preview", "search", "seo"],
+			"editorLayout": {
+				"header": ["featured_image", "title", "publishedAt", "terms:category"],
+				"panel": ["excerpt"]
+			},
 			"fields": [
 				{
 					"slug": "title",

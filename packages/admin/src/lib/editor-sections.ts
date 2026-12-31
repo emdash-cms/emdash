@@ -12,6 +12,7 @@ import {
 	EMPTY_LIST_LAYOUT,
 	resolveEditor,
 	type BuiltInEditorSectionId,
+	type LayoutEditorSectionId,
 	type PluginEditorSectionId,
 } from "./admin-layout.js";
 import type { AdminManifest } from "./api/client.js";
@@ -19,6 +20,7 @@ import {
 	resolveContentEditorPanels,
 	type ResolvedContentEditorPanel,
 } from "./content-editor-panels.js";
+import { panelSections } from "./editor-layout.js";
 import type { PluginAdmins } from "./plugin-context.js";
 import {
 	resolveSandboxedEditorPanels,
@@ -74,8 +76,7 @@ const AVAILABILITY: Record<BuiltInEditorSectionId, Availability> = {
 	},
 	seo: { collection: (_site, _slug, collection) => collection.hasSeo },
 	outline: {
-		collection: (_site, _slug, { fields }) =>
-			fields.content?.kind === "portableText" && !fields.content.widget,
+		collection: (_site, _slug, collection) => Boolean(collection.resolvedEditorLayout?.body),
 	},
 	revisions: {
 		collection: (_site, _slug, collection) => collection.supports.includes("revisions"),
@@ -145,7 +146,37 @@ export type EditorSectionEntry =
 			readonly label: string;
 			/** The contributing plugin's name. */
 			readonly meta: string;
+	  }
+	| {
+			readonly kind: "layout";
+			readonly id: LayoutEditorSectionId;
+			/** Details' translatable heading, or a group's stored label, which isn't translated. */
+			readonly label: MessageDescriptor | string;
 	  };
+
+export const DETAILS_SECTION_LABEL: MessageDescriptor = msg`Details`;
+
+/**
+ * Details and the group sections of every collection's settings panel. Groups that share an ID
+ * across collections share one entry, labelled as in the first of them in navigation order.
+ */
+function listLayoutSections(manifest: EditorManifest): EditorSectionEntry[] {
+	let details = false;
+	const groups = new Map<LayoutEditorSectionId, string>();
+	for (const collection of Object.values(manifest.collections)) {
+		if (!collection.resolvedEditorLayout) continue;
+		for (const section of panelSections(collection.resolvedEditorLayout)) {
+			if (section.id === "details") details = true;
+			else if (!groups.has(section.id)) groups.set(section.id, section.label ?? section.id);
+		}
+	}
+	return [
+		...(details
+			? [{ kind: "layout" as const, id: "details" as const, label: DETAILS_SECTION_LABEL }]
+			: []),
+		...Array.from(groups, ([id, label]) => ({ kind: "layout" as const, id, label })),
+	];
+}
 
 /**
  * Every section the user would see in at least one collection, hidden
@@ -186,5 +217,8 @@ export function listEditorSections(
 			meta: manifest.plugins[section.pluginId]?.name ?? section.pluginId,
 		}));
 
-	return resolveEditor([...builtIns, ...plugins], EMPTY_LIST_LAYOUT);
+	return resolveEditor(
+		[...builtIns, ...listLayoutSections(manifest), ...plugins],
+		EMPTY_LIST_LAYOUT,
+	);
 }

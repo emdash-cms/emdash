@@ -88,7 +88,12 @@ export const QUIET_OPTION =
 /** Options are inset 6px in their popup, so it starts that far before the trigger to line their text up with its value. */
 export const QUIET_SELECT_ALIGN_OFFSET = -6;
 
-export const QUIET_DATE = `${QUIET_INPUT} [&::-webkit-calendar-picker-indicator]:opacity-0 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 focus:[&::-webkit-calendar-picker-indicator]:opacity-100 pointer-coarse:[&::-webkit-calendar-picker-indicator]:opacity-100`;
+// A date reads left to right in any field, so a right-to-left one aligns it to its end and takes
+// the calendar to its start. Safari would also reverse its parts.
+const DATE_IN_RTL =
+	"[&:dir(rtl)]:text-end [&:dir(rtl)::-webkit-datetime-edit]:justify-end [&:dir(rtl)::-webkit-datetime-edit]:[direction:ltr] [&:dir(rtl)::-webkit-calendar-picker-indicator]:order-first [&:dir(rtl)::-webkit-calendar-picker-indicator]:ms-0 [&:dir(rtl)::-webkit-calendar-picker-indicator]:me-6";
+
+export const QUIET_DATE = `${QUIET_INPUT} ${DATE_IN_RTL} [&::-webkit-calendar-picker-indicator]:opacity-0 hover:[&::-webkit-calendar-picker-indicator]:opacity-100 focus:[&::-webkit-calendar-picker-indicator]:opacity-100 pointer-coarse:[&::-webkit-calendar-picker-indicator]:opacity-100`;
 
 /**
  * A photo's edge: a faint line inside the image, which reads as the photo's own edge rather than
@@ -96,6 +101,10 @@ export const QUIET_DATE = `${QUIET_INPUT} [&::-webkit-calendar-picker-indicator]
  */
 export const IMAGE_EDGE =
 	"outline outline-1 -outline-offset-1 outline-[color:light-dark(oklch(0%_0_0/0.1),oklch(100%_0_0/0.1))]";
+
+/** A button over a photo, with a backing so it reads on any picture. */
+export const PHOTO_ACTION =
+	"bg-kumo-base/85 shadow-sm backdrop-blur-sm not-disabled:hover:bg-kumo-base pointer-coarse:h-11 pointer-coarse:min-w-11";
 
 /** A row's hover wash, painted over its background so a pinned header or a lifted row stays opaque. */
 export const ROW_HOVER =

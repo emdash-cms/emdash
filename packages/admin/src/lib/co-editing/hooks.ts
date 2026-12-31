@@ -68,18 +68,30 @@ export function useRoomSaveState(room: RoomEditing | null): RoomSaveState | null
 	);
 }
 
+const itself = (value: unknown) => value;
+
 /** One field's value in the room's document, re-rendering only when that field changes. */
 export function useRoomFieldValue(room: RoomEditing | null, field: string | null): unknown {
+	return useRoomFieldSelection(room, field, itself);
+}
+
+/**
+ * What `select` makes of a field's value in the room's document, re-rendering only when that
+ * changes. `select` returns a primitive, or the value itself.
+ */
+export function useRoomFieldSelection<T>(
+	room: RoomEditing | null,
+	field: string | null,
+	select: (value: unknown) => T,
+): T {
 	const subscribe = React.useCallback(
 		(listener: () => void) =>
 			room && field !== null ? room.fields.subscribe(field, listener) : () => {},
 		[room, field],
 	);
-	const read = React.useCallback(
-		() => (room && field !== null ? room.fields.get(field) : undefined),
-		[room, field],
+	return React.useSyncExternalStore(subscribe, () =>
+		select(room && field !== null ? room.fields.get(field) : undefined),
 	);
-	return React.useSyncExternalStore(subscribe, read);
 }
 
 /**

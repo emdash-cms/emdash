@@ -102,7 +102,10 @@ test("phone media picker keeps results scrollable and source controls evenly arr
 		await admin.goToNewContent("posts");
 		await admin.waitForLoading();
 		await page.setViewportSize({ width: 390, height: 758 });
-		await page.getByRole("button", { name: /browse for Featured Image/i }).click();
+		const featuredImage = page
+			.locator("#field-featured_image")
+			.getByRole("button", { name: "Featured Image", exact: true });
+		await featuredImage.click();
 		const picker = page.getByRole("dialog", { name: "Select Featured Image" });
 		await filterMedia(picker, prefix);
 		expect((await picker.boundingBox())!.height).toBeGreaterThan(758 * 0.9);
@@ -147,9 +150,7 @@ test("phone media picker keeps results scrollable and source controls evenly arr
 		await page.reload();
 		await admin.waitForLoading();
 		await page.setViewportSize({ width: 390, height: 758 });
-		await page
-			.getByRole("button", { name: /أفلت صورة هنا أو استعرض لاختيار Featured Image/ })
-			.click();
+		await featuredImage.click();
 		await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 		const arabicPicker = page.getByRole("dialog");
 		await filterMedia(arabicPicker, prefix);

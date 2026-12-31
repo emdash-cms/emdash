@@ -41,11 +41,19 @@ export function SidebarsSettings({ tab }: SidebarsSettingsProps) {
 	const editorSections = React.useMemo((): LayoutRowItem[] => {
 		if (!manifest) return [];
 		const translateDeclared = declaredLabelTranslator(i18n, (id) => translate(id));
-		return listEditorSections(manifest, pluginAdmins, role).map((section) =>
-			section.kind === "built-in"
-				? { id: section.id, label: translate(section.label) }
-				: { id: section.id, label: translateDeclared(section.label), meta: section.meta },
-		);
+		return listEditorSections(manifest, pluginAdmins, role).map((section) => {
+			switch (section.kind) {
+				case "built-in":
+					return { id: section.id, label: translate(section.label) };
+				case "layout":
+					return {
+						id: section.id,
+						label: typeof section.label === "string" ? section.label : translate(section.label),
+					};
+				case "plugin":
+					return { id: section.id, label: translateDeclared(section.label), meta: section.meta };
+			}
+		});
 	}, [manifest, pluginAdmins, role, i18n, translate]);
 
 	const sidebars = useAdminLayoutEditor({ navGroups, editorSections });
@@ -80,7 +88,7 @@ export function SidebarsSettings({ tab }: SidebarsSettingsProps) {
 			title={t`Sidebars`}
 			description={t`Choose what your sidebars show and in what order. Only you see your layout, and it follows you to any browser.`}
 		>
-			<div className="grid max-w-2xl gap-3">
+			<div className="grid max-w-2xl grid-cols-1 gap-3">
 				{sidebars.reloadError && (
 					<Banner
 						variant="error"

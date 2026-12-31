@@ -8,12 +8,14 @@
  */
 
 import { Button, Collapsible, Text } from "@cloudflare/kumo";
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { CaretDown } from "@phosphor-icons/react";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
 
 import { cn } from "../../lib/utils";
+import { useEditorMetrics } from "../PortableTextEditor.js";
 import { useSidebar } from "../Sidebar";
 
 /**
@@ -149,6 +151,7 @@ export function DocumentOutline({ editor, className }: DocumentOutlineProps) {
 	const headingsRef = React.useRef<HeadingItem[]>([]);
 	const pinRef = React.useRef<ScrollPin | null>(null);
 	const pointerTypeRef = React.useRef<string | null>(null);
+	const { words, characters, readingTime } = useEditorMetrics(editor);
 
 	React.useEffect(() => {
 		pinRef.current = null;
@@ -258,6 +261,13 @@ export function DocumentOutline({ editor, className }: DocumentOutlineProps) {
 							: "var(--collapsible-panel-height)",
 				})}
 			>
+				{characters > 0 && (
+					<p className="flex flex-wrap gap-x-3 gap-y-1 pt-2 text-xs leading-4 text-kumo-subtle tabular-nums">
+						<span>{plural(words, { one: "# word", other: "# words" })}</span>
+						<span>{plural(characters, { one: "# character", other: "# characters" })}</span>
+						<span>{plural(readingTime, { one: "# min read", other: "# min read" })}</span>
+					</p>
+				)}
 				{headings.length === 0 ? (
 					<p className="pt-3 pb-1 text-xs leading-4 text-kumo-subtle">{t`No headings in document`}</p>
 				) : (

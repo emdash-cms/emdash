@@ -193,6 +193,7 @@ export const collectionRecordSchema = z.strictObject({
 	routable: z.boolean(),
 	editLocking: z.boolean(),
 	navGroup: shortString.optional(),
+	editorLayout: jsonValue.optional(),
 	createdAt: timestamp.optional(),
 	updatedAt: timestamp.optional(),
 });

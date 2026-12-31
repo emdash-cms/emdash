@@ -131,6 +131,7 @@ const PORTABLE_TABLE_LIST: PortableTableSpec[] = [
 			routable: f("routable", "boolean"),
 			edit_locking: f("editLocking", "boolean"),
 			nav_group: f("navGroup"),
+			editor_layout: f("editorLayout", "json"),
 		},
 	},
 	{

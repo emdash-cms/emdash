@@ -7,8 +7,20 @@
 import { defineCommand } from "citty";
 import { consola } from "consola";
 
+import type {
+	EmDashClient,
+	ResolvedEditorLayout,
+	UpdateCollectionInput,
+} from "../../client/index.js";
 import { connectionArgs as commonArgs, createClientFromArgs } from "../client-factory.js";
-import { configureOutputMode, output } from "../output.js";
+import { configureOutputMode, escapeForTerminal, output } from "../output.js";
+
+/** Says which header parts a collection's editor layout lists without effect, and why. */
+function warnAboutHiddenParts(collection: { resolvedEditorLayout?: ResolvedEditorLayout }): void {
+	for (const { item, reason } of collection.resolvedEditorLayout?.notShown ?? []) {
+		consola.warn(escapeForTerminal(`"${item}" doesn't show in the editor's header. ${reason}`));
+	}
+}
 
 const listCommand = defineCommand({
 	meta: {
@@ -34,7 +46,7 @@ const listCommand = defineCommand({
 const getCommand = defineCommand({
 	meta: {
 		name: "get",
-		description: "Get collection with fields",
+		description: "Get a collection with its fields, editor layout and resolved editor layout",
 	},
 	args: {
 		collection: {
@@ -50,6 +62,7 @@ const getCommand = defineCommand({
 			const client = createClientFromArgs(args);
 			const collection = await client.collection(args.collection);
 			output(collection, args);
+			warnAboutHiddenParts(collection);
 		} catch (error) {
 			consola.error(error instanceof Error ? error.message : "Unknown error");
 			process.exit(1);
@@ -99,6 +112,73 @@ const createCommand = defineCommand({
 			consola.error(error instanceof Error ? error.message : "Unknown error");
 			process.exit(1);
 		}
+	},
+});
+
+function isObjectOrNull(value: unknown): value is Record<string, unknown> | null {
+	return value === null || (typeof value === "object" && !Array.isArray(value));
+}
+
+const updateCommand = defineCommand({
+	meta: {
+		name: "update",
+		description: "Update a collection's editor layout or title field",
+	},
+	args: {
+		collection: {
+			type: "positional",
+			description: "Collection slug",
+			required: true,
+		},
+		"editor-layout": {
+			type: "string",
+			description:
+				"Where each field shows in the content editor, as JSON with any of these keys: " +
+				'{"header":["terms:tag","title","bylines","publishedAt","readingTime"],"page":["content"],"panel":["featured",{"id":"inventory","label":"Inventory","fields":["sku"]}],"body":"content"}. ' +
+				"A key set to null returns to its default; null removes the whole setting",
+		},
+		"title-field": {
+			type: "string",
+			description: 'Field slug to use as the title; pass "" to return to the default',
+		},
+		...commonArgs,
+	},
+	async run({ args }) {
+		configureOutputMode(args);
+		const input: UpdateCollectionInput = {};
+		if (args["editor-layout"] !== undefined) {
+			let editorLayout: unknown;
+			try {
+				editorLayout = JSON.parse(args["editor-layout"]);
+			} catch {
+				consola.error("--editor-layout must be valid JSON");
+				process.exit(1);
+			}
+			if (!isObjectOrNull(editorLayout)) {
+				consola.error("--editor-layout must be a JSON object or null");
+				process.exit(1);
+			}
+			input.editorLayout = editorLayout;
+		}
+		if (args["title-field"] !== undefined) input.titleField = args["title-field"] || null;
+		if (Object.keys(input).length === 0) {
+			consola.error("Nothing to update. Pass --editor-layout or --title-field.");
+			process.exit(1);
+		}
+		let updated: Awaited<ReturnType<EmDashClient["updateCollection"]>>;
+		try {
+			updated = await createClientFromArgs(args).updateCollection(args.collection, input);
+		} catch (error) {
+			consola.error(error instanceof Error ? escapeForTerminal(error.message) : "Unknown error");
+			process.exit(1);
+		}
+		if (input.editorLayout !== undefined && !updated.resolvedEditorLayout) {
+			consola.error("This site's EmDash version does not support editor layouts.");
+			process.exit(1);
+		}
+		consola.success(`Updated collection "${args.collection}"`);
+		output(updated, args);
+		warnAboutHiddenParts(updated);
 	},
 });
 
@@ -232,6 +312,7 @@ export const schemaCommand = defineCommand({
 		list: listCommand,
 		get: getCommand,
 		create: createCommand,
+		update: updateCommand,
 		delete: deleteCommand,
 		"add-field": addFieldCommand,
 		"remove-field": removeFieldCommand,

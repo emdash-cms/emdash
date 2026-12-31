@@ -215,6 +215,10 @@
 			},
 			"supports": ["drafts", "revisions", "preview", "search", "seo"],
 			"urlPattern": "/work/{slug}",
+			"editorLayout": {
+				"header": ["title", "summary", "client", "year", "terms:tag", "url", "featured_image"],
+				"panel": ["featured"]
+			},
 			"fields": [
 				{
 					"slug": "title",

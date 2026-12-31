@@ -6,6 +6,7 @@ import type { Kysely } from "kysely";
 
 import type { Database } from "../../database/types.js";
 import { expandCollectionBlockFields } from "../../schema/block-values.js";
+import { resolveEditorLayout } from "../../schema/editor-layout.js";
 import { SchemaRegistry } from "../../schema/registry.js";
 import { isStoragelessField, MAX_COLLECTION_LIST_COLUMNS } from "../../schema/types.js";
 import type {
@@ -125,11 +126,13 @@ export function collectionsForHash(collections: ManifestCollectionMap): Manifest
  *
  * Config collections are added first and win on slug conflicts. Runtime/manual
  * collections have no Zod schema to inspect, so their field descriptors are
- * synthesized from `_emdash_fields`.
+ * synthesized from `_emdash_fields`. Pass the taxonomy definitions the caller
+ * already loaded so each collection's editor layout resolves its terms parts.
  */
 export async function buildManifestCollections(
 	collections: CollectionMap,
 	db?: Kysely<Database> | null,
+	taxonomies: ReadonlyArray<{ name: string; collections: readonly string[] }> = [],
 ): Promise<ManifestCollectionMap> {
 	const manifestCollections: ManifestCollectionMap = {};
 
@@ -201,6 +204,17 @@ export async function buildManifestCollections(
 				...(collection.admin?.quickCreate === false ? { quickCreate: false } : {}),
 				listColumns: listColumns.length > 0 ? listColumns : undefined,
 				fields,
+				resolvedEditorLayout: resolveEditorLayout({
+					titleField: collection.titleField,
+					editorLayout: collection.editorLayout,
+					fields: collection.fields,
+					taxonomies: taxonomies
+						.filter((taxonomy) => taxonomy.collections.includes(collection.slug))
+						.map((taxonomy) => taxonomy.name),
+					otherTaxonomies: taxonomies
+						.filter((taxonomy) => !taxonomy.collections.includes(collection.slug))
+						.map((taxonomy) => taxonomy.name),
+				}),
 			};
 		}
 	} catch (error) {

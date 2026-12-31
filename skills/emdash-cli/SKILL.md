@@ -156,6 +156,10 @@ npx emdash schema get posts
 # Create collection
 npx emdash schema create articles --label Articles --description "Blog articles"
 
+# Set where fields show in the content editor, or the title field
+npx emdash schema update projects --editor-layout '{"header":["title","summary","client"],"panel":["featured"]}'
+npx emdash schema update projects --title-field headline
+
 # Delete a collection after inspecting it and confirming the target
 npx emdash schema get articles
 npx emdash schema delete articles
@@ -167,6 +171,8 @@ npx emdash schema add-field posts featured --type boolean --required
 # Remove field
 npx emdash schema remove-field posts featured
 ```
+
+`schema update --editor-layout` takes the collection's editor layout as JSON with the keys `header`, `page`, `panel`, and `body`. Each key sent replaces that key, a key set to `null` returns to its default, and `null` removes the whole setting. Listing a field in `page` or `panel` takes it out of the default header; when `header` is set, send both keys to move a field. The command prints the updated collection; its `resolvedEditorLayout` lists where every field shows, and `schema get` returns the same. A header part that doesn't show, such as `terms:tags` when the taxonomy is named `tag`, is saved with a warning that gives the reason, and `resolvedEditorLayout.notShown` lists it. A rejected layout prints a message that names the field and the fix. A site too old for editor layouts makes the command fail with `This site's EmDash version does not support editor layouts.` The `building-emdash-site` skill explains how to choose a layout.
 
 `schema add-field` supports the field types printed by `npx emdash schema add-field --help`. The full product schema supports additional field types that are not necessarily creatable through this command.
 
@@ -196,10 +202,12 @@ npx emdash search "hello" --collection posts --limit 5
 
 ```bash
 npx emdash taxonomy list
-npx emdash taxonomy terms categories
-npx emdash taxonomy add-term categories --name "Tech" --slug tech
-npx emdash taxonomy add-term categories --name "Frontend" --parent 01PARENT123
+npx emdash taxonomy terms category
+npx emdash taxonomy add-term category --name "Tech" --slug tech
+npx emdash taxonomy add-term category --name "Frontend" --parent 01PARENT123
 ```
+
+Names are the ones `taxonomy list` prints, such as `category` and `tag`. The CLI can't change which collections use a taxonomy. Send the full list of collections to the MCP tool `taxonomy_update` or to `PUT /_emdash/api/taxonomies/<name>`.
 
 ### Menus
 

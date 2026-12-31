@@ -26,6 +26,7 @@ import type {
 	CreateBlockTypeInput,
 	UpdateBlockTypeInput,
 } from "../schema/block-types.js";
+import type { ResolvedEditorLayout } from "../schema/editor-layout.js";
 import type { Sha256Digest } from "../transfer/format/digest.js";
 import type { SiteImportDecisionsInput, SiteImportPlan } from "../transfer/format/plan.js";
 import type { SiteImportReceipt } from "../transfer/format/receipt.js";
@@ -170,11 +171,25 @@ export interface Collection {
 	description?: string;
 	icon?: string;
 	supports: string[];
+	titleField?: string;
+	/** The stored editor layout setting, present only when set. */
+	editorLayout?: Record<string, unknown>;
 }
 
 /** Collection with fields */
 export interface CollectionWithFields extends Collection {
 	fields: Field[];
+	/** Where each field shows in the editor. Absent on servers that predate editor layouts. */
+	resolvedEditorLayout?: ResolvedEditorLayout;
+}
+
+/** Collection settings `updateCollection` can change */
+export interface UpdateCollectionInput {
+	label?: string;
+	labelSingular?: string;
+	description?: string;
+	titleField?: string | null;
+	editorLayout?: Record<string, unknown> | null;
 }
 
 /** Field metadata */
@@ -797,6 +812,17 @@ export class EmDashClient {
 			apiPath`/schema/collections`,
 			input,
 		);
+		return data.item;
+	}
+
+	/** Update a collection's settings. Omitted settings keep their current values. */
+	async updateCollection(
+		slug: string,
+		input: UpdateCollectionInput,
+	): Promise<Collection & { resolvedEditorLayout?: ResolvedEditorLayout }> {
+		const data = await this.request<{
+			item: Collection & { resolvedEditorLayout?: ResolvedEditorLayout };
+		}>("PUT", apiPath`/schema/collections/${slug}`, input);
 		return data.item;
 	}
 
@@ -1801,6 +1827,7 @@ type _MediaRepairUsageRequiresExplicitInput = _AssertTrue<
 >;
 
 export type { SiteImportDecisionsInput, SiteImportPlan, SiteImportReceipt, Sha256Digest };
+export type { ResolvedEditorLayout };
 
 // Re-export transport types for interceptor authors
 export type { Interceptor } from "./transport.js";

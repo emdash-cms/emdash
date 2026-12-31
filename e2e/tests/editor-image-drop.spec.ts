@@ -117,14 +117,16 @@ test("uploads and saves dropped featured and OG images", async ({
 	await page.goto(`/_emdash/admin/content/${collection}/${id}`);
 	await admin.waitForHydration();
 	await expect(page.getByRole("textbox", { name: "Title", exact: true })).toHaveValue(title);
+	const featuredImageField = page.locator("#field-featured_image");
 	const featured = await dropImage(
 		page,
-		page.getByRole("button", { name: /browse for Featured Image/i }),
+		featuredImageField.getByRole("button", { name: "Featured Image", exact: true }),
 		`${name}-featured.png`,
 	);
 	mediaIds.push(featured.id);
 	expect(featured).toMatchObject({ filename: `${name}-featured.png`, width: 32, height: 24 });
-	await expect(page.getByText(featured.filename, { exact: true })).toBeVisible();
+	const featuredImage = featuredImageField.locator(`img[src*="${featured.storageKey}"]`);
+	await expect(featuredImage).toBeVisible();
 
 	const og = await dropImage(
 		page,
@@ -148,6 +150,6 @@ test("uploads and saves dropped featured and OG images", async ({
 		.toEqual({ featuredId: featured.id, ogImage: ogUrl });
 
 	await page.reload();
-	await expect(page.getByText(featured.filename, { exact: true })).toBeVisible();
+	await expect(featuredImage).toBeVisible();
 	await expect(page.locator(`img[src="${ogUrl}"]`)).toBeVisible();
 });

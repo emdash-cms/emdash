@@ -432,7 +432,8 @@ test.describe("Media Library", () => {
 		await admin.waitForShell();
 		await admin.waitForLoading();
 		const editorUrl = page.url();
-		await page.getByRole("button", { name: /browse for Featured Image/i }).click();
+		const featuredImageField = page.locator("#field-featured_image");
+		await featuredImageField.getByRole("button", { name: "Featured Image", exact: true }).click();
 		const picker = page.getByRole("dialog", { name: "Select Featured Image" });
 		const workspaceElement = await picker.elementHandle();
 		expect(workspaceElement).not.toBeNull();
@@ -465,8 +466,7 @@ test.describe("Media Library", () => {
 			"true",
 		);
 		await picker.getByRole("button", { name: "Select", exact: true }).click();
-		const featuredImageField = page.locator("#field-featured_image");
-		await expect(featuredImageField.getByText(filename, { exact: true })).toBeVisible();
+		await expect(featuredImageField.locator(`img[src*="${original.storageKey}"]`)).toBeVisible();
 
 		await featuredImageField.getByRole("button", { name: "Edit asset" }).click();
 		const details = page.getByRole("dialog", { name: "Media details" });
@@ -490,74 +490,53 @@ test.describe("Media Library", () => {
 		await duplicateResponse;
 
 		await expect(details).not.toBeVisible();
-		await expect(featuredImageField.getByText(duplicateFilename, { exact: true })).toBeVisible();
-		expect(page.url()).toBe(editorUrl);
 		const duplicate = await findMediaByFilename(serverInfo, duplicateFilename);
 		expect(duplicate.id).not.toBe(original.id);
+		await expect(featuredImageField.locator(`img[src*="${duplicate.storageKey}"]`)).toBeVisible();
+		expect(page.url()).toBe(editorUrl);
 	});
 
-	test("keeps featured image actions compact and reachable on mobile", async ({ admin, page }) => {
+	test("keeps the cover image's actions reachable on a phone", async ({ admin, page }) => {
 		test.setTimeout(60_000);
 		await admin.goto("/content/posts/new");
 		await admin.waitForShell();
 		await admin.waitForLoading();
 		await page.setViewportSize({ width: 320, height: 800 });
-		await page.getByRole("button", { name: /browse for Featured Image/i }).click();
+		const featuredImageField = page.locator("#field-featured_image");
+		const addImage = featuredImageField.getByRole("button", {
+			name: "Featured Image",
+			exact: true,
+		});
+		await addImage.click();
 		const picker = page.getByRole("dialog", { name: "Select Featured Image" });
 		await picker.getByRole("button", { name: "test-image.png", exact: true }).click();
 		await picker.getByRole("button", { name: "Select", exact: true }).click();
 
-		const featuredImageField = page.locator("#field-featured_image");
-		await expect(featuredImageField.getByText("test-image.png", { exact: true })).toBeVisible();
-		const featuredPreview = featuredImageField.locator(".emdash-featured-image-preview");
-		const featuredCard = featuredPreview.locator("..");
-		expect(
-			await featuredPreview.evaluate((element) => element.getBoundingClientRect().height),
-		).toBeLessThan(80);
-		expect(
-			await featuredCard.evaluate((element) => element.getBoundingClientRect().height),
-		).toBeLessThan(120);
-		const imageActions = featuredImageField.getByRole("button", { name: "Image actions" });
-		await expect(imageActions).toBeVisible();
-		await expect(featuredImageField.getByRole("button", { name: "Replace" })).toHaveCount(0);
-		await expect(featuredImageField.getByRole("button", { name: "Edit asset" })).toHaveCount(0);
-		await expect(featuredImageField.getByRole("button", { name: "Remove image" })).toHaveCount(0);
+		const cover = featuredImageField.locator("img");
+		await expect(cover).toBeVisible();
+		const replace = featuredImageField.getByRole("button", { name: "Replace" });
+		const editAsset = featuredImageField.getByRole("button", { name: "Edit asset" });
+		const remove = featuredImageField.getByRole("button", { name: "Remove image" });
+		for (const action of [replace, editAsset, remove]) await expect(action).toBeInViewport();
 
-		await imageActions.click();
-		await expect(imageActions).toHaveAttribute("aria-expanded", "true");
-		await expect(page.getByRole("menuitem", { name: "Replace" })).toBeVisible();
-		await expect(page.getByRole("menuitem", { name: "Edit asset" })).toBeVisible();
-		await expect(page.getByRole("menuitem", { name: "Remove" })).toBeVisible();
-		await page.setViewportSize({ width: 640, height: 800 });
-		await expect(page.getByRole("menu", { name: "Image actions" })).not.toBeVisible();
-		await expect(featuredImageField.getByRole("button", { name: "Replace" })).toBeVisible();
-		await page.setViewportSize({ width: 320, height: 800 });
-		await expect(imageActions).toHaveAttribute("aria-expanded", "false");
-		await imageActions.click();
-		await page.getByRole("menuitem", { name: "Replace" }).click();
+		await replace.click();
 		const replacePicker = page.getByRole("dialog", { name: "Replace Featured Image" });
 		await expect(replacePicker).toBeVisible();
 		await replacePicker.getByRole("button", { name: "Close" }).click();
 
-		await imageActions.click();
-		await page.getByRole("menuitem", { name: "Edit asset" }).click();
+		await editAsset.click();
 		const details = page.getByRole("dialog", { name: "Media details" });
 		await expect(details).toBeVisible();
 		await details.getByRole("button", { name: "Close" }).click();
 		await expect(details).not.toBeVisible();
-		await expect(imageActions).toBeFocused();
-		await featuredPreview.locator("img").dispatchEvent("error");
-		await expect(featuredPreview.getByText("Image not found")).toHaveCount(1);
-		expect(
-			await featuredCard.evaluate((element) => element.getBoundingClientRect().height),
-		).toBeLessThan(120);
-		await expect(imageActions).toBeVisible();
+		await expect(editAsset).toBeFocused();
 
-		await imageActions.click();
-		await page.getByRole("menuitem", { name: "Remove" }).click();
-		await expect(
-			featuredImageField.getByRole("button", { name: /browse for Featured Image/i }),
-		).toBeVisible();
+		await cover.dispatchEvent("error");
+		await expect(featuredImageField.getByText("Image not found")).toBeVisible();
+		await expect(remove).toBeVisible();
+
+		await remove.click();
+		await expect(addImage).toBeVisible();
 		expect(
 			await featuredImageField.evaluate((element) => element.scrollWidth <= element.clientWidth),
 		).toBe(true);
@@ -978,7 +957,10 @@ test.describe("Media Library", () => {
 		await admin.goto("/content/posts/new");
 		await admin.waitForShell();
 		await admin.waitForLoading();
-		await page.getByRole("button", { name: /browse for Featured Image/i }).click();
+		await page
+			.locator("#field-featured_image")
+			.getByRole("button", { name: "Featured Image", exact: true })
+			.click();
 		const picker = page.getByRole("dialog", { name: "Select Featured Image" });
 		await picker.getByRole("button", { name: `Open folder ${folderName}` }).click();
 		await picker.getByLabel("Choose files to upload").setInputFiles({

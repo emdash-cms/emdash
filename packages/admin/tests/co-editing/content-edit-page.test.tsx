@@ -867,6 +867,9 @@ describe("values outside the document in a room", () => {
 	it("reloads a value saved elsewhere once its input loses focus", async () => {
 		const { screen, server } = await openInRoom(entry());
 		const reads = () => server.reads("/_emdash/api/content/posts/post_1");
+		const title = screen.getByRole("textbox", { name: "Title", exact: true });
+		// A help tooltip the pointer opens in the SEO section holds the reload, as a menu would.
+		await userEvent.hover(title);
 		const seoTitle = screen.getByRole("textbox", { name: "SEO Title" });
 		(seoTitle.element() as HTMLInputElement).focus();
 		const before = reads();
@@ -875,9 +878,7 @@ describe("values outside the document in a room", () => {
 		await new Promise((resolve) => setTimeout(resolve, 200));
 		expect(reads()).toBe(before);
 
-		(
-			screen.getByRole("textbox", { name: "Title", exact: true }).element() as HTMLInputElement
-		).focus();
+		(title.element() as HTMLInputElement).focus();
 		await vi.waitFor(() => expect(reads()).toBe(before + 1));
 		await new Promise((resolve) => setTimeout(resolve, 200));
 		expect(reads()).toBe(before + 1);

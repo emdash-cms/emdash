@@ -130,6 +130,7 @@ export {
 	type CollectionListResponse,
 	type CollectionResponse,
 	type CollectionWithFieldsResponse,
+	type CollectionWithLayoutResponse,
 	type FieldListResponse,
 	type FieldResponse,
 	type OrphanedTable,

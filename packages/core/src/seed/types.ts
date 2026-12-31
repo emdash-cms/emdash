@@ -6,6 +6,7 @@
  */
 
 import type { BlockFieldDefinition } from "../schema/block-types.js";
+import type { CollectionEditorLayout } from "../schema/editor-layout.js";
 import type { CollectionAdminConfig, FieldType } from "../schema/types.js";
 import type { SiteSettings } from "../settings/types.js";
 import type { Storage } from "../storage/types.js";
@@ -126,6 +127,11 @@ export interface SeedCollection {
 	titleField?: string;
 	/** Datetime field slug or system timestamp (`publishedAt`, `createdAt`, `updatedAt`) for the admin list Date column (defaults to last-updated) */
 	dateField?: string;
+	/**
+	 * Where each field shows in the content editor. Replaces the collection's
+	 * whole layout setting when declared; omit it to leave the setting unchanged.
+	 */
+	editorLayout?: CollectionEditorLayout;
 	fields: SeedField[];
 }
 

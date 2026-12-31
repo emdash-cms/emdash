@@ -27,6 +27,52 @@ export type FieldType =
 	| "repeater"
 	| "blocks";
 
+/** A header part: `terms:<taxonomy>` is the per-taxonomy form of `terms`. */
+export type EditorLayoutHeaderPart =
+	| "terms"
+	| `terms:${string}`
+	| "bylines"
+	| "publishedAt"
+	| "readingTime";
+
+/** A named section of fields on the page or in the settings panel. */
+export interface EditorLayoutGroup {
+	id: string;
+	label: string;
+	fields: string[];
+}
+
+export type EditorLayoutItem = string | EditorLayoutGroup;
+
+/** A collection's stored `editorLayout` setting. Only the keys that were set are present. */
+export interface CollectionEditorLayout {
+	header?: string[];
+	page?: EditorLayoutItem[];
+	panel?: EditorLayoutItem[];
+	body?: string | false;
+}
+
+export type EditorLayoutSource = "explicit" | "default";
+
+/** Where every field of a collection shows in the content editor, as the server resolves it. */
+export interface ResolvedEditorLayout {
+	/** The title field, or null when the collection has no title. */
+	title: string | null;
+	/** The body field, or null when the collection has no body. */
+	body: string | null;
+	/** Field slugs and header parts in reading order, the title first when there is one. */
+	header: string[];
+	/** Includes the body. */
+	page: EditorLayoutItem[];
+	panel: EditorLayoutItem[];
+	source: {
+		header: EditorLayoutSource;
+		page: EditorLayoutSource;
+		panel: EditorLayoutSource;
+		body: EditorLayoutSource;
+	};
+}
+
 export interface BlockFieldDefinition {
 	slug: string;
 	label: string;

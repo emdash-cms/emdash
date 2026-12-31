@@ -50,6 +50,7 @@ function collectionFixture(n: number, extraFields = 0): CollectionFixture {
 		routable: true,
 		editLocking: false,
 		navGroup: "Imports",
+		editorLayout: { page: ["rating", { id: "more", label: "More", fields: ["related"] }] },
 		createdAt: T0,
 		updatedAt: T0,
 	};
@@ -184,6 +185,7 @@ for (const capture of ["expanded", "active"] as const) {
 				enabled: false,
 				weights: { title: 5 },
 			});
+			expect(JSON.parse(collection.editor_layout ?? "null")).toEqual(fixture.record.editorLayout);
 			const fields = await ctx.db
 				.selectFrom("_emdash_fields")
 				.select(["id", "slug", "indexed", "default_value", "required"])

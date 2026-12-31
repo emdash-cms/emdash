@@ -138,6 +138,7 @@ import {
 	collectionListResponseSchema,
 	collectionResponseSchema,
 	collectionWithFieldsResponseSchema,
+	collectionWithLayoutResponseSchema,
 	createCollectionBody,
 	createFieldBody,
 	fieldListResponseSchema,
@@ -1767,7 +1768,7 @@ const schemaPaths = {
 						[JSON_CONTENT]: {
 							schema: successEnvelope(
 								z.union([
-									collectionResponseSchema.shape.item,
+									collectionWithLayoutResponseSchema.shape.item,
 									collectionWithFieldsResponseSchema.shape.item,
 								]),
 							),
@@ -1790,7 +1791,7 @@ const schemaPaths = {
 				"200": {
 					description: "Updated collection",
 					content: {
-						[JSON_CONTENT]: { schema: successEnvelope(collectionResponseSchema) },
+						[JSON_CONTENT]: { schema: successEnvelope(collectionWithLayoutResponseSchema) },
 					},
 				},
 				...authErrors,

@@ -26,6 +26,7 @@ import type {
 } from "../plugins/routes.js";
 import type { ActorInfo, ContentActionOrigin } from "../plugins/types.js";
 import type { ManifestRegistryConfigurationError } from "../registry/config.js";
+import type { ResolvedEditorLayout } from "../schema/editor-layout.js";
 import type { CollectionWithFields } from "../schema/types.js";
 
 // Re-export core types
@@ -70,6 +71,8 @@ export interface ManifestCollection {
 	quickCreate?: boolean;
 	/** Valid custom field slugs to render in the admin content list. */
 	listColumns?: string[];
+	/** Where each field shows in the editor, resolved from the collection's `editorLayout`. */
+	resolvedEditorLayout?: ResolvedEditorLayout;
 	fields: Record<
 		string,
 		{

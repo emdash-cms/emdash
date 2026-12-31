@@ -30,45 +30,15 @@ import {
 import { createTerm, createTermTranslation, withLocale } from "../lib/api/taxonomies.js";
 import { ListSaver } from "../lib/co-editing/outside-lists.js";
 import { inlineLabel } from "../lib/inline-label.js";
-import { resolveTaxonomyDefinitions } from "../lib/taxonomy-definitions.js";
 import { foldForMatch, termExactMatches, termMatches } from "../lib/taxonomy-match.js";
+import {
+	fetchEntryTerms,
+	useApplicableTaxonomies,
+	type TaxonomyDef,
+	type TaxonomyTerm,
+	type UnresolvedAssignment,
+} from "../lib/taxonomy-queries.js";
 import { cn } from "../lib/utils.js";
-
-interface TaxonomyTerm {
-	id: string;
-	name: string;
-	slug: string;
-	label: string;
-	parentId?: string | null;
-	children: TaxonomyTerm[];
-	locale: string;
-	translationGroup: string | null;
-}
-
-interface UnresolvedAssignment {
-	translationGroup: string;
-	availableLocales: string[];
-	translations: Array<{ id: string; slug: string; locale: string }>;
-}
-
-interface EntryTermsResponse {
-	terms: TaxonomyTerm[];
-	unresolved: UnresolvedAssignment[];
-	entryLocale: string;
-	defaultLocale: string;
-	implicitDefaultLocale: boolean;
-}
-
-interface TaxonomyDef {
-	id: string;
-	name: string;
-	label: string;
-	labelSingular?: string;
-	hierarchical: boolean;
-	collections: string[];
-	locale?: string;
-	translationGroup?: string | null;
-}
 
 interface TaxonomySidebarProps {
 	collection: string;
@@ -103,32 +73,6 @@ function flattenTerms(terms: TaxonomyTerm[], depth = 0): FlatTaxonomyTerm[] {
 	return terms.flatMap((term) => [{ term, depth }, ...flattenTerms(term.children, depth + 1)]);
 }
 
-/**
- * Fetch taxonomy definitions
- */
-async function fetchTaxonomyDefs(): Promise<TaxonomyDef[]> {
-	const res = await apiFetch(apiPath`/_emdash/api/taxonomies`);
-	const data = await parseApiResponse<{ taxonomies: TaxonomyDef[] }>(
-		res,
-		"Failed to fetch taxonomies",
-	);
-	return data.taxonomies;
-}
-
-function useApplicableTaxonomies(
-	collection: string,
-	activeLocale?: string,
-	defaultLocale?: string,
-): TaxonomyDef[] {
-	const { data: taxonomies = [] } = useQuery({
-		queryKey: ["taxonomy-defs"],
-		queryFn: fetchTaxonomyDefs,
-	});
-	return resolveTaxonomyDefinitions(taxonomies, activeLocale, defaultLocale).filter((taxonomy) =>
-		taxonomy.collections.includes(collection),
-	);
-}
-
 /** Whether the editor should include a taxonomy settings section. */
 export function useHasApplicableTaxonomies(
 	collection: string,
@@ -154,24 +98,6 @@ async function fetchTerms(taxonomyName: string, locale?: string): Promise<Taxono
 		i18n._(msg`Failed to fetch terms`),
 	);
 	return data.terms;
-}
-
-/**
- * Fetch entry terms
- */
-async function fetchEntryTerms(
-	collection: string,
-	entryId: string,
-	taxonomy: string,
-): Promise<EntryTermsResponse> {
-	const res = await apiFetch(
-		apiPath`/_emdash/api/content/${collection}/${entryId}/terms/${taxonomy}`,
-	);
-	const data = await parseApiResponse<EntryTermsResponse>(
-		res,
-		i18n._(msg`Failed to fetch entry terms`),
-	);
-	return data;
 }
 
 /** The entry's terms as the picker selects them: an unresolved assignment by its first translation. */

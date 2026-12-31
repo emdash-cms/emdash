@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AdminManifest } from "../../src/lib/api";
 import { listEditorSections } from "../../src/lib/editor-sections";
 import type { PluginAdmins } from "../../src/lib/plugin-context";
+import { resolvedLayout } from "../utils/editor-layout";
 
 type Collection = AdminManifest["collections"][string];
 
@@ -48,6 +49,7 @@ describe("listEditorSections", () => {
 						hasSeo: true,
 						supports: ["revisions"],
 						fields: { content: { kind: "portableText" } },
+						resolvedEditorLayout: resolvedLayout({ body: "content" }),
 					}),
 				},
 				plugins: { insights: { name: "Insights plugin", enabled: true } },
@@ -96,6 +98,79 @@ describe("listEditorSections", () => {
 			"ownership",
 			"bylines",
 		]);
+	});
+
+	it("lists Outline only for a collection with a body", () => {
+		const withBody = (body: string | null) =>
+			listEditorSections(
+				manifest({
+					collections: {
+						posts: collection({
+							fields: { body: { kind: "portableText" } },
+							resolvedEditorLayout: resolvedLayout({ body, page: ["body"] }),
+						}),
+					},
+				}),
+				{},
+				30,
+			);
+		expect(ids(withBody("body"))).toContain("outline");
+		expect(ids(withBody(null))).not.toContain("outline");
+	});
+
+	it("lists Details and each group after Publish, a shared group ID once with its first label", () => {
+		const entries = listEditorSections(
+			manifest({
+				collections: {
+					posts: collection({
+						resolvedEditorLayout: resolvedLayout({
+							panel: [{ id: "specs", label: "Specifications", fields: ["sku"] }],
+						}),
+					}),
+					products: collection({
+						resolvedEditorLayout: resolvedLayout({
+							panel: [
+								"featured",
+								{ id: "specs", label: "Specs", fields: ["weight"] },
+								{ id: "stock", label: "Stock", fields: ["count"] },
+							],
+						}),
+					}),
+				},
+			}),
+			{},
+			30,
+		);
+
+		expect(ids(entries)).toEqual([
+			"publish",
+			"details",
+			"group:specs",
+			"group:stock",
+			"url-language",
+		]);
+		expect(entries.find((entry) => entry.id === "group:specs")).toMatchObject({
+			kind: "layout",
+			label: "Specifications",
+		});
+	});
+
+	it("leaves out Details when no collection has an ungrouped panel field", () => {
+		const entries = listEditorSections(
+			manifest({
+				collections: {
+					posts: collection({
+						resolvedEditorLayout: resolvedLayout({
+							panel: [{ id: "specs", label: "Specs", fields: ["sku"] }],
+						}),
+					}),
+				},
+			}),
+			{},
+			30,
+		);
+
+		expect(ids(entries)).toEqual(["publish", "group:specs", "url-language"]);
 	});
 
 	it("lists Translations, Taxonomies, and Outline from the manifest", () => {

@@ -3,6 +3,7 @@
  */
 
 import type { ContentItem } from "../database/repositories/types.js";
+import type { ResolvedEditorLayout } from "../schema/editor-layout.js";
 
 /**
  * List response with cursor pagination
@@ -67,6 +68,8 @@ export interface ManifestCollectionDescriptor {
 	quickCreate?: boolean;
 	listColumns?: string[];
 	fields: Record<string, ManifestFieldDescriptor>;
+	/** Where each field shows in the editor. Present for collections stored in the database. */
+	resolvedEditorLayout?: ResolvedEditorLayout;
 }
 
 export interface ManifestFieldDescriptor extends FieldDescriptor {

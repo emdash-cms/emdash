@@ -54,8 +54,14 @@ import { isRecord } from "../plugin-utils.js";
 import { BlockTypeRegistry } from "../schema/block-type-registry.js";
 import { normalizeBlocksData, resolveBlockTypes } from "../schema/block-values.js";
 import type { ContentFieldDefinition } from "../schema/content-validation.js";
+import { applyEditorLayoutUpdate, type EditorLayoutField } from "../schema/editor-layout.js";
 import { SchemaError, SchemaRegistry } from "../schema/registry.js";
-import { FIELD_TYPE_TO_COLUMN, type CollectionWithFields, type Field } from "../schema/types.js";
+import {
+	FIELD_TYPE_TO_COLUMN,
+	type Collection,
+	type CollectionWithFields,
+	type Field,
+} from "../schema/types.js";
 import { FTSManager } from "../search/fts-manager.js";
 import { invalidateSiteSettingsCache, setSiteSettings } from "../settings/index.js";
 import type { SiteSettings } from "../settings/types.js";
@@ -149,18 +155,60 @@ async function applySiteSettings(
 }
 
 /**
- * Set a collection's `titleField`/`dateField`: a separate write run after the
- * fields exist, so `updateCollection` can validate them. No-op when neither is set.
+ * Set a collection's `titleField`, `dateField` and `editorLayout`: a separate
+ * write run after the fields exist, so `updateCollection` can validate them. A
+ * declared `editorLayout` replaces the whole stored setting. No-op when none is set.
  */
-async function applyDisplayDateFields(
+async function applyFieldSettings(
 	registry: SchemaRegistry,
 	collection: SeedCollection,
 ): Promise<void> {
-	if (collection.titleField === undefined && collection.dateField === undefined) return;
+	if (
+		collection.titleField === undefined &&
+		collection.dateField === undefined &&
+		collection.editorLayout === undefined
+	) {
+		return;
+	}
 	await registry.updateCollection(collection.slug, {
 		titleField: collection.titleField,
 		dateField: collection.dateField,
+		...(collection.editorLayout === undefined
+			? {}
+			: { editorLayout: collection.editorLayout, replaceEditorLayout: true }),
 	});
+}
+
+/**
+ * Check a declared `editorLayout` against an existing collection as the
+ * update will leave it, before the update writes anything. `validateSeed`
+ * sees only the seed, but the update keeps the stored `titleField` when the
+ * seed omits it, and keeps stored fields and widgets the seed doesn't declare.
+ */
+async function assertEditorLayoutApplies(
+	registry: SchemaRegistry,
+	collection: SeedCollection,
+	existing: Collection,
+): Promise<void> {
+	if (collection.editorLayout === undefined) return;
+	const declared = new Map(collection.fields.map((field) => [field.slug, field]));
+	const stored = await registry.listFields(existing.id);
+	const fields: EditorLayoutField[] = stored.map((field) => {
+		const seedField = declared.get(field.slug);
+		if (!seedField) return field;
+		return { slug: field.slug, type: seedField.type, widget: seedField.widget ?? field.widget };
+	});
+	for (const field of collection.fields) {
+		if (!stored.some((storedField) => storedField.slug === field.slug)) fields.push(field);
+	}
+	const result = applyEditorLayoutUpdate({
+		collection: collection.slug,
+		stored: undefined,
+		update: collection.editorLayout,
+		titleField: collection.titleField ?? existing.titleField,
+		fields,
+	});
+	if (!result.ok) throw new SchemaError(result.message, "INVALID_EDITOR_LAYOUT");
 }
 
 const FILE_EXTENSION_PATTERN = /\.([a-z0-9]+)(?:\?|$)/i;
@@ -565,6 +613,7 @@ async function applySeedWrites(
 				}
 
 				if (onConflict === "update") {
+					await assertEditorLayoutApplies(registry, collection, existing);
 					await registry.updateCollection(collection.slug, {
 						label: collection.label,
 						labelSingular: collection.labelSingular,
@@ -590,8 +639,8 @@ async function applySeedWrites(
 						else result.fields.created++;
 					}
 
-					// Second write: display/date fields, now that fields exist.
-					await applyDisplayDateFields(registry, collection);
+					// Second write: settings that name fields, now that fields exist.
+					await applyFieldSettings(registry, collection);
 					continue;
 				}
 
@@ -687,9 +736,9 @@ async function applySeedWrites(
 				},
 				fields,
 			);
-			// titleField/dateField reference existing fields, so set them after
-			// the schema exists.
-			await applyDisplayDateFields(registry, collection);
+			// titleField, dateField and editorLayout reference existing fields, so
+			// set them after the schema exists.
+			await applyFieldSettings(registry, collection);
 			result.collections.created++;
 			result.fields.created += collection.fields.length;
 		}

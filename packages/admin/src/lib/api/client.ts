@@ -203,6 +203,8 @@ export interface AdminManifest {
 			/** `false` omits the dashboard's "new entry" quick action */
 			quickCreate?: boolean;
 			listColumns?: string[];
+			/** Where each field shows in the content editor. */
+			resolvedEditorLayout: import("./schema.js").ResolvedEditorLayout;
 			fields: Record<
 				string,
 				{

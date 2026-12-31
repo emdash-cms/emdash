@@ -66,6 +66,21 @@ const { entries: scienceFictionBooks } = await getEmDashCollection("books", {
 });
 ```
 
+## Use a taxonomy in another collection
+
+A taxonomy's `collections` list decides which entries can use its terms. To add a collection to an existing taxonomy, send the complete list to `PUT /_emdash/api/taxonomies/{name}` or to the `taxonomy_update` MCP tool. The list you send replaces the current one, so include the collections that already use the taxonomy.
+
+The following request lets both posts and guides use the `tag` taxonomy:
+
+```bash
+curl -X PUT https://example.com/_emdash/api/taxonomies/tag \
+  -H "Authorization: Bearer $EMDASH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "collections": ["posts", "guides"] }'
+```
+
+The token needs the `taxonomies:manage` scope. The entry editor of the added collection then shows the taxonomy, including in a header whose [editor layout](/themes/seed-files/#editor-layout) lists it.
+
 ## Delete a taxonomy
 
 Open the taxonomy in the admin, then choose **Delete taxonomy** from the actions menu in the page header and confirm. The action requires the `taxonomies:manage` permission, which editors and administrators hold.

@@ -29,7 +29,8 @@ export function useShowRequiredError(required: boolean | undefined, empty: boole
 export function RequiredFieldMessage({ id, children }: { id: string; children: React.ReactNode }) {
 	return (
 		<p id={id} role="alert" className="-mt-1 text-xs leading-4 text-kumo-danger">
-			{children}
+			{/* The message is in the admin's language, and the field can read in the other direction. */}
+			<bdi>{children}</bdi>
 		</p>
 	);
 }
