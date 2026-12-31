@@ -515,10 +515,6 @@ export async function importContent(
 		}
 
 		try {
-			// Convert content to Portable Text
-			const content = post.content ? gutenbergToPortableText(post.content) : [];
-			if (siteUrl) relativizeContentLinks(content, siteUrl);
-
 			const slug = wxrPostSlug(post);
 
 			// Per-post locale: prefer the value extracted from WPML/Polylang
@@ -552,6 +548,9 @@ export async function importContent(
 					continue;
 				}
 			}
+
+			const content = post.content ? gutenbergToPortableText(post.content) : [];
+			if (siteUrl) relativizeContentLinks(content, siteUrl);
 
 			// Resolve translation group: if this post belongs to a group and
 			// we've already imported one of its translations, link to it.
