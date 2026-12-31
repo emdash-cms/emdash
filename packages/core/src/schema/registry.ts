@@ -2291,12 +2291,20 @@ export class SchemaRegistry {
 
 		const referenced = [...new Set([...allowedTypes, ...retiredTypes])];
 		if (referenced.length > 0) {
-			const types = await db
-				.selectFrom("_emdash_block_types")
-				.select(["id", "slug", "current_version"])
-				.where("slug", "in", referenced)
-				.execute();
-			const bySlug = new Map(types.map((type) => [type.slug, type]));
+			const bySlug = new Map<
+				string,
+				Pick<Selectable<Database["_emdash_block_types"]>, "id" | "slug" | "current_version">
+			>();
+			for (const slugChunk of chunks(referenced, SQL_BATCH_SIZE)) {
+				const types = await db
+					.selectFrom("_emdash_block_types")
+					.select(["id", "slug", "current_version"])
+					.where("slug", "in", slugChunk)
+					.execute();
+				for (const type of types) {
+					bySlug.set(type.slug, type);
+				}
+			}
 			for (const slug of referenced) {
 				if (!bySlug.has(slug)) {
 					throw new SchemaError(`Block type "${slug}" not found`, "BLOCK_TYPE_NOT_FOUND", {
@@ -2305,17 +2313,17 @@ export class SchemaRegistry {
 				}
 			}
 			const allowedRows = allowedTypes.map((slug) => bySlug.get(slug)!);
-			if (allowedRows.length > 0) {
+			for (const typeChunk of chunks(allowedRows, SQL_BATCH_SIZE)) {
 				const activeVersions = await db
 					.selectFrom("_emdash_block_type_versions")
 					.select(["block_type_id", "version"])
 					.where(
 						"block_type_id",
 						"in",
-						allowedRows.map((type) => type.id),
+						typeChunk.map((type) => type.id),
 					)
 					.execute();
-				for (const type of allowedRows) {
+				for (const type of typeChunk) {
 					if (
 						!activeVersions.some(
 							(version) =>
