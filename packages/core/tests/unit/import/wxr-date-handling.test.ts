@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 
 import type { WxrPost } from "../../../src/cli/wxr/parser.js";
-import { wxrPostToNormalizedItem } from "../../../src/import/sources/wxr.js";
+import { parseWxrDate, wxrPostToNormalizedItem } from "../../../src/import/sources/wxr.js";
 
 function makePost(overrides: Partial<WxrPost> = {}): WxrPost {
 	return {
@@ -20,6 +20,22 @@ function makePost(overrides: Partial<WxrPost> = {}): WxrPost {
 		...overrides,
 	};
 }
+
+describe("parseWxrDate", () => {
+	it("falls back to RSS instead of rolling an impossible GMT date into March", () => {
+		const date = parseWxrDate("2025-02-29 10:00:00", "Fri, 28 Feb 2025 10:00:00 +0000", undefined);
+		expect(date?.toISOString()).toBe("2025-02-28T10:00:00.000Z");
+	});
+
+	it("keeps a valid leap day when the offset crosses midnight", () => {
+		const date = parseWxrDate("2024-02-29T00:30:00+0200", undefined, undefined);
+		expect(date?.toISOString()).toBe("2024-02-28T22:30:00.000Z");
+	});
+
+	it("leaves an impossible local date unset", () => {
+		expect(parseWxrDate(undefined, undefined, "2025-04-31 12:00:00")).toBeUndefined();
+	});
+});
 
 describe("wxrPostToNormalizedItem date handling", () => {
 	it("prefers postDateGmt over postDate for the date field", () => {

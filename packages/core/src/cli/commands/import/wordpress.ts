@@ -950,9 +950,10 @@ function convertPostWithConfig(
 	const slug = extractSlug(post.link) || slugify(post.title || "untitled");
 
 	const sourceStatus = mapStatus(post.status);
-	const status = post.postPassword ? "draft" : sourceStatus;
 	const sourceDate =
 		parseWxrDate(post.postDateGmt, post.pubDate, post.postDate)?.toISOString() ?? null;
+	const status =
+		post.postPassword || (sourceStatus === "scheduled" && !sourceDate) ? "draft" : sourceStatus;
 
 	// Build data object
 	const data: Record<string, unknown> = {
