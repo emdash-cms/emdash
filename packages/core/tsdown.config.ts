@@ -119,6 +119,10 @@ export default defineConfig({
 		"src/cli/index.ts",
 		// CLI credential store (for @emdash-cms/fleet)
 		"src/cli/credentials.ts",
+		// Setup, seed lookup and encryption keys (for @emdash-cms/fleet)
+		"src/api/setup.ts",
+		"src/seed/resolve.ts",
+		"src/config/secrets.ts",
 		// Client (programmatic editing API)
 		"src/client/index.ts",
 		"src/client/cf-access.ts",

@@ -289,6 +289,11 @@ export const seedCommand = defineCommand({
 			if (result.media.created > 0 || result.media.skipped > 0) {
 				consola.info(`Media: ${result.media.created} created, ${result.media.skipped} skipped`);
 			}
+			if (result.media.failed > 0) {
+				consola.warn(
+					`${result.media.failed} of the skipped media references named a file that couldn't be read, downloaded or stored. The content was created without them.`,
+				);
+			}
 		} catch (error) {
 			consola.error("Seed failed:", error instanceof Error ? error.message : error);
 			await db.destroy();

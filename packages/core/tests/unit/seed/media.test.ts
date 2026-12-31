@@ -517,6 +517,7 @@ describe("$media seed resolution", () => {
 		});
 
 		expect(result.media.skipped).toBe(1);
+		expect(result.media.failed).toBe(1);
 		expect(result.content.created).toBe(1);
 
 		// Image field should be null/undefined (not resolved)
@@ -1296,7 +1297,9 @@ describe("$media seed resolution", () => {
 				skipMediaDownload,
 			});
 			expect(result.media).toEqual(
-				skipMediaDownload ? { created: 0, skipped: 2 } : { created: 1, skipped: 1 },
+				skipMediaDownload
+					? { created: 0, skipped: 2, failed: 0 }
+					: { created: 1, skipped: 1, failed: 0 },
 			);
 			expect(mockFetch).toHaveBeenCalledTimes(skipMediaDownload ? 0 : 1);
 			expect(storage.uploads).toHaveLength(skipMediaDownload ? 0 : 1);

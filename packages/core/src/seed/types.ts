@@ -428,7 +428,8 @@ export interface SeedApplyResult {
 	sections: { created: number; skipped: number; updated: number };
 	settings: { applied: number };
 	content: { created: number; skipped: number; updated: number };
-	media: { created: number; skipped: number };
+	/** `failed` is how many of the skipped references named a file that couldn't be read, downloaded or stored. */
+	media: { created: number; skipped: number; failed: number };
 }
 
 /**

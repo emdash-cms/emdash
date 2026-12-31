@@ -1,7 +1,9 @@
+import { Role } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { runSetup } from "../../../src/api/setup.js";
 import type { Database } from "../../../src/database/types.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
@@ -51,7 +53,7 @@ function visitAdminApi(
 					},
 				},
 			},
-			session: { get: vi.fn(), set: vi.fn(), destroy: vi.fn() },
+			session: { get: vi.fn(), set: vi.fn(), destroy: vi.fn(), regenerate: vi.fn() },
 		} as unknown as Parameters<AuthMiddlewareModule["onRequest"]>[0],
 		next,
 	);
@@ -90,5 +92,32 @@ describe("external auth error classification", () => {
 		expect(response.headers.get("Cache-Control")).toContain("no-store");
 		expect(response.headers.get("Retry-After")).toBe("60");
 		expect(await response.text()).not.toMatch(/users|table|sql/i);
+	});
+});
+
+describe("external auth on a site whose setup ran before its first request", () => {
+	it("gives the first external user the provider's role, not Admin", async () => {
+		await runSetup(db, {
+			site: {
+				seed: { version: "1", collections: [] },
+				siteUrl: "https://site.example.com",
+				title: "Site",
+				includeContent: false,
+				externalAuth: true,
+			},
+			admin: { email: "admin@example.com" },
+		});
+		authenticate.mockResolvedValue(validIdentity);
+		vi.spyOn(console, "log").mockImplementation(() => {});
+
+		const response = await visitAdminApi();
+
+		expect(response.status).toBe(200);
+		expect(
+			await db.selectFrom("users").select(["email", "role"]).orderBy("email").execute(),
+		).toEqual([
+			{ email: "admin@example.com", role: Role.ADMIN },
+			{ email: "editor@example.com", role: Role.EDITOR },
+		]);
 	});
 });

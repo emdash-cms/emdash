@@ -114,6 +114,20 @@ describe("migration manifest integration", () => {
 		});
 	});
 
+	it.each([
+		{ signIn: "EmDash's own sign-in", auth: undefined, externalAuth: false },
+		{
+			signIn: "an external sign-in",
+			auth: { type: "example", entrypoint: "example/auth", config: {} },
+			externalAuth: true,
+		},
+	])("records whether the build uses $signIn", async ({ auth, externalAuth }) => {
+		const database = libsql({ url: "libsql://public-db.example.com" });
+		const { manifestPath } = await runHooks("build", emdash({ database, auth }));
+
+		expect(JSON.parse(await readFile(manifestPath, "utf8"))).toMatchObject({ externalAuth });
+	});
+
 	it.each(["dev", "preview"] as const)("does not write a manifest during %s", async (command) => {
 		const { manifestPath } = await runHooks(
 			command,

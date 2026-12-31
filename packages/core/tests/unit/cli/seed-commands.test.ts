@@ -375,6 +375,44 @@ describe("CLI Seed Commands", () => {
 			}
 		});
 
+		it("warns about media the content was created without", async () => {
+			const seedPath = join(tempDir, "seed.json");
+			await writeFile(
+				seedPath,
+				JSON.stringify({
+					version: "1",
+					collections: [
+						{
+							slug: "posts",
+							label: "Posts",
+							fields: [{ slug: "featured_image", label: "Featured image", type: "image" }],
+						},
+					],
+					content: {
+						posts: [
+							{
+								id: "post-1",
+								slug: "hello",
+								status: "published",
+								data: { featured_image: { $media: { file: "missing.jpg" } } },
+							},
+						],
+					},
+				}),
+			);
+			const warn = vi.spyOn(consola, "warn").mockImplementation(() => {});
+
+			try {
+				await runCommand(seedCommand, {
+					rawArgs: [seedPath, "--cwd", tempDir, "--database", "missing-media.db"],
+				});
+
+				expect(warn).toHaveBeenCalledWith(expect.stringContaining("1 of the skipped media"));
+			} finally {
+				warn.mockRestore();
+			}
+		});
+
 		it("resolves local media relative to the seed file", async () => {
 			const seedDir = join(tempDir, "nested", "migration");
 			const assetDir = join(seedDir, "assets");

@@ -43,6 +43,8 @@ export const migrationManifestV1Schema = z
 			})
 			.strict(),
 		i18n: i18nConfigSchema.nullable(),
+		/** Whether the build signs people in through an external provider instead of EmDash's own sign-in. Absent when the manifest doesn't come from a build. */
+		externalAuth: z.boolean().optional(),
 		database: z
 			.object({
 				type: z.enum(["sqlite", "postgres"]),
