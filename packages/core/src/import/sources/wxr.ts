@@ -344,6 +344,7 @@ function wxrPostToNormalizedItem(
  * (e.g. unpublished drafts). This must be treated as absent.
  */
 export const WXR_ZERO_DATE = "0000-00-00 00:00:00";
+const TIMEZONE_SUFFIX = /(?:Z|[+-]\d{2}:?\d{2})$/i;
 
 /**
  * Parse a WXR date with the correct fallback chain:
@@ -360,9 +361,11 @@ export function parseWxrDate(
 	localDate: string | undefined,
 ): Date | undefined {
 	if (gmtDate && gmtDate !== WXR_ZERO_DATE) {
-		// GMT dates from WordPress are "YYYY-MM-DD HH:MM:SS" in UTC.
-		// Append "Z" so the JS Date constructor treats them as UTC.
-		return new Date(gmtDate.replace(" ", "T") + "Z");
+		// WordPress MySQL timestamps are UTC here. Some exporters already include a zone.
+		const timestamp = gmtDate.trim().replace(" ", "T");
+		const zoned = TIMEZONE_SUFFIX.test(timestamp);
+		const date = new Date(zoned ? timestamp : timestamp + "Z");
+		if (!Number.isNaN(date.getTime())) return date;
 	}
 
 	if (pubDate) {

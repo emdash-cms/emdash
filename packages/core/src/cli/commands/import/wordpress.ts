@@ -951,20 +951,17 @@ function convertPostWithConfig(
 
 	const sourceStatus = mapStatus(post.status);
 	const status = post.postPassword ? "draft" : sourceStatus;
-	const scheduled = status === "scheduled";
+	const sourceDate =
+		parseWxrDate(post.postDateGmt, post.pubDate, post.postDate)?.toISOString() ?? null;
 
 	// Build data object
 	const data: Record<string, unknown> = {
 		title: post.title,
 		content,
 		status,
-		publishedAt:
-			post.pubDate && sourceStatus !== "scheduled" ? new Date(post.pubDate).toISOString() : null,
-		...(scheduled && {
-			scheduledAt:
-				parseWxrDate(post.postDateGmt, post.pubDate, post.postDate)?.toISOString() ?? null,
-		}),
-		createdAt: post.postDate ? new Date(post.postDate).toISOString() : null,
+		publishedAt: sourceStatus === "scheduled" ? null : sourceDate,
+		...(status === "scheduled" && { scheduledAt: sourceDate }),
+		createdAt: sourceDate,
 		author: post.creator,
 		excerpt: post.excerpt,
 		categories: post.categories,
