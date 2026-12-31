@@ -76,6 +76,8 @@
 	--animate-emdash-popup-in: emdash-popup-in 150ms var(--ease-emdash);
 	/* A hover wash that darkens or lightens whatever surface it's on, so nested rows and cards hover alike. */
 	--color-emdash-hover: light-dark(oklch(0% 0 0 / 0.045), oklch(100% 0 0 / 0.06));
+	/* Background of the sidebar's active and hovered rows. */
+	--color-emdash-sidebar-active: light-dark(var(--color-kumo-tint), oklch(100% 0 0 / 0.08));
 	--text-color-emdash-media-folder: light-dark(var(--color-blue-500), var(--color-blue-400));
 	--font-sans: var(
 		--font-emdash,
