@@ -1147,6 +1147,31 @@ function buildCursorCondition(
 	);
 }
 
+function collectionCursorCondition(
+	db: Kysely<Database>,
+	cursor: string,
+	filter: CollectionFilterBase,
+) {
+	const { orderBy, where, locale, limit } = filter;
+	const { field, direction } = getPrimarySort(orderBy);
+	// Additional filters or locale aliases can require a different index or several ranges.
+	if (
+		field === "created_at" &&
+		(!orderBy || Object.keys(orderBy).length <= 1) &&
+		limit != null &&
+		limit > 0 &&
+		(!where || Object.keys(where).length === 0) &&
+		!isPostgres(db) &&
+		(!locale || getLocaleCandidates(locale).length === 1)
+	) {
+		// SQLite can seek to both keys together. The equivalent OR can walk every earlier page.
+		const { value, id } = decodeSortCursor(cursor, field);
+		const cmp = direction === "asc" ? sql`>` : sql`<`;
+		return sql`(created_at, id) ${cmp} (${value}, ${id})`;
+	}
+	return buildCursorCondition(db, cursor, orderBy);
+}
+
 /** Type guard: is the where value a range object (not a string or array)? */
 function isWhereRange(value: WhereValue): value is WhereRange {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -1880,7 +1905,7 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 						: undefined;
 
 				// Build cursor condition if cursor is provided
-				const cursorCondition = cursor ? buildCursorCondition(db, cursor, orderBy) : null;
+				const cursorCondition = cursor ? collectionCursorCondition(db, cursor, filter) : null;
 
 				// Separate taxonomy / byline filters from field filters
 				let result: { rows: Record<string, unknown>[] };
