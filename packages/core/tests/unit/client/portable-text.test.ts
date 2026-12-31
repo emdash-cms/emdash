@@ -1408,6 +1408,26 @@ describe("PT <-> Markdown round-trip", () => {
 		expect(roundTripped[0].code).toBe("const x = 42;");
 	});
 
+	it.each([
+		["a fenced example", "Before\n```js\nx()\n```\nAfter"],
+		["a longer fence", "````md\n```js\nx()\n```\n````"],
+		["an indented fence", "- item\n   ```\n   x()\n   ```"],
+		["an unclosed fence", "```"],
+	])("keeps a code block that contains %s in one piece", (_label, code) => {
+		const original: PortableTextBlock[] = [
+			{ _type: "code", _key: "c1", language: "md", code },
+			{ _type: "block", _key: "b1", style: "normal", children: [{ _type: "span", text: "Next" }] },
+		];
+
+		const result = markdownToPortableText(portableTextToMarkdown(original));
+
+		expect(result).toMatchObject([
+			{ _type: "code", language: "md", code },
+			{ _type: "block", children: [{ text: "Next" }] },
+		]);
+		expect(result).toHaveLength(2);
+	});
+
 	it("preserves bold text through round-trip", () => {
 		const original: PortableTextBlock[] = [
 			{
