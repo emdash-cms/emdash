@@ -56,13 +56,13 @@ function getNamespace(config: DurableObjectsConfig): DurableObjectNamespace<EmDa
 function bindingError(binding: string): Error {
 	return new EmDashConfigurationError(
 		`Durable Object binding "${binding}" not found in environment. ` +
-			`Check your wrangler.jsonc configuration:\n\n` +
+			`Check your cloudflare.config.ts (\`${binding}: bindings.durableObject({ worker: "<worker-name>", exportName: "EmDashDB" })\` with \`EmDashDB: exports.durableObject({ storage: "sqlite" })\`) ` +
+			`or wrangler.jsonc configuration:\n\n` +
 			`"durable_objects": {\n` +
 			`  "bindings": [{ "name": "${binding}", "class_name": "EmDashDB" }]\n` +
 			`},\n` +
 			`"migrations": [{ "tag": "v1", "new_sqlite_classes": ["EmDashDB"] }]\n\n` +
-			`For read replication also set:\n` +
-			`"compatibility_flags": ["experimental", "replica_routing"]`,
+			`For read replication also set compatibilityFlags: ["experimental", "replica_routing"] (compatibility_flags in wrangler.jsonc).`,
 		"BINDING_NOT_FOUND",
 	);
 }

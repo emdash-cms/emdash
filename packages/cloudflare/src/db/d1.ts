@@ -112,7 +112,8 @@ export function createDialect(config: D1Config): Dialect {
 		);
 		throw new EmDashConfigurationError(
 			`D1 binding "${config.binding}" not found in environment. ` +
-				`Check your wrangler.jsonc configuration:\n\n${example}`,
+				`Check your cloudflare.config.ts (\`${config.binding}: bindings.d1({ name: "your-database-name" })\`) ` +
+				`or wrangler.jsonc configuration:\n\n${example}`,
 			"BINDING_NOT_FOUND",
 		);
 	}

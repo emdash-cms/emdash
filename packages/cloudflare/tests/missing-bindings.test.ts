@@ -1,6 +1,6 @@
 /**
  * Pins that the factory the runtime calls names the absent Cloudflare binding
- * and the wrangler key that declares it.
+ * along with its cloudflare.config.ts and wrangler.jsonc declarations.
  */
 
 import { EmDashConfigurationError } from "emdash";
@@ -23,7 +23,9 @@ vi.mock("cloudflare:workers", () => ({
 import { createObjectCache } from "../src/cache/kv.js";
 import { createDialect as createD1Dialect } from "../src/db/d1.js";
 import { createDialect as createDurableObjectDialect } from "../src/db/do-sql.js";
+import { createDialect as createPreviewDODialect } from "../src/db/do.js";
 import { createDialect as createHyperdriveDialect } from "../src/db/hyperdrive.js";
+import { createCloudflareEmailDeliver } from "../src/plugins/cloudflare-email.js";
 import { createStorage } from "../src/storage/r2.js";
 
 function thrown(call: () => unknown): Error & { code?: string } {
@@ -41,18 +43,22 @@ describe("missing binding diagnostics", () => {
 		for (const key of Object.keys(fakeEnv)) delete fakeEnv[key];
 	});
 
-	it("names the D1 binding and the wrangler key that declares it", () => {
+	it("names the D1 binding and both cloudflare.config.ts and wrangler.jsonc keys", () => {
 		const error = thrown(() => createD1Dialect({ binding: "SITE_DB" }));
 		const { message } = error;
 		expect(message).toContain("SITE_DB");
+		expect(message).toContain("cloudflare.config.ts");
+		expect(message).toContain("bindings.d1(");
 		expect(message).toContain("d1_databases");
 		expect(error).toBeInstanceOf(EmDashConfigurationError);
 		expect(error.code).toBe("BINDING_NOT_FOUND");
 	});
 
-	it("names the R2 binding and the wrangler key that declares it", () => {
+	it("names the R2 binding and both cloudflare.config.ts and wrangler.jsonc keys", () => {
 		const { message } = thrown(() => createStorage({ binding: "SITE_MEDIA" }));
 		expect(message).toContain("SITE_MEDIA");
+		expect(message).toContain("cloudflare.config.ts");
+		expect(message).toContain("bindings.r2(");
 		expect(message).toContain("r2_buckets");
 	});
 
@@ -60,28 +66,69 @@ describe("missing binding diagnostics", () => {
 		expect(thrown(() => createStorage({ binding: "SITE_MEDIA" })).code).toBe("BINDING_NOT_FOUND");
 	});
 
-	it("names the KV binding and the wrangler key that declares it", () => {
+	it("names the KV binding and both cloudflare.config.ts and wrangler.jsonc keys", () => {
 		const error = thrown(() => createObjectCache({ binding: "SITE_CACHE" }));
 		const { message } = error;
 		expect(message).toContain("SITE_CACHE");
+		expect(message).toContain("cloudflare.config.ts");
+		expect(message).toContain("bindings.kv(");
 		expect(message).toContain("kv_namespaces");
 		expect(error).toBeInstanceOf(EmDashConfigurationError);
 		expect(error.code).toBe("BINDING_NOT_FOUND");
 	});
 
-	it("names the Durable Object binding and the wrangler key that declares it", () => {
+	it("names the Durable Object binding and both cloudflare.config.ts and wrangler.jsonc keys", () => {
 		const error = thrown(() => createDurableObjectDialect({ binding: "SITE_DO" }));
 		const { message } = error;
 		expect(message).toContain("SITE_DO");
+		expect(message).toContain("cloudflare.config.ts");
+		expect(message).toContain("bindings.durableObject(");
+		expect(message).toContain("exports.durableObject(");
 		expect(message).toContain("durable_objects");
 		expect(error).toBeInstanceOf(EmDashConfigurationError);
 		expect(error.code).toBe("BINDING_NOT_FOUND");
 	});
 
-	it("names the Hyperdrive binding and the wrangler key that declares it", () => {
+	it("names the preview Durable Object binding and both cloudflare.config.ts and wrangler.jsonc keys", () => {
+		const error = thrown(() =>
+			createPreviewDODialect({ binding: "PREVIEW_DB", name: "session-1" }),
+		);
+		const { message } = error;
+		expect(message).toContain("PREVIEW_DB");
+		expect(message).toContain("cloudflare.config.ts");
+		expect(message).toContain("bindings.durableObject(");
+		expect(message).toContain("exports.durableObject(");
+		expect(message).toContain("durable_objects");
+	});
+
+	it("names the Email Sending binding and both cloudflare.config.ts and wrangler.jsonc keys", async () => {
+		const deliver = createCloudflareEmailDeliver(
+			{ binding: "SITE_EMAIL", from: "noreply@example.com" },
+			async () => ({}),
+		);
+		await expect(
+			deliver(
+				{
+					message: {
+						to: "user@example.com",
+						subject: "Test",
+						text: "Hello",
+					},
+					source: "test",
+				},
+				{ log: { info: vi.fn() } } as never,
+			),
+		).rejects.toThrow(
+			/SITE_EMAIL[\s\S]*cloudflare\.config\.ts[\s\S]*bindings\.sendEmail\(\)[\s\S]*send_email/,
+		);
+	});
+
+	it("names the Hyperdrive binding and both cloudflare.config.ts and wrangler.jsonc keys", () => {
 		const error = thrown(() => createHyperdriveDialect({ binding: "SITE_PG" }));
 		const { message } = error;
 		expect(message).toContain("SITE_PG");
+		expect(message).toContain("cloudflare.config.ts");
+		expect(message).toContain("bindings.hyperdrive(");
 		expect(message).toContain("hyperdrive");
 		expect(error).toBeInstanceOf(EmDashConfigurationError);
 		expect(error.code).toBe("BINDING_NOT_FOUND");

@@ -74,7 +74,9 @@ export const createObjectCache: CreateObjectCacheBackendFn = (config): ObjectCac
 	const kv = (env as Record<string, unknown>)[binding] as KVNamespace | undefined;
 	if (!kv) {
 		throw new EmDashConfigurationError(
-			`KV binding "${binding}" not found. Add it to wrangler.jsonc:\n\n` +
+			`KV binding "${binding}" not found. Add it to cloudflare.config.ts:\n\n` +
+				`${binding}: bindings.kv({ id: "<namespace-id>" })\n\n` +
+				`or wrangler.jsonc:\n\n` +
 				`{\n  "kv_namespaces": [{ "binding": "${binding}", "id": "<namespace-id>" }]\n}\n\n` +
 				`and ensure you're running on Cloudflare Workers.`,
 			"BINDING_NOT_FOUND",

@@ -250,7 +250,8 @@ export class CloudflareSandboxRunner implements SandboxRunner {
 
 		if (!loader) {
 			throw new Error(
-				"Worker Loader not available. Add worker_loaders binding to wrangler config.",
+				"Worker Loader not available. Add `LOADER: bindings.workerLoader()` to cloudflare.config.ts " +
+					"or a `worker_loaders` binding to wrangler.jsonc.",
 			);
 		}
 

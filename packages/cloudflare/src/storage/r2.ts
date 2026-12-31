@@ -210,8 +210,10 @@ export function createStorage(config: Record<string, unknown>): Storage {
 	if (!bucket) {
 		throw new EmDashStorageError(
 			`R2 binding "${binding}" not found. ` +
-				`Make sure the binding is defined in wrangler.jsonc and ` +
+				`Make sure the binding is defined in cloudflare.config.ts or wrangler.jsonc and ` +
 				`you're running on Cloudflare Workers.\n\n` +
+				`Example cloudflare.config.ts:\n` +
+				`${binding}: bindings.r2({ name: "my-bucket" })\n\n` +
 				`Example wrangler.jsonc:\n` +
 				`{\n` +
 				`  "r2_buckets": [{\n` +

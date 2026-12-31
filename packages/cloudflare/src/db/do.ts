@@ -29,14 +29,12 @@ export function createDialect(config: PreviewDOConfig & { name: string }): Diale
 	if (!ns) {
 		throw new Error(
 			`Durable Object binding "${config.binding}" not found in environment. ` +
-				`Check your wrangler.jsonc configuration:\n\n` +
-				`[durable_objects]\n` +
-				`bindings = [\n` +
-				`  { name = "${config.binding}", class_name = "EmDashPreviewDB" }\n` +
-				`]\n\n` +
-				`[[migrations]]\n` +
-				`tag = "v1"\n` +
-				`new_sqlite_classes = ["EmDashPreviewDB"]`,
+				`Check your cloudflare.config.ts (\`${config.binding}: bindings.durableObject({ worker: "<worker-name>", exportName: "EmDashPreviewDB" })\` with \`EmDashPreviewDB: exports.durableObject({ storage: "sqlite" })\`) ` +
+				`or wrangler.jsonc configuration:\n\n` +
+				`"durable_objects": {\n` +
+				`  "bindings": [{ "name": "${config.binding}", "class_name": "EmDashPreviewDB" }]\n` +
+				`},\n` +
+				`"migrations": [{ "tag": "v1", "new_sqlite_classes": ["EmDashPreviewDB"] }]`,
 		);
 	}
 

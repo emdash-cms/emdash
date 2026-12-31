@@ -173,7 +173,7 @@ export function createCloudflareOperationContext(
 				: resolvePluginEncryptionKeys({ EMDASH_ENCRYPTION_KEY: env.EMDASH_ENCRYPTION_KEY }),
 		mediaStorage,
 		missingMediaStorageMessage:
-			"Media storage (R2) not configured. Add MEDIA binding to wrangler config.",
+			'Media storage (R2) not configured. Add a MEDIA binding in cloudflare.config.ts (`MEDIA: bindings.r2({ name: "my-bucket" })`) or wrangler.jsonc.',
 		httpFetch: callbacks.httpFetch,
 		sendEmail: (message, pluginId) => sendEmail(callbacks.emailSend, message, pluginId),
 		cronReschedule: () => callbacks.cronReschedule?.(),
