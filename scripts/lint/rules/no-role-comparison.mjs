@@ -19,7 +19,7 @@ const RBAC_FILE = "packages/auth/src/rbac.ts";
 const EXISTING_ROLE_COMPARISONS = new Map([
 	["packages/admin/src/components/AdminCommandPalette.tsx", 1],
 	["packages/admin/src/components/ContentEditor.tsx", 1],
-	["packages/admin/src/components/ContentSettingsPanel.tsx", 4],
+	["packages/admin/src/components/ContentSettingsPanel.tsx", 3],
 	["packages/admin/src/components/CoreUpdateBanner.tsx", 1],
 	["packages/admin/src/components/Dashboard.tsx", 5],
 	["packages/admin/src/components/Header.tsx", 1],

@@ -1478,6 +1478,11 @@ export async function handleContentCreate(
 				? resolveConfiguredLocale(body.locale)
 				: getI18nConfig()?.defaultLocale;
 
+			// Before the entry is written, for the reason the references above are.
+			const termIds = body.taxonomies
+				? await resolveTaxonomyTerms(trx, effectiveLocale, body.taxonomies)
+				: null;
+
 			let slug: string | null | undefined = body.slug;
 			if (!slug) {
 				const slugSource = getSlugSource(body.data, await getCollectionTitleField(trx, collection));
@@ -1544,13 +1549,10 @@ export async function handleContentCreate(
 			// (and the REST create body) previously accepted a `taxonomies`
 			// field on `content_create` without doing anything with it, so
 			// agents publishing a categorized/tagged entry had to make N
-			// follow-up REST calls per taxonomy. This resolves each slug in
-			// the entry's locale and pipes it through the same
-			// `setTermsForEntry` path the `.../terms/{taxonomy}` REST route
-			// uses, so the two entry points can't drift.
-			if (body.taxonomies) {
-				await assignTaxonomies(trx, collection, created.id, effectiveLocale, body.taxonomies);
-			}
+			// follow-up REST calls per taxonomy. This pipes the terms through
+			// the same `setTermsForEntry` path the `.../terms/{taxonomy}` REST
+			// route uses, so the two entry points can't drift.
+			if (termIds) await assignTaxonomyTerms(trx, collection, created.id, termIds);
 
 			// Attach the links resolved above. Nothing here can fail on the
 			// caller's input any more, so the entry cannot be left written with a
@@ -1883,13 +1885,12 @@ export async function handleContentUpdate(
 			// that also changes locale still lands on the correct term
 			// variants. See handleContentCreate for rationale.
 			if (body.taxonomies) {
-				await assignTaxonomies(
+				const termIds = await resolveTaxonomyTerms(
 					trx,
-					collection,
-					resolvedId,
 					updated.locale ?? body.locale,
 					body.taxonomies,
 				);
+				await assignTaxonomyTerms(trx, collection, resolvedId, termIds);
 			}
 
 			// Replace the links from the selection resolved above.
@@ -3114,26 +3115,22 @@ export async function handleContentTranslations(
 }
 
 /**
- * Resolve a `{ taxonomyName: [slug, ...] }` map to term IDs and replace the
- * entry's assignments for each named taxonomy.
+ * Resolve a `{ taxonomyName: [slug, ...] }` map to term IDs by taxonomy.
  *
- * Shared by handleContentCreate and handleContentUpdate so both MCP entry
- * points behave identically. Slug resolution is scoped to `locale`; passing
- * `undefined` lets `findBySlug` fall back to its default (lowest locale code)
- * so callers on single-locale sites don't need to know the site's default.
+ * Slug resolution is scoped to `locale`; passing `undefined` lets `findBySlug`
+ * fall back to its default (lowest locale code) so callers on single-locale
+ * sites don't need to know the site's default.
  *
  * Throws EmDashValidationError on unknown slug or wrong shape; the calling
  * handler translates that into a VALIDATION_ERROR response.
  */
-async function assignTaxonomies(
+async function resolveTaxonomyTerms(
 	trx: Kysely<Database>,
-	collection: string,
-	entryId: string,
 	locale: string | undefined,
 	taxonomies: Record<string, string[]>,
-): Promise<void> {
+): Promise<Map<string, string[]>> {
 	const taxRepo = new TaxonomyRepository(trx);
-	let anyChange = false;
+	const resolved = new Map<string, string[]>();
 
 	for (const [taxonomyName, slugs] of Object.entries(taxonomies)) {
 		if (!Array.isArray(slugs)) {
@@ -3157,12 +3154,29 @@ async function assignTaxonomies(
 			}
 			termIds.push(term.id);
 		}
+		resolved.set(taxonomyName, termIds);
+	}
+	return resolved;
+}
 
-		await taxRepo.setTermsForEntry(collection, entryId, taxonomyName, termIds);
-		anyChange = true;
+/**
+ * Replace the entry's assignments for each taxonomy in `termIds`.
+ *
+ * Shared by handleContentCreate and handleContentUpdate so both MCP entry
+ * points behave identically.
+ */
+async function assignTaxonomyTerms(
+	trx: Kysely<Database>,
+	collection: string,
+	entryId: string,
+	termIds: ReadonlyMap<string, string[]>,
+): Promise<void> {
+	const taxRepo = new TaxonomyRepository(trx);
+	for (const [taxonomyName, ids] of termIds) {
+		await taxRepo.setTermsForEntry(collection, entryId, taxonomyName, ids);
 	}
 
 	// Match the REST route's behaviour: taxonomy term assignments changed,
 	// so invalidate the taxonomy object cache used during hydration.
-	if (anyChange) invalidateTaxonomyAssignmentsObjectCache();
+	if (termIds.size > 0) invalidateTaxonomyAssignmentsObjectCache();
 }

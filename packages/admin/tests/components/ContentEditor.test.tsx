@@ -38,7 +38,9 @@ import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-con
 import { diffVersion } from "../../src/lib/revision-diff/index.js";
 import { withAutosavedDraft } from "../../src/lib/revision-list-cache";
 import { layoutManifest, resolvedLayout } from "../utils/editor-layout.ts";
-import { render } from "../utils/render.tsx";
+import { render as renderUi } from "../utils/render.tsx";
+
+const render: typeof renderUi = (ui, options) => renderUi(ui, { wrapper: Toasty, ...options });
 
 function makeByline(overrides: Partial<BylineSummary> = {}): BylineSummary {
 	return {

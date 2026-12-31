@@ -86,6 +86,8 @@ export interface CreateContentInput {
 	translationOf?: string;
 	/** Reference-field edges to write atomically, keyed by field slug. */
 	references?: Record<string, string[]>;
+	/** Term slugs to assign with the create, by taxonomy name, in the entry's locale. */
+	taxonomies?: Record<string, string[]>;
 }
 
 export interface TranslationSummary {
@@ -309,6 +311,7 @@ export async function createContent(
 			locale: input.locale,
 			translationOf: input.translationOf,
 			references: input.references,
+			taxonomies: input.taxonomies,
 		}),
 	});
 	const data = await parseApiResponse<{ item: ContentItem; _rev?: string }>(

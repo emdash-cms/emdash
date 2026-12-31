@@ -14,7 +14,7 @@ import {
 	type ContentEditorProps,
 	type FieldDescriptor,
 } from "../../src/components/ContentEditor";
-import type { ContentItem } from "../../src/lib/api";
+import type { BylineSummary, ContentItem } from "../../src/lib/api";
 import type { BlockType, ResolvedEditorLayout } from "../../src/lib/api/schema.js";
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context";
 import { layoutManifest, resolvedLayout } from "../utils/editor-layout";
@@ -78,6 +78,36 @@ const DESIGN_TERM = {
 	slug: "design",
 	label: "Design",
 	children: [],
+	locale: "en",
+	translationGroup: null,
+};
+
+/** The answer for an entry whose only term has no translation it can show. */
+const SPANISH_TERM_ONLY = {
+	terms: [],
+	unresolved: [
+		{
+			translationGroup: "tg_diseno",
+			availableLocales: ["es"],
+			translations: [{ id: "term_diseno", slug: "diseno", locale: "es" }],
+		},
+	],
+	entryLocale: "en",
+	defaultLocale: "en",
+	implicitDefaultLocale: false,
+};
+
+const SAM: BylineSummary = {
+	id: "by-sam",
+	slug: "by-sam",
+	displayName: "Sam Rivera",
+	bio: null,
+	avatarMediaId: null,
+	websiteUrl: null,
+	userId: null,
+	isGuest: true,
+	createdAt: "2025-01-01T00:00:00Z",
+	updatedAt: "2025-01-01T00:00:00Z",
 	locale: "en",
 	translationGroup: null,
 };
@@ -200,7 +230,7 @@ describe("editor header", () => {
 			{ item: makeItem({ status: "published", publishedAt: "2025-03-02T12:00:00Z" }) },
 		);
 
-		const chip = screen.getByRole("button", { name: "Design" });
+		const chip = screen.getByRole("button", { name: "Remove Design" });
 		await expect.element(chip).toBeVisible();
 		const title = screen.getByRole("textbox", { name: "Title" }).element();
 		const summary = screen.getByRole("textbox", { name: "Summary" }).element();
@@ -247,11 +277,11 @@ describe("editor header", () => {
 		const client = screen.getByRole("textbox", { name: "Client" });
 		const year = screen.getByRole("textbox", { name: "Year" });
 		const terms = screen.getByRole("group", { name: "Disciplines" });
-		await expect.element(terms.getByRole("button", { name: "Design" })).toBeVisible();
+		await expect.element(terms.getByRole("button", { name: "Remove Design" })).toBeVisible();
 		await expect.element(client).toHaveAttribute("placeholder", "Empty");
 		await expect.element(year).toHaveAttribute("placeholder", "Required");
-		const block = terms.element().parentElement!;
-		expect(block.contains(client.element())).toBe(true);
+		const block = client.element().closest("[data-editorial-field]")!.parentElement!;
+		expect(block.contains(terms.element())).toBe(true);
 		expect(block.contains(year.element())).toBe(true);
 		expect(precedes(client.element(), terms.element())).toBe(true);
 		expect(precedes(terms.element(), year.element())).toBe(true);
@@ -275,11 +305,11 @@ describe("editor header", () => {
 		});
 
 		const terms = screen.getByRole("group", { name: "Disciplines" });
-		await expect.element(terms.getByRole("button", { name: "Design" })).toBeVisible();
+		await expect.element(terms.getByRole("button", { name: "Remove Design" })).toBeVisible();
 		expect(terms.elements()).toHaveLength(1);
 	});
 
-	it("shows an empty terms row among property rows, with a link to the Taxonomies section", async () => {
+	it("opens the terms menu from an empty terms row among property rows", async () => {
 		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
 			data: {
 				terms: [],
@@ -294,33 +324,88 @@ describe("editor header", () => {
 		);
 
 		const terms = screen.getByRole("group", { name: "Disciplines" });
-		await expect.element(terms.getByRole("button", { name: "Empty" })).toBeVisible();
+		await expect.element(terms.getByText("Empty", { exact: true })).toBeVisible();
+		await terms.getByRole("combobox", { name: /Add disciplines/ }).click();
+		await expect.element(screen.getByRole("dialog", { name: "Disciplines" })).toBeVisible();
 	});
 
-	it("doesn't call a terms row empty when its terms couldn't be read", async () => {
-		mockFetch.on(
-			"GET",
-			"/_emdash/api/content/posts/item-1/terms/tag",
-			{ error: { code: "TERMS_GET_ERROR", message: "Failed" } },
-			500,
-		);
+	it("doesn't call a terms row empty when its term is in another language, and leads to it", async () => {
+		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: SPANISH_TERM_ONLY,
+		});
 		const screen = await renderEditor(
-			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "terms:tag"] }),
 		);
 
-		await expect.element(screen.getByRole("group", { name: "Disciplines" })).toBeVisible();
-		expect(screen.getByText("Empty", { exact: true }).query()).toBeNull();
+		const terms = screen.getByRole("group", { name: "Disciplines" });
+		const elsewhere = terms.getByRole("button", { name: "1 term in another language" });
+		await expect.element(elsewhere).toBeVisible();
+		await expect.element(terms.getByRole("combobox", { name: "Add disciplines" })).toBeVisible();
+		expect(terms.getByText("Empty", { exact: true }).query()).toBeNull();
+
+		await screen.getByRole("tab", { name: "Outline" }).click();
+		await expect.element(screen.getByTestId("taxonomy-picker")).not.toBeVisible();
+		await elsewhere.click();
+		await expect.element(screen.getByTestId("taxonomy-picker")).toBeVisible();
 	});
 
-	it("shows an empty terms row on a new entry as text, since terms are added once it exists", async () => {
+	it("reads the count of terms in other languages in order in a right-to-left entry", async () => {
+		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: { ...SPANISH_TERM_ONLY, entryLocale: "ar" },
+		});
 		const screen = await renderEditor(
 			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
-			{ isNew: true, item: undefined },
+			{ item: makeItem({ locale: "ar" }) },
+		);
+
+		const count = screen.getByText("1 term in another language");
+		await expect.element(count).toBeVisible();
+		expect(getComputedStyle(header()).direction).toBe("rtl");
+		const text = count.element().firstChild!;
+		const range = document.createRange();
+		range.setStart(text, 0);
+		range.setEnd(text, 1);
+		const digit = range.getBoundingClientRect();
+		range.setStart(text, 2);
+		range.setEnd(text, text.textContent!.length);
+		expect(digit.left).toBeLessThan(range.getBoundingClientRect().left);
+	});
+
+	it.each([false, true])(
+		"doesn't call a terms row empty when its terms can't be read (read-only: %s)",
+		async (readOnly) => {
+			mockFetch.on(
+				"GET",
+				"/_emdash/api/content/posts/item-1/terms/tag",
+				{ error: { code: "TERMS_GET_ERROR", message: "Failed to get entry terms" } },
+				500,
+			);
+			const screen = await renderEditor(
+				resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+				{ readOnly },
+			);
+
+			const label = screen.getByText("Disciplines", { exact: true }).first();
+			await expect.element(label).toBeVisible();
+			const terms = screen.getByRole("group", { name: "Disciplines" });
+			await expect.element(terms).toBeInTheDocument();
+			expect(terms.getByText("Empty", { exact: true }).query()).toBeNull();
+			expect(terms.getByRole("combobox").elements()).toHaveLength(readOnly ? 0 : 1);
+		},
+	);
+
+	it("shows an empty terms row as text to someone who can't edit the entry", async () => {
+		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: { terms: [], unresolved: [], entryLocale: "en" },
+		});
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+			{ readOnly: true },
 		);
 
 		const terms = screen.getByRole("group", { name: "Disciplines" });
 		await expect.element(terms.getByText("Empty", { exact: true })).toBeVisible();
-		expect(terms.getByRole("button").query()).toBeNull();
+		expect(terms.getByRole("combobox").query()).toBeNull();
 	});
 
 	it("marks a required property row as required while it holds a value", async () => {
@@ -381,6 +466,67 @@ describe("editor header", () => {
 		expect(line.contains(date.element())).toBe(true);
 		expect(line.textContent).toContain("Sam Rivera and Lee Chen");
 		await expect.poll(() => line.textContent).toContain("3 min read");
+	});
+
+	it("saves with the keyboard shortcut from an open terms menu", async () => {
+		const onSave = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "terms"] }),
+			{ onSave, item: makeItem({ data: { title: "My Post", year: "2025" } }) },
+		);
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+		await screen.getByRole("combobox", { name: "Add disciplines" }).click();
+		await expect.element(screen.getByRole("dialog", { name: "Disciplines" })).toBeVisible();
+		await userEvent.keyboard("{Control>}s{/Control}");
+		await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+		expect(onSave.mock.lastCall![0].data.title).toBe("Changed");
+	});
+
+	it("takes a removal back only on the entry it was made on", async () => {
+		const noTags = {
+			data: {
+				terms: [],
+				unresolved: [],
+				entryLocale: "en",
+				defaultLocale: "en",
+				implicitDefaultLocale: true,
+			},
+		};
+		mockFetch
+			.on("POST", "/_emdash/api/content/posts/item-1/terms/tag", noTags)
+			.on("GET", "/_emdash/api/content/posts/item-2/terms/tag", noTags);
+		const fetched = vi.spyOn(globalThis, "fetch");
+		const editor = (id: string) => (
+			<PluginAdminProvider pluginAdmins={{}}>
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					fields={FIELDS}
+					item={makeItem({ id })}
+					onSave={vi.fn()}
+					currentUser={{ id: "u-1", role: 50 }}
+					manifest={layoutManifest(
+						resolvedLayout({ title: "title", body: "content", header: ["terms:tag", "title"] }),
+						{ taxonomies: [TAG_TAXONOMY] },
+					)}
+				/>
+			</PluginAdminProvider>
+		);
+		const screen = await render(editor("item-2"), { wrapper: Toasty });
+		const tags = screen.getByRole("toolbar", { name: "Disciplines" });
+		await expect.element(tags).toBeVisible();
+		await screen.rerender(editor("item-1"));
+		await tags.getByRole("button", { name: "Remove Design" }).click();
+
+		await screen.rerender(editor("item-2"));
+		const add = tags.getByRole("combobox");
+		await expect.element(add).toBeVisible();
+		(add.element() as HTMLElement).focus();
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		const saves = fetched.mock.calls.filter(([, init]) => init?.method === "POST");
+		expect(saves.map(([url]) => url)).toEqual(["/_emdash/api/content/posts/item-1/terms/tag"]);
 	});
 
 	it("dates an entry whose stored time has no zone as UTC, and leaves out a date it can't read", async () => {
@@ -463,7 +609,7 @@ describe("editor header", () => {
 		}
 	});
 
-	it("leaves out bylines, date and reading time that have no value, and a terms line with no terms", async () => {
+	it("offers to add terms an entry doesn't have, and leaves out bylines, date and reading time without a value", async () => {
 		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
 			data: {
 				terms: [],
@@ -482,8 +628,8 @@ describe("editor header", () => {
 		);
 
 		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
-		expect(header().textContent).not.toMatch(/min read/);
-		expect(screen.getByRole("button", { name: "Empty" }).query()).toBeNull();
+		await expect.element(screen.getByRole("combobox", { name: "Add disciplines" })).toBeVisible();
+		expect(header().textContent).not.toMatch(/min read|byline|publish/i);
 	});
 
 	it("moves from the title to the next header field on Enter", async () => {
@@ -573,7 +719,7 @@ describe("header rhythm", () => {
 		const screen = await renderEditor(
 			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "terms:tag"] }),
 		);
-		const chip = screen.getByRole("group", { name: label }).getByRole("button", { name: "Design" });
+		const chip = screen.getByRole("toolbar", { name: label }).getByText("Design", { exact: true });
 		await expect.element(chip).toBeVisible();
 
 		const lines = document.createRange();
@@ -584,12 +730,12 @@ describe("header rhythm", () => {
 		expect(Math.abs(middle(box(chip.element())) - middle(first!))).toBeLessThan(2);
 	});
 
-	it("takes no space for a terms line with no terms", async () => {
+	it("takes no space for a terms line with no terms, where terms can't be added", async () => {
 		noTerms();
 		const layout = (items: string[]) =>
 			resolvedLayout({ title: "title", body: "content", header: items });
 		const titleTop = async (items: string[]) => {
-			const screen = await renderEditor(layout(items));
+			const screen = await renderEditor(layout(items), { readOnly: true });
 			const title = screen.getByRole("textbox", { name: "Title" });
 			await expect.element(title).toBeVisible();
 			const top = box(title.element()).top - box(header()).top;
@@ -604,6 +750,7 @@ describe("header rhythm", () => {
 		noTerms();
 		const screen = await renderEditor(
 			resolvedLayout({ title: "title", body: "content", header: ["title", "summary", "terms"] }),
+			{ readOnly: true },
 		);
 		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
 		await expect.poll(rule).toBeNull();
@@ -957,14 +1104,16 @@ describe("personal sidebar layout", () => {
 		expect(sectionIds()).not.toContain("details");
 	});
 
-	it("shows a hidden Taxonomies section when the header's terms link reveals it", async () => {
-		const screen = await renderEditor(layout, {
+	it("shows a hidden Taxonomies section when a field link names it", async () => {
+		const props: Partial<ContentEditorProps> = {
 			adminLayout: { order: [], hidden: ["taxonomies"] },
-		});
-		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
+		};
+		const hidden = await renderEditor(layout, props);
+		await expect.element(hidden.getByRole("textbox", { name: "Title" })).toBeVisible();
 		expect(sectionIds()).not.toContain("taxonomies");
+		await hidden.unmount();
 
-		await screen.getByRole("button", { name: "Design" }).click();
+		const screen = await renderEditor(layout, { ...props, focusField: "taxonomies" });
 
 		await expect.element(screen.getByTestId("taxonomy-picker")).toBeVisible();
 		expect(sectionIds()).toContain("taxonomies");
@@ -1140,7 +1289,7 @@ describe("what a reveal points at", () => {
 	const layout = resolvedLayout({
 		title: "title",
 		body: "content",
-		header: ["title", "year", "terms:tag"],
+		header: ["title", "year", "bylines"],
 		panel: ["note", "count"],
 	});
 	const fields: Record<string, FieldDescriptor> = {
@@ -1150,6 +1299,8 @@ describe("what a reveal points at", () => {
 		note: FIELDS.note!,
 		count: { kind: "number", label: "Count" },
 	};
+
+	const item = makeItem({ bylines: [{ byline: SAM, sortOrder: 0, roleLabel: null }] });
 
 	const background = (element: Element) => getComputedStyle(element).backgroundColor;
 	const panelSection = (id: string) =>
@@ -1168,15 +1319,15 @@ describe("what a reveal points at", () => {
 		);
 
 	it("tints a section that was already on screen for a moment, moving nothing", async () => {
-		const screen = await renderEditor(layout, { fields });
-		await expect.element(screen.getByTestId("taxonomy-picker")).toBeInTheDocument();
-		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
-		const section = panelSection("taxonomies");
+		const screen = await renderEditor(layout, { fields, item });
+		const byline = screen.getByRole("button", { name: "Sam Rivera", exact: true });
+		await expect.element(byline).toBeVisible();
+		const section = panelSection("bylines");
 		section.scrollIntoView({ block: "center" });
 		const plain = background(section);
 		const before = places();
 
-		await screen.getByRole("button", { name: "Design" }).click();
+		await byline.click();
 
 		await expect.poll(() => background(section)).not.toBe(plain);
 		expect(places()).toEqual(before);
@@ -1208,13 +1359,14 @@ describe("what a reveal points at", () => {
 			features: [{ name: "prefers-reduced-motion", value: "reduce" }],
 		});
 		onTestFinished(() => cdp().send("Emulation.setEmulatedMedia", { features: [] }));
-		const screen = await renderEditor(layout, { fields });
-		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
-		const section = panelSection("taxonomies");
+		const screen = await renderEditor(layout, { fields, item });
+		const byline = screen.getByRole("button", { name: "Sam Rivera", exact: true });
+		await expect.element(byline).toBeVisible();
+		const section = panelSection("bylines");
 		const plain = background(section);
 
 		const seen = new Set<string>();
-		await screen.getByRole("button", { name: "Design" }).click();
+		await byline.click();
 		await expect.poll(() => background(section)).not.toBe(plain);
 		while (background(section) !== plain) {
 			seen.add(background(section));

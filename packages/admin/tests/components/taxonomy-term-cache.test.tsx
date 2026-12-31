@@ -6,6 +6,7 @@ import { userEvent } from "vitest/browser";
 
 import { TaxonomyManager } from "../../src/components/TaxonomyManager";
 import { TaxonomySidebar } from "../../src/components/TaxonomySidebar";
+import { EntryTermsProvider } from "../../src/lib/entry-terms";
 import { render } from "../utils/render.tsx";
 
 vi.mock("../../src/lib/api/client.js", async () => {
@@ -89,13 +90,21 @@ function makeWrapper() {
 	};
 }
 
+function EditorTaxonomies() {
+	return (
+		<EntryTermsProvider collection="posts" canEdit canManageTaxonomies isLive={false}>
+			<TaxonomySidebar />
+		</EntryTermsProvider>
+	);
+}
+
 /** The editor sidebar renders first; the settings page mounts afterwards, as it
  * would when the user navigates to it in the same SPA session. */
 function EditorThenSettings() {
 	const [settingsOpen, setSettingsOpen] = React.useState(false);
 	return (
 		<>
-			<TaxonomySidebar collection="posts" canManageTaxonomies />
+			<EditorTaxonomies />
 			<button type="button" onClick={() => setSettingsOpen(true)}>
 				Open settings
 			</button>
@@ -132,7 +141,7 @@ function EditorThenDeleteGenre() {
 	}
 	return (
 		<>
-			<TaxonomySidebar collection="posts" canManageTaxonomies />
+			<EditorTaxonomies />
 			<button type="button" onClick={() => setView("settings")}>
 				Open settings
 			</button>

@@ -89,3 +89,36 @@ export function rankTermMatches<T extends MatchableTerm>(terms: readonly T[], in
 		})
 		.map(({ term }) => term);
 }
+
+const TERM_NAME_SEPARATOR = /[,\r\n]+/;
+
+/**
+ * The term names in a picker's input: the whole of it, or with `delimited` each part between
+ * commas and line breaks. A name repeated in another case or with other accents counts once.
+ */
+export function splitTermNames(input: string, delimited: boolean): string[] {
+	const seen = new Set<string>();
+	return (delimited ? input.split(TERM_NAME_SEPARATOR) : [input])
+		.map((name) => name.trim())
+		.filter((name) => {
+			const identity = foldForMatch(name).trim();
+			if (!identity || seen.has(identity)) return false;
+			seen.add(identity);
+			return true;
+		});
+}
+
+/** Sorts names into the terms that already exist and the names left to create. */
+export function matchTermNames<T extends MatchableTerm>(
+	names: readonly string[],
+	terms: readonly T[],
+): { existing: T[]; missing: string[] } {
+	const existing: T[] = [];
+	const missing: string[] = [];
+	for (const name of names) {
+		const match = terms.find((term) => termExactMatches(term, name));
+		if (match) existing.push(match);
+		else missing.push(name);
+	}
+	return { existing, missing };
+}

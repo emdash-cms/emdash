@@ -29,7 +29,9 @@ import {
 	type TestSession,
 } from "../co-editing/session-harness";
 import { layoutManifest, resolvedLayout } from "../utils/editor-layout.ts";
-import { render } from "../utils/render.tsx";
+import { render as renderUi } from "../utils/render.tsx";
+
+const render: typeof renderUi = (ui, options) => renderUi(ui, { wrapper: Toasty, ...options });
 
 /** Stands in for the rich-text editor, which reads its value once, like the real one. */
 const richText = vi.hoisted(() => ({
@@ -1560,7 +1562,10 @@ describe("ContentEditor's editor-draft plugins in a room", () => {
 		const answered = new Promise<void>((resolve) => (answer = resolve));
 		vi.stubGlobal(
 			"fetch",
-			vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+				if (new Request(input).url.endsWith("/taxonomies")) {
+					return Response.json({ data: { taxonomies: [] } });
+				}
 				const body = JSON.parse(typeof init?.body === "string" ? init.body : "{}") as {
 					draft: Record<string, unknown>;
 				};
