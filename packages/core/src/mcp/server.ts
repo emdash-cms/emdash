@@ -1106,11 +1106,29 @@ export function createMcpServer(
 		);
 	}
 
+	for (const register of coreTools) register(server);
+	registerEditorialTools(server, request);
+	registerTransferTools(server);
+	return server;
+}
+
+// These definitions are shared across requests. Handlers must read the caller
+// from the transport's extra argument and never capture request state.
+const coreTools = defineCoreTools();
+
+function defineCoreTools() {
+	const tools: Array<(server: McpServer) => void> = [];
+	function defineTool<Input extends z.ZodType>(
+		...args: Parameters<typeof McpServer.prototype.registerTool<never, Input>>
+	) {
+		tools.push((server) => server.registerTool(...args));
+	}
+
 	// =====================================================================
 	// Content tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"content_list",
 		{
 			title: "List Content",
@@ -1195,7 +1213,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_get",
 		{
 			title: "Get Content",
@@ -1249,7 +1267,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_create",
 		{
 			title: "Create Content",
@@ -1410,7 +1428,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_update",
 		{
 			title: "Update Content",
@@ -1648,7 +1666,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_delete",
 		{
 			title: "Delete Content (Trash)",
@@ -1694,7 +1712,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_restore",
 		{
 			title: "Restore Content",
@@ -1737,7 +1755,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_permanent_delete",
 		{
 			title: "Permanently Delete Content",
@@ -1772,7 +1790,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_publish",
 		{
 			title: "Publish Content",
@@ -1838,7 +1856,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_unpublish",
 		{
 			title: "Unpublish Content",
@@ -1886,7 +1904,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_schedule",
 		{
 			title: "Schedule Content",
@@ -1937,7 +1955,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_unschedule",
 		{
 			title: "Cancel Scheduled Publication",
@@ -1981,7 +1999,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_compare",
 		{
 			title: "Compare Live vs Draft",
@@ -2003,7 +2021,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_discard_draft",
 		{
 			title: "Discard Draft",
@@ -2050,7 +2068,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_list_trashed",
 		{
 			title: "List Trashed Content",
@@ -2078,7 +2096,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_duplicate",
 		{
 			title: "Duplicate Content",
@@ -2107,7 +2125,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"content_translations",
 		{
 			title: "Get Content Translations",
@@ -2156,7 +2174,7 @@ export function createMcpServer(
 	// Byline tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"byline_list",
 		{
 			title: "List Bylines",
@@ -2197,7 +2215,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"byline_get",
 		{
 			title: "Get Byline",
@@ -2223,7 +2241,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"byline_create",
 		{
 			title: "Create Byline",
@@ -2256,7 +2274,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"byline_update",
 		{
 			title: "Update Byline",
@@ -2288,7 +2306,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"byline_delete",
 		{
 			title: "Delete Byline",
@@ -2321,7 +2339,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"byline_translations",
 		{
 			title: "List Byline Translations",
@@ -2348,7 +2366,7 @@ export function createMcpServer(
 	// Schema tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"schema_list_collections",
 		{
 			title: "List Collections",
@@ -2375,7 +2393,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_get_collection",
 		{
 			title: "Get Collection Schema",
@@ -2413,7 +2431,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_list_block_types",
 		{
 			title: "List Block Types",
@@ -2430,7 +2448,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_get_block_type",
 		{
 			title: "Get Block Type",
@@ -2447,7 +2465,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_create_block_type",
 		{
 			title: "Create Block Type",
@@ -2463,7 +2481,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_update_block_type",
 		{
 			title: "Update Block Type",
@@ -2481,7 +2499,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_activate_block_type_version",
 		{
 			title: "Activate Block Type Version",
@@ -2508,7 +2526,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_create_collection",
 		{
 			title: "Create Collection",
@@ -2571,7 +2589,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_delete_collection",
 		{
 			title: "Delete Collection",
@@ -2603,7 +2621,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_update_collection",
 		{
 			title: "Update Collection",
@@ -2630,7 +2648,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_create_field",
 		{
 			title: "Add Field to Collection",
@@ -2667,7 +2685,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_delete_field",
 		{
 			title: "Remove Field from Collection",
@@ -2695,7 +2713,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_update_field",
 		{
 			title: "Update Field",
@@ -2720,7 +2738,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"schema_reorder_fields",
 		{
 			title: "Reorder Fields",
@@ -2750,7 +2768,7 @@ export function createMcpServer(
 	// Media tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"media_list",
 		{
 			title: "List Media",
@@ -2781,7 +2799,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"media_create",
 		{
 			title: "Confirm Signed Media Upload",
@@ -2813,7 +2831,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"media_upload",
 		{
 			title: "Upload Media",
@@ -2868,7 +2886,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"media_get",
 		{
 			title: "Get Media Item",
@@ -2887,7 +2905,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"media_update",
 		{
 			title: "Update Media Metadata",
@@ -2926,7 +2944,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"media_delete",
 		{
 			title: "Delete Media",
@@ -2964,7 +2982,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"media_usage_repair",
 		{
 			title: "Repair Media Usage Index",
@@ -3004,7 +3022,7 @@ export function createMcpServer(
 	// Search tool
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"search",
 		{
 			title: "Search Content",
@@ -3056,7 +3074,7 @@ export function createMcpServer(
 	// Taxonomy tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_list",
 		{
 			title: "List Taxonomies",
@@ -3082,7 +3100,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_get",
 		{
 			title: "Get Taxonomy Definition",
@@ -3109,7 +3127,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_create",
 		{
 			title: "Create Taxonomy Definition",
@@ -3167,7 +3185,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_update",
 		{
 			title: "Update Taxonomy Definition",
@@ -3215,7 +3233,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_delete",
 		{
 			title: "Delete Taxonomy Definition",
@@ -3242,7 +3260,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_list_terms",
 		{
 			title: "List Taxonomy Terms",
@@ -3336,7 +3354,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_create_term",
 		{
 			title: "Create Taxonomy Term",
@@ -3389,7 +3407,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_update_term",
 		{
 			title: "Update Taxonomy Term",
@@ -3441,7 +3459,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_delete_term",
 		{
 			title: "Delete Taxonomy Term",
@@ -3475,7 +3493,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"taxonomy_term_translations",
 		{
 			title: "List Term Translations",
@@ -3502,7 +3520,7 @@ export function createMcpServer(
 	// Menu tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"menu_list",
 		{
 			title: "List Menus",
@@ -3532,7 +3550,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"menu_get",
 		{
 			title: "Get Menu with Items",
@@ -3562,7 +3580,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"menu_translations",
 		{
 			title: "List Menu Translations",
@@ -3585,7 +3603,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"menu_create",
 		{
 			title: "Create Menu",
@@ -3633,7 +3651,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"menu_update",
 		{
 			title: "Update Menu",
@@ -3663,7 +3681,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"menu_delete",
 		{
 			title: "Delete Menu",
@@ -3693,7 +3711,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"menu_set_items",
 		{
 			title: "Set Menu Items",
@@ -3764,7 +3782,7 @@ export function createMcpServer(
 	// Revision tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"revision_list",
 		{
 			title: "List Revisions",
@@ -3798,7 +3816,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"revision_restore",
 		{
 			title: "Restore Revision",
@@ -3857,7 +3875,7 @@ export function createMcpServer(
 	// Settings tools
 	// =====================================================================
 
-	server.registerTool(
+	defineTool(
 		"settings_get",
 		{
 			title: "Get Site Settings",
@@ -3882,7 +3900,7 @@ export function createMcpServer(
 		},
 	);
 
-	server.registerTool(
+	defineTool(
 		"settings_update",
 		{
 			title: "Update Site Settings",
@@ -3966,6 +3984,10 @@ export function createMcpServer(
 		},
 	);
 
+	return tools;
+}
+
+function registerEditorialTools(server: McpServer, request?: Request) {
 	// =====================================================================
 	// Editorial comment tools
 	// =====================================================================
@@ -4269,7 +4291,9 @@ export function createMcpServer(
 			);
 		},
 	);
+}
 
+function registerTransferTools(server: McpServer) {
 	// =====================================================================
 	// Site transfer tools
 	// =====================================================================
@@ -4479,6 +4503,4 @@ export function createMcpServer(
 			return unwrap(await importReceipt(transferContext(extra), args.operationId));
 		},
 	);
-
-	return server;
 }

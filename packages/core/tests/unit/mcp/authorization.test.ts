@@ -20,6 +20,7 @@ import type { EmDashHandlers } from "../../../src/astro/types.js";
 import type { Database } from "../../../src/database/types.js";
 import { createMcpServer, type PluginMcpRegistration } from "../../../src/mcp/server.js";
 import type { RouteCallerInput } from "../../../src/plugins/routes.js";
+import { extractJson } from "../../utils/mcp-runtime.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 // ---------------------------------------------------------------------------
@@ -327,6 +328,41 @@ describe("MCP Authorization", () => {
 			inputSchema: z.object({ title: z.string() }),
 			outputSchema: z.object({ id: z.string() }),
 		};
+
+		it("keeps handlers, scopes and plugin tools separate across concurrent servers", async () => {
+			({ client, cleanup } = await setupMcpPair({
+				userId: ADMIN_USER_ID,
+				userRole: Role.ADMIN,
+				handlers: createMockHandlers(ADMIN_USER_ID),
+				tokenScopes: ["content:read"],
+				pluginTools: [pluginTool],
+			}));
+			const other = await setupMcpPair({
+				userId: OTHER_USER_ID,
+				userRole: Role.AUTHOR,
+				handlers: createMockHandlers(OTHER_USER_ID),
+				tokenScopes: ["media:read"],
+			});
+			try {
+				const list = { name: "content_list", arguments: { collection: "post" } };
+				const media = { name: "media_list", arguments: {} };
+				const [posts, files, denied, first, second] = await Promise.all([
+					client.callTool(list),
+					other.client.callTool(media),
+					other.client.callTool(list),
+					client.listTools(),
+					other.client.listTools(),
+				]);
+				expect(extractJson(posts)).toMatchObject({ items: [{ authorId: ADMIN_USER_ID }] });
+				expect(extractJson(files)).toMatchObject({ items: [{ authorId: OTHER_USER_ID }] });
+				expect(denied.isError).toBe(true);
+				expect(denied._meta?.code).toBe("INSUFFICIENT_SCOPE");
+				expect(first.tools.map((tool) => tool.name)).toContain("calendar__createEvent");
+				expect(second.tools.map((tool) => tool.name)).not.toContain("calendar__createEvent");
+			} finally {
+				await other.cleanup();
+			}
+		});
 
 		it("normalizes scoped plugin IDs into valid, stable tool names", async () => {
 			({ client, cleanup } = await setupMcpPair({
