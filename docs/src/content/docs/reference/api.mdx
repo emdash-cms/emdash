@@ -16,12 +16,12 @@ The maintained templates use these runtime exports:
 | Export | Used for |
 | ------ | -------- |
 | `decodeSlug` | Decoding a dynamic route parameter before lookup |
-| `getContentSeo` | Reading an entry's SEO panel values without template fallbacks |
+| `getContentSeo` | Reading an entry's SEO values without template fallbacks |
 | `getEditMeta` | Detecting an empty field that still renders its inline editor in edit mode |
 | `getEmDashCollection` | Reading and filtering entries in a collection |
 | `getEmDashEntry` | Reading one entry by ID or slug |
 | `getMenuWithCacheHint` | Rendering a navigation menu with cache invalidation |
-| `getSeoMeta` | Resolving an entry's SEO panel values and template fallbacks |
+| `getSeoMeta` | Resolving an entry's SEO values and template fallbacks |
 | `getSiteSettings` | Reading public site identity and other global settings |
 | `getSiteSettingsWithCacheHint` | Reading global settings with cache invalidation |
 | `getTaxonomyTermsWithCacheHint` | Rendering taxonomy filters with cache invalidation |
@@ -458,7 +458,7 @@ Settings are read-only from the runtime API. Use the admin API to update them.
 
 ## SEO
 
-Resolve the SEO panel values and content fallbacks for a page with `getSeoMeta()`:
+Resolve the entry's SEO values and content fallbacks for a page with `getSeoMeta()`:
 
 ```ts
 function getSeoMeta<T>(content: SeoContentInput<T>, options?: SeoMetaOptions): SeoMeta;

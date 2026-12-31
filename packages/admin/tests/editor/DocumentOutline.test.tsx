@@ -177,8 +177,8 @@ describe("DocumentOutline", () => {
 			[StarterKit, CharacterCount.configure({ wordCounter: countWords })],
 		);
 		const screen = await renderOutline(editor);
-		await expect.element(screen.getByText("No headings in document")).toBeVisible();
-		expect(screen.container.textContent).not.toContain("word");
+		await expect.element(screen.getByText(/^Headings you add/)).toBeVisible();
+		expect(screen.getByText(/min read/).query()).toBeNull();
 
 		editor.commands.setContent("<h2>Intro</h2><p>Hello brave new world</p>");
 
@@ -203,7 +203,7 @@ describe("DocumentOutline", () => {
 		editor.destroy();
 		await screen.rerender(outline());
 
-		await expect.element(screen.getByRole("button", { name: "Outline" })).toBeVisible();
+		await expect.element(screen.getByText(/^Headings you add/)).toBeVisible();
 	});
 
 	it("puts the caret at the start of the clicked heading and scrolls it below the toolbar margin", async () => {

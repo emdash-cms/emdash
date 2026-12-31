@@ -10,6 +10,7 @@ import {
 	navPathId,
 	parseAdminLayout,
 	resolveEditor,
+	resolveEditorTabs,
 	resolveNav,
 	setHidden,
 	toStoredAdminLayout,
@@ -108,7 +109,7 @@ describe("navPathId", () => {
 });
 
 describe("arrangeEditor and resolveEditor", () => {
-	it("defaults built-ins to their own order, with plugin panels between SEO and Outline in input order", () => {
+	it("defaults built-ins to their own order, with plugin panels before the tabs in input order", () => {
 		const input = sections(
 			"revisions",
 			"sandbox-plugin:zeta:panel",
@@ -123,10 +124,10 @@ describe("arrangeEditor and resolveEditor", () => {
 			"publish",
 			"url-language",
 			"bylines",
-			"seo",
 			"sandbox-plugin:zeta:panel",
 			"plugin:alpha:panel",
 			"outline",
+			"seo",
 			"revisions",
 		]);
 	});
@@ -204,6 +205,52 @@ describe("arrangeEditor and resolveEditor", () => {
 			"taxonomies",
 		]);
 		expect(arrangeEditor(input, saved).find((row) => row.id === "taxonomies")?.hidden).toBe(true);
+	});
+});
+
+describe("resolveEditorTabs", () => {
+	const tabIds = (rendered: string[], layout: ListLayout, shown?: ReadonlySet<string>) =>
+		resolveEditorTabs(sections(...rendered), layout, shown).map((tab) => tab.id);
+
+	it("places each tab where the user ordered its section, and Details at the first of its own", () => {
+		const rendered = ["publish", "taxonomies", "outline", "seo", "revisions"];
+		expect(tabIds(rendered, EMPTY_LIST_LAYOUT)).toEqual(["details", "outline", "seo", "revisions"]);
+		expect(tabIds(rendered, list(["seo", "taxonomies", "revisions", "publish"]))).toEqual([
+			"seo",
+			"details",
+			"revisions",
+			"outline",
+		]);
+		expect(tabIds(rendered, list(["seo"]))).toEqual(["seo", "details", "outline", "revisions"]);
+	});
+
+	it("keeps Details in place while the section that places it isn't rendered", () => {
+		expect(tabIds(["publish", "seo"], list(["taxonomies", "seo", "publish"]))).toEqual([
+			"details",
+			"seo",
+		]);
+		expect(
+			tabIds(["url-language", "outline"], list(["publish", "outline", "url-language"])),
+		).toEqual(["details", "outline"]);
+	});
+
+	it("doesn't place Details by a section the user hid", () => {
+		const rendered = ["publish", "bylines", "seo"];
+		expect(tabIds(rendered, list(["bylines", "seo", "publish"], ["bylines"]))).toEqual([
+			"seo",
+			"details",
+		]);
+		expect(tabIds(rendered, list(["publish", "seo", "bylines"], ["publish"]))).toEqual([
+			"details",
+			"seo",
+		]);
+	});
+
+	it("places Details by a section that stays on screen though the user hid it", () => {
+		const layout = list(["bylines", "outline", "publish"], ["bylines"]);
+		const rendered = ["bylines", "outline", "publish"];
+		expect(tabIds(rendered, layout, new Set(["bylines"]))).toEqual(["details", "outline"]);
+		expect(tabIds(rendered, layout)).toEqual(["outline", "details"]);
 	});
 });
 
@@ -380,18 +427,18 @@ describe("moveEditorSection", () => {
 
 	it("writes every section the list shows, hidden ones included, and leaves hidden alone", () => {
 		const before = list(["plugin:gone:panel"], ["url-language"]);
-		const after = moveEditorSection(input, before, "outline", "seo");
+		const after = moveEditorSection(input, before, "seo", "outline");
 
 		expect(after.hidden).toBe(before.hidden);
 		expect([...after.order].toSorted()).toEqual(
 			["outline", "publish", "seo", "url-language"].toSorted(),
 		);
-		expect(ids(resolveEditor(input, after))).toEqual(["publish", "outline", "seo"]);
+		expect(ids(resolveEditor(input, after))).toEqual(["publish", "seo", "outline"]);
 		expect(ids(resolveEditor(input, setHidden("editor", after, "url-language", false)))).toEqual([
 			"publish",
 			"url-language",
-			"outline",
 			"seo",
+			"outline",
 		]);
 	});
 

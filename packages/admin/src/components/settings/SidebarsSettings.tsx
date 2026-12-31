@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 
-import type { LayoutScope } from "../../lib/admin-layout.js";
+import { isTabEditorSection, type LayoutScope } from "../../lib/admin-layout.js";
 import { useAdminLayoutEditor } from "../../lib/api/admin-layout.js";
 import { fetchManifest } from "../../lib/api/client.js";
 import { useCurrentUser } from "../../lib/api/current-user.js";
@@ -44,7 +44,11 @@ export function SidebarsSettings({ tab }: SidebarsSettingsProps) {
 		return listEditorSections(manifest, pluginAdmins, role).map((section) => {
 			switch (section.kind) {
 				case "built-in":
-					return { id: section.id, label: translate(section.label) };
+					return {
+						id: section.id,
+						label: translate(section.label),
+						meta: isTabEditorSection(section.id) ? t`Opens as a tab` : undefined,
+					};
 				case "layout":
 					return {
 						id: section.id,
@@ -54,7 +58,7 @@ export function SidebarsSettings({ tab }: SidebarsSettingsProps) {
 					return { id: section.id, label: translateDeclared(section.label), meta: section.meta };
 			}
 		});
-	}, [manifest, pluginAdmins, role, i18n, translate]);
+	}, [manifest, pluginAdmins, role, i18n, translate, t]);
 
 	const sidebars = useAdminLayoutEditor({ navGroups, editorSections });
 	const scope = SCOPE[tab];

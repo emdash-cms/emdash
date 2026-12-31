@@ -448,7 +448,7 @@ test.describe("Co-editing", () => {
 			await expect(ana.body).toContainText("Second draft. Ben adds this.");
 			await expect(ben.saved).toBeVisible({ timeout: SAVE_MS });
 
-			await ana.page.getByRole("button", { name: /^Revisions/ }).click();
+			await ana.page.getByRole("tab", { name: "Revisions", exact: true }).click();
 			const rows = ana.page.locator("[data-revision-row]");
 			await expect(rows).toHaveCount(3);
 			await rows.last().click();
@@ -487,6 +487,7 @@ test.describe("Co-editing", () => {
 			await publish(ana);
 			const live = await convergedBody(ana, ben);
 			await typeAtBodyEnd(ben, " Draft only.");
+			await ana.page.getByRole("tab", { name: "Details", exact: true }).click();
 			const discard = ana.page.getByRole("button", { name: "Discard changes", exact: true });
 			await expect(discard).toBeVisible({ timeout: SAVE_MS });
 
@@ -544,7 +545,7 @@ test.describe("Co-editing", () => {
 		expect(recovered).toHaveLength(1);
 		expect(recovered[0]!.data.title).toBe("Reset, with an unsaved title");
 
-		await ben.page.getByRole("button", { name: /^Revisions/ }).click();
+		await ben.page.getByRole("tab", { name: "Revisions", exact: true }).click();
 		await expect(ben.page.locator("[data-revision-row]")).toHaveCount((await revisions(id)).length);
 		expect((await revisions(id)).length).toBeGreaterThan(before);
 	});
@@ -564,6 +565,7 @@ test.describe("Co-editing", () => {
 			expect(ben.title).toHaveValue("Retitled by a script", { timeout: OUTSIDE_WRITE_MS }),
 		]);
 		for (const editor of [ana, ben]) {
+			await editor.page.getByRole("tab", { name: "SEO", exact: true }).click();
 			await expect(editor.page.getByLabel("Meta Description")).toHaveValue(
 				"Described by a script",
 				{ timeout: SAVE_MS },

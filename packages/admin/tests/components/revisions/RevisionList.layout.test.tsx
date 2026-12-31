@@ -78,7 +78,6 @@ describe("RevisionList layout", () => {
 				</RevisionViewProvider>
 			</div>,
 		);
-		await screen.getByRole("button", { name: /^Revisions/ }).click();
 		const change = screen.getByRole("button", { name: "Changed the title" });
 		await expect.element(change).toBeVisible();
 

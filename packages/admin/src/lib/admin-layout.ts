@@ -100,14 +100,16 @@ const EDITOR_SECTIONS_BEFORE_PLUGINS = [
 	"bylines",
 	"translations",
 	"taxonomies",
-	"seo",
 ] as const;
 
-const EDITOR_SECTIONS_AFTER_PLUGINS = ["outline", "revisions"] as const;
+/** Sections that open as tabs of their own, beside Details, which holds every other section. */
+const EDITOR_TAB_SECTIONS = ["outline", "seo", "revisions"] as const;
+
+export type TabEditorSectionId = (typeof EDITOR_TAB_SECTIONS)[number];
 
 export type BuiltInEditorSectionId =
 	| (typeof EDITOR_SECTIONS_BEFORE_PLUGINS)[number]
-	| (typeof EDITOR_SECTIONS_AFTER_PLUGINS)[number];
+	| TabEditorSectionId;
 
 export type PluginEditorSectionId =
 	| `plugin:${string}:${string}`
@@ -125,13 +127,17 @@ export type EditorSectionId =
 	| PluginEditorSectionId
 	| LayoutEditorSectionId;
 
+export function isTabEditorSection(id: string): id is TabEditorSectionId {
+	return EDITOR_TAB_SECTIONS.some((sectionId) => sectionId === id);
+}
+
 export function isLayoutEditorSection(id: string): id is LayoutEditorSectionId {
 	return id === "details" || id.startsWith("group:");
 }
 
 export const BUILT_IN_EDITOR_SECTION_IDS: readonly BuiltInEditorSectionId[] = [
 	...EDITOR_SECTIONS_BEFORE_PLUGINS,
-	...EDITOR_SECTIONS_AFTER_PLUGINS,
+	...EDITOR_TAB_SECTIONS,
 ];
 
 const PLUGIN_SECTION_PREFIXES = ["plugin:", "sandbox-plugin:"] as const;
@@ -144,8 +150,8 @@ function editorDefaultRank(id: string): number {
 	if (before !== -1) return before;
 	const pluginSlot = EDITOR_SECTIONS_BEFORE_PLUGINS.length;
 	if (PLUGIN_SECTION_PREFIXES.some((prefix) => id.startsWith(prefix))) return pluginSlot;
-	const after = EDITOR_SECTIONS_AFTER_PLUGINS.findIndex((sectionId) => sectionId === id);
-	if (after !== -1) return pluginSlot + 1 + after;
+	const tab = EDITOR_TAB_SECTIONS.findIndex((sectionId) => sectionId === id);
+	if (tab !== -1) return pluginSlot + 1 + tab;
 	return Number.MAX_SAFE_INTEGER;
 }
 
@@ -283,6 +289,47 @@ export function resolveEditor<T extends { id: string }>(
 	return arrangeEditor(sections, list)
 		.filter((row) => !row.hidden || shown.has(row.id))
 		.map((row) => row.item);
+}
+
+/** A tab of the editor's settings panel, named by its one section, or Details for the rest. */
+export type EditorTabId = "details" | TabEditorSectionId;
+
+export interface EditorTab<T extends { id: string }> {
+	readonly id: EditorTabId;
+	readonly sections: readonly T[];
+}
+
+export function editorTabOf(sectionId: string): EditorTabId {
+	return isTabEditorSection(sectionId) ? sectionId : "details";
+}
+
+/**
+ * The settings panel's tabs in the user's order. Details sits where the saved order first lists a
+ * visible section that isn't a tab, rendered or not: sections come and go as they load, and the
+ * first tab is the one that opens.
+ */
+export function resolveEditorTabs<T extends { id: string }>(
+	sections: readonly T[],
+	list: ListLayout,
+	shown: ReadonlySet<string> = new Set(),
+): EditorTab<T>[] {
+	const hidden = new Set(list.hidden);
+	const detailsPosition = list.order.findIndex(
+		(id) => !isTabEditorSection(id) && (shown.has(id) || !canHide("editor", id) || !hidden.has(id)),
+	);
+	const listedFirst = new Set(
+		detailsPosition === -1 ? list.order : list.order.slice(0, detailsPosition),
+	);
+
+	const details: T[] = [];
+	const before: EditorTab<T>[] = [];
+	const after: EditorTab<T>[] = [];
+	for (const section of resolveEditor(sections, list, shown)) {
+		const id = editorTabOf(section.id);
+		if (id === "details") details.push(section);
+		else (listedFirst.has(id) ? before : after).push({ id, sections: [section] });
+	}
+	return [...before, { id: "details", sections: details }, ...after];
 }
 
 function navEntryId<T extends { id: string }>(entry: NavEntry<T>): string {

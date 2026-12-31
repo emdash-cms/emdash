@@ -316,9 +316,7 @@ test.describe("visual regression", () => {
 				await stabilize(admin);
 				await pageCase.prepare?.(admin);
 				if (pageCase.name === "content-editor") {
-					const settingsScroller = admin.page
-						.locator("div.flex-1.overflow-y-auto.overflow-x-hidden.bg-kumo-base")
-						.last();
+					const settingsScroller = admin.page.locator('[data-settings-tab="details"]');
 					await settingsScroller.evaluate((element) => {
 						element.scrollTop = 0;
 					});

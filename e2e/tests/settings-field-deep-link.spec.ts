@@ -84,6 +84,9 @@ test.describe("settings field deep links", () => {
 				await page.goto(`${edit}?locale=en&field=${field}`);
 				await admin.waitForLoading();
 				await expect(control).toBeFocused();
+				await expect(
+					settingsPanel.getByRole("tab", { name: field === "seo" ? "SEO" : "Details" }),
+				).toHaveAttribute("aria-selected", "true");
 				await expect(page).toHaveURL(/[?&]locale=en(?:&|$)/);
 				await expect(page).not.toHaveURL(/[?&]field=/);
 			}

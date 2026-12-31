@@ -57,6 +57,19 @@ panel back. Each browser remembers the choice. A hidden panel opens on its own f
 settings, and when **Save** is blocked by an invalid field inside it. On smaller screens, the same
 button opens the panel over the page.
 
+The panel's tabs separate the entry's settings from the views of its content:
+
+- **Details** holds publishing, the slug, the author, bylines, translations, taxonomies, plugin
+  panels, and any fields the collection keeps off the page.
+- **Outline** lists the body's headings and shows its word count and reading time.
+- **SEO** holds the entry's search and sharing settings.
+- **Revisions** lists the entry's saved versions.
+
+A tab appears only when it applies to the entry. For example, a page made of blocks has no
+**Outline** tab, and a new entry has no **Revisions** tab until it is saved. When a blocked save or a
+link leads to a setting, the editor opens the tab that holds it and highlights the setting for a
+moment.
+
 ## Write rich text
 
 Portable Text fields provide a block editor for headings, paragraphs, quotations, lists, links,
@@ -506,7 +519,7 @@ later days as not loaded.
 
 ## Review and restore revisions
 
-Collections with revision support show **Revisions** in the settings panel. Expand it to see the
+In a collection with revision support, open the **Revisions** tab in the settings panel to see the
 entry's saved versions, grouped by day. Each version shows its time and everyone who edited it since
 the version before it, such as "Ana, Ben, and 1 other person".
 **Current version** marks the version in the editor, and **Published** marks the version visitors
@@ -540,7 +553,7 @@ When [internationalization is enabled](/guides/internationalization/), the **Tra
 shows the configured locales for the current entry.
 
 <Steps>
-1. Open the source entry and find **Translations** in the settings panel.
+1. Open the source entry and find **Translations** on the settings panel's **Details** tab.
 
 2. Select **Translate** for a locale that does not yet have an entry.
 
@@ -570,13 +583,17 @@ a draft with no schedule. Publish it to make it public.
 
 Choose which entries the admin navigation shows and which sections the editor's settings panel shows,
 and in what order, under **Settings > Sidebars**. You can also open the page with **Customize
-sidebar** at the bottom of the settings panel, or with the pencil at the bottom of the navigation.
+sidebar** at the end of the settings panel's **Details** tab, or with the pencil at the bottom of the
+navigation.
 
 - The **Navigation** tab lists the navigation entries by group. Turn off an entry's switch to hide
   it, and drag an entry to move it within its group or folder. **Dashboard** always stays first.
 - The **Editor sidebar** tab lists the settings panel's sections. The order applies to every
   collection and to new entries, and a collection skips sections it does not use. **Publish** can
-  move but cannot be hidden.
+  move but cannot be hidden. **Entry details** holds a collection's own fields, and the panel names it
+  after the collection, such as **Post details**. **Outline**, **SEO** and **Revisions** open as tabs:
+  moving one changes its place among the tabs, and turning it off removes its tab. An entry opens on
+  its first tab.
 - To move an entry with the keyboard, focus its drag handle and press Alt+Up or Alt+Down.
 - **Reset** restores the current tab's default order and shows every entry again.
 

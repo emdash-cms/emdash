@@ -128,6 +128,8 @@ test("uploads and saves dropped featured and OG images", async ({
 	const featuredImage = featuredImageField.locator(`img[src*="${featured.storageKey}"]`);
 	await expect(featuredImage).toBeVisible();
 
+	const seoTab = page.getByRole("tab", { name: "SEO", exact: true });
+	await seoTab.click();
 	const og = await dropImage(
 		page,
 		page.getByRole("button", { name: "Drop an image here or browse for OG Image", exact: true }),
@@ -151,5 +153,6 @@ test("uploads and saves dropped featured and OG images", async ({
 
 	await page.reload();
 	await expect(featuredImage).toBeVisible();
+	await seoTab.click();
 	await expect(page.locator(`img[src="${ogUrl}"]`)).toBeVisible();
 });

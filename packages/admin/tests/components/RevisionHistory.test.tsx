@@ -1,6 +1,11 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
+import {
+	ContentSettingsSection,
+	ContentSettingsSections,
+} from "../../src/components/ContentSettingsSections";
 import { RevisionHistory } from "../../src/components/RevisionHistory";
 import {
 	REVISION_LIST_LIMIT,
@@ -10,6 +15,7 @@ import {
 	RevisionViewProvider,
 	type RevisionViewContextValue,
 } from "../../src/components/revisions/revision-view-context.js";
+import { EMPTY_LIST_LAYOUT, type EditorTabId } from "../../src/lib/admin-layout.js";
 import type { RevisionListItem, RevisionListResponse } from "../../src/lib/api";
 import type { ChangeItem, RevisionDiff } from "../../src/lib/revision-diff/types.js";
 import { USER_AVATAR_PALETTES, userAvatarVariant } from "../../src/lib/user-avatar.js";
@@ -23,8 +29,6 @@ vi.mock("../../src/lib/api", async () => {
 import { fetchRevisions } from "../../src/lib/api";
 
 const mockFetchRevisions = fetchRevisions as Mock;
-
-const REVISIONS_TRIGGER = /^Revisions/;
 
 /** The name `data-author-color` takes for the palette of a user's avatar. */
 const paletteOf = (id: string) =>
@@ -96,13 +100,11 @@ function makeDiff(changes: ChangeItem[]): RevisionDiff {
 	return { hasPrevious: true, fields: [], slug: null, changes };
 }
 
-async function renderExpanded(view: RevisionViewContextValue | null) {
+function renderHistory(view: RevisionViewContextValue | null) {
 	const history = <RevisionHistory collection="posts" entryId="entry-1" />;
-	const screen = await render(
+	return render(
 		view ? <RevisionViewProvider value={view}>{history}</RevisionViewProvider> : history,
 	);
-	await screen.getByRole("button", { name: REVISIONS_TRIGGER }).click();
-	return screen;
 }
 
 beforeEach(() => {
@@ -119,7 +121,7 @@ describe("RevisionHistory", () => {
 				total: 4,
 			});
 			const view = makeView();
-			const screen = await renderExpanded(view);
+			const screen = await renderHistory(view);
 
 			await expect.element(screen.getByRole("button", { name: MAYA_ROW })).toBeVisible();
 			const row = document.querySelector<HTMLElement>('[data-revision-id="rev-bad"]')!;
@@ -136,22 +138,32 @@ describe("RevisionHistory", () => {
 		},
 	);
 
-	it("does not fetch until expanded", async () => {
-		const screen = await render(
-			<RevisionViewProvider value={makeView()}>
-				<RevisionHistory collection="posts" entryId="entry-1" />
-			</RevisionViewProvider>,
+	it("reads the versions only while its tab is open", async () => {
+		const queryClient = new QueryClient();
+		const panel = (tab: EditorTabId) => (
+			<QueryClientProvider client={queryClient}>
+				<ContentSettingsSections layout={EMPTY_LIST_LAYOUT} tab={tab} onTabSelect={() => {}}>
+					<ContentSettingsSection id="publish">Publish</ContentSettingsSection>
+					<ContentSettingsSection id="revisions">
+						<RevisionHistory collection="posts" entryId="entry-1" />
+					</ContentSettingsSection>
+				</ContentSettingsSections>
+			</QueryClientProvider>
 		);
-		expect(mockFetchRevisions).not.toHaveBeenCalled();
+		const screen = await render(panel("revisions"));
+		await expect.element(screen.getByText("Maya Chen", { exact: true })).toBeVisible();
+		expect(mockFetchRevisions).toHaveBeenCalledOnce();
 
-		await screen.getByRole("button", { name: REVISIONS_TRIGGER }).click();
+		await screen.rerender(panel("details"));
+		await queryClient.invalidateQueries({ queryKey: ["revisions"] });
+		expect(mockFetchRevisions).toHaveBeenCalledOnce();
 
-		await expect.element(screen.getByRole("button", { name: MAYA_ROW })).toBeInTheDocument();
-		await expect.element(screen.getByText("(3)")).toBeInTheDocument();
+		await screen.rerender(panel("revisions"));
+		await vi.waitFor(() => expect(mockFetchRevisions).toHaveBeenCalledTimes(2));
 	});
 
 	it("groups versions by local day with their status and author", async () => {
-		const screen = await renderExpanded(makeView());
+		const screen = await renderHistory(makeView());
 
 		const today = screen.getByRole("list", { name: "Today" });
 		const yesterday = screen.getByRole("list", { name: "Yesterday" });
@@ -175,7 +187,7 @@ describe("RevisionHistory", () => {
 			],
 			total: 3,
 		});
-		const screen = await renderExpanded(makeView({ liveRevisionId: null }));
+		const screen = await renderHistory(makeView({ liveRevisionId: null }));
 
 		await expect
 			.element(
@@ -200,7 +212,7 @@ describe("RevisionHistory", () => {
 			],
 			total: 3,
 		});
-		const screen = await renderExpanded(
+		const screen = await renderHistory(
 			makeView({
 				liveRevisionId: null,
 				viewingId: "rev-3",
@@ -219,7 +231,7 @@ describe("RevisionHistory", () => {
 
 	it("moves focus from the version that was restored to the new current one", async () => {
 		const history = <RevisionHistory collection="posts" entryId="entry-1" />;
-		const screen = await renderExpanded(makeView());
+		const screen = await renderHistory(makeView());
 		const sam = screen.getByRole("button", { name: SAM_ROW });
 		await expect.element(sam).toBeInTheDocument();
 		sam.element().focus();
@@ -237,7 +249,7 @@ describe("RevisionHistory", () => {
 
 	it("leaves focus where the writer moved it after the restore", async () => {
 		const history = <RevisionHistory collection="posts" entryId="entry-1" />;
-		const screen = await renderExpanded(makeView());
+		const screen = await renderHistory(makeView());
 		const sam = screen.getByRole("button", { name: SAM_ROW });
 		const unknown = screen.getByRole("button", { name: UNKNOWN_ROW });
 		await expect.element(unknown).toBeInTheDocument();
@@ -262,9 +274,7 @@ describe("RevisionHistory", () => {
 			],
 			total: 2,
 		});
-		const screen = await renderExpanded(
-			makeView({ currentRevisionId: null, liveRevisionId: null }),
-		);
+		const screen = await renderHistory(makeView({ currentRevisionId: null, liveRevisionId: null }));
 
 		await expect
 			.element(screen.getByRole("button", { name: /, Unnamed user$/ }))
@@ -275,7 +285,7 @@ describe("RevisionHistory", () => {
 	});
 
 	it("gives each author their avatar's colour and an unknown author the neutral one", async () => {
-		const screen = await renderExpanded(makeView());
+		const screen = await renderHistory(makeView());
 		const colorOf = async (name: RegExp) => {
 			const row = screen.getByRole("button", { name });
 			await expect.element(row).toBeInTheDocument();
@@ -304,9 +314,7 @@ describe("RevisionHistory", () => {
 			],
 			total: 7,
 		});
-		const screen = await renderExpanded(
-			makeView({ currentRevisionId: null, liveRevisionId: null }),
-		);
+		const screen = await renderHistory(makeView({ currentRevisionId: null, liveRevisionId: null }));
 
 		const named = [
 			"Maya Chen",
@@ -338,9 +346,7 @@ describe("RevisionHistory", () => {
 			],
 			total: 4,
 		});
-		const screen = await renderExpanded(
-			makeView({ currentRevisionId: null, liveRevisionId: null }),
-		);
+		const screen = await renderHistory(makeView({ currentRevisionId: null, liveRevisionId: null }));
 
 		const rows = screen.getByRole("list", { name: "Today" }).getByRole("button");
 		await expect.poll(() => rows.elements().length).toBe(4);
@@ -355,7 +361,7 @@ describe("RevisionHistory", () => {
 
 	it("shows a version in the canvas when its row is clicked", async () => {
 		const view = makeView();
-		const screen = await renderExpanded(view);
+		const screen = await renderHistory(view);
 
 		const row = screen.getByRole("button", { name: SAM_ROW });
 		await row.click();
@@ -365,7 +371,7 @@ describe("RevisionHistory", () => {
 
 	it("marks the version being shown", async () => {
 		const view = makeView({ viewingId: "rev-2", viewingDiff: makeDiff([{ kind: "noChanges" }]) });
-		const screen = await renderExpanded(view);
+		const screen = await renderHistory(view);
 
 		await expect
 			.element(screen.getByRole("button", { name: SAM_ROW }))
@@ -384,7 +390,7 @@ describe("RevisionHistory", () => {
 				{ kind: "slug", after: "hello-world" },
 			]),
 		});
-		const screen = await renderExpanded(view);
+		const screen = await renderHistory(view);
 
 		const changes = screen.getByRole("list", { name: "Changes in this version" });
 		await expect.element(changes.getByText(RESTORED_FROM_YESTERDAY)).toBeInTheDocument();
@@ -418,7 +424,6 @@ describe("RevisionHistory", () => {
 			);
 		}
 		const screen = await render(<Picking />);
-		await screen.getByRole("button", { name: REVISIONS_TRIGGER }).click();
 		await expect.element(screen.getByText("Field E", { exact: false })).toBeVisible();
 
 		const scroller = screen.getByTestId("scroller").element();
@@ -437,7 +442,7 @@ describe("RevisionHistory", () => {
 			field: { slug: label.toLowerCase(), label: `Field ${label}` },
 			target: `f-${label}`,
 		}));
-		const screen = await renderExpanded(
+		const screen = await renderHistory(
 			makeView({ viewingId: "rev-3", viewingDiff: makeDiff(fields) }),
 		);
 
@@ -461,7 +466,7 @@ describe("RevisionHistory", () => {
 		);
 		mockFetchRevisions.mockResolvedValue({ items, total: 30 });
 		const view = makeView({ currentRevisionId: "rev-30" });
-		const screen = await renderExpanded(view);
+		const screen = await renderHistory(view);
 
 		const rows = screen.getByRole("list", { name: "Today" }).getByRole("button");
 		await expect.poll(() => rows.elements().length).toBe(20);
@@ -475,7 +480,7 @@ describe("RevisionHistory", () => {
 			makeRevision({ id: `rev-${30 - index}` }),
 		);
 		mockFetchRevisions.mockResolvedValue({ items, total: 30 });
-		const screen = await renderExpanded(makeView({ listLimit: REVISION_LIST_LIMIT_ALL }));
+		const screen = await renderHistory(makeView({ listLimit: REVISION_LIST_LIMIT_ALL }));
 
 		await expect.element(screen.getByRole("list", { name: "Today" })).toBeInTheDocument();
 		expect(mockFetchRevisions).toHaveBeenCalledWith(
@@ -489,22 +494,22 @@ describe("RevisionHistory", () => {
 	});
 
 	it("lists versions without buttons outside the content editor", async () => {
-		const screen = await renderExpanded(null);
+		const screen = await renderHistory(null);
 
 		await expect.element(screen.getByText("Maya Chen", { exact: true })).toBeVisible();
-		expect(screen.getByRole("button").elements()).toHaveLength(1);
+		expect(screen.getByRole("button").query()).toBeNull();
 	});
 
 	it("says so when there are no versions yet", async () => {
 		mockFetchRevisions.mockResolvedValue({ items: [], total: 0 });
-		const screen = await renderExpanded(makeView());
+		const screen = await renderHistory(makeView());
 
-		await expect.element(screen.getByText("No versions yet")).toBeVisible();
+		await expect.element(screen.getByText(/^Versions show up here/)).toBeVisible();
 	});
 
 	it("offers to try again when the versions can't be loaded", async () => {
 		mockFetchRevisions.mockRejectedValueOnce(new Error("Network error"));
-		const screen = await renderExpanded(makeView());
+		const screen = await renderHistory(makeView());
 
 		await expect.element(screen.getByText("Couldn't load versions")).toBeVisible();
 		await screen.getByRole("button", { name: "Try again" }).click();

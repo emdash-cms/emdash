@@ -3296,6 +3296,7 @@ describe("ContentEditor", () => {
 				});
 
 				await screen.getByRole("button", { name: "Settings" }).click();
+				await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 				await userEvent.hover(
 					screen
 						.getByRole("button", { name: "Why is this important for search result titles?" })
@@ -4880,6 +4881,14 @@ describe("ContentEditor revision view", () => {
 		return render(<ContentEditor {...revisionEditorProps(props)} />, { wrapper: Toasty });
 	}
 
+	async function viewVersion(
+		screen: Awaited<ReturnType<typeof renderRevisionEditor>>,
+		id: "rev-draft" | "rev-old",
+	) {
+		await screen.getByRole("tab", { name: "Revisions", exact: true }).click();
+		await screen.getByRole("button", { name: `View ${id}` }).click();
+	}
+
 	const versionCanvas = () => document.querySelector("article[aria-label^='Version from']");
 
 	beforeEach(() => {
@@ -4901,7 +4910,7 @@ describe("ContentEditor revision view", () => {
 		await screen.getByLabelText("Title").fill("Unsaved title");
 		expect(portableTextMountCount).toBe(1);
 
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await expect.element(screen.getByRole("article", { name: /^Version from/ })).toBeVisible();
 		await expect.element(screen.getByLabelText("Title")).not.toBeVisible();
 		await expect.element(screen.getByTestId("portable-text-editor")).not.toBeVisible();
@@ -4915,12 +4924,12 @@ describe("ContentEditor revision view", () => {
 
 	it("switches versions without drawing the canvas again, so its images don't reload", async () => {
 		const screen = await renderRevisionEditor();
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		const canvas = screen.getByRole("article", { name: /^Version from/ });
 		await expect.element(canvas).toBeVisible();
 		const shown = canvas.element();
 
-		await screen.getByRole("button", { name: "View rev-draft" }).click();
+		await viewVersion(screen, "rev-draft");
 		await expect.element(screen.getByText("Current version", { exact: true })).toBeVisible();
 		expect(canvas.element()).toBe(shown);
 	});
@@ -4931,13 +4940,13 @@ describe("ContentEditor revision view", () => {
 		try {
 			const screen = await renderRevisionEditor();
 			const failed = screen.getByText("This version can't be shown.");
-			await screen.getByRole("button", { name: "View rev-draft" }).click();
+			await viewVersion(screen, "rev-draft");
 			await expect.element(screen.getByRole("article", { name: /^Version from/ })).toBeVisible();
 
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			await expect.element(failed).toBeVisible();
 
-			await screen.getByRole("button", { name: "View rev-draft" }).click();
+			await viewVersion(screen, "rev-draft");
 			await expect.element(screen.getByRole("article", { name: /^Version from/ })).toBeVisible();
 			await expect.element(failed).not.toBeInTheDocument();
 		} finally {
@@ -4955,12 +4964,13 @@ describe("ContentEditor revision view", () => {
 			await vi.advanceTimersByTimeAsync(500);
 			expect(onAutosave).not.toHaveBeenCalled();
 
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			expect(onAutosave).toHaveBeenCalledOnce();
 			expect(onAutosave).toHaveBeenLastCalledWith(
 				expect.objectContaining({ data: expect.objectContaining({ title: "Typed just now" }) }),
 			);
 
+			await screen.getByRole("tab", { name: "Details", exact: true }).click();
 			await screen.getByLabelText("Slug").fill("edited-while-viewing");
 			await vi.advanceTimersByTimeAsync(5000);
 			expect(onAutosave).toHaveBeenCalledOnce();
@@ -5004,11 +5014,12 @@ describe("ContentEditor revision view", () => {
 		await expect.element(save).toBeEnabled();
 		await expect.element(publish).toBeEnabled();
 
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
 		await expect.element(save).toBeDisabled();
 		await expect.element(publish).toBeDisabled();
 
+		await screen.getByRole("tab", { name: "Details", exact: true }).click();
 		await screen.getByLabelText("Slug").fill("typed-slug");
 		await userEvent.keyboard("{Enter}");
 		expect(onSave).not.toHaveBeenCalled();
@@ -5020,6 +5031,7 @@ describe("ContentEditor revision view", () => {
 
 	it("leaves the version with Escape, but not while the restore dialog is open", async () => {
 		const screen = await renderRevisionEditor();
+		await screen.getByRole("tab", { name: "Revisions", exact: true }).click();
 		const opener = screen.getByRole("button", { name: "View rev-old" });
 		await opener.click();
 		await screen.getByRole("button", { name: "Restore", exact: true }).click();
@@ -5062,7 +5074,7 @@ describe("ContentEditor revision view", () => {
 			);
 		}
 		const screen = await render(<Host />, { wrapper: Toasty });
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await screen.getByRole("button", { name: "Restore", exact: true }).click();
 		screen
 			.getByRole("dialog", { name: "Restore this version?" })
@@ -5093,7 +5105,7 @@ describe("ContentEditor revision view", () => {
 		],
 	])("says what restoring does to an entry %s", async (_, item, description) => {
 		const screen = await renderRevisionEditor({ item });
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await screen.getByRole("button", { name: "Restore", exact: true }).click();
 
 		await expect
@@ -5112,7 +5124,7 @@ describe("ContentEditor revision view", () => {
 			return { ...list, items: list.items.map((item) => ({ ...item, data: { ...current.data } })) };
 		});
 		const screen = await renderRevisionEditor();
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 
 		await expect.element(screen.getByText("Same as current version")).toBeVisible();
 		expect(screen.getByRole("button", { name: "Restore", exact: true }).query()).toBeNull();
@@ -5137,7 +5149,7 @@ describe("ContentEditor revision view", () => {
 		}
 		const screen = await render(<Host />, { wrapper: Toasty });
 		await screen.getByLabelText("Title").fill("Unsaved title");
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await screen.getByRole("button", { name: "Restore", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Restore this version?" });
 		await expect
@@ -5178,7 +5190,7 @@ describe("ContentEditor revision view", () => {
 			);
 		}
 		const screen = await render(<Host />, { wrapper: Toasty });
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await screen.getByRole("button", { name: "Restore", exact: true }).click();
 		screen
 			.getByRole("dialog", { name: "Restore this version?" })
@@ -5220,7 +5232,7 @@ describe("ContentEditor revision view", () => {
 			return <ContentEditor {...revisionEditorProps()} item={data} onRevisionRestored={vi.fn()} />;
 		}
 		const screen = await render(<Host />, { wrapper: Toasty });
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await screen.getByRole("button", { name: "Restore", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Restore this version?" });
 		dialog.getByRole("button", { name: "Restore", exact: true }).element().click();
@@ -5244,7 +5256,7 @@ describe("ContentEditor revision view", () => {
 		const screen = await renderRevisionEditor({
 			onRevisionRestored: () => Promise.reject(new Error("The entry couldn't be loaded.")),
 		});
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await screen.getByRole("button", { name: "Restore", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Restore this version?" });
 		dialog.getByRole("button", { name: "Restore", exact: true }).element().click();
@@ -5254,7 +5266,7 @@ describe("ContentEditor revision view", () => {
 		await expect
 			.element(screen.getByRole("button", { name: "Restore", exact: true }))
 			.toBeEnabled();
-		await screen.getByRole("button", { name: "View rev-draft" }).click();
+		await viewVersion(screen, "rev-draft");
 		await expect.element(screen.getByText("Current version", { exact: true })).toBeVisible();
 	});
 
@@ -5288,7 +5300,7 @@ describe("ContentEditor revision view", () => {
 	it("goes back to editing when another entry opens while a version is shown", async () => {
 		const props = revisionEditorProps();
 		const screen = await render(<ContentEditor {...props} />, { wrapper: Toasty });
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
 
 		await screen.rerender(<ContentEditor {...props} item={makeRevisionItem({ id: "item-2" })} />);
@@ -5304,7 +5316,7 @@ describe("ContentEditor revision view", () => {
 		try {
 			const screen = await renderRevisionEditor();
 			await screen.getByRole("button", { name: "Settings" }).click();
-			await screen.getByRole("button", { name: "View rev-draft" }).click();
+			await viewVersion(screen, "rev-draft");
 			await expect
 				.element(screen.getByRole("navigation", { name: "Settings" }))
 				.not.toBeInTheDocument();
@@ -5346,7 +5358,7 @@ describe("ContentEditor revision view", () => {
 			const canvas = document.querySelector<HTMLElement>("[data-emdash-editor-canvas]")!;
 			canvas.scrollTop = 500;
 			screen.getByRole("button", { name: "Settings" }).element().click();
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			const back = screen.getByRole("button", { name: "Back to editing" });
 			await expect.element(back).toBeVisible();
 
@@ -5363,9 +5375,11 @@ describe("ContentEditor revision view", () => {
 	it("goes back to editing before the outline moves to a heading", async () => {
 		outlineClicks.editorVisible.length = 0;
 		const screen = await renderRevisionEditor();
-		await screen.getByRole("button", { name: "View rev-old" }).click();
+		await viewVersion(screen, "rev-old");
 		await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
 
+		await screen.getByRole("tab", { name: "Outline", exact: true }).click();
+		await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
 		await screen.getByRole("button", { name: "Outline heading" }).click();
 		expect(outlineClicks.editorVisible).toEqual([true]);
 		await expect
@@ -5379,7 +5393,7 @@ describe("ContentEditor revision view", () => {
 			const screen = await renderRevisionEditor();
 			const settings = screen.getByRole("button", { name: "Settings" });
 			await settings.click();
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			await expect.element(screen.getByRole("heading", { level: 2 })).toHaveFocus();
 
 			await settings.click();
@@ -5405,7 +5419,7 @@ describe("ContentEditor revision view", () => {
 
 	it("turns changes back on and moves focus to a change picked from the list", async () => {
 		const screen = await renderRevisionEditor();
-		await screen.getByRole("button", { name: "View rev-draft" }).click();
+		await viewVersion(screen, "rev-draft");
 		const toggle = screen.getByRole("switch", { name: "Show changes" });
 		await toggle.click();
 		await expect.element(toggle).not.toBeChecked();
@@ -5460,7 +5474,7 @@ describe("ContentEditor revision view", () => {
 			const item = makeRevisionItem({ draftRevisionId: null, liveRevisionId: "rev-draft" });
 			const { queryClient, result } = renderWithClient({ item });
 			const screen = await result;
-			await screen.getByRole("button", { name: "View rev-draft" }).click();
+			await viewVersion(screen, "rev-draft");
 			await expect.element(screen.getByText("Current version", { exact: true })).toBeVisible();
 
 			const draft = { ...revisionEntry("rev-new-draft"), author: { id: "u", name: "Ana Diaz" } };
@@ -5497,7 +5511,7 @@ describe("ContentEditor revision view", () => {
 			});
 			const { queryClient, result } = renderWithClient();
 			const screen = await result;
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
 
 			vi.mocked(fetchRevisions).mockImplementation(async (_collection, _id, options) => {
@@ -5521,7 +5535,7 @@ describe("ContentEditor revision view", () => {
 			serveLists(listOf(["rev-draft", "rev-old", "rev-older"], 4), listOf([], 0));
 			const { queryClient, result } = renderWithClient();
 			const screen = await result;
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			const toggle = screen.getByRole("switch", { name: "Show changes" });
 			await expect.element(toggle).toBeVisible();
 
@@ -5552,7 +5566,7 @@ describe("ContentEditor revision view", () => {
 			serveLists(listOf(["rev-draft", "rev-old", "rev-older"], 4), listOf([], 0));
 			const { queryClient, result } = renderWithClient();
 			const screen = await result;
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			await expect.element(screen.getByText("Author of rev-old", { exact: true })).toBeVisible();
 
 			serveLists(
@@ -5576,7 +5590,7 @@ describe("ContentEditor revision view", () => {
 		it("compares again when a version's data changes under the same id", async () => {
 			const { queryClient, result } = renderWithClient();
 			const screen = await result;
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
 
 			queryClient.setQueriesData<RevisionListResponse>({ queryKey: ["revisions"] }, (list) =>
@@ -5602,7 +5616,7 @@ describe("ContentEditor revision view", () => {
 			vi.mocked(fetchRevisions).mockRejectedValue(new Error("Failed to fetch revisions"));
 			const { result } = renderWithClient();
 			const screen = await result;
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 
 			await expect.element(screen.getByLabelText("Title")).toBeVisible();
 			await expect
@@ -5613,7 +5627,7 @@ describe("ContentEditor revision view", () => {
 		it("goes back to editing when the shown version is no longer listed", async () => {
 			const { queryClient, result } = renderWithClient();
 			const screen = await result;
-			await screen.getByRole("button", { name: "View rev-old" }).click();
+			await viewVersion(screen, "rev-old");
 			await expect.element(screen.getByText("Sam Rivera", { exact: true })).toBeVisible();
 
 			vi.mocked(fetchRevisions).mockImplementation(async () => ({

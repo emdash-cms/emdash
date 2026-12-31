@@ -9,7 +9,7 @@ EmDash provides search engine optimization (SEO) features for content entries, p
 
 | Feature | Output | Requires |
 | --- | --- | --- |
-| [SEO panel](#edit-seo-fields-per-entry) | Title, description, image, canonical URL, and no-index per entry | SEO enabled on the collection |
+| [SEO tab](#edit-seo-fields-per-entry) | Title, description, image, canonical URL, and no-index per entry | SEO enabled on the collection |
 | [Head metadata](#render-seo-metadata-on-a-content-page) | Description, robots, canonical, Open Graph, and Twitter Card tags | `<EmDashHead>` in the page head |
 | [Structured data](#structured-data) | JSON-LD `BlogPosting` or `WebSite` | `<EmDashHead>` in the page head |
 | [Sitemaps](#sitemaps) | `/sitemap.xml` and `/sitemap-{collection}.xml` | SEO enabled on the collection |
@@ -38,15 +38,15 @@ Turn on **SEO** for a collection in **Content Types** in the EmDash admin. In a 
 }
 ```
 
-With SEO enabled, the editor of a saved entry shows an **SEO** panel, and the collection appears in the sitemap. Collections with **Routable** turned off stay out of the sitemap.
+With SEO enabled, the settings panel of a saved entry has an **SEO** tab, and the collection appears in the sitemap. Collections with **Routable** turned off stay out of the sitemap.
 
 ## Edit SEO fields per entry
 
-The **SEO** panel in the entry editor holds these fields:
+The **SEO** tab in the entry's settings panel holds these fields:
 
 - **OG Image** is the social preview image (`og:image`) and the image listed for the entry in the sitemap.
 - **SEO Title** replaces the entry title in social previews and structured data, and in `<title>` when the page renders the title from `getSeoMeta()`.
-- **Meta Description** is the summary shown below the title in search results. The panel counts characters against a 160-character guideline.
+- **Meta Description** is the summary shown below the title in search results. The tab counts characters against a 160-character guideline.
 - **Canonical URL** points search engines to the original version of a page that is duplicated from another URL.
 - **Hide from search engines** adds `noindex, nofollow` to the page and removes the entry from the sitemap and from `hreflang` alternates.
 
@@ -58,7 +58,7 @@ Imported or programmatically written SEO data can store a bare media ID. The edi
 
 Import layout hooks (`EmDashHead`, `EmDashBodyStart`, and `EmDashBodyEnd`) from `emdash/ui/hooks` to avoid loading Portable Text styles through the layout. Other imports from `emdash/ui`, including `Image`, `Media`, and `WidgetArea`, still bring those styles into the page. The hooks remain available from `emdash/ui` for compatibility.
 
-`<EmDashHead>` renders the SEO metadata for a page context. On a content page, pass the entry's collection and database ID as `content`, so `<EmDashHead>` applies the entry's SEO panel values.
+`<EmDashHead>` renders the SEO metadata for a page context. On a content page, pass the entry's collection and database ID as `content`, so `<EmDashHead>` applies the entry's SEO values.
 
 The following example renders the head of a post page. `getSeoMeta()` resolves the `<title>` and canonical URL, and `<EmDashHead>` renders the remaining tags:
 
@@ -129,7 +129,7 @@ Plugins can add or replace head tags through the [`page:metadata` hook](/plugins
 - An article page with a canonical URL gets a `BlogPosting` graph with the headline, description, image, publish and modified dates, author, and publisher that the page context provides. `kind: "content"` sets `pageType` to `"article"` unless the page context sets another type.
 - A page of any other type gets a `WebSite` graph with the site name and URL when the page context includes `siteName`.
 
-The JSON-LD uses the same title, description, and image as the Open Graph tags, including the editor's SEO panel values. Plugins can replace it through the `page:metadata` hook.
+The JSON-LD uses the same title, description, and image as the Open Graph tags, including the entry's SEO values. Plugins can replace it through the `page:metadata` hook.
 
 ## Sitemaps
 
@@ -189,7 +189,7 @@ To serve your own version, add a route file such as `src/pages/robots.txt.ts`, `
 
 A site created with the setup wizard starts in staging. Visitors can open it, but search engines are asked not to index it:
 
-- `<EmDashHead>` renders `<meta name="robots" content="noindex, nofollow">` on every page, overriding robots values from the SEO panel and plugin metadata contributions.
+- `<EmDashHead>` renders `<meta name="robots" content="noindex, nofollow">` on every page, overriding robots values from the **SEO** tab and plugin metadata contributions.
 - `/robots.txt` keeps its usual content, so crawlers can fetch the pages and see the tag. A `robots.txt` that blocks a page would hide its `noindex` tag, and search engines would keep a page they had already indexed. While the site is in staging, `robots.txt` isn't cached, so changes to it apply on the next request.
 
 The admin header shows a **Staging** badge while the site is in staging. When the site is ready, an administrator opens **Settings > General** and selects **Go live** under **Site Status**. Without the admin UI, an administrator can send `{ "staging": false }` to `POST /_emdash/api/settings` or use the MCP `settings_update` tool. **Switch back to staging** hides the site again, for example during a relaunch. Edge-cached pages show the previous state until they expire. Search engines drop a page that is already indexed the next time they crawl it.
@@ -245,6 +245,6 @@ EmDash logs requests that end in a 404 response. The **404 Errors** tab on the *
 
 ## Imported SEO data
 
-The [WordPress import](/migration/from-wordpress/#custom-fields-and-seo-data) through the EmDash Exporter can copy Yoast and Rank Math SEO titles and descriptions into **SEO Title** and **SEO Description** fields on the target collection. These are regular content fields, separate from the **SEO** panel, so the page template has to render them.
+The [WordPress import](/migration/from-wordpress/#custom-fields-and-seo-data) through the EmDash Exporter can copy Yoast and Rank Math SEO titles and descriptions into **SEO Title** and **SEO Description** fields on the target collection. These are regular content fields, separate from the **SEO** tab, so the page template has to render them.
 
-A [site transfer](/guides/site-transfer/) copies SEO panel values, SEO settings, and redirects to another EmDash site. The target site keeps its own site URL, which its sitemaps and `robots.txt` use.
+A [site transfer](/guides/site-transfer/) copies each entry's SEO values, the site's SEO settings, and redirects to another EmDash site. The target site keeps its own site URL, which its sitemaps and `robots.txt` use.

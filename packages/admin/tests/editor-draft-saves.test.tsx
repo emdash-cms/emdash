@@ -308,6 +308,7 @@ async function renderEditPage() {
 	await expect
 		.element(screen.getByRole("textbox", { name: "Title", exact: true }))
 		.toHaveValue("Draft title");
+	await screen.getByRole("tab", { name: "Revisions", exact: true }).click();
 	await vi.waitFor(() => expect(cachedList(queryClient)).toBeDefined());
 	return Object.assign(screen, { queryClient });
 }
@@ -476,6 +477,21 @@ describe("saving editor draft patches", () => {
 		});
 		await new Promise((resolve) => setTimeout(resolve, 2500));
 		expect(contentPuts()).toHaveLength(0);
+	});
+
+	it("saves two SEO patches in a row together, before the SEO tab was ever open", async () => {
+		server = createMockServer({ hasSeo: true });
+		await renderEditPage();
+
+		patchDraft([{ op: "set", field: "seo.title", value: "Hola" }]);
+		patchDraft([{ op: "set", field: "seo.description", value: "Resumen" }]);
+
+		await vi.waitFor(() => expect(requests("PUT")).toHaveLength(1));
+		expect(requests("PUT")[0]?.body).toMatchObject({
+			seo: { title: "Hola", description: "Resumen" },
+		});
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+		expect(requests("PUT")).toHaveLength(1);
 	});
 
 	it("saves the fields and the SEO text of one patch in two requests", async () => {
