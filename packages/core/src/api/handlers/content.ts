@@ -1371,6 +1371,15 @@ export async function handleContentGetIncludingTrashed(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		if (error instanceof IdentifierError && error.identifier === collection) {
+			return {
+				success: false,
+				error: {
+					code: "COLLECTION_NOT_FOUND",
+					message: `Collection '${collection}' not found`,
+				},
+			};
+		}
 		console.error("Content get error:", error);
 		return {
 			success: false,

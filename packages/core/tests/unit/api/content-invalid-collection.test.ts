@@ -6,6 +6,7 @@ import {
 	handleContentAuthors,
 	handleContentCompare,
 	handleContentGet,
+	handleContentGetIncludingTrashed,
 	handleContentList,
 	handleContentListTrashed,
 	handleContentTranslations,
@@ -32,6 +33,10 @@ describe("Content API invalid collection names", () => {
 	}> = [
 		{ name: "list", run: (db, collection) => handleContentList(db, collection, {}) },
 		{ name: "get", run: (db, collection) => handleContentGet(db, collection, "x") },
+		{
+			name: "get including trashed",
+			run: (db, collection) => handleContentGetIncludingTrashed(db, collection, "x"),
+		},
 		{ name: "trash", run: (db, collection) => handleContentListTrashed(db, collection) },
 		{ name: "authors", run: (db, collection) => handleContentAuthors(db, collection) },
 		{ name: "compare", run: (db, collection) => handleContentCompare(db, collection, "x") },
