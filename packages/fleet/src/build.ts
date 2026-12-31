@@ -36,6 +36,8 @@ const emdashPackageSchema = z.object({ name: z.literal("emdash"), version: z.str
 export interface ProjectBuild extends BuildInfo {
 	/** How many core migrations the build knows. */
 	migrations: number;
+	/** Their names, in the order they run. */
+	migrationNames: string[];
 	/** The project's locales; `null` for a project without any, absent when the build doesn't say. */
 	i18n?: I18nConfig | null;
 	/** Whether the build signs people in through an external provider instead of EmDash's own sign-in; absent when the build doesn't say. */
@@ -77,6 +79,7 @@ export async function readProjectBuild(projectDir: string): Promise<ProjectBuild
 		projectDir,
 		version: manifest.emdashVersion,
 		migrations: manifest.migrationSet.names.length,
+		migrationNames: manifest.migrationSet.names,
 		...(manifest.i18n === undefined ? {} : { i18n: manifest.i18n }),
 		...(manifest.externalAuth === undefined ? {} : { externalAuth: manifest.externalAuth }),
 	};

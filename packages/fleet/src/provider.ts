@@ -41,7 +41,10 @@ export interface StaleBinding {
 }
 
 export interface ResourceReport {
-	/** For `deployment`, `id` is the ID of the deployment that is running. */
+	/**
+	 * For `deployment`, `id` is the ID of the deployment that is running, or
+	 * the deployment's name when the provider can't tell which one is.
+	 */
 	found: Partial<Record<ResourceKind, { name: string; id: string }>>;
 	missing: ResourceKind[];
 	/**
@@ -294,6 +297,17 @@ export function otherStorageName(site: SiteSpec, binding: string): string {
 /** Whether the database that a deployment is bound to no longer exists: the provider has only its ID to name it. */
 export function wasDeleted(bound: ResourceRef): boolean {
 	return bound.name === bound.id;
+}
+
+/** Says that the database found by name isn't the one the site's deployment is bound to. */
+export function differentDatabase(
+	found: Pick<ResourceRef, "name" | "id">,
+	bound: ResourceRef,
+): string {
+	const other = wasDeleted(bound)
+		? `deployment is bound to, ${bound.id}, which was deleted`
+		: `site runs on, ${bound.name} (${bound.id})`;
+	return `the database found by name, ${found.name} (${found.id}), isn't the one the ${other}`;
 }
 
 /** The prefix of the fleet's derived resource names: its `namePrefix`, or `emdash`. */

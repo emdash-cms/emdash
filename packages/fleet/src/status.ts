@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
 import type { FleetEnv } from "./env.js";
+import type { CommandDependencies } from "./provision.js";
+import { createRedactor } from "./redact.js";
 import { commandResult, type CommandResult, type SiteResult, type SiteStatus } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import {
@@ -12,6 +14,8 @@ import {
 	versionSchema,
 } from "./site-http.js";
 import { resolveSiteToken, siteTokenSource, type TokenSource } from "./site-token.js";
+import { platformReader } from "./status-platform.js";
+import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
 const CORE_UPDATE_PATH = "/_emdash/api/admin/core-update";
 
@@ -34,6 +38,23 @@ export interface StatusSite extends SiteResult {
 	token: TokenSource;
 	/** Why the renewed token couldn't be saved to the `emdash login` store. It worked for this run. */
 	tokenUnsaved?: string;
+	/** Whether the site's marker says it was removed. Only when the platform was read. */
+	removed?: boolean;
+	removedAt?: string;
+	/**
+	 * How many core migrations of the project's build the site's database lacks.
+	 * Only for a `shared` site whose project is built, when the platform was read.
+	 */
+	pendingMigrations?: number;
+}
+
+export interface StatusResult extends CommandResult<StatusSite> {
+	/**
+	 * The provider that was asked whether each site was removed and for its
+	 * pending migrations. Left out when the config names none or its credential
+	 * isn't set; the sites then carry neither value.
+	 */
+	provider?: string;
 }
 
 export interface StatusOptions {
@@ -45,7 +66,11 @@ export interface StatusOptions {
 	concurrency?: number;
 	/** Milliseconds each request may take. Default: 10000. */
 	timeoutMs?: number;
+	/** How the sites are reached. Tests replace these. */
+	dependencies?: SiteRequests;
 }
+
+type SiteRequests = Pick<CommandDependencies, "fetch" | "fetchThroughZone">;
 
 const coreUpdateSchema = z.object({
 	data: z.object({
@@ -74,9 +99,11 @@ async function readLatest(
 	origin: string,
 	env: FleetEnv,
 	timeoutMs: number,
+	requests: { renew: typeof globalThis.fetch | undefined; read: typeof globalThis.fetch },
 ): Promise<Latest> {
 	const signIn = `run \`emdash login --url ${origin}\``;
-	const token = await resolveSiteToken(site, env, { timeoutMs });
+	// A renewal carries a body, which a request through the zone's nameservers doesn't send.
+	const token = await resolveSiteToken(site, env, { timeoutMs, fetch: requests.renew });
 	if (token.source === "none") {
 		const reason = token.reason ?? "the site's token is no longer in the store";
 		return token.signInNeeded
@@ -89,6 +116,7 @@ async function readLatest(
 		new URL(CORE_UPDATE_PATH, origin),
 		{ headers: { ...token.headers, Authorization: `Bearer ${token.token}` } },
 		timeoutMs,
+		requests.read,
 	);
 	if ("failure" in answer) {
 		return {
@@ -114,15 +142,25 @@ async function readLatest(
 			...unsaved,
 		};
 	}
+	const { latest, updateAvailable } = parsed.data.data;
+	const redact = createRedactor([token.token, ...Object.values(token.headers)]);
 	return {
 		status: "done",
-		...parsed.data.data,
+		latest: latest === null ? null : redact(latest),
+		updateAvailable,
 		...unsaved,
 	};
 }
 
-async function siteStatus(site: FleetSite, env: FleetEnv, timeoutMs: number): Promise<StatusSite> {
-	const origin = new URL(site.url).origin;
+/** `withhold`: why the site's token and its stored headers aren't sent. */
+async function siteStatus(
+	site: FleetSite,
+	env: FleetEnv,
+	timeoutMs: number,
+	dependencies: SiteRequests,
+	withhold: "removed" | "unread" | undefined,
+): Promise<StatusSite> {
+	const { origin, hostname } = new URL(site.url);
 	const credential = siteTokenSource(site, env);
 	const result: StatusSite = {
 		key: site.key,
@@ -139,55 +177,82 @@ async function siteStatus(site: FleetSite, env: FleetEnv, timeoutMs: number): Pr
 		result.error = { code, message };
 		return result;
 	};
-	if (credential.problem) {
+	if (credential.problem && !withhold) {
 		return fail("health", "CREDENTIAL_UNSENDABLE", credential.problem, [
 			latestSkipped("the site wasn't asked"),
 		]);
 	}
+	const reach = withZoneFallback(
+		dependencies.fetch ?? globalThis.fetch,
+		dependencies.fetchThroughZone ?? fetchThroughZone,
+	);
 	const health = await send(
 		new URL(HEALTH_PATH, origin),
-		{ headers: credential.headers },
+		{ headers: withhold ? {} : credential.headers },
 		timeoutMs,
+		reach.fetch,
 	);
+	const headersWithheld =
+		withhold === "unread" && Object.keys(credential.headers).length > 0
+			? "; the headers stored for the site weren't sent, because it isn't known whether the site was removed"
+			: "";
 	if ("failure" in health) {
-		return fail("health", "SITE_UNREACHABLE", `no answer from ${origin}: ${health.failure}`, [
-			latestSkipped("the site didn't answer"),
-		]);
+		return fail(
+			"health",
+			"SITE_UNREACHABLE",
+			`no answer from ${origin}: ${health.failure}${headersWithheld}`,
+			[latestSkipped("the site didn't answer")],
+		);
 	}
 	result.reachable = true;
 	result.httpStatus = health.status;
 	const parsed = healthSchema.safeParse(health.body);
 	if (health.status !== 200 || !parsed.success) {
 		const redirected = health.status >= 300 && health.status < 400;
-		return fail(
-			"health",
-			"NOT_EMDASH",
-			redirected
-				? `${origin} answered with a redirect (HTTP ${health.status}), which isn't followed; if the site's address changed, set its url to the new one`
-				: `${origin} answered with HTTP ${health.status}, but not as an EmDash site`,
-			[latestSkipped("the site didn't answer as EmDash")],
-		);
+		const answer = redirected
+			? `${origin} answered with a redirect (HTTP ${health.status}), which isn't followed; if the site's address changed, set its url to the new one`
+			: `${origin} answered with HTTP ${health.status}, but not as an EmDash site`;
+		return fail("health", "NOT_EMDASH", `${answer}${headersWithheld}`, [
+			latestSkipped("the site didn't answer as EmDash"),
+		]);
 	}
-	result.version = parsed.data.data.version;
-	if (parsed.data.data.deploymentId) result.deploymentId = parsed.data.data.deploymentId;
+	const redact = createRedactor(Object.values(credential.headers));
+	result.version = redact(parsed.data.data.version);
+	if (parsed.data.data.deploymentId) result.deploymentId = redact(parsed.data.data.deploymentId);
+	const notes = [
+		reach.used
+			? `asked through its zone's nameservers: this machine's resolver doesn't know ${hostname} yet, so a browser here may not open the site for a while`
+			: undefined,
+		!result.deploymentId && reportsDeploymentId(health.body)
+			? "the site's deployment ID isn't shown: it is longer than 128 characters or holds a control character"
+			: undefined,
+	].filter((note) => note !== undefined);
 	result.steps.push({
 		name: "health",
 		status: "done",
-		...(!result.deploymentId && reportsDeploymentId(health.body)
-			? {
-					detail:
-						"the site's deployment ID isn't shown: it is longer than 128 characters or holds a control character",
-				}
-			: {}),
+		...(notes.length > 0 ? { detail: notes.join("; ") } : {}),
 	});
 
+	if (withhold) {
+		result.steps.push(
+			latestSkipped(
+				withhold === "removed"
+					? "the site is marked as removed, so its token isn't sent"
+					: "it isn't known whether the site was removed, so its token isn't sent",
+			),
+		);
+		return result;
+	}
 	if (credential.source === "none") {
 		result.steps.push(
 			latestSkipped(site.tokenEnv ? `no token: ${site.tokenEnv} isn't set` : "no token"),
 		);
 		return result;
 	}
-	const latest = await readLatest(site, origin, env, timeoutMs);
+	const latest = await readLatest(site, origin, env, timeoutMs, {
+		renew: dependencies.fetch,
+		read: reach.fetch,
+	});
 	if (latest.tokenUnsaved) result.tokenUnsaved = latest.tokenUnsaved;
 	if (latest.status !== "done") {
 		if (latest.status === "failed") return fail("latest", "LATEST_FAILED", latest.detail);
@@ -232,18 +297,30 @@ async function mapConcurrently<Item, Result>(
  * route and, for a site with a token, the newest version it knows of. It
  * changes nothing, apart from renewing a stored token that has expired and
  * saving the new one. A site's token is sent only after the site answered as
- * EmDash.
+ * EmDash. A site whose hostname this machine's resolver doesn't know is asked
+ * through its zone's nameservers. When the config names a provider and its
+ * credential is set, each site also says whether it was removed and how many
+ * migrations are pending, and a removed site that doesn't answer as EmDash is
+ * `skipped`, not `failed`. The site's database is read first: a removed site
+ * is asked without its stored headers and its token, because its hostname may
+ * be someone else's by now, and so is a site of which the database doesn't
+ * say whether it was removed, because it may be a removed one.
  */
 export async function status(
 	fleet: LoadedFleet,
 	options: StatusOptions = {},
-): Promise<CommandResult<StatusSite>> {
+): Promise<StatusResult> {
 	const sites = selectSites(fleet, options.select);
 	const env = options.env ?? process.env;
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
-	return commandResult(
-		"status",
-		await mapConcurrently(sites, concurrency, (site) => siteStatus(site, env, timeoutMs)),
-	);
+	const platform = platformReader(fleet, env);
+	const read = await mapConcurrently(sites, concurrency, async (site) => {
+		const removed = await platform?.removed(site);
+		const withhold = removed ? "removed" : platform && removed === undefined ? "unread" : undefined;
+		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {}, withhold);
+		await platform?.read(site, result);
+		return result;
+	});
+	return { ...commandResult("status", read), ...(platform ? { provider: platform.provider } : {}) };
 }

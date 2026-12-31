@@ -1753,6 +1753,38 @@ describe("the Cloudflare fleet provider", () => {
 			},
 		);
 
+		it("deletes the secrets file before it passes a signal on", async () => {
+			const pidFile = join(root, "wrangler.pid");
+			await installWrangler(
+				`require("node:fs").writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(() => {}, 10_000);`,
+			);
+			const cloudflare = provider({}, {}, defaultDependencies.runWrangler);
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+			const realKill = process.kill.bind(process);
+			const secretsFiles = () =>
+				readdirSync(dirname(config.path)).filter((name) => name.startsWith(".secrets-"));
+			let left: string[] | undefined;
+			const kill = vi.spyOn(process, "kill").mockImplementation((pid, sent) => {
+				if (pid !== process.pid) return realKill(pid, sent);
+				left = secretsFiles();
+				return true;
+			});
+			try {
+				const deploying = cloudflare.deploy(site, config.path, { API_KEY: "value" });
+				await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+				expect(secretsFiles()).toHaveLength(1);
+
+				process.emit("SIGTERM", "SIGTERM");
+
+				await expect(deploying).rejects.toMatchObject({ code: "PLATFORM_ERROR" });
+				expect(left).toEqual([]);
+			} finally {
+				kill.mockRestore();
+			}
+		});
+
 		it("runs the Wrangler hoisted to the root of the project's workspace", async () => {
 			await installWrangler('console.log("hoisted");', root);
 			await writeFile(join(root, "pnpm-lock.yaml"), "");

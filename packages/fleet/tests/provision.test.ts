@@ -547,6 +547,7 @@ describe("provision", () => {
 				...commands.dependencies,
 				migrator: {
 					status: (migration) => migrator!.status(migration),
+					check: (migration) => migrator!.check(migration),
 					async apply(migration, state) {
 						const applied = await migrator!.apply(migration, state);
 						await withSiteDatabase((db) =>
@@ -998,30 +999,34 @@ describe("provision", () => {
 		expect((await run.provider().inspect(run.spec(withProvider))).found).toEqual({});
 	});
 
-	it("stops at a site whose marker says it was removed", async () => {
-		const fleet = run.fleet();
-		await provision(fleet, "bakery", commands.options());
-		await withSiteDatabase((db) =>
-			db
-				.updateTable("options")
-				.set({
-					value: JSON.stringify({
-						fleet: "conformance",
-						key: "bakery",
-						origin: "provisioned",
-						removedAt: "2026-11-20T10:00:00.000Z",
-					}),
-				})
-				.where("name", "=", "emdash:fleet")
-				.execute(),
-		);
-		const calls = run.observed.calls.length;
+	it.each(["provisioned", "adopted"])(
+		"stops at a removed site that was %s before",
+		async (origin) => {
+			const fleet = run.fleet();
+			await provision(fleet, "bakery", commands.options());
+			await withSiteDatabase((db) =>
+				db
+					.updateTable("options")
+					.set({
+						value: JSON.stringify({
+							fleet: "conformance",
+							key: "bakery",
+							origin,
+							removedAt: "2026-11-20T10:00:00.000Z",
+						}),
+					})
+					.where("name", "=", "emdash:fleet")
+					.execute(),
+			);
+			const calls = run.observed.calls.length;
 
-		await expect(provision(fleet, "bakery", commands.options())).rejects.toMatchObject({
-			code: "SITE_REMOVED",
-		});
-		expect(run.observed.calls.slice(calls)).toEqual(["inspect", "connectDatabase"]);
-	});
+			await expect(provision(fleet, "bakery", commands.options())).rejects.toMatchObject({
+				code: "SITE_REMOVED",
+				message: expect.stringContaining("reconcile --site bakery --restore"),
+			});
+			expect(run.observed.calls.slice(calls)).toEqual(["inspect", "connectDatabase"]);
+		},
+	);
 
 	it.each([
 		["deployment ID", { deploymentId: "another-deployment" }, "deployment another-deployment"],

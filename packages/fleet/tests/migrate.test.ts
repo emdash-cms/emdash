@@ -195,6 +195,8 @@ describe("the emdash migrate runner", () => {
 
 		await expect(cliMigrator.status(migration(nested))).resolves.toEqual({
 			pending: 1,
+			names: ["001_init"],
+			unknownApplied: [],
 			fingerprint: "db-1",
 		});
 	});

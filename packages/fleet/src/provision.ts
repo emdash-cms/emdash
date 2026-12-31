@@ -137,7 +137,7 @@ export interface SiteRun {
 	dependencies: CommandDependencies;
 }
 
-function shortId(id: string): string {
+export function shortId(id: string): string {
 	return UUID_PATTERN.test(id) ? id.slice(0, 8) : id;
 }
 
@@ -200,17 +200,24 @@ async function suppliedEncryptionKey(variable: string, env: FleetEnv): Promise<s
 }
 
 function requireOwnership(spec: SiteSpec, state: SiteDatabaseState): void {
+	const { marker } = state;
+	if (
+		marker &&
+		marker !== "invalid" &&
+		marker.removedAt &&
+		marker.fleet === spec.fleet &&
+		marker.key === spec.key
+	) {
+		throw new FleetUsageError(
+			"SITE_REMOVED",
+			`"${spec.key}" was removed on ${marker.removedAt}. To bring it back, run reconcile --site ${spec.key} --restore. For a new site pick another key, because a key never names another site.`,
+		);
+	}
 	const ownership = checkOwnership(spec, state);
 	if (!ownership.owned) {
 		throw new FleetUsageError(
 			"SITE_NOT_OWNED",
 			`"${spec.key}" can't be provisioned, because the database ${spec.names.database} ${ownership.reason}. Pick another key${ownership.adoptable ? ", or adopt the site" : ""}.`,
-		);
-	}
-	if (state.marker && state.marker !== "invalid" && state.marker.removedAt) {
-		throw new FleetUsageError(
-			"SITE_REMOVED",
-			`"${spec.key}" was removed on ${state.marker.removedAt}, and a key never names another site. Pick another key for a new site.`,
 		);
 	}
 }
@@ -232,51 +239,75 @@ async function chosenAdmin(db: Kysely<Database>, spec: SiteSpec, email: string) 
 }
 
 /** Whether setup still has work: it isn't complete, or it ended before the Admin existed. */
-function needsSetup(state: SiteDatabaseState | undefined): boolean {
+export function needsSetup(state: SiteDatabaseState | undefined): boolean {
 	return !state?.setupComplete || state.users.length === 0;
 }
 
-interface HealthTarget {
+export interface HealthTarget {
 	/** Left out when this run didn't deploy: the site then runs whatever build it got last. */
 	version?: string;
 	deploymentId: string;
 }
 
+const emdashErrorSchema = z.object({ error: z.object({ code: z.string() }) });
+
+/** The last answer of a site that didn't report the deployment in time. */
+interface UnhealthyAnswer {
+	text: string;
+	/**
+	 * A proxy in front of the site can have given it, such as a sign-in page or a
+	 * refusal. A server error, a missing route and an error in EmDash's own format
+	 * are the site's.
+	 */
+	maybeProxy: boolean;
+}
+
 /**
- * Polls the site's health route until it reports the target. Returns the last
- * answer when the time is up.
+ * Polls the site's health route until it reports the target. When the time is
+ * up, returns the last answer that the site gave itself, or else the last one.
  */
-async function waitForHealth(
+export async function waitForHealth(
 	run: SiteRun,
 	target: HealthTarget,
 	headers: Record<string, string>,
-): Promise<string | undefined> {
+): Promise<UnhealthyAnswer | undefined> {
 	const fetch = run.dependencies.fetch ?? globalThis.fetch;
 	const sleep =
 		run.dependencies.sleep ??
 		((milliseconds: number) => new Promise<void>((done) => setTimeout(done, milliseconds)));
 	const url = new URL(HEALTH_PATH, run.site.url);
 	const deadline = Date.now() + (run.setup.healthTimeoutMs ?? DEFAULT_HEALTH_TIMEOUT_MS);
-	let last = "no answer";
+	let last: UnhealthyAnswer = { text: "no answer", maybeProxy: false };
+	let own: UnhealthyAnswer | undefined;
 	while (true) {
 		// oxlint-disable-next-line no-await-in-loop -- polls until the site reports the deployment
 		const answer = await send(url, { headers }, HEALTH_REQUEST_TIMEOUT_MS, fetch);
 		if ("failure" in answer) {
-			last = answer.failure;
+			last = { text: answer.failure, maybeProxy: false };
 		} else {
 			const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
 			if (!health?.success) {
-				last = `HTTP ${answer.status}, not EmDash's health route`;
+				last = {
+					text: `HTTP ${answer.status}, not EmDash's health route`,
+					maybeProxy:
+						answer.status < 500 &&
+						answer.status !== 404 &&
+						!emdashErrorSchema.safeParse(answer.body).success,
+				};
 			} else if (
 				(target.version === undefined || health.data.data.version === target.version) &&
 				health.data.data.deploymentId === target.deploymentId
 			) {
 				return undefined;
 			} else {
-				last = `emdash ${health.data.data.version}, deployment ${health.data.data.deploymentId ?? "unknown"}`;
+				last = {
+					text: `emdash ${health.data.data.version}, deployment ${health.data.data.deploymentId ?? "unknown"}`,
+					maybeProxy: false,
+				};
 			}
+			if (!last.maybeProxy) own = last;
 		}
-		if (Date.now() >= deadline) return last;
+		if (Date.now() >= deadline) return own ?? last;
 		// oxlint-disable-next-line no-await-in-loop -- waits between polls
 		await sleep(HEALTH_POLL_MS);
 	}
@@ -823,7 +854,9 @@ export async function completeSite(
 			credential.headers,
 		);
 		if (last !== undefined) {
-			throw new Error(`${site.url} didn't report ${expected} in time. Its last answer: ${last}.`);
+			throw new Error(
+				`${site.url} didn't report ${expected} in time. Its last answer: ${last.text}.`,
+			);
 		}
 		record(
 			"health",

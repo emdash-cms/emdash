@@ -6,7 +6,9 @@ import {
 	abandon,
 	provision,
 	reconcile,
+	remove as removeSite,
 	resolveFleetConfig,
+	restore,
 	siteSpec,
 	type ProvisionOptions,
 } from "@emdash-cms/fleet";
@@ -395,4 +397,66 @@ describe("provision on Cloudflare", () => {
 		expect(asked).toBe(false);
 		expect(account.databases.size).toBe(1);
 	});
+
+	it.for([
+		[
+			"a Wrangler build",
+			async (cron: string) => {
+				const path = join(root, "site", "dist", "server", "wrangler.json");
+				const config = JSON.parse(await readFile(path, "utf8"));
+				await writeFile(path, JSON.stringify({ ...config, triggers: { crons: [cron] } }));
+			},
+		],
+		[
+			"a Build Output build",
+			async (cron: string) => {
+				await rm(join(root, "site", "dist"), { recursive: true, force: true });
+				await writeBuildOutput(join(root, "site"), {
+					triggers: [{ type: "scheduled", schedule: cron }],
+				});
+			},
+		],
+	] as const)(
+		"restores the Cron Trigger of %s when the site's generated config is gone",
+		async ([, writeBuild]) => {
+			const cron = "*/5 * * * *";
+			await writeBuild(cron);
+			const { fleet: base, options } = setup();
+			const fleet = resolveFleetConfig(
+				{
+					name: "agency",
+					provider: base.provider!,
+					defaults: { layout: "shared", project: "./site" },
+					sites: { bakery: { url: "https://bakery.example.com", tokenEnv: "SITE_TOKEN" } },
+				},
+				join(root, "fleet.config.ts"),
+			);
+			const env = { ...options.env, SITE_TOKEN: "ec_pat_restore_4c1d" };
+			expect((await provision(fleet, "bakery", { ...options, env })).sites[0]?.status).toBe("done");
+			const worker = [...account.workers.values()][0]!;
+			expect(worker.crons).toEqual([cron]);
+			const removed = await removeSite(fleet, "bakery", {
+				out: "exports",
+				cwd: root,
+				env,
+				dependencies: {
+					fetch: async (input, init) =>
+						new URL(input instanceof Request ? input.url : input).pathname ===
+						"/_emdash/api/admin/transfer/exports"
+							? Response.json({ data: { items: [] } })
+							: account.siteFetch(input, init),
+					exporter: { export: (site) => writeFile(site.output, "package") },
+				},
+			});
+			expect(removed.sites[0]?.status).toBe("done");
+			expect(worker.crons).toEqual([]);
+			await rm(join(root, ".emdash", "fleet"), { recursive: true, force: true });
+
+			const restored = await restore(fleet, "bakery", { env });
+
+			expect(restored.sites[0]?.error).toBeUndefined();
+			expect(restored.sites[0]?.status).toBe("done");
+			expect(worker.crons).toEqual([cron]);
+		},
+	);
 });

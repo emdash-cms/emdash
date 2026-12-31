@@ -170,7 +170,10 @@ export async function adopt(
 				marker.key === key &&
 				marker.removedAt
 			) {
-				throw new CheckFailed(`the site was removed on ${marker.removedAt}`);
+				throw new CheckFailed(
+					`the site was removed on ${marker.removedAt}. To bring it back, run reconcile --site ${key} --restore`,
+					"SITE_REMOVED",
+				);
 			}
 			current = "resources";
 		}
