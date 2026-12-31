@@ -451,11 +451,11 @@ describe("leaving the content editor", () => {
 	});
 
 	it("keeps what a Save stored while its schedule is removed before the entry is read again", async () => {
+		const data = { title: "Edited title" };
+		const unscheduled = { data: { item: { ...CREATED, data }, _rev: "rev-3" } };
 		mockFetch
 			.on("GET", ENTRY_PATH, { data: { item: SCHEDULED, _rev: "rev-1" } })
-			.on("DELETE", `${ENTRY_PATH}/schedule?locale=en`, {
-				data: { item: { ...CREATED, data: { title: "Edited title" } }, _rev: "rev-3" },
-			});
+			.on("DELETE", `${ENTRY_PATH}/schedule?locale=en`, unscheduled);
 		const { queryClient, screen, title } = await renderEditor((router) =>
 			openPost(router, CREATED.id),
 		);
@@ -463,15 +463,46 @@ describe("leaving the content editor", () => {
 		await expect.poll(reloadIsBlocked).toBe(true);
 		const writes = recordEntryWrites();
 
-		holdEntryReads();
+		mockFetch.on("GET", ENTRY_PATH, { data: { item: { ...SCHEDULED, data }, _rev: "rev-2" } });
+		const reads = holdEntryReads();
 		screen.getByRole("button", { name: "Save", exact: true }).element().click();
 		await expect.poll(reloadIsBlocked).toBe(false);
+		mockFetch.on("GET", ENTRY_PATH, unscheduled);
 		screen.getByRole("button", { name: "Remove schedule" }).element().click();
 		await expect.poll(() => writes.length).toBe(2);
 		await expect.poll(() => queryClient.isMutating()).toBe(0);
 		await new Promise((resolve) => setTimeout(resolve, 50));
-
 		await expect.element(title).toHaveValue("Edited title");
+
+		reads.release();
+		await expect
+			.element(screen.getByRole("button", { name: "Schedule", exact: true }))
+			.toBeVisible();
+		await expect.element(title).toHaveValue("Edited title");
+	});
+
+	it("publishes an entry whose failed Save was undone", async () => {
+		mockFetch
+			.on("GET", ENTRY_PATH, { data: { item: CREATED, _rev: "rev-1" } })
+			.on(
+				"PUT",
+				`${ENTRY_PATH}?locale=en`,
+				{ error: { code: "INTERNAL", message: "The server is down." } },
+				500,
+			);
+		const { screen, title } = await renderSavedEntry();
+		const writes = recordEntryWrites();
+		await title.fill("Edited title");
+		screen.getByRole("button", { name: "Save", exact: true }).element().click();
+		await expect.element(screen.getByText("The server is down.").first()).toBeVisible();
+		await title.fill(CREATED.data.title);
+		await publishNow(screen);
+
+		await expect.poll(() => writes.length).toBe(2);
+		expect(writes[1]).toMatchObject({
+			method: "POST",
+			path: `${ENTRY_PATH}/publish?locale=en`,
+		});
 	});
 
 	it("shows that the schedule is gone when a read from before its removal arrives after another entry is opened", async () => {
