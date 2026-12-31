@@ -1,5 +1,5 @@
 import { CURRENT_PLUGIN_CAPABILITIES } from "@emdash-cms/plugin-types";
-import { registryLoader } from "@emdash-cms/registry-loader";
+import { registryLoader, type RegistryEntryData } from "@emdash-cms/registry-loader";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,6 +7,7 @@ import {
 	isNewPlugin,
 	isOfficialPublisher,
 	isRegistryRequestRejected,
+	listingImageUrl,
 	permissionCopy,
 	permissionCountLabel,
 	pluginPath,
@@ -165,6 +166,73 @@ describe("registry presentation boundaries", () => {
 
 		expect(isLiveEntryNotFoundError(notFound)).toBe(true);
 		expect(isLiveEntryNotFoundError(new Error("upstream unavailable"))).toBe(false);
+	});
+});
+
+describe("listing images", () => {
+	function entry(): RegistryEntryData {
+		const image = {
+			blob: {
+				$type: "blob",
+				ref: { $link: "bafkreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+				mimeType: "image/png",
+				size: 1000,
+			},
+			url: "https://publisher.example/cover.png",
+			checksum: "bciqaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		};
+		return {
+			latestRelease: {
+				did: "did:plc:abcdefghijklmnopqrstuvwx",
+				package: "freeform",
+				version: "1.0.0",
+				cid: "bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				artifactCaches: [
+					{
+						$type: "com.emdashcms.experimental.aggregator.defs#recordScopedBlobCache",
+						serviceEndpoint: "https://cdn.em-da.sh",
+					},
+				],
+				release: { artifacts: { icon: image, banner: image, screenshots: [image] } },
+			},
+		} as never;
+	}
+
+	it("keeps cover requests out of the RuAdList /img/banner/ URL rule", () => {
+		const data = entry();
+		const url = listingImageUrl(data, "banner");
+
+		expect(url).toBeDefined();
+		expect(url).not.toContain("/img/banner/");
+		const parsed = new URL(url!);
+		expect(parsed.origin).toBe("https://cdn.em-da.sh");
+		expect(parsed.pathname.split("/").slice(-6)).toEqual([
+			"r",
+			data.latestRelease!.did,
+			"com.emdashcms.experimental.package.release",
+			"freeform:1.0.0",
+			data.latestRelease!.cid,
+			"bafkreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		]);
+	});
+
+	it("still supplies icons and screenshots from the image cache", () => {
+		const data = entry();
+		expect(listingImageUrl(data, "icon")).toContain("/img/avatar/r/");
+		expect(listingImageUrl(data, "screenshot")).toContain("/img/feed_fullsize/r/");
+		expect(listingImageUrl(data, "screenshot", 1)).toBeUndefined();
+	});
+
+	it("falls back to the publisher URL when no cache is advertised", () => {
+		const data = entry();
+		data.latestRelease!.artifactCaches = [];
+		expect(listingImageUrl(data, "banner")).toBe("https://publisher.example/cover.png");
+	});
+
+	it("does not expose images that require authentication", () => {
+		const data = entry();
+		data.latestRelease!.release!.artifacts.banner!.requiresAuth = true;
+		expect(listingImageUrl(data, "banner")).toBeUndefined();
 	});
 });
 
