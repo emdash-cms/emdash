@@ -843,6 +843,25 @@ describe("TaxonomyManager", () => {
 		});
 	});
 
+	it("generates a term slug without Latin diacritics, and sends a typed one as typed", async () => {
+		const screen = await render(<TaxonomyManager taxonomyName="categories" />, {
+			wrapper: Wrapper,
+		});
+		await screen.getByRole("button", { name: ADD_CATEGORY_BUTTON_REGEX }).click();
+		const slug = screen.getByRole("textbox", { name: "Slug" });
+		await screen.getByLabelText("Name").fill("přijímání");
+		await expect.element(slug).toHaveValue("prijimani");
+
+		await slug.fill("příjem");
+		await userEvent.keyboard("{Enter}");
+
+		await vi.waitFor(() => {
+			const call = vi.mocked(apiFetch).mock.calls.find(([, init]) => init?.method === "POST");
+			const body = typeof call?.[1]?.body === "string" ? JSON.parse(call[1].body) : undefined;
+			expect(body).toMatchObject({ label: "přijímání", slug: "příjem" });
+		});
+	});
+
 	it("sends a manually edited term slug", async () => {
 		const screen = await render(<TaxonomyManager taxonomyName="categories" />, {
 			wrapper: Wrapper,

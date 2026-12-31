@@ -3,6 +3,7 @@ import { defineConfig } from "tsdown";
 export default defineConfig({
 	entry: [
 		"src/slugify.ts",
+		"src/generate-slug.ts",
 		"src/slugify-identifier.ts",
 		"src/html-block.ts",
 		"src/portable-text-table.ts",

@@ -41,6 +41,17 @@ describeEachDialect("taxonomy term slug generation", (dialect) => {
 		expect(result.data.term.slug).toBe(expected);
 	});
 
+	it("derives a slug without Latin diacritics, and keeps a typed slug as typed", async () => {
+		const generated = await handleTermCreate(ctx.db, "tags", { label: "přijímání" });
+		const typed = await handleTermCreate(ctx.db, "tags", { label: "Příjem", slug: "příjem" });
+
+		expect(generated.success).toBe(true);
+		expect(typed.success).toBe(true);
+		if (!generated.success || !typed.success) return;
+		expect(generated.data.term.slug).toBe("prijimani");
+		expect(typed.data.term.slug).toBe("příjem");
+	});
+
 	it("uses a deterministic fallback for emoji-only labels", async () => {
 		const result = await handleTermCreate(ctx.db, "tags", { label: "🎵🎵" });
 

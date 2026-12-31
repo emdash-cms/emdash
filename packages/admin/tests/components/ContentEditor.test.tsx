@@ -932,6 +932,32 @@ describe("ContentEditor", () => {
 			await expect.element(screen.getByLabelText("Slug")).toHaveValue("hello-world");
 		});
 
+		it("auto-generates a slug without Latin diacritics", async () => {
+			const screen = await renderEditor({ isNew: true });
+			const slugInput = screen.getByLabelText("Slug");
+
+			await screen.getByLabelText("Title").fill("Nội dung ở đây có dấu");
+			await expect.element(slugInput).toHaveValue("noi-dung-o-day-co-dau");
+
+			await screen.getByLabelText("Title").fill("東京");
+			await expect.element(slugInput).toHaveValue("東京");
+		});
+
+		it("keeps the diacritics of a manually entered slug", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({ isNew: true, onSave });
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.fill("příjem");
+			await screen.getByLabelText("Title").fill("Příjem zboží");
+			await expect.element(slugInput).toHaveValue("příjem");
+
+			await screen.getByRole("button", { name: "Save" }).first().click();
+
+			await vi.waitFor(() =>
+				expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "příjem" })),
+			);
+		});
+
 		it("slug accepts manual override", async () => {
 			const screen = await renderEditor({ isNew: true });
 			const slugInput = screen.getByLabelText("Slug");

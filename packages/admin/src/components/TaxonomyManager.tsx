@@ -60,7 +60,7 @@ import {
 	useTakenValue,
 } from "../lib/dialog-form.js";
 import { inlineLabel } from "../lib/inline-label.js";
-import { slugify, slugifyIdentifier } from "../lib/utils";
+import { generateSlug, slugifyIdentifier } from "../lib/utils";
 import { ADMIN_NAV_ICONS } from "./admin-navigation-icons.js";
 import { BulkTagDialog } from "./BulkTagDialog.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
@@ -148,7 +148,7 @@ const NUMERIC_SUFFIX_PATTERN = /^\d+$/;
  * in use. Term slugs are unique per taxonomy and locale, not per parent.
  */
 function freeTermSlug(label: string, terms: TaxonomyTerm[]): string {
-	const base = slugify(label);
+	const base = generateSlug(label);
 	const slugs = flattenTerms(terms).map((term) => term.slug);
 	if (!slugs.includes(base)) return base;
 	const prefix = `${base}-`;
