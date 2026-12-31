@@ -65,16 +65,22 @@ export async function handleCommentList(
 		let nextCursor: string | undefined;
 
 		if (options.threaded) {
-			// Threaded mode: fetch all approved comments (capped) so threading
-			// doesn't lose children that would fall on later pages.
+			// Repository pages are capped at 100; collect them before assembling threads
+			// so replies on later pages can attach to their parents.
 			const MAX_THREADED = 500;
-			const result = await repo.findByContent(collection, contentId, {
-				status: "approved",
-				limit: MAX_THREADED,
-			});
-			const threaded = CommentRepository.assembleThreads(result.items);
+			const comments: Comment[] = [];
+			let cursor: string | undefined;
+			do {
+				const result = await repo.findByContent(collection, contentId, {
+					status: "approved",
+					limit: MAX_THREADED - comments.length,
+					cursor,
+				});
+				comments.push(...result.items);
+				cursor = result.nextCursor;
+			} while (cursor && comments.length < MAX_THREADED);
+			const threaded = CommentRepository.assembleThreads(comments);
 			publicItems = threaded.map((c) => CommentRepository.toPublicComment(c));
-			// No cursor for threaded mode — all comments returned at once
 		} else {
 			const result = await repo.findByContent(collection, contentId, {
 				status: "approved",
