@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { printableJson, withoutControlCharacters } from "../src/terminal.js";
+import { hasControlCharacters, printableJson, withoutControlCharacters } from "../src/terminal.js";
 
 describe("withoutControlCharacters", () => {
 	it("keeps letters of every script", () => {
 		const text = "B\u00e4ckerei M\u00fcller, \u6771\u4eac, \u0645\u062e\u0628\u0632";
 
 		expect(withoutControlCharacters(text)).toBe(text);
+		expect(hasControlCharacters(text)).toBe(false);
 	});
 
 	it.each([
@@ -18,6 +19,7 @@ describe("withoutControlCharacters", () => {
 		{ name: "a line separator", text: "one\u2028two", clean: "one?two" },
 	])("replaces $name", ({ text, clean }) => {
 		expect(withoutControlCharacters(text)).toBe(clean);
+		expect(hasControlCharacters(text)).toBe(true);
 	});
 });
 
@@ -31,7 +33,7 @@ describe("printableJson", () => {
 	it("prints no character that acts on a terminal", () => {
 		const text = printableJson(result);
 
-		expect(withoutControlCharacters(text.replaceAll("\n", ""))).toBe(text.replaceAll("\n", ""));
+		expect(text.split("\n").some(hasControlCharacters)).toBe(false);
 		expect(text).toContain("B\u00e4ckerei, \u0645\u062e\u0628\u0632");
 	});
 

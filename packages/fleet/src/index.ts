@@ -8,6 +8,13 @@ export type {
 	SiteEntry,
 	SiteLayout,
 } from "./config.js";
+export { loadFleetEnv } from "./env.js";
+export type { FleetEnv, LoadedFleetEnv, LoadFleetEnvOptions } from "./env.js";
+export { FleetUsageError } from "./errors.js";
+export type { FleetUsageErrorCode } from "./errors.js";
 export { list } from "./list.js";
 export type { ListedSite } from "./list.js";
 export type { CommandResult, SiteResult, SiteStatus } from "./result.js";
+export type { SiteSelection } from "./selection.js";
+export { status } from "./status.js";
+export type { StatusOptions, StatusSite, TokenSource } from "./status.js";

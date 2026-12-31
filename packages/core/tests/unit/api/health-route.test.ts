@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("astro:middleware", () => ({
 	defineMiddleware: (handler: unknown) => handler,
@@ -89,5 +89,57 @@ describe("EmDash health endpoint", () => {
 		expect(response.status).toBe(200);
 		expect(next).toHaveBeenCalledOnce();
 		expect(sessionGet).not.toHaveBeenCalled();
+	});
+});
+
+describe("EmDash health endpoint deployment ID", () => {
+	const VERSION_ID = "3f2a9c1e-5d47-4b0a-9c5e-1f2d3a4b5c6d";
+
+	afterEach(() => {
+		vi.doUnmock("virtual:emdash/env");
+		vi.unstubAllEnvs();
+		vi.resetModules();
+	});
+
+	async function healthData(workerEnv: Record<string, unknown> | undefined) {
+		vi.resetModules();
+		vi.doMock("virtual:emdash/env", () => ({ env: workerEnv }), { virtual: true });
+		const { GET: health } = await import("../../../src/astro/routes/api/health.js");
+		const response = await health({ locals: { emdash: { config: {} } } } as never);
+		const body = (await response.json()) as { data: Record<string, unknown> };
+		return body.data;
+	}
+
+	it("reports the Worker version ID from the version metadata binding on Cloudflare", async () => {
+		const data = await healthData({
+			CF_VERSION_METADATA: { id: VERSION_ID, tag: "", timestamp: "2026-11-28T09:00:00.000Z" },
+		});
+
+		expect(data.deploymentId).toBe(VERSION_ID);
+	});
+
+	it("reports EMDASH_DEPLOYMENT_ID on other platforms", async () => {
+		vi.stubEnv("EMDASH_DEPLOYMENT_ID", "build-42");
+
+		const data = await healthData(undefined);
+
+		expect(data.deploymentId).toBe("build-42");
+	});
+
+	it.each([
+		{ name: "another platform without the variable", workerEnv: undefined, variable: undefined },
+		{ name: "another platform with an empty variable", workerEnv: undefined, variable: "" },
+		{ name: "a Worker without the binding", workerEnv: {}, variable: "build-42" },
+		{
+			name: "a Worker whose version ID is empty",
+			workerEnv: { CF_VERSION_METADATA: { id: "", tag: "", timestamp: "" } },
+			variable: undefined,
+		},
+	])("leaves the field out on $name", async ({ workerEnv, variable }) => {
+		if (variable !== undefined) vi.stubEnv("EMDASH_DEPLOYMENT_ID", variable);
+
+		const data = await healthData(workerEnv);
+
+		expect(data).toEqual({ product: "emdash", version: "dev", registry: false });
 	});
 });
