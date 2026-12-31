@@ -16,5 +16,20 @@ export { list } from "./list.js";
 export type { ListedSite } from "./list.js";
 export type { CommandResult, SiteResult, SiteStatus } from "./result.js";
 export type { SiteSelection } from "./selection.js";
+export { trimHttpWhitespace } from "./site-http.js";
 export { status } from "./status.js";
 export type { StatusOptions, StatusSite, TokenSource } from "./status.js";
+export type { SiteResources } from "./config.js";
+export { FleetProviderError, otherStorageName, siteSpec } from "./provider.js";
+export type {
+	BuildInfo,
+	FleetProvider,
+	FleetProviderErrorCode,
+	LimitReport,
+	ProviderContext,
+	ResourceKind,
+	ResourceRef,
+	ResourceReport,
+	SiteSpec,
+	StaleBinding,
+} from "./provider.js";

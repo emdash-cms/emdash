@@ -2492,6 +2492,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../core
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.2
       zod:
         specifier: 'catalog:'
         version: 4.6.7

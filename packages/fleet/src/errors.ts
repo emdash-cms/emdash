@@ -6,9 +6,14 @@ export type FleetUsageErrorCode =
 	| "ENV_FILE_NOT_FOUND"
 	| "ENV_FILE_UNREADABLE"
 	| "ENV_FILE_TRACKED"
-	| "ENV_FILE_UNCHECKED";
+	| "ENV_FILE_UNCHECKED"
+	| "PROVIDER_REQUIRED"
+	| "CREDENTIAL_MISSING";
 
-/** A command stopped before it did anything: a wrong selection or an env file it won't read. */
+/**
+ * A command stopped before it changed anything: a wrong selection, an env
+ * file it won't read, or a missing provider or credential.
+ */
 export class FleetUsageError extends Error {
 	override readonly name = "FleetUsageError";
 
