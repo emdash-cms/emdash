@@ -1151,6 +1151,19 @@ export function createMcpServer(
 					.string()
 					.optional()
 					.describe("Filter by locale (e.g. 'en', 'fr'). Only relevant when i18n is enabled."),
+				q: z
+					.string()
+					.trim()
+					.min(1)
+					.max(200)
+					.optional()
+					.describe(
+						"Search the collection's title or name, slug, and searchable fields. Case-insensitive. " +
+							"Matching depends on the server. On SQLite, when the collection has search enabled and a " +
+							"working search index, each word of q matches the start of a word, or q matches the start " +
+							"of the slug, so 'app' finds 'apple' but not 'happy'. Everywhere else, including " +
+							"PostgreSQL, q matches text anywhere in a field, so 'app' also finds 'happy'.",
+					),
 				markdown: z
 					.boolean()
 					.optional()
@@ -1174,6 +1187,7 @@ export function createMcpServer(
 				orderBy: args.orderBy,
 				order: args.order,
 				locale: args.locale,
+				q: args.q,
 			});
 			// A published entry can still carry a pending draft.
 			const result =
