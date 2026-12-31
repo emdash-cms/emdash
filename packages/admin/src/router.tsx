@@ -1751,7 +1751,7 @@ function ContentEditPage() {
 	});
 
 	const handleContentUpdateSuccess = React.useCallback(
-		async (targetId: string, targetCollection = collection) => {
+		async (targetId: string, savedItem: ContentItem, targetCollection = collection) => {
 			// Invalidate by (collection, id) prefix without the locale object: the
 			// editor's read query is keyed `{ locale: activeLocale }` (undefined when
 			// i18n is off) while `rawItem.locale` is the DB default "en", so a
@@ -1766,14 +1766,14 @@ function ContentEditPage() {
 				queryKey: ["revisions", targetCollection, targetId],
 			});
 			// Invalidate the cached draft revision so stale data doesn't overwrite the form
-			if (rawItem?.draftRevisionId) {
+			if (savedItem.draftRevisionId) {
 				await queryClient.invalidateQueries({
-					queryKey: ["revision", rawItem.draftRevisionId],
+					queryKey: ["revision", savedItem.draftRevisionId],
 				});
 			}
 			await contentRefresh;
 		},
-		[collection, queryClient, rawItem?.draftRevisionId],
+		[collection, queryClient],
 	);
 	const recoverFromSaveConflict = React.useCallback(
 		async (
@@ -1873,7 +1873,7 @@ function ContentEditPage() {
 				updateEditorSavePendingCount(variables.targetId, 1);
 			}
 		},
-		onSuccess: (_, variables) => {
+		onSuccess: (savedItem, variables) => {
 			// Only a save the writer started resolves the conflict. An author or SEO
 			// write carries the recovered token too, and clearing the notice for one
 			// would hand the editor's stale copy a token the server accepts.
@@ -1884,7 +1884,11 @@ function ContentEditPage() {
 				if (autosaveMutation.isError && autosaveMutation.variables?.targetId === variables.targetId)
 					autosaveMutation.reset();
 			}
-			void handleContentUpdateSuccess(variables.targetId, variables.targetCollection).then(() => {
+			void handleContentUpdateSuccess(
+				variables.targetId,
+				savedItem,
+				variables.targetCollection,
+			).then(() => {
 				if (variables.source === "editor") resetEditorItem(variables.targetId);
 				return undefined;
 			});
@@ -1921,9 +1925,9 @@ function ContentEditPage() {
 			recordWriteRevision(targetId, savedItem);
 			return savedItem;
 		},
-		onSuccess: (_, { targetCollection, targetId }) => {
+		onSuccess: (savedItem, { targetCollection, targetId }) => {
 			setConflictedEntryId((current) => (current === targetId ? "" : current));
-			void handleContentUpdateSuccess(targetId, targetCollection);
+			void handleContentUpdateSuccess(targetId, savedItem, targetCollection);
 		},
 		// The publication-date dialog shows the failure.
 		onError: async (error, { targetCollection, targetId, targetLocale }) => {
@@ -2668,7 +2672,7 @@ function ContentEditPage() {
 		async (restoredItem: ContentItem) => {
 			recordWriteRevision(id, restoredItem);
 			setConflictedEntryId((conflicted) => (conflicted === id ? "" : conflicted));
-			await handleContentUpdateSuccess(id);
+			await handleContentUpdateSuccess(id, restoredItem);
 			resetEditorItem(id);
 		},
 		[id, recordWriteRevision, setConflictedEntryId, handleContentUpdateSuccess, resetEditorItem],
