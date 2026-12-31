@@ -19,6 +19,20 @@ describe("enrichImageMetadata", () => {
 		expect(result.blurhash).toBeTruthy();
 	});
 
+	it("keeps canvas dimensions but skips the placeholder for a partial first PNG frame", async () => {
+		// The default image covers 64 × 1 pixels. The first animation frame covers only 1 × 1.
+		const png = new Uint8Array(
+			Buffer.from(
+				"iVBORw0KGgoAAAANSUhEUgAAAEAAAAABCAYAAABubagXAAAACGFjVEwAAAABAAAAALQt6aAAAAAPSURBVHicY/jPwPB/JGMABIF/gYjAif8AAAAaZmNUTAAAAAAAAAABAAAAAQAAAAAAAAAAAAEACgAAWn8w0AAAABFmZEFUAAAAAXicY/jPwPAfAAUAAf/m9La/AAAAAElFTkSuQmCC",
+				"base64",
+			),
+		);
+		const result = await enrichImageMetadata(png, "image/png");
+		expect(result).toMatchObject({ width: 64, height: 1 });
+		expect(result.blurhash).toBeUndefined();
+		expect(result.dominantColor).toBeUndefined();
+	});
+
 	it("returns an empty object for non-image content types", async () => {
 		const result = await enrichImageMetadata(new Uint8Array([1, 2, 3]), "application/pdf");
 		expect(result).toEqual({});
