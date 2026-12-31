@@ -10,6 +10,7 @@ export const CONFIG_FILE_NAME = "fleet.config.ts";
 
 const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 const TYPESCRIPT_EXTENSIONS = new Set([".ts", ".mts", ".cts"]);
+const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 export type SiteLayout = "shared" | "repo";
 
@@ -18,6 +19,8 @@ export interface SiteEntry {
 	/** From the entry or `defaults`; every site needs one. */
 	layout?: SiteLayout;
 	groups?: string[];
+	/** Name of the environment variable that holds this site's EmDash API token. */
+	tokenEnv?: string;
 }
 
 export interface FleetConfig {
@@ -35,6 +38,7 @@ export interface FleetSite {
 	url: string;
 	layout: SiteLayout;
 	groups: string[];
+	tokenEnv?: string;
 }
 
 export interface LoadedFleet {
@@ -79,6 +83,13 @@ function isHttpUrl(value: string): boolean {
 	}
 }
 
+// As a site's `tokenEnv`, one of these would be sent to that site as its EmDash token.
+const OTHER_CREDENTIAL_VARIABLES = new Set([
+	"CLOUDFLARE_API_TOKEN",
+	"GITHUB_TOKEN",
+	"EMDASH_ENCRYPTION_KEY",
+]);
+
 function siteUrlProblem(value: string): string | undefined {
 	if (!isHttpUrl(value)) return "must be an http or https URL";
 	const url = new URL(value);
@@ -103,11 +114,20 @@ const siteEntrySchema = z.looseObject({
 	}),
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
+	tokenEnv: z
+		.string()
+		.regex(ENV_NAME_PATTERN, "must be the name of an environment variable")
+		.refine(
+			(name) => !OTHER_CREDENTIAL_VARIABLES.has(name.toUpperCase()),
+			"names the variable of another credential, which would go to the site as its token; give the site's token a variable of its own",
+		)
+		.optional(),
 });
 
 const defaultsSchema = z.looseObject({
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
+	tokenEnv: z.undefined("belongs in a site's entry: each site has its own token").optional(),
 });
 
 const fleetConfigSchema = z.looseObject({
@@ -153,6 +173,7 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 
 	const { name, defaults, sites } = parsed.data;
 	const resolved: FleetSite[] = [];
+	const tokenEnvOwners = new Map<string, string>();
 	for (const [key, entry] of Object.entries(sites)) {
 		const layout = entry.layout ?? defaults?.layout;
 		if (!layout) {
@@ -161,7 +182,24 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 				`${configPath}: sites.${key}.layout: is missing; set it in the entry or in defaults`,
 			);
 		}
-		resolved.push({ key, url: entry.url, layout, groups: entry.groups ?? defaults?.groups ?? [] });
+		const site: FleetSite = {
+			key,
+			url: entry.url,
+			layout,
+			groups: entry.groups ?? defaults?.groups ?? [],
+		};
+		if (entry.tokenEnv) {
+			const owner = tokenEnvOwners.get(entry.tokenEnv);
+			if (owner) {
+				throw new FleetConfigError(
+					"CONFIG_INVALID",
+					`${configPath}: sites.${key}.tokenEnv: ${entry.tokenEnv} is already the token variable of sites.${owner}; each site needs its own`,
+				);
+			}
+			tokenEnvOwners.set(entry.tokenEnv, key);
+			site.tokenEnv = entry.tokenEnv;
+		}
+		resolved.push(site);
 	}
 
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- validated above; loose objects keep later fields

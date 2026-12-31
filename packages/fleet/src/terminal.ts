@@ -1,8 +1,14 @@
 // C0 controls, DEL and C1 controls, the characters that set or override text
 // direction, and the line and paragraph separators.
-const EVERY_CONTROL_CHARACTER = /[\p{Cc}\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu;
+const CONTROL_CHARACTER = /[\p{Cc}\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/u;
+const EVERY_CONTROL_CHARACTER = new RegExp(CONTROL_CHARACTER, "gu");
 
-/** Text that is safe to print: letters of every script stay as they are. */
+/** Whether the text holds a character that could move the cursor, clear the screen or reorder what is shown. */
+export function hasControlCharacters(text: string): boolean {
+	return CONTROL_CHARACTER.test(text);
+}
+
+/** Text that a site or a platform chose, safe to print: letters of every script stay as they are. */
 export function withoutControlCharacters(text: string): string {
 	return text.replace(EVERY_CONTROL_CHARACTER, "?");
 }

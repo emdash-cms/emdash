@@ -26,6 +26,7 @@
 	},
 	"dependencies": {
 		"citty": "^0.2.2",
+		"emdash": "workspace:*",
 		"zod": "catalog:"
 	},
 	"devDependencies": {

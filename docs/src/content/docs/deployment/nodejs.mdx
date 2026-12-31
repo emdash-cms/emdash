@@ -414,7 +414,7 @@ Back up both the SQLite file and the upload directory. Stop the process before r
 
 ## Health checks
 
-EmDash serves `GET /_emdash/api/health`, which returns `200` with the product name and EmDash version. You can also add an endpoint of your own:
+EmDash serves `GET /_emdash/api/health`, which returns `200` with the product name and EmDash version. To tell which release answers, set `EMDASH_DEPLOYMENT_ID` to an identifier of the release, such as a commit hash: the endpoint then reports it as `deploymentId`. You can also add an endpoint of your own:
 
 ```astro title="src/pages/health.ts"
 export const GET = () => {
