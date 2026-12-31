@@ -84,15 +84,14 @@ export function BackupSettings() {
 	);
 
 	const saveMutation = useMutation({
-		mutationFn: () => {
-			const parsed = Number.parseInt(retention, 10);
+		mutationFn: (submitted: { enabled: boolean; retention: string }) => {
+			const parsed = Number.parseInt(submitted.retention, 10);
 			const clamped = Number.isNaN(parsed) ? 7 : Math.min(30, Math.max(1, parsed));
-			return updateBackupSettings({ enabled, retention: clamped });
+			return updateBackupSettings({ enabled: submitted.enabled, retention: clamped });
 		},
-		onSuccess: (settings) => {
+		onSuccess: (settings, submitted) => {
 			const savedRetentionValue = String(settings.retention);
-			setEnabled(settings.enabled);
-			setRetention(savedRetentionValue);
+			setRetention((current) => (current === submitted.retention ? savedRetentionValue : current));
 			setSavedEnabled(settings.enabled);
 			setSavedRetention(savedRetentionValue);
 			void queryClient.invalidateQueries({ queryKey: ["backup-overview"] });
@@ -138,7 +137,7 @@ export function BackupSettings() {
 
 	const handleSave = (event: React.FormEvent) => {
 		event.preventDefault();
-		saveMutation.mutate();
+		saveMutation.mutate({ enabled, retention });
 	};
 
 	const title = t`Backups`;

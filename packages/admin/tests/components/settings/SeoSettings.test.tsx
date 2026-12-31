@@ -191,6 +191,33 @@ describe("SeoSettings", () => {
 		for (const button of savedButtons) await expect.element(button).toBeDisabled();
 	});
 
+	it("keeps what was typed while a save was running", async () => {
+		let finishSave!: () => void;
+		mockUpdateSettings.mockImplementation(async (settings) => {
+			await new Promise<void>((resolve) => {
+				finishSave = resolve;
+			});
+			mockFetchSettings.mockResolvedValue(settings as Partial<SiteSettings>);
+			return settings as Partial<SiteSettings>;
+		});
+		const screen = await renderSeoSettings();
+		const google = screen.getByRole("textbox", { name: "Google Verification", exact: true });
+		const bing = screen.getByRole("textbox", { name: "Bing Verification", exact: true });
+		await google.fill("updated-google-code");
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }).all()[0]);
+		await vi.waitFor(() => expect(mockUpdateSettings).toHaveBeenCalledOnce());
+
+		await bing.fill("typed-during-the-save");
+		const reads = mockFetchSettings.mock.calls.length;
+		finishSave();
+		await vi.waitFor(() => expect(mockFetchSettings.mock.calls.length).toBeGreaterThan(reads));
+		await expect
+			.element(screen.getByRole("button", { name: "Save", exact: true }).first())
+			.toBeEnabled();
+		await expect.element(bing).toHaveValue("typed-during-the-save");
+		await expect.element(google).toHaveValue("updated-google-code");
+	});
+
 	it("saves the AI training opt-out", async () => {
 		const screen = await renderSeoSettings();
 		const toggle = screen.getByRole("switch", { name: "Disallow AI training" });

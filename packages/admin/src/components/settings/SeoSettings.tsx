@@ -30,6 +30,7 @@ import {
 import { MediaPickerModal } from "../MediaPickerModal";
 import { SaveButton } from "../SaveButton.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
+import { useSettingsForm } from "./useSettingsForm.js";
 
 function seoSettingsSnapshot(settings: SiteSettingsUpdate) {
 	return JSON.stringify({
@@ -57,16 +58,8 @@ export function SeoSettings() {
 		staleTime: Infinity,
 	});
 
-	const [formData, setFormData] = React.useState<SiteSettingsUpdate>({});
-	const [savedFormData, setSavedFormData] = React.useState<SiteSettingsUpdate>({});
+	const { formData, setFormData, savedFormData, setSavedFormData } = useSettingsForm(settings);
 	const [ogImagePickerOpen, setOgImagePickerOpen] = React.useState(false);
-
-	React.useEffect(() => {
-		if (settings) {
-			setFormData(settings);
-			setSavedFormData(settings);
-		}
-	}, [settings]);
 
 	const isDirty = React.useMemo(
 		() => seoSettingsSnapshot(formData) !== seoSettingsSnapshot(savedFormData),

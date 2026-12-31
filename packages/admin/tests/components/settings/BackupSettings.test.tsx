@@ -115,6 +115,27 @@ describe("BackupSettings", () => {
 		for (const button of resavedButtons) await expect.element(button).toBeDisabled();
 	});
 
+	it("keeps a number typed while a save was running", async () => {
+		let finishSave!: () => void;
+		mockUpdateBackupSettings.mockImplementation(
+			(settings) =>
+				new Promise((resolve) => {
+					finishSave = () => resolve(settings);
+				}),
+		);
+		const screen = await renderBackupSettings();
+		const retention = screen.getByLabelText("Backups to keep");
+		await retention.fill("12");
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }));
+		await vi.waitFor(() => expect(mockUpdateBackupSettings).toHaveBeenCalledOnce());
+
+		await retention.fill("20");
+		finishSave();
+		await expect.element(screen.getByText("Backup settings saved")).toBeInTheDocument();
+		await expect.element(retention).toHaveValue(20);
+		await expect.element(screen.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
+	});
+
 	it("explains unavailable storage and hides storage actions", async () => {
 		mockFetchBackupOverview.mockResolvedValue({
 			...defaultOverview,

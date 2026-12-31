@@ -2365,6 +2365,49 @@ describe("ContentEditor", () => {
 			}
 		});
 
+		it("confirms an autosave that recovers from a failed save", async () => {
+			vi.useFakeTimers();
+
+			try {
+				const onAutosave = vi.fn();
+				const props: ContentEditorProps = {
+					collection: "posts",
+					collectionLabel: "Post",
+					fields: defaultFields,
+					isNew: false,
+					item: makeItem(),
+					onSave: () => Promise.reject(new Error("Offline")),
+					onAutosave,
+					autosaveCompletionToken: 0,
+				};
+				const screen = await render(<ContentEditor {...props} />);
+				await screen.getByLabelText("Title").fill("Updated title");
+				await screen.getByRole("button", { name: "Save", exact: true }).click();
+				await screen.rerender(<ContentEditor {...props} isSaving />);
+				await screen.rerender(<ContentEditor {...props} />);
+				await vi.advanceTimersByTimeAsync(2000);
+				expect(onAutosave).toHaveBeenCalledOnce();
+
+				await screen.rerender(<ContentEditor {...props} isAutosaving />);
+				await vi.advanceTimersByTimeAsync(300);
+				await screen.rerender(
+					<ContentEditor
+						{...props}
+						item={makeItem({
+							updatedAt: "2026-04-12T18:38:00Z",
+							data: { title: "Updated title", body: "Some content" },
+						})}
+						autosaveCompletionToken={1}
+					/>,
+				);
+				await expect
+					.element(screen.getByRole("button", { name: "Saved", exact: true }))
+					.toHaveAttribute("data-phase", "done");
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+
 		it("does not resend a rejected autosave payload until the content changes", async () => {
 			vi.useFakeTimers();
 
@@ -5306,6 +5349,45 @@ describe("ContentEditor revision view", () => {
 				.element(screen.getByRole("button", { name: "Restore", exact: true }))
 				.toBeVisible();
 			await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
+		} finally {
+			media.restore();
+			await page.viewport(1280, 800);
+		}
+	});
+
+	it("doesn't say Saved when the phone sheet's save fails with nothing unsaved", async () => {
+		await page.viewport(390, 844);
+		const media = installMatchMedia(true);
+		try {
+			let failSave!: () => void;
+			const props: ContentEditorProps = {
+				collection: "posts",
+				collectionLabel: "Post",
+				fields: defaultFields,
+				isNew: false,
+				item: makeItem(),
+				supportsDrafts: true,
+				supportsRevisions: true,
+				onAutosave: vi.fn(),
+				onSave: () =>
+					new Promise((_resolve, reject) => {
+						failSave = () => reject(new Error("Offline"));
+					}),
+			};
+			const screen = await render(<ContentEditor {...props} />, { wrapper: Toasty });
+			await screen.getByRole("button", { name: "Settings" }).click();
+			await screen.getByRole("button", { name: "Save draft", exact: true }).click();
+			await screen.rerender(<ContentEditor {...props} isSaving />);
+			await expect
+				.element(screen.getByRole("button", { name: "Saving...", exact: true }))
+				.toBeVisible();
+
+			failSave();
+			await screen.rerender(<ContentEditor {...props} />);
+			const settled = screen.getByRole("button", { name: /^(Save draft|Saved)$/ });
+			await vi.waitFor(() => expect(settled.query()).not.toBeNull());
+			expect(settled.element().getAttribute("aria-label")).toBe("Save draft");
+			await expect.element(settled).toBeEnabled();
 		} finally {
 			media.restore();
 			await page.viewport(1280, 800);
