@@ -72,7 +72,7 @@ function describedBy(field: FormField): string {
 			<fieldset
 				class="ec-form-page"
 				data-page={pageIndex}
-				aria-label={page.title || `Page ${pageIndex + 1}`}
+				aria-label={isMultiPage ? page.title || `Page ${pageIndex + 1}` : page.title || undefined}
 			>
 				{isMultiPage && page.title && (
 					<legend class="ec-form-page-title">{page.title}</legend>
