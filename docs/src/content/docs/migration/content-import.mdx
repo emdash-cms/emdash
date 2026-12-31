@@ -107,7 +107,8 @@ After copying media, the importer rewrites matching URLs in Portable Text, text,
 
 The admin does not store a durable resume token for a WXR import. If a request fails:
 
-- Rerun the analysis and import with **skip existing** enabled.
+- Retry on the same page with the same file and settings to keep guest authors on their original bylines. If the import completed with errors, choose **Continue This Split Import** for the same trusted export.
+- Reloading the page, canceling the import, or choosing **Import Another File** starts a new batch.
 - Existing entries are skipped by collection, slug, and locale.
 - Rerunning media is safe for files that were already stored because byte-identical downloads reuse the content hash.
 - Inspect partial schema changes and entries with changed slugs before retrying.
@@ -163,7 +164,11 @@ Its `data` value contains `success`, `collectionsCreated`, `fieldsCreated`, and 
 - `file`: the WXR file.
 - `config`: a JSON string containing `postTypeMappings`, `skipExisting`, optional `authorMappings`, optional `importSections`, an optional import-wide `locale`, and an optional `rewriteBatchId` UUID. When `rewriteBatchId` is supplied by an authenticated actor, the response includes rewrite tokens for metadata updates to entries created by that import.
 
-A client should generate its own UUID for each independent import and send that same value in the execute configuration and every rewrite request. Reuse a batch ID only for explicitly selected parts of the same split import. Batch IDs are client-chosen labels, not secrets or standalone authorization. Server matching catches mixed requests; the wizard’s explicit continuation and cache isolation decide which earlier grants are carried forward.
+A client should generate its own UUID for each independent import and send that same value in the execute configuration and every rewrite request. Keep the batch ID for retries and explicitly selected parts of the same split import.
+
+For a chunked WXR import with `skipExisting: true`, retry as the same user with the same file and unchanged `config` string, including `rewriteBatchId`. This lets EmDash reuse guest bylines even if you restart at the taxonomy phase. If you omit `rewriteBatchId`, resend the complete cursor from the last successful response to keep the guest bylines. Restarting at the taxonomy phase without a batch ID starts a new import.
+
+Batch IDs are public labels chosen by the client. A batch ID alone cannot authorize a rewrite. The server checks that the batch ID matches the rewrite tokens.
 
 ```json title="WXR execute configuration"
 {

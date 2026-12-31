@@ -668,9 +668,6 @@ export function WordPressImport() {
 			skipExisting: true,
 			authorMappings: authorMappingsRecord,
 			importMenus,
-			importSiteTitle,
-			importLogo,
-			importSeo,
 		};
 
 		if (importSource.type === "wxr") {
@@ -682,7 +679,7 @@ export function WordPressImport() {
 			wpPluginImportMutation.mutate({
 				url: importSource.url,
 				token: importSource.token,
-				config,
+				config: { ...config, importSiteTitle, importLogo, importSeo },
 			});
 		}
 	};
