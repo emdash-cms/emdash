@@ -120,7 +120,7 @@ test("uploads and saves dropped featured and OG images", async ({
 	const featuredImageField = page.locator("#field-featured_image");
 	const featured = await dropImage(
 		page,
-		featuredImageField.getByRole("button", { name: "Featured Image", exact: true }),
+		featuredImageField.getByRole("button", { name: "Add featured image", exact: true }),
 		`${name}-featured.png`,
 	);
 	mediaIds.push(featured.id);

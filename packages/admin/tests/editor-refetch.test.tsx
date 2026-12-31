@@ -10,7 +10,7 @@ import { userEvent } from "vitest/browser";
 
 import { ContentEditor } from "../src/components/ContentEditor";
 import { ThemeProvider } from "../src/components/ThemeProvider";
-import type { AdminManifest, ContentItem } from "../src/lib/api";
+import type { AdminManifest, BylineCreditInput, BylineSummary, ContentItem } from "../src/lib/api";
 import { createAdminRouter } from "../src/router";
 import { render } from "./utils/render.tsx";
 import { createTestQueryClient } from "./utils/test-helpers.tsx";
@@ -104,6 +104,21 @@ const BLOCKS_MANIFEST: AdminManifest = {
 
 type RevisionedContentItem = ContentItem & { _rev: string };
 
+const SAM: BylineSummary = {
+	id: "by-sam",
+	slug: "sam-rivera",
+	displayName: "Sam Rivera",
+	bio: null,
+	avatarMediaId: null,
+	websiteUrl: null,
+	userId: null,
+	isGuest: true,
+	createdAt: "2026-01-01T00:00:00Z",
+	updatedAt: "2026-01-01T00:00:00Z",
+	locale: "en",
+	translationGroup: null,
+};
+
 function makeItem(overrides: Partial<RevisionedContentItem> = {}): RevisionedContentItem {
 	return {
 		id: "post_1",
@@ -173,8 +188,9 @@ function createServer({
 		requests.push({ method, url, body });
 		if (url === "/_emdash/api/manifest") return jsonResponse({ data: manifest });
 		if (url === "/_emdash/api/auth/me") return jsonResponse({ data: { id: "user_1", role: 40 } });
-		if (url.startsWith("/_emdash/api/bylines") || url.startsWith("/_emdash/api/users"))
-			return jsonResponse({ data: { items: [] } });
+		if (url.startsWith("/_emdash/api/admin/bylines"))
+			return jsonResponse({ data: { items: [SAM] } });
+		if (url.startsWith("/_emdash/api/users")) return jsonResponse({ data: { items: [] } });
 		if (url === "/_emdash/api/revisions/revision-current")
 			return jsonResponse({
 				data: {
@@ -250,9 +266,17 @@ function createServer({
 						409,
 					);
 				version++;
+				const { bylines, ...sent } = body as { bylines?: BylineCreditInput[] };
 				current = {
 					...current,
-					...body,
+					...sent,
+					...(bylines && {
+						bylines: bylines.map(({ roleLabel }, sortOrder) => ({
+							byline: SAM,
+							sortOrder,
+							roleLabel: roleLabel ?? null,
+						})),
+					}),
 					_rev: revision(version),
 					updatedAt: `2026-01-0${version}T00:00:00Z`,
 				};
@@ -479,6 +503,29 @@ describe("ContentEditPage background reads with the real editor", () => {
 		});
 		await expect.element(title).toHaveValue("Typed during the save");
 		await expect.element(slug).toHaveValue("typed-during-the-save");
+	});
+
+	it("keeps a byline added while a manual save was in flight through its reload", async () => {
+		vi.useRealTimers();
+		const { screen } = await renderEditPage();
+		await screen.getByRole("textbox", { name: "Title", exact: true }).fill("Saved title");
+		server.delayRead();
+		await screen.getByRole("button", { name: "Save", exact: true }).click();
+		await vi.waitFor(() => expect(server.readPending).toBe(true));
+		await screen.getByRole("button", { name: "Choose bylines" }).click();
+		await screen.getByRole("button", { name: "Add Sam Rivera" }).click();
+		server.resolveRead();
+
+		await vi.waitFor(
+			() =>
+				expect(server.requests.findLast((r) => r.method === "PUT")?.body).toMatchObject({
+					bylines: [{ bylineId: "by-sam" }],
+				}),
+			{ timeout: 5000 },
+		);
+		await expect
+			.element(screen.getByRole("button", { name: "Reorder Sam Rivera" }))
+			.toBeInTheDocument();
 	});
 
 	it.each(["discard", "restore"])("replaces unsaved edits after an explicit %s", async (action) => {

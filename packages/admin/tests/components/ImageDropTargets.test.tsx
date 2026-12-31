@@ -96,7 +96,7 @@ function Target({
 
 /** The control a file is dropped on: the header image's one-line control, or the OG drop target. */
 const TARGET_NAMES: Record<TargetKind, string> = {
-	cover: "Featured image",
+	cover: "Add featured image",
 	og: "Drop an image here or browse for OG Image",
 };
 
