@@ -37,7 +37,7 @@ interface PlatformFile {
  * `pending.json` in the project names further migrations as pending until an
  * apply, and `check-pending.json` names what `--check` still finds pending.
  */
-function migrateStub(log: string): string {
+export function migrateStub(log: string): string {
 	const url = (specifier: string) => JSON.stringify(pathToFileURL(require.resolve(specifier)).href);
 	return `
 import { appendFileSync, existsSync, readFileSync, rmSync } from "node:fs";

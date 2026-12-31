@@ -19,7 +19,7 @@ import {
 	type ProviderContext,
 	type ResourceReport,
 } from "../src/provider.js";
-import { ENCRYPTION_KEY_SECRET, provision } from "../src/provision.js";
+import { ENCRYPTION_KEY_SECRET, provision, type ProvisionOptions } from "../src/provision.js";
 import { claimFirstDeploy } from "../src/site-database.js";
 import {
 	LOCAL_TOKEN,
@@ -407,6 +407,23 @@ describe("provision", () => {
 			await expect(
 				provision(fleet, "bakery", commands.options({ linkTtlSeconds })),
 			).rejects.toMatchObject({ code: "OPTION_INVALID" });
+			expect((await run.inspect(fleet)).found).toEqual({});
+		},
+	);
+
+	it.each<[string, Partial<ProvisionOptions>]>([
+		["--template", { template: "github:example-agency/templates/site" }],
+		["--accept-repository", { acceptRepository: true }],
+		["--pass-env", { passEnv: ["NPM_TOKEN"] }],
+	])(
+		"refuses %s for a site in the shared layout before it changes anything",
+		async (option, extra) => {
+			const fleet = run.fleet();
+
+			await expect(provision(fleet, "bakery", commands.options(extra))).rejects.toMatchObject({
+				code: "OPTION_INVALID",
+				message: expect.stringContaining(`${option} is for a site in the repo layout`),
+			});
 			expect((await run.inspect(fleet)).found).toEqual({});
 		},
 	);
@@ -994,7 +1011,7 @@ describe("provision", () => {
 		expect(run.observed.calls).toEqual([]);
 	});
 
-	it("stops for a config without a provider, a missing credential, an unknown key and a repo site", async () => {
+	it("stops for a config without a provider, a missing credential, an unknown key and a repo site without a repository", async () => {
 		const config = {
 			name: "conformance",
 			defaults: { project: "./site" },
@@ -1019,7 +1036,7 @@ describe("provision", () => {
 			code: "SITE_UNKNOWN",
 		});
 		await expect(provision(withProvider, "harbour", commands.options())).rejects.toMatchObject({
-			code: "LAYOUT_UNSUPPORTED",
+			code: "REPOSITORY_REQUIRED",
 		});
 		expect((await run.provider().inspect(run.spec(withProvider))).found).toEqual({});
 	});

@@ -17,6 +17,7 @@ export type FleetUsageErrorCode =
 	| "EMDASH_VERSION_MISMATCH"
 	| "ADMIN_REQUIRED"
 	| "ENCRYPTION_KEY_INVALID"
+	| "ENCRYPTION_KEY_MISSING"
 	| "LIMIT_REACHED"
 	| "SITE_NOT_OWNED"
 	| "SITE_REMOVED"
@@ -25,6 +26,13 @@ export type FleetUsageErrorCode =
 	| "COMMIT_AUTHOR_MISSING"
 	| "GIT_MISSING"
 	| "REPOSITORY_SHARED"
+	| "REPOSITORY_REQUIRED"
+	| "REPOSITORY_NOT_FOUND"
+	| "REPOSITORY_NOT_OWNED"
+	| "REPOSITORY_EXISTS"
+	| "REPOSITORY_NOT_PRIVATE"
+	| "REPOSITORY_MISMATCH"
+	| "TEMPLATE_REQUIRED"
 	| "TEMPORARY_DIRECTORY_SHARED"
 	| "WAVE_SIZE_INVALID"
 	| "ORDER_FILE_UNREADABLE"
@@ -38,8 +46,8 @@ export type FleetUsageErrorCode =
 /**
  * A command stopped before it changed anything: a wrong selection or option,
  * an env file it won't read, a missing provider, credential or build, a limit
- * reached, a site that isn't this fleet's to change, or a request to a site
- * that can't be sent.
+ * reached, a site or repository that isn't this fleet's to change, or a
+ * request to a site that can't be sent.
  */
 export class FleetUsageError extends Error {
 	override readonly name = "FleetUsageError";

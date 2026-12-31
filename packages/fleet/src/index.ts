@@ -28,6 +28,8 @@ export type {
 	FleetProviderErrorCode,
 	LimitReport,
 	ProviderContext,
+	RepositoryConfig,
+	RepositoryStorageRef,
 	ResourceKind,
 	ResourceRef,
 	ResourceReport,
@@ -47,6 +49,7 @@ export type {
 	SiteSetupOptions,
 } from "./provision.js";
 export type { MigrationCheck, MigrationRun, MigrationState, Migrator } from "./migrate.js";
+export type { PinnedTemplate, TemplateRef, TemplateSource } from "./template.js";
 export { abandon, reconcile } from "./reconcile.js";
 export type {
 	AbandonOptions,

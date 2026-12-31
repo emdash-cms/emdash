@@ -32,7 +32,9 @@ import {
 	type StaleBinding,
 	wasDeleted,
 } from "./provider.js";
+import { provisionRepoSite } from "./provision-repo.js";
 import { createRedactor, errorMessage, type Redactor } from "./redact.js";
+import { RepositoryHostError } from "./repository-host.js";
 import {
 	commandResult,
 	type CommandResult,
@@ -46,11 +48,13 @@ import {
 	readAdmin,
 	readMarker,
 	readSiteDatabase,
+	markerNames,
 	writeProvisionedMarker,
 	type SiteDatabaseState,
 } from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send, trimHttpWhitespace } from "./site-http.js";
 import { siteTokenSource } from "./site-token.js";
+import type { TemplateSource } from "./template.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
 export const ENCRYPTION_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
@@ -62,6 +66,7 @@ const MIN_LINK_TTL_SECONDS = 60;
 const DEFAULT_HEALTH_TIMEOUT_MS = 2 * 60 * 1000;
 const HEALTH_REQUEST_TIMEOUT_MS = 10_000;
 const HEALTH_POLL_MS = 2_000;
+const SENTENCE_END = /[.!?]$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** What a command uses besides the provider. Tests replace these. */
@@ -76,6 +81,8 @@ export interface CommandDependencies {
 	/** Default: `emdash migrate` from the project, as its own process. */
 	migrator?: Migrator;
 	sleep?: (milliseconds: number) => Promise<void>;
+	/** Downloads a `repo` site's template. Default: giget. */
+	templates?: TemplateSource;
 }
 
 export interface SiteSetupOptions {
@@ -117,12 +124,30 @@ export interface RunOptions {
 export interface ProvisionOptions extends SiteSetupOptions, RunOptions {
 	/** Create nothing, run no migration and write no database row. */
 	dryRun?: boolean;
+	/** `repo` layout: the template for an empty repository, in place of the entry's `template`. */
+	template?: string;
+	/**
+	 * `repo` layout: use a repository that exists before the site is set up and
+	 * deployed and that the site's database doesn't name, where the repository
+	 * host could have created it, also one that an earlier run created. Without it, such a run stops, because someone else can have
+	 * made the repository.
+	 */
+	acceptRepository?: boolean;
+	/**
+	 * `repo` layout: variables the install and the build of a new checkout get
+	 * besides the standard ones, such as a private registry's token.
+	 */
+	passEnv?: readonly string[];
 }
 
 export interface ProvisionedSite extends SiteResult {
 	url: string;
 	/** Only with `signInLink`, and only while the Admin has no passkey. */
 	signInLink?: string;
+	/** `repo` layout: the site's repository. */
+	repository?: string;
+	/** `repo` layout: what the operator still sets up so later deploys run, one item each. */
+	handover?: string[];
 }
 
 export interface SiteRun {
@@ -349,6 +374,12 @@ export interface Provisioning {
 	 */
 	createdStorage: Pick<StaleBinding, "kind" | "name">[];
 	readonly linkTtlSeconds: number;
+	/** `repo` layout: the URL of the repository this run uses, which goes into the site's marker. */
+	repository?: string;
+	/** This run changed something that no finished step shows yet. */
+	changed?: boolean;
+	/** Ends the message of a failure: what the next run needs that this one didn't. */
+	retryNote?: string;
 	/** Gives back the claim on the site's first deploy, while this run holds it. */
 	releaseClaim?: () => Promise<void>;
 }
@@ -381,6 +412,8 @@ export interface SiteBuild {
 	build: ProjectBuild;
 	/** The deployment config that **migrate** and **deploy** run with. */
 	configPath: string;
+	/** The environment of `emdash migrate`. Default: the tool's own, with the provider's credentials. */
+	migrationEnv?: Record<string, string>;
 }
 
 /** What **deploy** and the steps before it leave for the rest of the run. */
@@ -388,6 +421,8 @@ export interface DeployedSite {
 	deploymentId: string;
 	/** This run deployed the build, or would without `--dry-run`. */
 	deployedNow: boolean;
+	/** The run itself would build the site, which its dry run doesn't. */
+	buildSkipped?: boolean;
 	admin: { id: string; email: string } | undefined;
 	adminEmail: string | undefined;
 	adminHasPasskey: boolean;
@@ -445,12 +480,23 @@ export async function runProvisioning(
 			provisioning.record(current, "waiting", redact(error.message));
 			return result();
 		}
-		const changed = recorded.some((step) => step.status === "done" && step.name !== "limits");
+		const changed =
+			provisioning.changed ||
+			recorded.some((step) => step.status === "done" && step.name !== "limits");
 		if (error instanceof FleetUsageError && !changed) throw error;
-		const message = failureText(error, redact);
+		const failure = failureText(error, redact);
+		const { retryNote } = provisioning;
+		let message = failure;
+		if (retryNote) {
+			// Below a program's output, on a line of its own.
+			const between = failure.includes("\n") ? "\n" : SENTENCE_END.test(failure) ? " " : ". ";
+			message = `${failure}${between}${retryNote}`;
+		}
 		provisioning.record(current, "failed", message);
 		const code =
-			error instanceof FleetProviderError || error instanceof FleetUsageError
+			error instanceof FleetProviderError ||
+			error instanceof FleetUsageError ||
+			error instanceof RepositoryHostError
 				? error.code
 				: `${current.toUpperCase().replaceAll("-", "_")}_FAILED`;
 		return result({ error: { code, message } });
@@ -631,27 +677,42 @@ export function recordOtherStorage(
 	);
 }
 
-/** The steps **migrate**, **setup**, **deploy** and **schedule**, from a build of the site's project. */
+/**
+ * The steps **migrate**, **setup**, **deploy** and **schedule**, from a build
+ * of the site's project. A site that is set up and deployed needs no build.
+ */
 export async function deploySite(
 	provisioning: Provisioning,
-	{ build, configPath }: SiteBuild,
+	siteBuild: SiteBuild | undefined,
 ): Promise<DeployedSite> {
 	const { fleet, site, spec, provider, env, redact, dryRun, setup } = provisioning.run;
 	const { record, report, needsKey, suppliedKey } = provisioning;
 
+	const built = (): SiteBuild => {
+		if (!siteBuild) throw new Error("The site isn't deployed yet, and the run has no build of it.");
+		return siteBuild;
+	};
+
 	provisioning.begin("migrate");
-	const target = await provider.migrationTarget(spec, configPath);
-	if (report.found.deployment && !needsKey) {
-		record("migrate", "skipped", "the site is deployed, and `deploy` migrates a deployed site");
+	const target = siteBuild ? await provider.migrationTarget(spec, siteBuild.configPath) : [];
+	if (report.found.deployment && !needsKey && !needsSetup(provisioning.state)) {
+		record(
+			"migrate",
+			"skipped",
+			site.layout === "repo"
+				? "the site is set up and deployed, so `provision` applies no migrations: its repository's pipeline deploys it"
+				: "the site is deployed, and `deploy` migrates a deployed site",
+		);
 	} else if (dryRun) {
 		record("migrate", "skipped", "would apply the pending core migrations");
 	} else {
+		const { build, migrationEnv } = built();
 		const migrator = provisioning.run.dependencies.migrator ?? cliMigrator;
 		const migration = {
 			site: spec,
 			projectDir: build.projectDir,
 			target,
-			env: childEnvironment(fleet, env, provider.credentialEnv),
+			env: migrationEnv ?? childEnvironment(fleet, env, provider.credentialEnv),
 			redact,
 		};
 		const pending = await migrator.status(migration);
@@ -682,6 +743,14 @@ export async function deploySite(
 		const state = await readSiteDatabase(db);
 		provisioning.state = state;
 		requireOwnership(spec, state);
+		const { repository } = provisioning;
+		const named = !repository || markerNames(state, repository);
+		// The repository of a site that was set up and never deployed can have moved.
+		if (!named && !needsSetup(state) && !dryRun) {
+			await writeProvisionedMarker(db, spec, repository);
+		}
+		// Another run of the site can have got here first.
+		if (named || !needsSetup(state)) provisioning.retryNote = undefined;
 		if (!needsSetup(state)) {
 			const chosen = adminEmail ? await chosenAdmin(db, spec, adminEmail) : undefined;
 			admin = chosen ?? firstAdmin(state);
@@ -702,7 +771,9 @@ export async function deploySite(
 				);
 			}
 			const adminOnly = state.setupComplete;
-			await writeProvisionedMarker(db, spec);
+			const { build } = built();
+			await writeProvisionedMarker(db, spec, repository);
+			provisioning.retryNote = undefined;
 			requireOwnership(spec, { ...state, marker: await readMarker(db) });
 			const seed = resolveSeed(build.projectDir);
 			const title = setup.title ?? seed.seed.settings?.title ?? spec.key;
@@ -782,7 +853,9 @@ export async function deploySite(
 		const reason = `${deployment.name} ${causes.filter(Boolean).join(", and it ")}`;
 		if (!dryRun) {
 			throw new Error(
-				`${reason}. Run \`deploy\` for "${spec.key}" to bind ${them}: \`provision\` doesn't deploy a deployed site.`,
+				site.layout === "repo"
+					? `${reason}. \`provision\` doesn't deploy a deployed site, and \`deploy\` leaves a \`repo\` site to its repository's pipeline. If the site should run on ${them}, bind ${them} in the repository's config and run its deploy pipeline.`
+					: `${reason}. Run \`deploy\` for "${spec.key}" to bind ${them}: \`provision\` doesn't deploy a deployed site.`,
 			);
 		}
 		deploymentId = deployment.id;
@@ -796,7 +869,7 @@ export async function deploySite(
 		redact.add(key);
 		const deployed = await provider.deploy(
 			spec,
-			configPath,
+			built().configPath,
 			key ? { [ENCRYPTION_KEY_SECRET]: key } : undefined,
 		);
 		deploymentId = deployed.deploymentId;
@@ -834,12 +907,12 @@ export async function deploySite(
 /** The steps **health** and **sign-in-link**. Returns what they add to the site's result. */
 export async function completeSite(
 	provisioning: Provisioning,
-	build: ProjectBuild,
+	build: ProjectBuild | undefined,
 	deployed: DeployedSite,
 ): Promise<Partial<ProvisionedSite>> {
 	const { run, record } = provisioning;
 	const { site, dryRun, setup, redact } = run;
-	const { deploymentId, deployedNow, admin, adminEmail, adminHasPasskey } = deployed;
+	const { deploymentId, deployedNow, buildSkipped, admin, adminEmail, adminHasPasskey } = deployed;
 	const ttl = provisioning.linkTtlSeconds;
 
 	provisioning.begin("health");
@@ -847,10 +920,10 @@ export async function completeSite(
 		record(
 			"health",
 			"skipped",
-			`would wait for ${site.url} to report ${deployedNow ? `emdash ${build.version}` : `deployment ${shortId(deploymentId)}`}`,
+			`would wait for ${site.url} to report ${!deployedNow ? `deployment ${shortId(deploymentId)}` : build ? `emdash ${build.version}` : "the build's version"}`,
 		);
 	} else {
-		const version = deployedNow ? build.version : undefined;
+		const version = deployedNow ? build?.version : undefined;
 		const expected = `${version ? `emdash ${version}, ` : ""}deployment ${shortId(deploymentId)}`;
 		const credential = siteTokenSource(site, run.env);
 		if (credential.problem) throw new FleetUsageError("CREDENTIAL_UNSENDABLE", credential.problem);
@@ -881,7 +954,7 @@ export async function completeSite(
 
 	provisioning.begin("sign-in-link");
 	let signInLink: string | undefined;
-	if (setup.externalAuth ?? build.externalAuth) {
+	if (setup.externalAuth ?? build?.externalAuth) {
 		record(
 			"sign-in-link",
 			"skipped",
@@ -890,12 +963,27 @@ export async function completeSite(
 	} else if (adminHasPasskey) {
 		record("sign-in-link", "skipped", `${admin?.email ?? "the Admin"} has a passkey`);
 	} else if (dryRun) {
-		record("sign-in-link", "skipped", "would create a one-time sign-in link for the Admin");
+		// Without a build, only the option says how the project signs users in.
+		let condition = "";
+		if (!build && setup.externalAuth !== false) {
+			condition = buildSkipped
+				? ", unless the project's build has an external sign-in"
+				: "; this run reads no build, so pass --external-auth if the site signs people in through an identity provider";
+		}
+		record(
+			"sign-in-link",
+			"skipped",
+			`would create a one-time sign-in link for the Admin${condition}`,
+		);
 	} else if (!setup.signInLink) {
 		record(
 			"sign-in-link",
 			"waiting",
-			"not created: run the command again on a terminal, or with --print-sign-in-link",
+			`not created: run the command again on a terminal, or with --print-sign-in-link${
+				build || setup.externalAuth !== undefined
+					? ""
+					: ". This run read no build: if the site signs people in through an identity provider, pass --external-auth instead"
+			}`,
 		);
 	} else {
 		if (!admin) throw new Error("The site has no Admin to create a sign-in link for.");
@@ -914,7 +1002,7 @@ export async function completeSite(
 	}
 
 	return {
-		...(deployedNow ? { version: build.version } : {}),
+		...(build && deployedNow ? { version: build.version } : {}),
 		...(dryRun ? {} : { deploymentId }),
 		...(signInLink ? { signInLink } : {}),
 	};
@@ -1025,6 +1113,25 @@ export async function provision(
 	const env = options.env ?? process.env;
 	const dryRun = options.dryRun === true;
 	const redact = createRedactor();
+	if (site.layout === "repo") {
+		return commandResult("provision", [
+			await provisionRepoSite(fleet, site, { ...options, admin }),
+		]);
+	}
+	const repoOption =
+		options.template !== undefined
+			? "--template"
+			: (options.passEnv ?? []).length > 0
+				? "--pass-env"
+				: options.acceptRepository
+					? "--accept-repository"
+					: undefined;
+	if (repoOption) {
+		throw new FleetUsageError(
+			"OPTION_INVALID",
+			`${repoOption} is for a site in the repo layout, and "${site.key}" is in the shared layout.`,
+		);
+	}
 	const { provider, credentials } = requireProvider(fleet, "provision", {
 		env,
 		dryRun,
@@ -1032,12 +1139,6 @@ export async function provision(
 		redact,
 	});
 	for (const credential of credentials) redact.add(credential);
-	if (site.layout !== "shared") {
-		throw new FleetUsageError(
-			"LAYOUT_UNSUPPORTED",
-			`"${key}" has the repo layout, which this version of emdash-fleet can't provision yet.`,
-		);
-	}
 	const provisioned = await provisionSharedSite({
 		fleet,
 		site,

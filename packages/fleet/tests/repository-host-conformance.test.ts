@@ -20,6 +20,11 @@ describeRepositoryHostConformance("local repository host", {
 			pushBranch: async (name, branch) => {
 				await platform.commit(`agency/${name}`, branch, { "update.txt": "x\n" }, "An update");
 			},
+			commit: async (name, message) => {
+				await platform.commit(`agency/${name}`, "main", { "by-hand.txt": "x\n" }, message);
+			},
+			commitMessages: async (name) =>
+				(await platform.commits(`agency/${name}`, "main")).map((commit) => commit.message),
 			mergePullRequest: (url) => platform.mergePullRequest(url),
 			closePullRequest: (url) => platform.closePullRequest(url),
 		};
@@ -38,6 +43,11 @@ describeRepositoryHostConformance("plain Git host", {
 			pushBranch: async (name, branch) => {
 				await platform.commit(name, branch, { "update.txt": "x\n" }, "An update");
 			},
+			commit: async (name, message) => {
+				await platform.commit(name, "main", { "by-hand.txt": "x\n" }, message);
+			},
+			commitMessages: async (name) =>
+				(await platform.commits(name, "main")).map((commit) => commit.message),
 		};
 	},
 });

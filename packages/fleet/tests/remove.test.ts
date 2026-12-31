@@ -13,39 +13,12 @@ import { useCommands } from "../src/conformance/commands.js";
 import { useConformancePlatform } from "../src/conformance/harness.js";
 import { EXPORT_TOKEN, useRemoval } from "../src/conformance/remove.js";
 import { deploy } from "../src/deploy.js";
-import type { FleetProvider, ProviderContext } from "../src/provider.js";
 import { provision } from "../src/provision.js";
 import { reconcile } from "../src/reconcile.js";
 import { createRedactor } from "../src/redact.js";
 import { cliExporter, readableExport, remove, type RemoveOptions } from "../src/remove.js";
 import { restore } from "../src/restore.js";
-import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
-
-/** The fleet with some methods of its provider replaced, for a state the test platform can't be put into. */
-function withProviderMethods(
-	fleet: LoadedFleet,
-	methods: (provider: FleetProvider) => Partial<FleetProvider>,
-): LoadedFleet {
-	return {
-		...fleet,
-		provider: new Proxy(fleet.provider!, {
-			get(target, property) {
-				if (property !== "withContext") return Reflect.get(target, property, target);
-				return (context: ProviderContext) => {
-					const provider = target.withContext(context);
-					const replaced: Partial<Record<PropertyKey, unknown>> = methods(provider);
-					return new Proxy(provider, {
-						get(inner, name) {
-							if (name in replaced) return replaced[name];
-							const value: unknown = Reflect.get(inner, name, inner);
-							return typeof value === "function" ? value.bind(inner) : value;
-						},
-					});
-				};
-			},
-		}),
-	};
-}
+import { LOCAL_TOKEN, localHarness, withProviderMethods } from "./helpers/local-platform.js";
 
 /** The fleet with a provider that can't name a site's other storage. */
 function withoutOtherStorage(fleet: LoadedFleet): LoadedFleet {

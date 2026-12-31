@@ -160,6 +160,7 @@ describe("the GitHub repository host", () => {
 			cloneUrl: `https://github.com/${REPOSITORY}.git`,
 			defaultBranch: "main",
 			empty: false,
+			private: true,
 		});
 	});
 
@@ -366,6 +367,127 @@ describe("the GitHub repository host", () => {
 		});
 	});
 
+	describe("creating a repository", () => {
+		const NEW = "https://github.com/example-agency/lantern-site";
+
+		it("creates an organization's repository private and without a first commit", async () => {
+			const created = await host.createRepository!(site(NEW));
+
+			expect(created).toEqual({
+				repository: NEW,
+				cloneUrl: `${NEW}.git`,
+				defaultBranch: "main",
+				empty: true,
+				private: true,
+			});
+			expect(api.calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+				"POST /orgs/example-agency/repos",
+			]);
+			expect(api.calls[0]?.body).toEqual({
+				name: "lantern-site",
+				private: true,
+				auto_init: false,
+			});
+			expect(api.repositories.get("example-agency/lantern-site")).toMatchObject({
+				private: true,
+			});
+			expect(await host.findRepository(site(NEW))).toEqual(created);
+		});
+
+		it("creates a repository under the token's own account, whatever case the URL writes it in", async () => {
+			const created = await host.createRepository!(
+				site("https://github.com/Harbour-Dev/lantern-site"),
+			);
+
+			expect(created.empty).toBe(true);
+			expect(api.calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+				"POST /orgs/Harbour-Dev/repos",
+				"GET /user",
+				"POST /user/repos",
+			]);
+			expect([...api.repositories.keys()]).toContain("harbour-dev/lantern-site");
+		});
+
+		it("creates nothing under an account that is neither an organization of the token nor its own", async () => {
+			const error = await failure(
+				host.createRepository!(site("https://github.com/someone-else/lantern-site")),
+			);
+
+			expect(error.code).toBe("CREDENTIAL_REFUSED");
+			expect(error.message).toContain("someone-else");
+			expect(error.message).not.toContain(GITHUB_TOKEN);
+			expect(api.calls.some((call) => call.path === "/user/repos")).toBe(false);
+			expect([...api.repositories.keys()]).toEqual([REPOSITORY]);
+		});
+
+		it("returns the repository another run created meanwhile, with what it holds", async () => {
+			const existing = await host.createRepository!(site());
+
+			expect(existing).toMatchObject({
+				repository: `https://github.com/${REPOSITORY}`,
+				empty: false,
+			});
+			expect(api.repositories.size).toBe(1);
+		});
+
+		it.each([
+			["a public repository", { private: false, visibility: "public" }, false],
+			["an internal repository", { private: true, visibility: "internal" }, false],
+			["a private repository", { private: true, visibility: "private" }, true],
+			["a private repository on a server that sends no visibility", { private: true }, true],
+			["a public repository on a server that sends no visibility", { private: false }, false],
+		])(
+			"says whether %s is private, found or returned in place of a new one",
+			async (_name, said, expected) => {
+				Object.assign(api.repositories.get(REPOSITORY)!, said);
+
+				expect((await host.findRepository(site()))?.private).toBe(expected);
+				expect((await host.createRepository!(site())).private).toBe(expected);
+			},
+		);
+
+		it("says which permission is missing when the token may not create repositories", async () => {
+			api.repositoriesCreatable = false;
+
+			const error = await failure(host.createRepository!(site(NEW)));
+
+			expect(error.code).toBe("CREDENTIAL_REFUSED");
+			expect(error.message).toContain("GITHUB_TOKEN");
+			expect(error.message).toContain("/orgs/example-agency/repos");
+			expect(api.repositories.has("example-agency/lantern-site")).toBe(false);
+		});
+
+		it.each<[string, unknown[]]>([
+			["objects", [{ resource: "Repository", field: "name", message: "name is too long" }]],
+			["plain strings", ["name is too long"]],
+		])(
+			"reports a refusal it can't explain with GitHub's own words, from errors listed as %s",
+			async (_, errors) => {
+				api.next = new Response(
+					JSON.stringify({ message: "Repository creation failed.", errors }),
+					{ status: 422, headers: { "Content-Type": "application/json" } },
+				);
+
+				const error = await failure(host.createRepository!(site(NEW)));
+
+				expect(error.code).toBe("HOST_ERROR");
+				expect(error.message).toContain("Repository creation failed. name is too long");
+			},
+		);
+
+		it("hides its token in GitHub's refusal before it keeps the start of the message", async () => {
+			api.next = new Response(JSON.stringify({ message: `${"x".repeat(190)} ${GITHUB_TOKEN}` }), {
+				status: 422,
+				headers: { "Content-Type": "application/json" },
+			});
+
+			const error = await failure(host.createRepository!(site(NEW)));
+
+			expect(error.code).toBe("HOST_ERROR");
+			expect(error.message).not.toContain(GITHUB_TOKEN.slice(0, 8));
+		});
+	});
+
 	describe("errors", () => {
 		it("says how long the rate limit lasts, from the reset time", async () => {
 			api.next = rateLimited({ "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1800000090" });
@@ -541,7 +663,9 @@ describe("the GitHub repository host", () => {
 		it.each(["main&calc", "-u", "main..next", "a b"])(
 			"stops at the default branch %s instead of passing it to Git",
 			async (branch) => {
-				api.next = new Response(JSON.stringify({ default_branch: branch }), { status: 200 });
+				api.next = new Response(JSON.stringify({ default_branch: branch, private: true }), {
+					status: 200,
+				});
 
 				expect((await failure(host.findRepository(site()))).code).toBe("HOST_ERROR");
 			},
@@ -551,6 +675,18 @@ describe("the GitHub repository host", () => {
 			api.next = new Response(JSON.stringify({ full_name: REPOSITORY }), { status: 200 });
 
 			expect((await failure(host.findRepository(site()))).code).toBe("HOST_ERROR");
+		});
+
+		it("keeps GitHub's message when the answer lists its errors as plain strings", async () => {
+			api.next = new Response(
+				JSON.stringify({ message: "Validation Failed", errors: ["The name is reserved"] }),
+				{ status: 422 },
+			);
+
+			const error = await failure(host.findRepository(site()));
+
+			expect(error.code).toBe("HOST_ERROR");
+			expect(error.message).toContain("Validation Failed");
 		});
 
 		it("keeps a long or hostile error message short, and shows its end", async () => {

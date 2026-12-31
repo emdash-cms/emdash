@@ -23,16 +23,19 @@ import {
 	type SiteSpec,
 } from "@emdash-cms/fleet";
 import { FIXTURE_VERSION, writeProjectFixture } from "@emdash-cms/fleet/conformance";
+import { parse as parseJsonc } from "jsonc-parser";
 import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CloudflareApi, DEFAULT_REQUEST_BUDGET } from "../../src/fleet/api.js";
+import { workerConfigPath } from "../../src/fleet/build-output.js";
 import {
 	createCloudflareProvider,
 	defaultDependencies,
 	type CloudflareFleetOptions,
 } from "../../src/fleet/provider.js";
 import { writeBuildOutput } from "./build-output-fixture.js";
+import { evaluateCloudflareConfig } from "./cloudflare-config-fixture.js";
 import { FakeCloudflare, type RecordedCall } from "./fake-cloudflare.js";
 
 const SESSION_NAMESPACE = "0f2ac74b498b48028cb68387c421e279";
@@ -1207,6 +1210,871 @@ describe("the Cloudflare fleet provider", () => {
 		});
 	});
 
+	describe("the config in a site's repository", () => {
+		const STARTER = `{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "my-emdash-site",
+	"main": "./src/worker.ts",
+	"compatibility_date": "2026-02-24",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "my-emdash-site",
+		},
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "my-emdash-media",
+		},
+	],
+	// Co-editing rooms, one Durable Object per entry being edited
+	"durable_objects": {
+		"bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
+	},
+	// General maintenance cron trigger
+	"triggers": {
+		"crons": ["*/5 * * * *"],
+	},
+}
+`;
+		const checkout = () => join(root, "checkout");
+		const read = (file = "wrangler.jsonc") => readFileSync(join(checkout(), file), "utf8");
+		const parsed = (file?: string): Record<string, any> => parseJsonc(read(file));
+
+		async function repository(
+			text = STARTER,
+			file = "wrangler.jsonc",
+			site = spec(),
+			cloudflare = provider(),
+		) {
+			await mkdir(checkout(), { recursive: true });
+			await writeFile(join(checkout(), file), text);
+			await cloudflare.ensureDatabase(site);
+			await cloudflare.ensureMediaStorage(site);
+			await cloudflare.ensureSessionStore(site);
+			return { site, cloudflare };
+		}
+
+		it("writes the site's Worker name and resources into the project's own file", async () => {
+			const { site, cloudflare } = await repository();
+
+			const written = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(written).toEqual({ files: ["wrangler.jsonc"], otherStorage: [] });
+			expect(parsed()).toMatchObject({
+				name: "emdash-bakery",
+				main: "./src/worker.ts",
+				d1_databases: [
+					{
+						binding: "DB",
+						database_name: "emdash-bakery",
+						database_id: [...account.databases.keys()][0],
+					},
+				],
+				r2_buckets: [{ binding: "MEDIA", bucket_name: "emdash-bakery-media" }],
+				kv_namespaces: [{ binding: "SESSION", id: [...account.namespaces.keys()][0] }],
+				durable_objects: { bindings: [{ name: "EMDASH_ROOMS", class_name: "EmDashRoom" }] },
+				version_metadata: { binding: "CF_VERSION_METADATA" },
+				triggers: { crons: ["*/5 * * * *"] },
+				workers_dev: false,
+				preview_urls: false,
+			});
+			expect(parsed()).not.toHaveProperty("routes");
+		});
+
+		it("keeps the file's comments and its indentation", async () => {
+			const { site, cloudflare } = await repository();
+
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(read()).toContain("// Co-editing rooms, one Durable Object per entry being edited");
+			expect(read()).toContain("// General maintenance cron trigger");
+			expect(read()).toContain('\n\t"name": "emdash-bakery",\n');
+		});
+
+		it("changes nothing when it is called on its own result", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const first = read();
+			const sent = account.changes().length;
+
+			const again = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(again.files).toEqual([]);
+			expect(read()).toBe(first);
+			expect(account.changes()).toHaveLength(sent);
+		});
+
+		it("adds the custom domain once it is attached, and nothing else", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const before = read();
+			await writeBuildConfig({});
+			const config = await cloudflare.writeDeployConfig(site, build());
+			await cloudflare.deploy(site, config.path);
+			await cloudflare.attachDomain(site);
+
+			const written = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(written.files).toEqual(["wrangler.jsonc"]);
+			expect(parsed().routes).toEqual([{ pattern: "bakery.example.com", custom_domain: true }]);
+			const { routes: _routes, ...rest } = parsed();
+			expect(rest).toEqual(parseJsonc(before));
+		});
+
+		it("takes the template's own public URL and account out of the config", async () => {
+			const { site, cloudflare } = await repository(
+				JSON.stringify({
+					name: "template",
+					account_id: "0000000000000000000000000000beef",
+					route: "template.example.com/*",
+					routes: [{ pattern: "www.template.example.com", custom_domain: true }],
+					workers_dev: true,
+					d1_databases: [{ binding: "DB" }],
+				}),
+				"wrangler.json",
+			);
+
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			const written = parsed("wrangler.json");
+			expect(written).not.toHaveProperty("route");
+			expect(written).not.toHaveProperty("routes");
+			expect(written).not.toHaveProperty("account_id");
+			expect(written.workers_dev).toBe(false);
+			expect(written.triggers).toEqual({ crons: ["* * * * *"] });
+		});
+
+		it("points a Durable Object binding that names the template's own Worker at the site's Worker", async () => {
+			const { site, cloudflare } = await repository(
+				JSON.stringify({
+					name: "template",
+					d1_databases: [{ binding: "DB" }],
+					durable_objects: {
+						bindings: [
+							{ name: "ROOMS", class_name: "Room", script_name: "template" },
+							{ name: "OTHER", class_name: "Other", script_name: "another-worker" },
+						],
+					},
+				}),
+				"wrangler.json",
+			);
+
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(parsed("wrangler.json").durable_objects.bindings).toEqual([
+				{ name: "ROOMS", class_name: "Room", script_name: "emdash-bakery" },
+				{ name: "OTHER", class_name: "Other", script_name: "another-worker" },
+			]);
+		});
+
+		it("leaves a Durable Object binding that names no Worker as it is, in a config that names none either", async () => {
+			const { site, cloudflare } = await repository(
+				JSON.stringify({
+					d1_databases: [{ binding: "DB" }],
+					durable_objects: { bindings: [{ name: "ROOMS", class_name: "Room" }] },
+				}),
+				"wrangler.json",
+			);
+
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(parsed("wrangler.json").name).toBe("emdash-bakery");
+			expect(parsed("wrangler.json").durable_objects.bindings).toEqual([
+				{ name: "ROOMS", class_name: "Room" },
+			]);
+		});
+
+		it("creates a per-site copy for another binding, and leaves a shared one as it is", async () => {
+			const text = JSON.stringify(
+				{
+					name: "template",
+					d1_databases: [{ binding: "DB" }],
+					kv_namespaces: [
+						{ binding: "CACHE", id: "template-cache" },
+						{ binding: "FLAGS", id: SESSION_NAMESPACE },
+					],
+				},
+				null,
+				2,
+			);
+			const { site, cloudflare } = await repository(
+				text,
+				"wrangler.json",
+				spec("bakery", { bakery: { sharedBindings: ["FLAGS"] } }),
+			);
+
+			const written = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(written.otherStorage).toMatchObject([
+				{ kind: "otherStorage", binding: "CACHE", name: "emdash-bakery-cache", created: true },
+			]);
+			const namespaces = new Map(Array.from(account.namespaces, ([id, title]) => [title, id]));
+			expect(parsed("wrangler.json").kv_namespaces).toEqual([
+				{ binding: "CACHE", id: namespaces.get("emdash-bakery-cache") },
+				{ binding: "FLAGS", id: SESSION_NAMESPACE },
+				{ binding: "SESSION", id: namespaces.get("emdash-bakery-session") },
+			]);
+			expect(read("wrangler.json")).toContain('\n  "name": "emdash-bakery"');
+		});
+
+		it("says whether the config already named the storage of each other binding", async () => {
+			const { site, cloudflare } = await repository(
+				JSON.stringify({
+					name: "template",
+					d1_databases: [{ binding: "DB" }, { binding: "ARCHIVE", database_id: "someone-elses" }],
+					r2_buckets: [{ binding: "FILES", bucket_name: "template-files" }],
+					kv_namespaces: [{ binding: "CACHE" }],
+				}),
+				"wrangler.json",
+			);
+			const bound = async () =>
+				Object.fromEntries(
+					(await cloudflare.writeRepositoryConfig!(site, checkout())).otherStorage.map((ref) => [
+						ref.binding,
+						ref.bound,
+					]),
+				);
+
+			expect(await bound()).toEqual({ ARCHIVE: false, FILES: false, CACHE: false });
+			expect(await bound()).toEqual({ ARCHIVE: true, FILES: true, CACHE: true });
+
+			const config = parsed("wrangler.json");
+			config.d1_databases.push({ binding: "ARCHIVE", database_id: "someone-elses" });
+			await writeFile(join(checkout(), "wrangler.json"), JSON.stringify(config));
+
+			expect(await bound()).toMatchObject({ ARCHIVE: false, FILES: true, CACHE: true });
+		});
+
+		it("refuses a shared binding without an ID, which Wrangler would fill with a new resource, before it creates anything", async () => {
+			const { site, cloudflare } = await repository(
+				JSON.stringify({
+					d1_databases: [{ binding: "DB" }],
+					kv_namespaces: [{ binding: "CACHE" }, { binding: "FLAGS" }],
+				}),
+				"wrangler.json",
+				spec("bakery", { bakery: { sharedBindings: ["FLAGS"] } }),
+			);
+			const created = account.changes().length;
+
+			const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+			expect(error).toBeInstanceOf(FleetProviderError);
+			expect(error.message).toContain("The binding FLAGS has no resource ID");
+			expect(account.changes()).toHaveLength(created);
+		});
+
+		it.each([
+			["wrangler.toml", 'name = "template"\n', "The project's Wrangler config is wrangler.toml"],
+			[
+				"astro.config.mjs",
+				"export default {};\n",
+				"has no cloudflare.config.ts, wrangler.jsonc or wrangler.json",
+			],
+			["wrangler.jsonc", '{ "name": ', "isn't a Wrangler config the tool can read"],
+			["wrangler.jsonc", '{ "name": "template" }', "binds no D1 database as DB"],
+			[
+				"wrangler.jsonc",
+				'{ "d1_databases": [{ "binding": "DB" }], "kv_namespaces": [{ "binding": "CACHE" }], "env": { "production": { "workers_dev": true } } }',
+				"has `env` sections",
+			],
+			[
+				"wrangler.jsonc",
+				'{ "name": "template", "d1_databases": [{ "binding": "DB" }], "name": "another-worker" }',
+				"wrangler.jsonc, line 1: The key `name` is there twice.",
+			],
+			[
+				"wrangler.jsonc",
+				'{ "d1_databases": [{ "binding": "DB", "database_id": "template-db", "database_id": "another-db" }] }',
+				"wrangler.jsonc, line 1: The key `database_id` is there twice.",
+			],
+		])(
+			"stops at a project whose config is %s: %s, before it creates anything",
+			async (file, text, message) => {
+				const { site, cloudflare } = await repository(text, file);
+				const created = account.changes().length;
+
+				const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+				expect(error.code).toBe("BUILD_INVALID");
+				expect(error.message).toContain(message);
+				expect(read(file)).toBe(text);
+				expect(account.changes()).toHaveLength(created);
+			},
+		);
+
+		it.each([
+			["cloudflare.config.ts", "has both cloudflare.config.ts and wrangler.jsonc"],
+			["wrangler.toml", "has both wrangler.jsonc and wrangler.toml"],
+		])(
+			"stops at a project that has a wrangler.jsonc and a %s, and writes into neither",
+			async (other, message) => {
+				const { site, cloudflare } = await repository();
+				await writeFile(join(checkout(), other), "");
+
+				const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+				expect(error.code).toBe("BUILD_INVALID");
+				expect(error.message).toContain(message);
+				expect(read()).toBe(STARTER);
+				expect(read(other)).toBe("");
+			},
+		);
+
+		it("stops at a deployment config that is a symbolic link, and writes nothing through it", async () => {
+			const { site, cloudflare } = await repository();
+			const target = join(root, "another-project.jsonc");
+			await writeFile(target, STARTER);
+			await rm(join(checkout(), "wrangler.jsonc"));
+			symlinkSync(target, join(checkout(), "wrangler.jsonc"));
+			const created = account.changes().length;
+
+			const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toContain("wrangler.jsonc is a symbolic link");
+			expect(readFileSync(target, "utf8")).toBe(STARTER);
+			expect(account.changes()).toHaveLength(created);
+		});
+
+		it("stops at a binding every site would share, and writes nothing, until the entry shares it", async () => {
+			const text = JSON.stringify({
+				d1_databases: [{ binding: "DB" }],
+				vectorize: [{ binding: "VECTORIZE", index_name: "content" }],
+			});
+			const { site, cloudflare } = await repository(text, "wrangler.json");
+			const created = account.changes().length;
+
+			const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toMatch(/binds VECTORIZE .* add VECTORIZE to sharedBindings/);
+			expect(read("wrangler.json")).toBe(text);
+			expect(account.changes()).toHaveLength(created);
+
+			const shared = spec("bakery", { bakery: { sharedBindings: ["VECTORIZE"] } });
+			await cloudflare.writeRepositoryConfig!(shared, checkout());
+			expect(parsed("wrangler.json").vectorize).toEqual([
+				{ binding: "VECTORIZE", index_name: "content" },
+			]);
+		});
+
+		it("refuses to write a config before the site's resources exist", async () => {
+			await mkdir(checkout(), { recursive: true });
+			await writeFile(join(checkout(), "wrangler.jsonc"), STARTER);
+
+			const error = await failureOf(provider().writeRepositoryConfig!(spec(), checkout()));
+
+			expect(error.message).toContain("emdash-bakery");
+			expect(error.message).toContain("doesn't exist yet");
+			expect(read()).toBe(STARTER);
+		});
+
+		it("reports the file it would write in a dry run, and writes nothing", async () => {
+			const { site } = await repository();
+			const lines: string[] = [];
+			const sent = account.changes().length;
+
+			const written = await provider({}, { dryRun: true, log: (line) => lines.push(line) })
+				.writeRepositoryConfig!(site, checkout());
+
+			expect(written.files).toEqual(["wrangler.jsonc"]);
+			expect(read()).toBe(STARTER);
+			expect(lines.join("\n")).toContain('"name": "emdash-bakery"');
+			expect(account.changes()).toHaveLength(sent);
+		});
+
+		it("names the site's own Worker, domain and account in what the pipeline needs", () => {
+			const lines = provider().pipelineSetup!(spec()).join("\n");
+
+			expect(lines).toContain("the scope Specified Workers for emdash-bakery");
+			expect(lines).toContain("Zone: Workers Routes: Write on the zone of bakery.example.com");
+			expect(lines).toContain(`CLOUDFLARE_ACCOUNT_ID (${account.accountId})`);
+		});
+
+		it("names Wrangler as the pipeline's deploy command once it wrote a Wrangler config", async () => {
+			const { site, cloudflare } = await repository();
+			const before = cloudflare.pipelineSetup!(site).join("\n");
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			const lines = cloudflare.pipelineSetup!(site).join("\n");
+
+			expect(before).toContain("`wrangler deploy`, or `cf deploy --prebuilt --no-provision`");
+			expect(lines).toContain("a workflow that runs `wrangler deploy`");
+			expect(lines).toContain(
+				"Check that `routes` in the committed Wrangler config names the domain, and leave it there.",
+			);
+			expect(lines).not.toContain("cf deploy");
+		});
+
+		it("has nothing to check in the build of a project with a Wrangler config", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			await expect(
+				cloudflare.checkRepositoryBuild!(site, {
+					projectDir: checkout(),
+					version: FIXTURE_VERSION,
+				}),
+			).resolves.toBeUndefined();
+		});
+	});
+
+	describe("the Cloudflare config in a site's repository", () => {
+		const FILE = "cloudflare.config.ts";
+		const STARTER = readFileSync(
+			fileURLToPath(new URL(`../../../../templates/starter-cloudflare/${FILE}`, import.meta.url)),
+			"utf8",
+		);
+		const checkout = () => join(root, "checkout");
+		const read = () => readFileSync(join(checkout(), FILE), "utf8");
+		const evaluated = async () => (await evaluateCloudflareConfig(read(), root)).worker;
+		const checkoutBuild = () => ({ projectDir: checkout(), version: FIXTURE_VERSION });
+		const namespaces = () => new Map(Array.from(account.namespaces, ([id, title]) => [title, id]));
+
+		function config(env: string, name = '"template"'): string {
+			return `import { bindings, defineConfig } from "cf/config";\n\nexport default defineConfig({\n\tworker: {\n\t\tname: ${name},\n\t\tenv: {\n\t\t\tDB: bindings.d1({ name: "template" }),\n${env}\t\t},\n\t},\n});\n`;
+		}
+
+		async function repository(text = STARTER, site = spec(), cloudflare = provider()) {
+			await mkdir(checkout(), { recursive: true });
+			await writeFile(join(checkout(), FILE), text);
+			await cloudflare.ensureDatabase(site);
+			await cloudflare.ensureMediaStorage(site);
+			await cloudflare.ensureSessionStore(site);
+			return { site, cloudflare };
+		}
+
+		/** The Worker config that the adapter's build writes for the checkout's config. */
+		async function built(): Promise<Record<string, any>> {
+			const { entrypoint: _entrypoint, ...worker } = await evaluated();
+			return worker;
+		}
+
+		/** Stands in for the adapter's build: the Build Output of the config as the checkout holds it. */
+		async function buildCheckout(worker?: Record<string, unknown>): Promise<void> {
+			const source = read();
+			await writeBuildOutput(checkout(), worker ?? (await built()));
+			await writeFile(join(checkout(), FILE), source);
+		}
+
+		it("writes the site's Worker name and resources into the project's own file", async () => {
+			const { site, cloudflare } = await repository();
+
+			const written = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(written).toEqual({ files: [FILE], otherStorage: [] });
+			expect(await evaluated()).toMatchObject({
+				name: "emdash-bakery",
+				entrypoint: "./src/worker.ts",
+				triggers: [{ type: "scheduled", schedule: "* * * * *" }],
+				workersDev: false,
+				previewUrls: false,
+				env: {
+					DB: { type: "d1", id: [...account.databases.keys()][0], name: "emdash-bakery" },
+					MEDIA: { type: "r2", name: "emdash-bakery-media" },
+					EMDASH_ROOMS: { type: "durable-object", worker: "emdash-bakery" },
+					SESSION: { type: "kv", id: [...account.namespaces.keys()][0] },
+					CF_VERSION_METADATA: { type: "version-metadata" },
+				},
+			});
+			expect(await evaluated()).not.toHaveProperty("domains");
+			expect(read()).toContain("// LOADER: bindings.workerLoader(),");
+		});
+
+		it("changes nothing when it is called on its own result", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const first = read();
+			const sent = account.changes().length;
+
+			const again = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(again.files).toEqual([]);
+			expect(read()).toBe(first);
+			expect(account.changes()).toHaveLength(sent);
+		});
+
+		it("adds the custom domain once it is attached, and nothing else", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const before = await evaluated();
+			const deployConfig = await cloudflare.writeDeployConfig(site, build());
+			await cloudflare.deploy(site, deployConfig.path);
+			await cloudflare.attachDomain(site);
+
+			const written = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(written.files).toEqual([FILE]);
+			expect(await evaluated()).toEqual({ ...before, domains: ["bakery.example.com"] });
+		});
+
+		it("creates a per-site copy for another binding, and leaves a shared one as it is", async () => {
+			const { site, cloudflare } = await repository(
+				config(
+					`\t\t\tCACHE: bindings.kv({ id: "template-cache" }),\n\t\t\tFLAGS: bindings.kv({ id: "${SESSION_NAMESPACE}" }),\n`,
+				),
+				spec("bakery", { bakery: { sharedBindings: ["FLAGS"] } }),
+			);
+
+			const written = await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(written.otherStorage).toMatchObject([
+				{ kind: "otherStorage", binding: "CACHE", name: "emdash-bakery-cache", created: true },
+			]);
+			expect((await evaluated()).env).toMatchObject({
+				CACHE: { type: "kv", id: namespaces().get("emdash-bakery-cache") },
+				FLAGS: { type: "kv", id: SESSION_NAMESPACE },
+				SESSION: { type: "kv", id: namespaces().get("emdash-bakery-session") },
+			});
+		});
+
+		it("says whether the config already named the storage of each other binding", async () => {
+			const { site, cloudflare } = await repository(
+				config(
+					'\t\t\tARCHIVE: bindings.d1({ id: "someone-elses" }),\n\t\t\tFILES: bindings.r2({ name: "template-files" }),\n\t\t\tCACHE: bindings.kv(),\n',
+				),
+			);
+			const bound = async () =>
+				Object.fromEntries(
+					(await cloudflare.writeRepositoryConfig!(site, checkout())).otherStorage.map((ref) => [
+						ref.binding,
+						ref.bound,
+					]),
+				);
+
+			expect(await bound()).toEqual({ ARCHIVE: false, FILES: false, CACHE: false });
+			expect(await bound()).toEqual({ ARCHIVE: true, FILES: true, CACHE: true });
+		});
+
+		it.each([
+			[
+				"a shared binding without an ID, which the deploy can't fill",
+				config("\t\t\tCACHE: bindings.kv(),\n\t\t\tFLAGS: bindings.kv(),\n"),
+				"The binding FLAGS has no resource ID",
+			],
+			[
+				"a Worker name that the file computes",
+				config("\t\t\tCACHE: bindings.kv(),\n", "process.env.WORKER_NAME"),
+				"cloudflare.config.ts, line 5: `name` is computed",
+			],
+			[
+				"a config that isn't written as defineConfig({ … })",
+				"export default {};\n",
+				"The tool edits a config whose default export is `defineConfig({ … })`",
+			],
+			[
+				"no database under the expected name",
+				'import { defineConfig } from "cf/config";\n\nexport default defineConfig({ worker: { env: {} } });\n',
+				"cloudflare.config.ts binds no D1 database as DB",
+			],
+		])("stops at %s, before it creates anything", async (_what, text, message) => {
+			const { site, cloudflare } = await repository(
+				text,
+				spec("bakery", { bakery: { sharedBindings: ["FLAGS"] } }),
+			);
+			const created = account.changes().length;
+
+			const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toContain(message);
+			expect(read()).toBe(text);
+			expect(account.changes()).toHaveLength(created);
+		});
+
+		it("stops at a binding every site would share, and writes nothing, until the entry shares it", async () => {
+			const text = config(
+				'\t\t\tCACHE: bindings.kv(),\n\t\t\tSEARCH: bindings.aiSearchNamespace({ namespace: "content" }),\n',
+			);
+			const { site, cloudflare } = await repository(text);
+			const created = account.changes().length;
+
+			const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toMatch(/binds SEARCH .* add SEARCH to sharedBindings/);
+			expect(read()).toBe(text);
+			expect(account.changes()).toHaveLength(created);
+
+			const shared = spec("bakery", { bakery: { sharedBindings: ["SEARCH"] } });
+			await cloudflare.writeRepositoryConfig!(shared, checkout());
+			expect((await evaluated()).env.SEARCH).toEqual({
+				type: "ai-search-namespace",
+				namespace: "content",
+			});
+		});
+
+		it("reports the file it would write in a dry run, and writes nothing", async () => {
+			const { site } = await repository();
+			const lines: string[] = [];
+			const sent = account.changes().length;
+
+			const written = await provider({}, { dryRun: true, log: (line) => lines.push(line) })
+				.writeRepositoryConfig!(site, checkout());
+
+			expect(written.files).toEqual([FILE]);
+			expect(read()).toBe(STARTER);
+			expect(lines.join("\n")).toContain('name: "emdash-bakery"');
+			expect(account.changes()).toHaveLength(sent);
+		});
+
+		it("accepts a build that deploys the site as the file says", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			await buildCheckout();
+
+			await expect(
+				cloudflare.checkRepositoryBuild!(site, checkoutBuild()),
+			).resolves.toBeUndefined();
+		});
+
+		it("stops at a build that holds a symbolic link", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			await buildCheckout();
+			const { projectDir } = checkoutBuild();
+			const worker = join(projectDir, ".cloudflare", "output", "v1", "workers", "default");
+			symlinkSync(join(worker, "bundle", "entry.mjs"), join(worker, "bundle", "link.mjs"));
+
+			await expect(cloudflare.checkRepositoryBuild!(site, checkoutBuild())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("symbolic link"),
+			});
+		});
+
+		it("stops at a build whose Worker config names another resource than the file", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const worker = await built();
+			await buildCheckout({
+				...worker,
+				env: { ...worker.env, DB: { ...worker.env.DB, id: "another-database" } },
+			});
+
+			const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toBe(
+				`The build doesn't deploy the site as the tool wrote it into cloudflare.config.ts: \`env.DB.id\` is "another-database" in the build, and the site's is "${[...account.databases.keys()][0]}". Something in the file or in the build sets that value after the tool's edit. Write it out in cloudflare.config.ts.`,
+			);
+		});
+
+		it("stops at a build in which the session namespace lost its ID", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const worker = await built();
+			await buildCheckout({ ...worker, env: { ...worker.env, SESSION: { type: "kv" } } });
+
+			const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toContain("`env.SESSION.id` is not set in the build");
+		});
+
+		it.each([
+			["DB", "d1"],
+			["MEDIA", "r2"],
+			["SESSION", "kv"],
+		])(
+			"stops at a build that leaves out %s, which the file binds to the site's resource",
+			async (binding, type) => {
+				const { site, cloudflare } = await repository();
+				await cloudflare.writeRepositoryConfig!(site, checkout());
+				await buildCheckout();
+				const path = workerConfigPath(checkout());
+				const worker = JSON.parse(readFileSync(path, "utf8"));
+				delete worker.env[binding];
+				writeFileSync(path, JSON.stringify(worker));
+
+				const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+				expect(error.code).toBe("BUILD_INVALID");
+				expect(error.message).toBe(
+					`The build doesn't deploy the site as the tool wrote it into cloudflare.config.ts: it has no \`${type}\` binding \`env.${binding}\`, and the file binds one to the site's resource. Something in the file or in the build removes or replaces the binding after the tool's edit.`,
+				);
+			},
+		);
+
+		it.each([
+			["MEDIA", "r2", { type: "text", value: "off" }],
+			["SESSION", "kv", { type: "text", value: "off" }],
+			["SESSION", "kv", { type: "r2", name: "elsewhere" }],
+		])(
+			"stops at a build that makes %s another binding than the %s one the file binds to the site's resource",
+			async (binding, type, replacement) => {
+				const { site, cloudflare } = await repository();
+				await cloudflare.writeRepositoryConfig!(site, checkout());
+				await buildCheckout();
+				const path = workerConfigPath(checkout());
+				const worker = JSON.parse(readFileSync(path, "utf8"));
+				worker.env[binding] = replacement;
+				writeFileSync(path, JSON.stringify(worker));
+
+				const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+				expect(error.code).toBe("BUILD_INVALID");
+				expect(error.message).toBe(
+					`The build doesn't deploy the site as the tool wrote it into cloudflare.config.ts: it has no \`${type}\` binding \`env.${binding}\`, and the file binds one to the site's resource. Something in the file or in the build removes or replaces the binding after the tool's edit.`,
+				);
+			},
+		);
+
+		it.each([
+			["points it at another Worker", { type: "durable-object", worker: "another-site" }],
+			["leaves it out", undefined],
+			["makes it a text binding", { type: "text", value: "off" }],
+		])(
+			"stops at a build that has the Durable Object binding the file points at the site's Worker, and %s",
+			async (_change, replacement) => {
+				const { site, cloudflare } = await repository();
+				await cloudflare.writeRepositoryConfig!(site, checkout());
+				const worker = await built();
+				const { EMDASH_ROOMS: rooms, ...env } = worker.env;
+				await buildCheckout({
+					...worker,
+					env: replacement ? { ...env, EMDASH_ROOMS: { ...rooms, ...replacement } } : env,
+				});
+
+				const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+				expect(error.code).toBe("BUILD_INVALID");
+				expect(error.message).toBe(
+					"The build doesn't deploy the site as the tool wrote it into cloudflare.config.ts: it has no Durable Object binding `env.EMDASH_ROOMS` to emdash-bakery, and the file points one at the site's Worker. Something in the file or in the build removes or replaces the binding after the tool's edit.",
+				);
+			},
+		);
+
+		it("accepts a build with a Durable Object binding to another Worker, as the file has it", async () => {
+			const { site, cloudflare } = await repository(
+				STARTER.replace(
+					"env: {",
+					'env: {\n\t\t\tCOUNTERS: bindings.durableObject({ worker: "counters", exportName: "Counter" }),',
+				),
+			);
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			expect((await evaluated()).env.COUNTERS).toMatchObject({ worker: "counters" });
+			await buildCheckout();
+
+			await expect(
+				cloudflare.checkRepositoryBuild!(site, checkoutBuild()),
+			).resolves.toBeUndefined();
+		});
+
+		it("stops at a build whose schedule isn't the one the tool added to a file without one", async () => {
+			const text = STARTER.replace(/\t\ttriggers: \[\n[^\]]*\],\n/, "");
+			expect(text).not.toContain("triggers.scheduled");
+			const { site, cloudflare } = await repository(text);
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const worker = await built();
+			expect(worker.triggers).toEqual([{ type: "scheduled", schedule: "* * * * *" }]);
+			await buildCheckout({ ...worker, triggers: [{ type: "scheduled", schedule: "0 0 1 1 *" }] });
+
+			const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toBe(
+				'The build doesn\'t deploy the site as the tool wrote it into cloudflare.config.ts: its schedule is "0 0 1 1 *", and the tool wrote "* * * * *" into the file, which had none. Something in the file or in the build sets that value after the tool\'s edit. Write it out in cloudflare.config.ts.',
+			);
+		});
+
+		it("accepts a build with the schedule that the file had before the tool's edit", async () => {
+			const own = STARTER.replace('schedule: "* * * * *"', 'schedule: "*/5 * * * *"');
+			expect(own).not.toBe(STARTER);
+			const { site, cloudflare } = await repository(own);
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			await buildCheckout();
+
+			await expect(
+				cloudflare.checkRepositoryBuild!(site, checkoutBuild()),
+			).resolves.toBeUndefined();
+		});
+
+		it("accepts a build that names the fleet's own account", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			const source = read();
+			await writeBuildOutput(checkout(), await built(), {
+				settings: { accountId: account.accountId },
+			});
+			await writeFile(join(checkout(), FILE), source);
+
+			await expect(
+				cloudflare.checkRepositoryBuild!(site, checkoutBuild()),
+			).resolves.toBeUndefined();
+		});
+
+		it("stops at a build that names another account, which the tool took out of the file", async () => {
+			const other = "ffffffffffffffffffffffffffffffff";
+			const { site, cloudflare } = await repository(
+				STARTER.replace("\tworker: {", `\taccountId: "${other}",\n\tworker: {`),
+			);
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+			expect(read()).not.toContain("accountId");
+			const source = read();
+			await writeBuildOutput(checkout(), await built(), { settings: { accountId: other } });
+			await writeFile(join(checkout(), FILE), source);
+
+			const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toBe(
+				`The build doesn't deploy the site as the tool wrote it into cloudflare.config.ts: it names the account ${other}, and the file as the tool left it names none. Something in the build sets it after the tool's edit.`,
+			);
+		});
+
+		it.each([
+			[
+				"a Workflow",
+				"exports: {",
+				'exports: {\nPublish: exports.workflow({ name: "publish" }),',
+				"defines the Workflow publish",
+			],
+			[
+				"a queue consumer",
+				"triggers: [",
+				'triggers: [\ntriggers.queue({ name: "jobs" }),',
+				"consumes the queue jobs",
+			],
+			[
+				"its database in a jurisdiction",
+				"DB: bindings.d1({",
+				'DB: bindings.d1({\njurisdiction: "eu",',
+				"binds DB to a D1 database in the jurisdiction eu",
+			],
+		])(
+			"stops at a build with %s, which the file doesn't show before it is built",
+			async (_, before, after, message) => {
+				expect(STARTER).toContain(before);
+				const { site, cloudflare } = await repository(STARTER.replace(before, after));
+				await cloudflare.writeRepositoryConfig!(site, checkout());
+				await buildCheckout();
+
+				await expect(cloudflare.checkRepositoryBuild!(site, checkoutBuild())).rejects.toMatchObject(
+					{
+						code: "BUILD_INVALID",
+						message: expect.stringContaining(message),
+					},
+				);
+			},
+		);
+
+		it("names the Cloudflare CLI as the pipeline's deploy command once it wrote a Cloudflare config", async () => {
+			const { site, cloudflare } = await repository();
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			const lines = cloudflare.pipelineSetup!(site).join("\n");
+
+			expect(lines).toContain("runs `cf deploy --prebuilt --no-provision`");
+			expect(lines).toContain("`npx wrangler deploy`, doesn't read cloudflare.config.ts");
+			expect(lines).toContain(
+				"Check that `domains` in the committed cloudflare.config.ts names the domain, and leave it there.",
+			);
+			expect(lines).toContain("the scope Specified Workers for emdash-bakery");
+		});
+	});
+
 	describe("a deploy", () => {
 		it("runs the project's Wrangler with the fleet's token and account, and none of the shell's Cloudflare or Wrangler settings", async () => {
 			const cloudflare = provider({}, { processEnv: operatorShell });
@@ -1621,6 +2489,18 @@ describe("the Cloudflare fleet provider", () => {
 			const site = spec();
 			await createStorage(provider(), site);
 			await rm(join(root, "site", "dist"), { recursive: true });
+
+			const report = await provider().inspect(site);
+
+			expect(report.otherStorage).toBeUndefined();
+			expect(report.found.database?.name).toBe(site.names.database);
+		});
+
+		it("doesn't name a repo site's other storage from a build beside the fleet's config", async () => {
+			await writeBuildConfig({ kv_namespaces: [{ binding: "SESSION" }, { binding: "CACHE" }] });
+			// A repo site's `project` is a path inside its repository.
+			const site = spec("bakery", { bakery: { layout: "repo", project: "site" } });
+			await provider().ensureDatabase(site);
 
 			const report = await provider().inspect(site);
 

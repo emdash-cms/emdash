@@ -32,6 +32,7 @@
 		"@emdash-cms/auth": "workspace:*",
 		"citty": "^0.2.2",
 		"emdash": "workspace:*",
+		"giget": "^1.2.3",
 		"kysely": "catalog:",
 		"upgrade-emdash": "workspace:*",
 		"zod": "catalog:"

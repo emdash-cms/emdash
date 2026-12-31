@@ -1,3 +1,4 @@
+import type { LoadedFleet } from "../../src/config.js";
 import {
 	localProvider,
 	localSiteFetch,
@@ -30,6 +31,9 @@ export function localHarness(overrides: Partial<LocalProviderOptions> = {}): Con
 				boundByName: options.databaseByName ? ["database", "mediaStorage"] : ["mediaStorage"],
 				siteUrl: (key) => `https://${key}.example.com`,
 				async prepareProject(_projectDir, build) {
+					options.otherStorage = [build.otherStorage];
+				},
+				async prepareRepositoryProject(_projectDir, build) {
 					options.otherStorage = [build.otherStorage];
 				},
 				splitDeployment(site) {
@@ -75,4 +79,30 @@ export function namingStorageFromCheckout(provider: FleetProvider): FleetProvide
 		const stale = staleBindings?.filter(({ kind }) => kind !== "otherStorage");
 		return stale?.length ? { ...report, staleBindings: stale } : report;
 	});
+}
+
+/** The fleet with some of its provider's methods replaced, in each run of a command. */
+export function withProviderMethods(
+	fleet: LoadedFleet,
+	methods: (provider: FleetProvider) => Partial<FleetProvider>,
+): LoadedFleet {
+	return {
+		...fleet,
+		provider: new Proxy(fleet.provider!, {
+			get(target, property) {
+				if (property !== "withContext") return Reflect.get(target, property, target);
+				return (context: ProviderContext) => {
+					const provider = target.withContext(context);
+					const replaced: Partial<Record<PropertyKey, unknown>> = methods(provider);
+					return new Proxy(provider, {
+						get(inner, name) {
+							if (name in replaced) return replaced[name];
+							const value: unknown = Reflect.get(inner, name, inner);
+							return typeof value === "function" ? value.bind(inner) : value;
+						},
+					});
+				};
+			},
+		}),
+	};
 }
