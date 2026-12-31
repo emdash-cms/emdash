@@ -2110,6 +2110,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
         version: 5.20260820.1
+      '@emdash-cms/fleet':
+        specifier: workspace:*
+        version: link:../fleet
       '@phosphor-icons/react':
         specifier: 'catalog:'
         version: 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -2122,6 +2125,9 @@ importers:
       astro:
         specifier: 'catalog:'
         version: 7.5.0(@types/node@26.1.1)(aws4fetch@1.0.20)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
+      cf:
+        specifier: 'catalog:'
+        version: 1.1.0(@types/node@26.1.1)
       emdash:
         specifier: workspace:*
         version: link:../core

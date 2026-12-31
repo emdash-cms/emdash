@@ -37,6 +37,8 @@ export default defineConfig({
 		"src/media/stream-runtime.ts",
 		// Object cache backend (KV)
 		"src/cache/kv.ts",
+		// Provider for `emdash-fleet`; runs on the operator's machine, not in a Worker
+		"src/fleet/index.ts",
 	],
 	format: ["esm"],
 	dts: true,
