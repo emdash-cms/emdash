@@ -136,7 +136,7 @@ const plugin: SandboxedPlugin = {
 export default plugin;
 ```
 
-Install verified, publisher-signed plugins from the decentralized [plugin registry](https://plugins.emdashcms.com) (built on AT Protocol) right from the admin UI. See the [plugin sandbox guide](https://docs.emdashcms.com/deployment/plugin-sandbox/) for setup (Workers Paid plan required on Cloudflare); trusted native plugins are also supported for build-time Astro or React integrations.
+Install publisher-signed plugins from the decentralized [plugin registry](https://plugins.emdashcms.com), built on AT Protocol, right from the admin UI. See the [plugin sandbox guide](https://docs.emdashcms.com/deployment/plugin-sandbox/) for platform setup; native plugins are also supported for build-time Astro or React integrations.
 
 ### Structured content, not serialized HTML
 
@@ -144,7 +144,7 @@ WordPress stores rich text as HTML with metadata embedded in comments -- tying y
 
 ### Built for teams
 
-EmDash includes opt-in real-time collaborative editing (live cursors and merged edits), private editorial comments on entries, fields, or selected text, readable revision diffs, a publishing calendar, and an admin UI in 35+ languages (including RTL). In production, it powers the [Cloudflare Blog](https://blog.cloudflare.com/cloudflare-blog-uses-emdash/) alongside marketing and landing pages on [cloudflare.com](https://www.cloudflare.com/).
+EmDash includes collaborative editing, editorial comments, revision diffs, a publishing calendar, and an admin UI in 35+ languages, with RTL support. In production, it powers the [Cloudflare Blog](https://blog.cloudflare.com/cloudflare-blog-uses-emdash/) alongside marketing pages on [cloudflare.com](https://www.cloudflare.com/).
 
 ### Built for agents
 
@@ -198,16 +198,16 @@ const { entries: posts } = await getEmDashCollection("posts");
 
 ## Features
 
-| Feature                  | Details                                                                                                                                                                                                                                                           |
-| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Content**              | Custom content types, Portable Text rich text editing, readable revisions, drafts, scheduled publishing with a publishing calendar, full-text search (FTS5), inline visual editing.                                                                               |
-| **Collaboration & i18n** | Opt-in real-time collaborative editing (`coEditing: true`), private editorial comments (admin, visual editor, and MCP), multi-locale content, and 35+ admin languages (including RTL).                                                                            |
-| **Admin**                | Visual schema builder, media library with usage tracking, navigation menus, taxonomies, widgets, and built-in SMTP email.                                                                                                                                         |
-| **Auth**                 | Passkey-first (WebAuthn) with OAuth (GitHub, Google, Microsoft, Atmosphere), Cloudflare Access, and magic links. Role-based access: Administrator, Editor, Author, Contributor, Subscriber.                                                                       |
-| **Plugins**              | Sandboxed plugins with capability manifests, lifecycle hooks, storage, Block Kit admin UI, and API routes, installable from the decentralized [plugin registry](https://plugins.emdashcms.com). Trusted native plugins for custom React admin UI and block types. |
-| **Agents**               | [Agent skills](https://github.com/emdash-cms/skills), programmatic CLI, and a built-in OAuth-scoped MCP server for managing content, schema, media, and editorial comments.                                                                                       |
-| **WordPress migration**  | Import posts, pages, media, menus, ACF fields, and Polylang translations from WXR exports, the WordPress REST API, or WordPress.com, plus agent skills for porting plugins and themes.                                                                            |
-| **Performance**          | Tag-based Astro route caching with automatic publish invalidation, optional KV or in-memory object cache, and automatic responsive image optimization.                                                                                                            |
+| Feature                  | Details                                                                                                                                                                                                                                                   |
+| :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Content**              | Custom content types, Portable Text rich text editing, revisions, drafts, scheduled publishing, a publishing calendar, full-text search (FTS5), and inline visual editing.                                                                                |
+| **Collaboration & i18n** | Collaborative editing, editorial comments, multi-locale content, and 35+ admin languages, with RTL support.                                                                                                                                               |
+| **Admin**                | Visual schema builder, media library with usage tracking, navigation menus, taxonomies, widgets, and built-in SMTP email.                                                                                                                                 |
+| **Auth**                 | Passkey-first (WebAuthn) with OAuth (GitHub, Google, Microsoft, Atmosphere), Cloudflare Access, and magic links. Role-based access: Administrator, Editor, Author, Contributor, Subscriber.                                                               |
+| **Plugins**              | Sandboxed plugins with capability manifests, lifecycle hooks, storage, Block Kit admin UI, and API routes, installable from the decentralized [plugin registry](https://plugins.emdashcms.com). Native plugins for custom React admin UI and block types. |
+| **Agents**               | [Agent skills](https://github.com/emdash-cms/skills), CLI, and a built-in OAuth-scoped MCP server.                                                                                                                                                        |
+| **WordPress migration**  | Import posts, pages, media, menus, ACF fields, and Polylang translations from WXR exports, the WordPress REST API, or WordPress.com, plus agent skills for porting plugins and themes.                                                                    |
+| **Performance**          | Tag-based Astro route caching with automatic publish invalidation, KV or in-memory object cache, and responsive image optimization.                                                                                                                       |
 
 ## Portable Platforms
 
@@ -264,11 +264,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor guide.
 <pre>
 <a href="packages">packages/</a>
 ├── <a href="packages/core">core/</a>                        Astro integration, runtime, APIs, CLI
-├── <a href="packages/admin">admin/</a>                       Admin panel (React SPA)
+├── <a href="packages/admin">admin/</a>                       Admin panel
 ├── <a href="packages/auth">auth/</a>                        Authentication library
 ├── <a href="packages/blocks">blocks/</a>                      Block Kit declarative plugin UI
 ├── <a href="packages/cloudflare">cloudflare/</a>                  Cloudflare adapters (D1, Hyperdrive, R2, KV, Worker Loader)
-├── <a href="packages/workerd">workerd/</a>                     Node.js plugin sandbox (workerd)
+├── <a href="packages/workerd">workerd/</a>                     Node.js plugin sandbox
 ├── <a href="packages/plugins">plugins/</a>                     First-party plugins (forms, embeds, audit-log, ai-search, etc.)
 ├── <a href="packages/plugin-cli">plugin-cli/</a>                  CLI to scaffold, build, and publish plugins
 ├── <a href="packages/create-emdash">create-emdash/</a>               npm create emdash scaffolding
