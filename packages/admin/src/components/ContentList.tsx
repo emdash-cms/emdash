@@ -7,7 +7,6 @@ import {
 	Loader,
 	Popover,
 	Select,
-	Tabs,
 } from "@cloudflare/kumo";
 import type { DateRange } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
@@ -81,6 +80,8 @@ import {
 } from "./DataTable.js";
 import { ListPaginationFooter, type ListPagination } from "./ListPaginationFooter.js";
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { PageHeader } from "./PageHeader.js";
+import { PageTabs } from "./PageTabs.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 import { declaredLabelTranslator } from "./Sidebar.js";
 import { TableToolbar, TableToolbarSearch, tableToolbarFilterButtonClass } from "./TableToolbar.js";
@@ -144,6 +145,9 @@ export interface ContentListProps {
 	hasMore?: boolean;
 	hasMoreTrashed?: boolean;
 	trashedCount?: number;
+	/** Controlled view, such as one kept in the URL. Leave unset to let the list manage it. */
+	view?: ContentListView;
+	onViewChange?: (view: ContentListView) => void;
 	/** i18n config — present when multiple locales are configured */
 	i18n?: { defaultLocale: string; locales: string[]; prefixDefaultLocale?: boolean };
 	/** Astro's `base` without its trailing slash, for links into the public site */
@@ -233,7 +237,7 @@ export interface ContentListProps {
 
 type BulkActionHandler = (ids: string[]) => Promise<string[]>;
 
-type ViewTab = "all" | "trash";
+export type ContentListView = "all" | "trash";
 
 const PAGE_SIZE = 20;
 
@@ -289,6 +293,8 @@ export function ContentList({
 	hasMore,
 	hasMoreTrashed,
 	trashedCount = 0,
+	view,
+	onViewChange,
 	i18n,
 	basePath,
 	activeLocale,
@@ -321,7 +327,12 @@ export function ContentList({
 }: ContentListProps) {
 	const { t, i18n: lingui } = useLingui();
 	const pluginAdmins = usePluginAdmins();
-	const [activeTab, setActiveTab] = React.useState<ViewTab>("all");
+	const [localView, setLocalView] = React.useState<ContentListView>("all");
+	const activeTab = view ?? localView;
+	const setActiveTab = (next: ContentListView) => {
+		if (view === undefined) setLocalView(next);
+		onViewChange?.(next);
+	};
 	const [searchQuery, setSearchQuery] = React.useState("");
 	const [page, setPage] = React.useState(0);
 	const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());
@@ -525,11 +536,12 @@ export function ContentList({
 					: "space-y-4"
 			}
 		>
-			{/* Header */}
-			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-				<div className="flex min-w-0 items-center gap-4">
-					<h1 className="text-2xl font-semibold leading-tight">{collectionLabel}</h1>
-					{i18n && activeLocale && onLocaleChange && (
+			<PageHeader
+				title={collectionLabel}
+				titleAddon={
+					i18n &&
+					activeLocale &&
+					onLocaleChange && (
 						<LocaleSwitcher
 							locales={i18n.locales}
 							defaultLocale={i18n.defaultLocale}
@@ -537,71 +549,66 @@ export function ContentList({
 							onChange={onLocaleChange}
 							size="sm"
 						/>
-					)}
-				</div>
-				<RouterLinkButton
-					to="/content/$collection/new"
-					params={{ collection }}
-					search={{ locale: activeLocale }}
-					variant="primary"
-					icon={<Plus />}
-				>
-					{t`Add New`}
-				</RouterLinkButton>
-			</div>
-
-			{/* Tabs */}
-			<Tabs
-				variant="underline"
-				value={activeTab}
-				onValueChange={(v) => {
-					if (v === "all" || v === "trash") setActiveTab(v);
-				}}
-				tabs={[
-					{ value: "all", label: t`All` },
-					{
-						value: "trash",
-						label: (
-							<span className="flex items-center gap-2">
-								<Trash className="h-4 w-4" aria-hidden="true" />
-								{t`Trash`}
-								{trashedCount > 0 && <Badge variant="secondary">{trashedCount}</Badge>}
-							</span>
-						),
-					},
-				]}
+					)
+				}
+				actions={
+					<RouterLinkButton
+						to="/content/$collection/new"
+						params={{ collection }}
+						search={{ locale: activeLocale }}
+						variant="primary"
+						icon={<Plus />}
+					>
+						{t`Add New`}
+					</RouterLinkButton>
+				}
+				tabs={
+					<PageTabs
+						value={activeTab}
+						onValueChange={setActiveTab}
+						tabs={[
+							{ value: "all", label: t`All ${inlineLabel(collectionLabel, lingui.locale)}` },
+							{
+								value: "trash",
+								label: t`Trash`,
+								icon: Trash,
+								count: trashedCount > 0 ? trashedCount : undefined,
+							},
+						]}
+					/>
+				}
 			/>
+
+			{activeTab === "all" && (serverSearch || items.length > 0 || onStatusFilterChange) && (
+				<TableToolbar>
+					{(serverSearch || items.length > 0) && (
+						<TableToolbarSearch
+							placeholder={t`Search ${inlineLabel(collectionLabel, lingui.locale)}...`}
+							aria-label={t`Search ${inlineLabel(collectionLabel, lingui.locale)}`}
+							value={searchQuery}
+							onChange={handleSearchChange}
+						/>
+					)}
+					{onStatusFilterChange && (
+						<FilterBar
+							statusFilter={statusFilter}
+							onStatusFilterChange={onStatusFilterChange}
+							authors={authors}
+							authorFilter={authorFilter}
+							onAuthorFilterChange={onAuthorFilterChange}
+							dateFilter={dateFilter}
+							onDateFilterChange={onDateFilterChange}
+							bylineFilter={bylineFilter}
+							onBylineFilterChange={onBylineFilterChange}
+							locale={activeLocale ?? undefined}
+						/>
+					)}
+				</TableToolbar>
+			)}
 
 			{/* Content based on active tab */}
 			{activeTab === "all" ? (
 				<>
-					{(serverSearch || items.length > 0 || onStatusFilterChange) && (
-						<TableToolbar>
-							{(serverSearch || items.length > 0) && (
-								<TableToolbarSearch
-									placeholder={t`Search ${inlineLabel(collectionLabel, lingui.locale)}...`}
-									aria-label={t`Search ${inlineLabel(collectionLabel, lingui.locale)}`}
-									value={searchQuery}
-									onChange={handleSearchChange}
-								/>
-							)}
-							{onStatusFilterChange && (
-								<FilterBar
-									statusFilter={statusFilter}
-									onStatusFilterChange={onStatusFilterChange}
-									authors={authors}
-									authorFilter={authorFilter}
-									onAuthorFilterChange={onAuthorFilterChange}
-									dateFilter={dateFilter}
-									onDateFilterChange={onDateFilterChange}
-									bylineFilter={bylineFilter}
-									onBylineFilterChange={onBylineFilterChange}
-									locale={activeLocale ?? undefined}
-								/>
-							)}
-						</TableToolbar>
-					)}
-
 					{/* Bulk action toolbar — appears once one or more rows are selected */}
 					{bulkEnabled && selectedCount > 0 && (
 						<DataTableBulkBar

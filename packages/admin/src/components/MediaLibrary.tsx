@@ -90,6 +90,7 @@ import {
 import { MediaDetailPanel } from "./MediaDetailPanel";
 import { MediaFolderDialog } from "./MediaFolderDialog.js";
 import { LOCAL_MEDIA_UPLOAD_ACCEPT, MediaUploadDialog } from "./MediaUploadDialog.js";
+import { PageTabs } from "./PageTabs.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
 
@@ -871,11 +872,9 @@ export function MediaLibrary({
 
 			{/* Provider tabs (only when an external provider is configured) */}
 			{!setupLoading && providerTabs.length > 1 && (
-				<Tabs
-					variant="underline"
+				<PageTabs
 					value={activeProvider}
 					onValueChange={(v) => {
-						if (!v) return;
 						cancelPendingDetailOpen();
 						setActiveProvider(v);
 						onActiveProviderChange?.(v);
@@ -885,17 +884,14 @@ export function MediaLibrary({
 					}}
 					tabs={providerTabs.map((tab) => ({
 						value: tab.id,
-						label: (
-							<span className="flex items-center gap-2">
-								{tab.icon &&
-									(tab.icon.startsWith("data:") ? (
-										<img src={tab.icon} alt="" className="h-4 w-4" aria-hidden="true" />
-									) : (
-										<span aria-hidden="true">{tab.icon}</span>
-									))}
-								{tab.name}
-							</span>
-						),
+						label: tab.name,
+						icon: tab.icon ? (
+							tab.icon.startsWith("data:") ? (
+								<img src={tab.icon} alt="" className="size-4 shrink-0" aria-hidden="true" />
+							) : (
+								<span aria-hidden="true">{tab.icon}</span>
+							)
+						) : undefined,
 					}))}
 				/>
 			)}

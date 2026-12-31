@@ -1,4 +1,4 @@
-import { Banner, Button, Tabs, useKumoToastManager } from "@cloudflare/kumo";
+import { Banner, Button, useKumoToastManager } from "@cloudflare/kumo";
 import { useLingui as useLinguiContext } from "@lingui/react";
 import { useLingui } from "@lingui/react/macro";
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
@@ -12,6 +12,7 @@ import { fetchManifest } from "../../lib/api/client.js";
 import { useCurrentUser } from "../../lib/api/current-user.js";
 import { listEditorSections } from "../../lib/editor-sections.js";
 import { usePluginAdmins } from "../../lib/plugin-context.js";
+import { PageTabs } from "../PageTabs.js";
 import { buildNavGroups, declaredLabelTranslator } from "../Sidebar.js";
 import { LayoutList, type LayoutRowItem } from "./LayoutList.js";
 import { SettingsFrame } from "./SettingsLayout.js";
@@ -95,8 +96,7 @@ export function SidebarsSettings({ tab }: SidebarsSettingsProps) {
 					/>
 				)}
 				<div ref={toolbarRef} className="flex items-center justify-between gap-3">
-					<Tabs
-						variant="segmented"
+					<PageTabs
 						value={tab}
 						onValueChange={(next) =>
 							void navigate({
