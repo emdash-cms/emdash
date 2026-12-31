@@ -25,7 +25,12 @@ import { executeAtomicBatchIfSupported, isPostgres, textPosition } from "../dial
 import { withTransaction } from "../transaction.js";
 import type { Database } from "../types.js";
 import { validateIdentifier } from "../validate.js";
-import { createRevisionId, RevisionRepository, startingRevisionId } from "./revision.js";
+import {
+	createRevisionId,
+	prepareRevisionData,
+	RevisionRepository,
+	startingRevisionId,
+} from "./revision.js";
 import type {
 	CreateContentInput,
 	UpdateContentInput,
@@ -1288,7 +1293,11 @@ export class ContentRepository {
 		const existing = await this.findById(type, id);
 		if (!existing) throw new EmDashValidationError("Content item not found");
 
-		const normalizedSnapshot = await this.datetimes.normalizeData(type, revisionData);
+		const normalizedSnapshot = await prepareRevisionData(this.datetimes, {
+			collection: type,
+			data: revisionData,
+			liveData: existing.data,
+		});
 		const { _slug } = normalizedSnapshot;
 		// Leading-underscore keys are staged metadata (`_slug`, `_references`), not columns.
 		const snapshotFields: Record<string, unknown> = {};
@@ -1397,7 +1406,11 @@ export class ContentRepository {
 		const existing = await this.findById(type, id);
 		if (!existing) return null;
 
-		const normalizedSnapshot = await this.datetimes.normalizeData(type, revisionData);
+		const normalizedSnapshot = await prepareRevisionData(this.datetimes, {
+			collection: type,
+			data: revisionData,
+			liveData: existing.data,
+		});
 		const revisionId = createRevisionId();
 		const buildQueries = () => {
 			const audit = sql`
@@ -1536,6 +1549,7 @@ export class ContentRepository {
 				collection: type,
 				entryId: id,
 				data: mergedData,
+				liveData: existing.data,
 				...(input.revisionAuthorId ? { authorId: input.revisionAuthorId } : {}),
 			});
 
@@ -1595,6 +1609,7 @@ export class ContentRepository {
 			collection: type,
 			entryId: existing.id,
 			data: { ...existing.data, ...(await extraData?.()) },
+			liveData: existing.data,
 			authorId: existing.authorId ?? undefined,
 		});
 		return id;
@@ -1791,6 +1806,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: current.id,
 						data: { ...live.data, ...changed },
+						liveData: current.data,
 					});
 					createdRevisionIds.push(revision.id);
 					assignments.push(sql`live_revision_id = ${revision.id}`);
@@ -1811,6 +1827,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: current.id,
 						data: { ...draft.data, ...carried },
+						liveData: current.data,
 					});
 					createdRevisionIds.push(revision.id);
 					assignments.push(sql`draft_revision_id = ${revision.id}`);
@@ -2746,6 +2763,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: id,
 						data: existing.data,
+						liveData: existing.data,
 					});
 					liveRevisionId = revision.id;
 					provisionalRevisionId = revision.id;
@@ -2844,6 +2862,7 @@ export class ContentRepository {
 					collection: type,
 					entryId: id,
 					data: existing.data,
+					liveData: existing.data,
 				});
 				revisionToPublish = revision.id;
 				provisionalRevisionId = revision.id;
@@ -3017,6 +3036,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: id,
 						data: liveRevision.data,
+						liveData: existing.data,
 					});
 					draftRevisionId = draft.id;
 					provisionalRevisionId = draft.id;
