@@ -144,7 +144,7 @@ WordPress stores rich text as HTML with metadata embedded in comments -- tying y
 
 ### Built for teams
 
-EmDash ships with opt-in real-time collaborative editing (live cursors and merged edits), private editorial comments attached to entries, fields, or selected text, readable revision diffs, and a publishing calendar. The admin UI is translated into 35+ languages (including RTL), and EmDash powers the [Cloudflare Blog](https://blog.cloudflare.com/cloudflare-blog-uses-emdash/) in production.
+EmDash includes opt-in real-time collaborative editing (live cursors and merged edits), private editorial comments on entries, fields, or selected text, readable revision diffs, a publishing calendar, and an admin UI in 35+ languages (including RTL). In production, it powers the [Cloudflare Blog](https://blog.cloudflare.com/cloudflare-blog-uses-emdash/) alongside marketing and landing pages on [cloudflare.com](https://www.cloudflare.com/).
 
 ### Built for agents
 
