@@ -161,7 +161,7 @@ describe("route-cache request context", () => {
 	});
 
 	it("opts out of the route cache when a _preview param is present", async () => {
-		const cache = { set: vi.fn() };
+		const cache = { enabled: true, set: vi.fn() };
 		// No emdash.db on locals — token can't be verified, but the response
 		// still must not be stored under the per-token URL.
 		const context = buildContext({ search: "?_preview=some-token", cache });
@@ -172,7 +172,7 @@ describe("route-cache request context", () => {
 	});
 
 	it("opts out of the route cache when the toolbar is injected", async () => {
-		const cache = { set: vi.fn() };
+		const cache = { enabled: true, set: vi.fn() };
 		const context = buildContext({ user: { id: "u1", role: 30 }, cache });
 
 		const response = await onRequest(context, async () => htmlResponse());
@@ -183,7 +183,7 @@ describe("route-cache request context", () => {
 	});
 
 	it("leaves the route cache alone for editor requests without injection (non-HTML)", async () => {
-		const cache = { set: vi.fn() };
+		const cache = { enabled: true, set: vi.fn() };
 		const context = buildContext({
 			pathname: "/api/data.json",
 			user: { id: "u1", role: 30 },
@@ -199,7 +199,7 @@ describe("route-cache request context", () => {
 	});
 
 	it("leaves the route cache alone for anonymous requests without CMS signals", async () => {
-		const cache = { set: vi.fn() };
+		const cache = { enabled: true, set: vi.fn() };
 		const context = buildContext({ cache });
 
 		await onRequest(context, async () => htmlResponse());
@@ -226,6 +226,29 @@ describe("requests without a route-cache handle", () => {
 
 		expect(response.headers.get("Cache-Control")).toBe("private, no-store");
 		expect(await response.text()).toContain('id="emdash-toolbar"');
+	});
+});
+
+describe("requests with route caching disabled", () => {
+	// With no cache provider configured, Astro passes a disabled cache whose
+	// `set()` logs a "caching is not enabled" warning.
+	it("does not call set() for a preview request", async () => {
+		const cache = { enabled: false, set: vi.fn() };
+		const context = buildContext({ search: "?_preview=some-token", cache });
+
+		await onRequest(context, async () => htmlResponse());
+
+		expect(cache.set).not.toHaveBeenCalled();
+	});
+
+	it("does not call set() for an editor request with the toolbar", async () => {
+		const cache = { enabled: false, set: vi.fn() };
+		const context = buildContext({ user: { id: "u1", role: 30 }, cache });
+
+		const response = await onRequest(context, async () => htmlResponse());
+
+		expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+		expect(cache.set).not.toHaveBeenCalled();
 	});
 });
 
@@ -268,7 +291,7 @@ describe("preview links", () => {
 	);
 
 	async function renderWithToken(token: string, site: "Playground" | "standard" = "Playground") {
-		const cache = { set: vi.fn() };
+		const cache = { enabled: true, set: vi.fn() };
 		const context = buildContext({
 			pathname: "/posts/first",
 			search: `?_preview=${encodeURIComponent(token)}`,
