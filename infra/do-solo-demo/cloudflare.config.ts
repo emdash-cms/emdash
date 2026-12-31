@@ -4,7 +4,7 @@ export default defineConfig({
 	accountId: "1f74638c495bc9f0330ce5c8e64c1b6b",
 	worker: {
 		name: "emdash-demo-do-solo",
-		compatibilityDate: "2026-02-24",
+		compatibilityDate: "2026-12-01",
 		// NO "replica_routing": this is the single-primary DO baseline. It isolates
 		// the cost of the DO/RPC architecture itself from the read-replica routing,
 		// so the perf dashboard can attribute any do-demo vs do-solo-demo delta to

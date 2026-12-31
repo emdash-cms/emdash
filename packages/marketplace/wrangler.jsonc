@@ -1,7 +1,7 @@
 {
 	"name": "emdash-marketplace",
 	"main": "src/index.ts",
-	"compatibility_date": "2026-02-25",
+	"compatibility_date": "2026-12-01",
 	"vars": {
 		"NODE_OPTIONS": "--max-old-space-size=6144",
 	},

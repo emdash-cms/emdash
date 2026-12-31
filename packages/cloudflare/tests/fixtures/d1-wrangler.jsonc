@@ -2,7 +2,7 @@
 	"name": "d1-resolver-fixture",
 	"main": "./worker.ts",
 	"account_id": "0123456789abcdef0123456789abcdef",
-	"compatibility_date": "2026-08-12",
+	"compatibility_date": "2026-12-01",
 	"d1_databases": [
 		{
 			"binding": "DB",

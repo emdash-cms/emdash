@@ -3,7 +3,7 @@ import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
 	worker: {
 		name: "docs",
-		compatibilityDate: "2026-03-01",
+		compatibilityDate: "2026-12-01",
 		compatibilityFlags: ["global_fetch_strictly_public", "nodejs_compat"],
 		entrypoint: "./src/worker.ts",
 		domains: ["docs.emdashcms.com"],

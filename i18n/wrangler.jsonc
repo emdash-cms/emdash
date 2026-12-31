@@ -1,6 +1,6 @@
 {
 	"name": "emdash-i18n",
-	"compatibility_date": "2026-04-01",
+	"compatibility_date": "2026-12-01",
 	"vars": {
 		"NODE_OPTIONS": "--max-old-space-size=6144",
 	},
