@@ -9,18 +9,20 @@
 export const FORMS_LOAD_FAILED = "Failed to load forms";
 export const SUBMISSIONS_LOAD_FAILED = "Failed to load submissions";
 
+export const FORMS_FORBIDDEN = "You don't have permission to view forms.";
+export const SUBMISSIONS_FORBIDDEN = "You don't have permission to view submissions.";
+export const WRITE_FORBIDDEN = "You don't have permission to do this.";
+
 const FORBIDDEN = 403;
 
 /** Message for a failed forms/list request. */
 export function formsLoadError(res: { status: number }): string {
-	return res.status === FORBIDDEN ? "You don't have permission to view forms." : FORMS_LOAD_FAILED;
+	return res.status === FORBIDDEN ? FORMS_FORBIDDEN : FORMS_LOAD_FAILED;
 }
 
 /** Message for a failed submissions/list request. */
 export function submissionsLoadError(res: { status: number }): string {
-	return res.status === FORBIDDEN
-		? "You don't have permission to view submissions."
-		: SUBMISSIONS_LOAD_FAILED;
+	return res.status === FORBIDDEN ? SUBMISSIONS_FORBIDDEN : SUBMISSIONS_LOAD_FAILED;
 }
 
 /**
@@ -28,5 +30,5 @@ export function submissionsLoadError(res: { status: number }): string {
  * Editors can read forms but the write routes require plugins:manage.
  */
 export function writeError(res: { status: number }, fallback: string): string {
-	return res.status === FORBIDDEN ? "You don't have permission to do this." : fallback;
+	return res.status === FORBIDDEN ? WRITE_FORBIDDEN : fallback;
 }

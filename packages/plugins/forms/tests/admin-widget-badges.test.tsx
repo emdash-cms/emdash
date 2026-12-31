@@ -69,9 +69,9 @@ describe("submission status badges", () => {
 		render(<RecentSubmissionsWidget />);
 
 		await waitFor(() => {
-			expect(screen.getByText("new")).toBeTruthy();
-			expect(screen.getByText("read")).toBeTruthy();
-			expect(screen.getByText("archived")).toBeTruthy();
+			expect(screen.getByText("New")).toBeTruthy();
+			expect(screen.getByText("Read")).toBeTruthy();
+			expect(screen.getByText("Archived")).toBeTruthy();
 		});
 
 		expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Unknown variant"));
@@ -83,17 +83,17 @@ describe("submission status badges", () => {
 		render(<SubmissionsPage />);
 
 		await waitFor(() => {
-			expect(screen.getByText("new")).toBeTruthy();
-			expect(screen.getByText("read")).toBeTruthy();
-			expect(screen.getByText("archived")).toBeTruthy();
+			expect(screen.getByText("New")).toBeTruthy();
+			expect(screen.getByText("Read")).toBeTruthy();
+			expect(screen.getByText("Archived")).toBeTruthy();
 		});
 		expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Unknown variant"));
 
 		warn.mockClear();
-		fireEvent.click(screen.getByText("archived").closest("tr")!);
+		fireEvent.click(screen.getByText("Archived").closest("tr")!);
 
 		expect(screen.getByText("Submission Detail")).toBeTruthy();
-		expect(screen.getAllByText("archived")).toHaveLength(2);
+		expect(screen.getAllByText("Archived")).toHaveLength(2);
 		expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Unknown variant"));
 	});
 });
