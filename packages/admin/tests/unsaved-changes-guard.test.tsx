@@ -1163,7 +1163,9 @@ describe.each([
 				await changePublicationDate(start);
 				const dialog = start.getByRole("dialog", { name: "Change publication date" });
 				await expect.element(dialog.getByText("This entry changed somewhere else.")).toBeVisible();
-				dialog.getByRole("button", { name: "Cancel", exact: true }).element().click();
+				const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+				await expect.element(cancel).toBeEnabled();
+				cancel.element().click();
 				await expect
 					.element(start.getByRole("button", { name: "Save anyway", exact: true }))
 					.toBeVisible();
