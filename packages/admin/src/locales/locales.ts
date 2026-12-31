@@ -16,6 +16,11 @@
 
 import type { DayPickerLocale } from "react-day-picker/locale";
 
+// DayPicker does not ship a Nepali locale. Load the local calendar labels on demand.
+async function loadNepaliDateLocale(): Promise<DayPickerLocale> {
+	return (await import("./day-picker.js")).ne;
+}
+
 export interface LocaleDefinition {
 	/** BCP 47 locale code (e.g. "en", "pt-BR"). */
 	code: string;
@@ -218,6 +223,13 @@ export const LOCALES: LocaleDefinition[] = [
 		label: "Lietuvių",
 		enabled: true,
 		dateLocale: () => import("react-day-picker/locale/lt").then((m) => m.lt),
+	},
+	// Nepali
+	{
+		code: "ne",
+		label: "नेपाली",
+		enabled: false,
+		dateLocale: loadNepaliDateLocale,
 	},
 	// Norwegian Bokmål
 	{
