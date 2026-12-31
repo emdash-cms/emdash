@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import type { FleetSite } from "./config.js";
 import { envVariable, type FleetEnv } from "./env.js";
-import { isHeaderName, isHeaderValue, send } from "./site-http.js";
+import { isHeaderName, isHeaderValue, send, trimHttpWhitespace } from "./site-http.js";
 
 const TOKEN_REFRESH_PATH = "/_emdash/api/oauth/token/refresh";
 
@@ -92,18 +92,18 @@ export async function resolveSiteToken(
 	const problem = headersProblem(site, headers);
 	if (problem) return { source: "none", headers: {}, reason: problem };
 	const variable = site.tokenEnv ? envVariable(env, site.tokenEnv) : undefined;
-	if (variable?.state === "empty") {
-		return { source: "none", headers, reason: `${site.tokenEnv} is set but empty` };
-	}
-	if (variable?.state === "set") {
-		if (!isHeaderValue(variable.value)) {
+	if (variable && variable.state !== "unset") {
+		// A secret saved from a command's output ends in a line break.
+		const token = variable.state === "set" ? trimHttpWhitespace(variable.value) : "";
+		if (!token) return { source: "none", headers, reason: `${site.tokenEnv} is set but empty` };
+		if (!isHeaderValue(token)) {
 			return {
 				source: "none",
 				headers,
 				reason: `${site.tokenEnv} holds a line break or another character that no token has; check its value, and its quotes if it comes from an env file`,
 			};
 		}
-		return { source: "env", token: variable.value, headers };
+		return { source: "env", token, headers };
 	}
 	if (!stored) return { source: "none", headers };
 	if (new Date(stored.expiresAt) > new Date()) {

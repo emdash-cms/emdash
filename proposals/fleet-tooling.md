@@ -427,7 +427,7 @@ interface FleetConfig {
 	repositoryHosts?: RepositoryHost[];
 	/** Author of the tool's commits (default: Git's configured identity). */
 	commitAuthor?: { name: string; email: string };
-	/** Replaces `emdash` in derived resource names. */
+	/** Replaces `emdash` in derived resource names: up to 14 lower-case letters, digits and hyphens, starting with a letter. */
 	namePrefix?: string;
 	/** Only the fields that can apply to every site. */
 	defaults?: Pick<
@@ -445,7 +445,7 @@ interface SiteEntry {
 	groups?: string[];
 	/** Name of the environment variable that holds this site's EmDash API token. */
 	tokenEnv?: string;
-	/** Name of the environment variable that holds the encryption key `provision` gives a new site. Without it, the tool generates the key. */
+	/** Name of the environment variable that holds the encryption key `provision` gives a new site. Without it, the tool generates the key. Each site names a variable of its own, and `EMDASH_ENCRYPTION_KEY` isn't accepted. */
 	encryptionKeyEnv?: string;
 	/** Path of the Astro project: in the operator's repository for `shared`, inside the site's repository for `repo` (default: its root). */
 	project?: string;
@@ -572,7 +572,7 @@ interface SiteSpec extends SiteEntry {
 	/** The fleet's `namePrefix`, or `emdash`. */
 	namePrefix: string;
 	names: Record<Exclude<ResourceKind, "otherStorage">, string>;
-	/** The resource names of the fleet's other sites, each with its site's key. A site's other storage never takes one of them. */
+	/** The resource names of the fleet's other sites, each with its site's key. A site's other storage never takes one of them, nor a name that a site with a longer key can derive. */
 	reservedNames: Record<string, string>;
 }
 
@@ -614,10 +614,16 @@ type ResourceKind =
 interface ResourceReport {
 	found: Partial<Record<ResourceKind, { name: string; id: string }>>;
 	missing: ResourceKind[];
+	/** The site's own resources for the other storage its build binds, those that exist; when one doesn't, `missing` holds `otherStorage`. Left out when the provider can't name them: when it can't tell which storage the build binds, or when it refuses a name. */
+	otherStorage?: { binding: string; name: string; id: string }[];
 }
 ```
 
 `migrationTarget` returns the arguments `emdash migrate` needs for the site, such as `--wrangler-config` and `--d1` on Cloudflare.
+
+A derived name for a site's other storage that is longer than 63 characters, that another site uses or can derive, or that is the site's own database, media storage or session store, stops the command. The entry then names a resource under `resources.otherStorage`, or lists the binding in `sharedBindings`.
+
+A provider reports an error as a `FleetProviderError` with one of the codes `RATE_LIMITED`, `SCHEDULE_LIMIT`, `CREDENTIAL_MISSING`, `BUILD_INVALID`, `NAME_CONFLICT`, `NAME_TOO_LONG`, `DEPLOYMENT_SPLIT`, `SECRET_EXISTS` and `PLATFORM_ERROR`. Its message holds no credential, so the tool can print it.
 
 #### Repository host
 

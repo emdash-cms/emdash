@@ -8,6 +8,10 @@
 		".": {
 			"types": "./dist/index.d.mts",
 			"default": "./dist/index.mjs"
+		},
+		"./conformance": {
+			"types": "./dist/conformance/index.d.mts",
+			"default": "./dist/conformance/index.mjs"
 		}
 	},
 	"bin": {
@@ -27,7 +31,16 @@
 	"dependencies": {
 		"citty": "^0.2.2",
 		"emdash": "workspace:*",
+		"kysely": "catalog:",
 		"zod": "catalog:"
+	},
+	"peerDependencies": {
+		"vitest": ">=4.0.0"
+	},
+	"peerDependenciesMeta": {
+		"vitest": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",

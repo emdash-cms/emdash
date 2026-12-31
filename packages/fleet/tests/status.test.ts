@@ -120,6 +120,18 @@ describe("status", () => {
 		expect(paths(bakery)).toEqual(["GET /_emdash/api/health"]);
 	});
 
+	it("takes a token variable's value without the line break at its end, and one of only spaces as empty", async () => {
+		const bakery = await serve(emdashSite({ version: "1.5.0", token: "secret", latest: "1.6.0" }));
+		const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+		const read = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "secret\r\n" } });
+		const empty = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: " \n" } });
+
+		expect(read.sites[0]).toMatchObject({ status: "done", latestVersion: "1.6.0" });
+		expect(sentTokens(bakery)).toContain("Bearer secret");
+		expect(empty.sites[0]?.error?.message).toBe("EMDASH_TOKEN_BAKERY is set but empty");
+	});
+
 	it("counts a health answer that breaks off as no answer, and says so", async () => {
 		const bakery = await serve((_request, response) => {
 			response.writeHead(200, { "Content-Type": "application/json", "Content-Length": "100" });
