@@ -41,7 +41,7 @@ const EXISTING_ROLE_COMPARISONS = new Map([
 	["packages/admin/src/lib/content-list-columns.tsx", 1],
 	["packages/admin/src/lib/content-permissions.ts", 1],
 	["packages/admin/src/lib/editor-sections.ts", 2],
-	["packages/admin/src/router.tsx", 9],
+	["packages/admin/src/router.tsx", 8],
 	["packages/admin/src/routes/byline-schema.tsx", 2],
 	["packages/admin/src/routes/bylines.tsx", 1],
 	["packages/admin/src/routes/users.tsx", 1],

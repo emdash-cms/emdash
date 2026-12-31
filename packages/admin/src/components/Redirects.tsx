@@ -60,7 +60,7 @@ import {
 } from "./DataTable.js";
 import { DialogError, getMutationError } from "./DialogError.js";
 import { PageHeader } from "./PageHeader.js";
-import { TableToolbarSearch } from "./TableToolbar.js";
+import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
 
 const REDIRECT_LIST_KEY = ["redirects", "list"] as const;
 
@@ -703,43 +703,6 @@ export function Redirects() {
 						{t`New Redirect`}
 					</Button>
 				}
-				tools={
-					tab === "redirects" ? (
-						<>
-							<TableToolbarSearch
-								size="base"
-								placeholder={searchPlaceholder}
-								aria-label={searchPlaceholder}
-								value={search}
-								onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-							/>
-							<Input
-								aria-label={t`Filter by group`}
-								placeholder={t`Exact group name...`}
-								value={filterGroup}
-								onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-									setFilterGroup(e.target.value)
-								}
-							/>
-							<div className="grid grid-cols-2 gap-2 sm:flex">
-								<Select
-									className="w-full sm:w-auto"
-									value={filterEnabled}
-									onValueChange={(v) => setFilterEnabled(v ?? "all")}
-									items={{ all: t`All statuses`, true: t`Enabled`, false: t`Disabled` }}
-									aria-label={t`Filter by status`}
-								/>
-								<Select
-									className="w-full sm:w-auto"
-									value={filterAuto}
-									onValueChange={(v) => setFilterAuto(v ?? "all")}
-									items={{ all: t`All types`, false: t`Manual`, true: t`Auto (slug change)` }}
-									aria-label={t`Filter by type`}
-								/>
-							</div>
-						</>
-					) : undefined
-				}
 				tabs={[
 					{
 						value: "redirects",
@@ -786,7 +749,40 @@ export function Redirects() {
 
 			{/* Tab content */}
 			{tab === "redirects" && (
-				<>
+				<div className="space-y-4">
+					<TableToolbar>
+						<TableToolbarSearch
+							size="base"
+							placeholder={searchPlaceholder}
+							aria-label={searchPlaceholder}
+							value={search}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+						/>
+						<Input
+							className="w-full sm:w-auto"
+							aria-label={t`Filter by group`}
+							placeholder={t`Exact group name...`}
+							value={filterGroup}
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilterGroup(e.target.value)}
+						/>
+						<div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+							<Select
+								className="w-full sm:w-auto"
+								value={filterEnabled}
+								onValueChange={(v) => setFilterEnabled(v ?? "all")}
+								items={{ all: t`All statuses`, true: t`Enabled`, false: t`Disabled` }}
+								aria-label={t`Filter by status`}
+							/>
+							<Select
+								className="w-full sm:w-auto"
+								value={filterAuto}
+								onValueChange={(v) => setFilterAuto(v ?? "all")}
+								items={{ all: t`All types`, false: t`Manual`, true: t`Auto (slug change)` }}
+								aria-label={t`Filter by type`}
+							/>
+						</div>
+					</TableToolbar>
+
 					{/* Loop warning banner */}
 					{loopRedirectIds.size > 0 && (
 						<div
@@ -883,7 +879,7 @@ export function Redirects() {
 							)}
 						</>
 					)}
-				</>
+				</div>
 			)}
 
 			{tab === "404s" && manifest?.notFoundLog === false && (

@@ -90,7 +90,6 @@ import {
 	parseApiResponse,
 	fetchManifest,
 	fetchContentList,
-	fetchContentAuthors,
 	fetchContent,
 	createContent,
 	updateContent,
@@ -637,7 +636,6 @@ function ContentListPage() {
 		queryFn: fetchManifest,
 	});
 	const { data: currentUser } = useCurrentUser();
-	const canFilterByAuthor = (currentUser?.role ?? 0) >= ROLE_CONTRIBUTOR;
 
 	const i18n = manifest?.i18n;
 
@@ -663,7 +661,6 @@ function ContentListPage() {
 	// Filter state. All are part of the query key so changing any of
 	// them restarts the cursor chain from a filtered first page.
 	const [statusFilter, setStatusFilter] = React.useState<ContentStatusFilter>("all");
-	const [authorFilter, setAuthorFilter] = React.useState("");
 	const [dateFilter, setDateFilter] = React.useState<ContentDateFilter>(EMPTY_DATE_FILTER);
 	const [bylineFilter, setBylineFilter] = React.useState<BylineFilterState>(EMPTY_BYLINE_FILTER);
 
@@ -691,15 +688,6 @@ function ContentListPage() {
 		};
 	}, [dateFilter]);
 
-	// Authors are collection-wide (the endpoint doesn't scope by locale), so the
-	// query key omits locale to avoid refetching/cache-fragmenting on locale
-	// switches, and the selection stays valid across locales.
-	const { data: authors } = useQuery({
-		queryKey: ["content", collection, "authors"],
-		queryFn: () => fetchContentAuthors(collection),
-		enabled: !!manifest && canFilterByAuthor,
-	});
-
 	const contentList = usePagedQuery({
 		scope: ["content", collection],
 		queryKey: [
@@ -708,7 +696,6 @@ function ContentListPage() {
 				sort,
 				search: searchTerm,
 				status: statusFilter,
-				author: authorFilter,
 				date: dateApiParams,
 				byline: bylineApiParams,
 			},
@@ -722,7 +709,6 @@ function ContentListPage() {
 				order: sort.direction,
 				search: searchTerm || undefined,
 				status: statusFilter === "all" ? undefined : statusFilter,
-				authorId: authorFilter || undefined,
 				...dateApiParams,
 				...bylineApiParams,
 			}),
@@ -925,9 +911,6 @@ function ContentListPage() {
 			onSearchChange={setSearchTerm}
 			statusFilter={statusFilter}
 			onStatusFilterChange={setStatusFilter}
-			authors={authors}
-			authorFilter={authorFilter}
-			onAuthorFilterChange={canFilterByAuthor ? setAuthorFilter : undefined}
 			dateFilter={dateFilter}
 			onDateFilterChange={setDateFilter}
 			bylineFilter={bylineFilter}

@@ -39,7 +39,7 @@ import {
 	tertiaryColumn,
 } from "../DataTable.js";
 import { PageHeader } from "../PageHeader.js";
-import { TableToolbarSearch } from "../TableToolbar.js";
+import { TableToolbar, TableToolbarSearch } from "../TableToolbar.js";
 import { CommentDetail } from "./CommentDetail.js";
 
 // ---------------------------------------------------------------------------
@@ -199,26 +199,6 @@ export function CommentInbox({
 						onStatusChange(v);
 					}
 				}}
-				tools={
-					<>
-						<TableToolbarSearch
-							size="base"
-							placeholder={searchPlaceholder}
-							aria-label={t`Search comments`}
-							value={searchQuery}
-							onChange={(e) => onSearchChange(e.target.value)}
-						/>
-						{Object.keys(collections).length > 1 && (
-							<Select
-								className="w-full sm:w-auto"
-								value={collectionFilter}
-								onValueChange={(v) => onCollectionFilterChange(v ?? "")}
-								items={collectionItems}
-								aria-label={t`Filter by collection`}
-							/>
-						)}
-					</>
-				}
 				tabs={[
 					{
 						value: "pending",
@@ -286,112 +266,137 @@ export function CommentInbox({
 				]}
 			/>
 
-			{/* Bulk action bar */}
-			{selected.size > 0 && (
-				<DataTableBulkBar selectedCount={selected.size} busy={bulkRunning} onClear={clearSelection}>
-					{activeStatus !== "approved" && (
-						<Button
-							size="sm"
-							variant="secondary"
-							icon={<Check aria-hidden="true" />}
-							disabled={isStatusPending}
-							onClick={() => handleBulk("approve")}
-						>
-							{t`Approve`}
-						</Button>
+			<div className="space-y-4">
+				<TableToolbar>
+					<TableToolbarSearch
+						size="base"
+						placeholder={searchPlaceholder}
+						aria-label={t`Search comments`}
+						value={searchQuery}
+						onChange={(e) => onSearchChange(e.target.value)}
+					/>
+					{Object.keys(collections).length > 1 && (
+						<Select
+							className="w-full sm:w-auto"
+							value={collectionFilter}
+							onValueChange={(v) => onCollectionFilterChange(v ?? "")}
+							items={collectionItems}
+							aria-label={t`Filter by collection`}
+						/>
 					)}
-					{activeStatus !== "spam" && (
-						<Button
-							size="sm"
-							variant="secondary"
-							icon={<Warning aria-hidden="true" />}
-							disabled={isStatusPending}
-							onClick={() => handleBulk("spam")}
-						>
-							{t`Spam`}
-						</Button>
-					)}
-					{activeStatus !== "trash" && (
-						<Button
-							size="sm"
-							variant="secondary"
-							icon={<Trash aria-hidden="true" />}
-							disabled={isStatusPending}
-							onClick={() => handleBulk("trash")}
-						>
-							{t`Trash`}
-						</Button>
-					)}
-					{isAdmin && (
-						<Button
-							size="sm"
-							variant="destructive"
-							icon={<Trash aria-hidden="true" />}
-							disabled={isStatusPending}
-							onClick={() => {
-								onBulkErrorReset();
-								setBulkDeleteIds([...selected]);
-								setBulkDeleteOpen(true);
-							}}
-						>
-							{t`Delete`}
-						</Button>
-					)}
-				</DataTableBulkBar>
-			)}
+				</TableToolbar>
 
-			{/* Table */}
-			{!showLoading && paginatedComments.length === 0 ? (
-				<EmptyState status={activeStatus} hasFilters={Boolean(searchQuery || collectionFilter)} />
-			) : (
-				<DataTable>
-					<thead>
-						<tr>
-							<th scope="col" className="w-10">
-								<Checkbox
-									checked={allOnPageSelected}
-									onCheckedChange={toggleAll}
-									aria-label={t`Select all on this page`}
-								/>
-							</th>
-							<th scope="col">{t`Comment`}</th>
-							<th scope="col" {...tertiaryColumn}>
-								{t`Content`}
-							</th>
-							<th scope="col" {...tertiaryColumn}>
-								{t`Date`}
-							</th>
-							<th scope="col" className="w-0">
-								<span className="sr-only">{t`Actions`}</span>
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{showLoading ? (
-							<DataTableMessage colSpan={5}>{t`Loading comments...`}</DataTableMessage>
-						) : (
-							paginatedComments.map((comment) => (
-								<CommentRow
-									key={comment.id}
-									comment={comment}
-									isSelected={selected.has(comment.id)}
-									onToggle={() => toggleOne(comment.id)}
-									onRowClick={() => setDetailComment(comment)}
-									onStatusChange={(id, status) => {
-										void onCommentStatusChange(id, status).then(clearSelection);
-									}}
-									onDelete={(id) => {
-										setDeleteId(id);
-										onDeleteErrorReset();
-									}}
-									isAdmin={isAdmin}
-									isStatusPending={isStatusPending}
-								/>
-							))
+				{/* Bulk action bar */}
+				{selected.size > 0 && (
+					<DataTableBulkBar
+						selectedCount={selected.size}
+						busy={bulkRunning}
+						onClear={clearSelection}
+					>
+						{activeStatus !== "approved" && (
+							<Button
+								size="sm"
+								variant="secondary"
+								icon={<Check aria-hidden="true" />}
+								disabled={isStatusPending}
+								onClick={() => handleBulk("approve")}
+							>
+								{t`Approve`}
+							</Button>
 						)}
-					</tbody>
-				</DataTable>
-			)}
+						{activeStatus !== "spam" && (
+							<Button
+								size="sm"
+								variant="secondary"
+								icon={<Warning aria-hidden="true" />}
+								disabled={isStatusPending}
+								onClick={() => handleBulk("spam")}
+							>
+								{t`Spam`}
+							</Button>
+						)}
+						{activeStatus !== "trash" && (
+							<Button
+								size="sm"
+								variant="secondary"
+								icon={<Trash aria-hidden="true" />}
+								disabled={isStatusPending}
+								onClick={() => handleBulk("trash")}
+							>
+								{t`Trash`}
+							</Button>
+						)}
+						{isAdmin && (
+							<Button
+								size="sm"
+								variant="destructive"
+								icon={<Trash aria-hidden="true" />}
+								disabled={isStatusPending}
+								onClick={() => {
+									onBulkErrorReset();
+									setBulkDeleteIds([...selected]);
+									setBulkDeleteOpen(true);
+								}}
+							>
+								{t`Delete`}
+							</Button>
+						)}
+					</DataTableBulkBar>
+				)}
+
+				{/* Table */}
+				{!showLoading && paginatedComments.length === 0 ? (
+					<EmptyState status={activeStatus} hasFilters={Boolean(searchQuery || collectionFilter)} />
+				) : (
+					<DataTable>
+						<thead>
+							<tr>
+								<th scope="col" className="w-10">
+									<Checkbox
+										checked={allOnPageSelected}
+										onCheckedChange={toggleAll}
+										aria-label={t`Select all on this page`}
+									/>
+								</th>
+								<th scope="col">{t`Comment`}</th>
+								<th scope="col" {...tertiaryColumn}>
+									{t`Content`}
+								</th>
+								<th scope="col" {...tertiaryColumn}>
+									{t`Date`}
+								</th>
+								<th scope="col" className="w-0">
+									<span className="sr-only">{t`Actions`}</span>
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{showLoading ? (
+								<DataTableMessage colSpan={5}>{t`Loading comments...`}</DataTableMessage>
+							) : (
+								paginatedComments.map((comment) => (
+									<CommentRow
+										key={comment.id}
+										comment={comment}
+										isSelected={selected.has(comment.id)}
+										onToggle={() => toggleOne(comment.id)}
+										onRowClick={() => setDetailComment(comment)}
+										onStatusChange={(id, status) => {
+											void onCommentStatusChange(id, status).then(clearSelection);
+										}}
+										onDelete={(id) => {
+											setDeleteId(id);
+											onDeleteErrorReset();
+										}}
+										isAdmin={isAdmin}
+										isStatusPending={isStatusPending}
+									/>
+								))
+							)}
+						</tbody>
+					</DataTable>
+				)}
+			</div>
 
 			{/* Pagination */}
 			{(totalPages > 1 || nextCursor) && (

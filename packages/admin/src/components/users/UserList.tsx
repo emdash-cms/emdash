@@ -75,7 +75,7 @@ export function UserList({
 					aria-label={t`Search users`}
 				/>
 				<Select
-					size="sm"
+					size="base"
 					value={roleFilter?.toString() ?? "all"}
 					onValueChange={(value) =>
 						onRoleFilterChange(value === "all" || value === null ? undefined : parseInt(value, 10))

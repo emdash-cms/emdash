@@ -6,6 +6,7 @@ import "../../dist/styles.css";
 import { CommentInbox } from "../../src/components/comments/CommentInbox.js";
 import type { AdminComment } from "../../src/lib/api/comments.js";
 import { render } from "../utils/render.js";
+import { toolbarTableGap } from "../utils/table-toolbar.js";
 
 const createdAt = "2026-01-02T00:00:00Z";
 const commentDate = new Intl.DateTimeFormat("en").format(new Date(createdAt));
@@ -150,5 +151,15 @@ describe("Comment inbox at desktop width", () => {
 
 		await expect.element(screen.getByRole("columnheader", { name: "Content" })).toBeVisible();
 		expect(tray.scrollWidth).toBeLessThanOrEqual(tray.clientWidth);
+	});
+});
+
+describe("Comment inbox toolbar", () => {
+	it("sits 16px above the table", async () => {
+		const screen = await renderInbox({ width: 1024 });
+		const table = screen.getByRole("table");
+		await expect.element(table).toBeVisible();
+
+		expect(toolbarTableGap(screen.getByRole("searchbox").element(), table.element())).toBe(16);
 	});
 });

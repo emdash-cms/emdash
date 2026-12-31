@@ -10,19 +10,35 @@ interface TableToolbarProps {
 	className?: string;
 }
 
+/**
+ * The search and filters above a list, in a tray that shares its edges with the DataTable below.
+ * The search fills the first row, and the filters and `trailing` wrap below it when they don't fit.
+ * On a phone, the filters also stretch to fill the rows they wrap onto.
+ */
 export function TableToolbar({ children, trailing, className }: TableToolbarProps) {
 	return (
 		<div
 			className={cn(
-				"flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between",
+				"flex flex-wrap items-center gap-2 rounded-xl bg-kumo-elevated p-2 ring ring-kumo-line max-sm:[&>:not([data-toolbar-trailing])]:grow max-sm:[&>*>[role=combobox]]:w-full",
 				className,
 			)}
 		>
-			<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
-			{trailing && <div className="flex shrink-0 flex-wrap items-center gap-2">{trailing}</div>}
+			{children}
+			{trailing && (
+				<div data-toolbar-trailing className="ms-auto flex shrink-0 items-center gap-2">
+					{trailing}
+				</div>
+			)}
 		</div>
 	);
 }
+
+/**
+ * For a filter in the tray that opens a popover rather than a `Select`: gives its secondary
+ * `Button` the fill of the `Select` triggers beside it.
+ */
+export const tableToolbarFilterButtonClass =
+	"bg-kumo-control font-normal disabled:bg-kumo-control/50 data-[state=open]:bg-kumo-control";
 
 interface TableToolbarSearchProps {
 	value: string;
@@ -40,13 +56,13 @@ export function TableToolbarSearch({
 	onChange,
 	placeholder,
 	"aria-label": ariaLabel,
-	size = "sm",
+	size = "base",
 	maxLength,
 	className,
 	inputRef,
 }: TableToolbarSearchProps) {
 	return (
-		<InputGroup size={size} className={cn("w-full min-w-0 sm:w-64 sm:flex-none", className)}>
+		<InputGroup size={size} className={cn("min-w-0 grow basis-full sm:basis-64", className)}>
 			<InputGroup.Addon>
 				<MagnifyingGlass className="h-4 w-4" aria-hidden="true" />
 			</InputGroup.Addon>

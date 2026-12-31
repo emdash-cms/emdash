@@ -1280,7 +1280,7 @@ export function MediaPickerModal({
 								)}
 
 								<TableToolbar
-									className="grid grid-cols-[minmax(0,1fr)_auto] items-center [&>div:first-child]:contents sm:flex sm:[&>div:first-child]:flex"
+									className="rounded-none bg-transparent p-0 ring-0"
 									trailing={
 										<div role="group" aria-label={t`View mode`}>
 											<Tabs
@@ -1331,7 +1331,7 @@ export function MediaPickerModal({
 												if (activeSource === "local") resetPage();
 											}}
 											maxLength={MEDIA_SEARCH_MAX_LENGTH}
-											className="col-span-2 basis-full sm:w-72 sm:basis-auto"
+											className="sm:grow-0 sm:basis-72"
 										/>
 									)}
 									{activeSource === "local" && (

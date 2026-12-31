@@ -88,8 +88,8 @@ test("keeps the site date when the browser skips the last hour of the day", asyn
 		const row = table.getByRole("row").filter({ hasText: "nuuk-edge-case" });
 		await expect(row).toBeVisible();
 
-		await expect(row.getByRole("cell").filter({ hasText: /^3\/28\/2026$/ })).toHaveCount(2);
-		await expect(row.getByText("3/28/2026", { exact: true })).toHaveCount(3);
+		await expect(row.getByRole("cell").filter({ hasText: /^Mar 28, 2026$/ })).toHaveCount(2);
+		await expect(row.getByText("Mar 28, 2026", { exact: true })).toHaveCount(3);
 	} finally {
 		const restored = await page.request.post("/_emdash/api/settings", {
 			headers: requestHeaders,
