@@ -451,6 +451,7 @@
   "homepage": "https://github.com/emdash-cms/emdash",
   "keywords": [
     "astro",
+    "withastro",
     "cms",
     "content",
     "wordpress"
