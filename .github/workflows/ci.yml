@@ -74,6 +74,17 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      # pnpm skips its supply-chain check of the lockfile when this file holds
+      # a passing result for the same lockfile content and policy.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - name: Check package versions
         run: node .github/scripts/check-no-major.mjs
       - name: Test the test plan
@@ -159,6 +170,15 @@ jobs:
         with:
           node-version: 22.23.4
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --filter emdash... build
       - id: unit
@@ -192,6 +212,15 @@ jobs:
         with:
           node-version: 22.23.4
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - name: Build and test selected packages
         env:
@@ -242,6 +271,15 @@ jobs:
         with:
           node-version: 22.23.4
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - name: Test seed fixtures and prerendering
         run: >-
@@ -265,6 +303,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir docs test
       - run: pnpm --dir docs lint:linkcheck
@@ -375,6 +422,15 @@ jobs:
           # require a newer Node 22 release than the runner image caches.
           check-latest: true
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: >-
           pnpm --filter emdash exec vitest run
@@ -396,6 +452,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: >-
           pnpm --filter emdash exec vitest run
@@ -417,6 +482,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - if: needs.change-plan.outputs.integration == 'true'
         run: pnpm --filter emdash exec vitest run --config vitest.integration.config.ts
@@ -449,6 +523,15 @@ jobs:
           # runner image caches. Exact versions resolve to themselves.
           check-latest: true
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       # The suite's global setup builds every package first.
       - run: pnpm --filter emdash exec vitest run --config vitest.hosts.config.ts
@@ -468,6 +551,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - name: Build selected browser suites
         env:
@@ -527,6 +619,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --filter "@emdash-cms/admin..." build
       - name: Name the Playwright browser cache
@@ -564,6 +665,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --filter "@emdash-cms/playground^..." build
       - name: Name the Playwright browser cache
@@ -611,6 +721,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       # Build everything the fixture needs here, so global setup finds nothing to build.
       - run: pnpm run --filter "emdash-e2e-fixture..." build
@@ -675,6 +794,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       # Build everything the fixture needs here, so global setup finds nothing to build.
       - run: pnpm run --filter "emdash-e2e-fixture-cloudflare..." build
@@ -733,6 +861,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare pnpm's lockfile check cache
+        id: pnpm-verdict
+        run: |
+          echo "pnpm_config_cache_dir=$HOME/.cache/pnpm" >> "$GITHUB_ENV"
+          echo "key=pnpm-verdict-$(pnpm --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.pnpm_config_cache_dir }}/lockfile-verified.jsonl
+          key: ${{ steps.pnpm-verdict.outputs.key }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --filter "emdash-e2e-fixture..." build
       # Key on the runner image too: Playwright installs a different WebKit
