@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 
+import { getReadingTime } from "../../../../templates/blog/src/utils/reading-time";
 import { calculateReadingTime, countWords } from "../../src/components/PortableTextEditor";
 
 const words = (n: number) => "word ".repeat(n).trim();
@@ -52,6 +53,13 @@ describe("Editor Metrics", () => {
 			// 200 words (1 min) + 500 CJK characters (1 min) = 2 minutes
 			expect(calculateReadingTime(`${words(200)} ${"日".repeat(500)}`)).toBe(2);
 		});
+
+		it("reads Thai by word, not by space-separated phrase", () => {
+			// Each "ฉันกินข้าว" is three words. Split on spaces, the 100 phrases are 100
+			// words and report 1 minute; as 300 words they take 2.
+			expect(calculateReadingTime("ฉันกินข้าว ".repeat(100))).toBe(2);
+			expect(calculateReadingTime("ฉันกินข้าว".repeat(100))).toBe(2);
+		});
 	});
 
 	describe("countWords", () => {
@@ -67,6 +75,61 @@ describe("Editor Metrics", () => {
 
 		it("combines word-based and CJK counts", () => {
 			expect(countWords("hello 日本")).toBe(3);
+		});
+
+		it("segments Thai, which is written without spaces between words", () => {
+			expect(countWords("ฉันกินข้าว")).toBe(3);
+			expect(countWords("ฉันกินข้าวกับปลา")).toBe(5);
+			// Spaces separate phrases in Thai, not words.
+			expect(countWords("ฉันกินข้าว ขอบคุณมาก")).toBe(5);
+		});
+
+		it.each([
+			["Lao", "ຂ້ອຍກິນເຂົ້າກັບປາ"],
+			["Khmer", "ខ្ញុំញ៉ាំបាយជាមួយត្រី"],
+			["Burmese", "ကျွန်တော်ထမင်းစားတယ်"],
+		])("segments %s, which is written without spaces between words", (_script, text) => {
+			expect(countWords(text)).toBeGreaterThan(1);
+		});
+
+		it("counts a Thai sentence the same inside a mixed English and CJK paragraph", () => {
+			expect(countWords("hello ฉันกินข้าว 日本")).toBe(1 + 3 + 2);
+		});
+
+		it("leaves other text counted by whitespace, even next to Thai", () => {
+			// Hyphenated words, e-mail addresses and URLs stay one word each, as they do
+			// without any Thai in the document.
+			const english = "a well-known e-mail at https://example.com/a-b";
+			expect(countWords(english)).toBe(5);
+			expect(countWords(`${english} ฉันกินข้าว`)).toBe(5 + 3);
+		});
+
+		it("counts punctuation around Thai as part of no word", () => {
+			expect(countWords("(ฉันกินข้าว)")).toBe(3);
+		});
+	});
+
+	describe("published reading time", () => {
+		const samples = [
+			["English", "a well-known e-mail at https://example.com/a-b "],
+			["CJK", "日本語のテキストと中文测试 한국어 "],
+			["Thai", "ฉันกินข้าวกับปลา ขอบคุณมาก "],
+			["Lao", "ຂ້ອຍກິນເຂົ້າກັບປາ "],
+			["Khmer", "ខ្ញុំញ៉ាំបាយជាមួយត្រី "],
+			["Burmese", "ကျွန်တော်ထမင်းစားတယ်။ "],
+			["mixed", "word ฉันกินข้าว (well-known) 日本 https://example.com/ฉัน "],
+		];
+
+		// The blog template renders the reading time on the published site, so the
+		// footer has to give the same number for the same text. Repeating a sample
+		// moves the total across minute boundaries, so a count that differs by even
+		// one word per repeat shows up as a different number of minutes.
+		it.each(samples)("matches the blog template for %s text", (_script, sample) => {
+			for (let repeats = 1; repeats <= 150; repeats++) {
+				const text = sample.repeat(repeats);
+				const content = [{ _type: "block", children: [{ _type: "span", text }] }];
+				expect(calculateReadingTime(text), `${repeats} repeats`).toBe(getReadingTime(content));
+			}
 		});
 	});
 });

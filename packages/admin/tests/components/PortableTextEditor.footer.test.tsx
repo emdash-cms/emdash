@@ -62,6 +62,16 @@ describe("EditorFooter localization", () => {
 	});
 });
 
+describe("EditorFooter word count", () => {
+	it("counts the words of a Thai paragraph instead of its spaces", async () => {
+		void render(<FooterHarness content="<p>ฉันกินข้าวกับปลา</p>" />);
+
+		await vi.waitFor(() => {
+			expect(screen.getByText("5 Wörter")).toBeTruthy();
+		});
+	});
+});
+
 describe("EditorFooter in the document layout", () => {
 	it("shows the metrics only once the body has text", async () => {
 		const empty = await render(<FooterHarness content="" variant="document" />);
