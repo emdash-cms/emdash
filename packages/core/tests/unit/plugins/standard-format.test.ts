@@ -244,6 +244,11 @@ describe("generatePluginsModule() for a built standard plugin", () => {
 	it("fills native admin pages and widgets from the descriptor when the definition omits them", async () => {
 		const bare = join(dir, "bare.mjs");
 		const both = join(dir, "both.mjs");
+		const empty = join(dir, "empty.mjs");
+		await writeFile(
+			empty,
+			`export function createPlugin() { return { id: "empty", version: "1.0.0", hooks: {}, admin: { pages: [], widgets: [] } }; }`,
+		);
 		await writeFile(
 			bare,
 			`export function createPlugin() { return { id: "bare", version: "1.0.0", hooks: {} }; }`,
@@ -278,23 +283,29 @@ describe("generatePluginsModule() for a built standard plugin", () => {
 					adminEntry: "descriptor/admin",
 					adminPages: [{ path: "/descriptor", label: "Descriptor" }],
 				},
+				{
+					id: "empty",
+					version: "1.0.0",
+					entrypoint: empty,
+					adminPages: [{ path: "/descriptor", label: "Descriptor" }],
+					adminWidgets: [{ id: "status", title: "Status" }],
+				},
 			]),
 		);
 
 		const { plugins } = (await import(module)) as { plugins: () => ResolvedPlugin[] };
-		const [bareResolved, bothResolved] = plugins();
+		const [bareResolved, bothResolved, emptyResolved] = plugins();
 
-		// Descriptor-only declarations reach the runtime manifest (sidebar, Plugins list).
 		expect(bareResolved!.admin).toEqual({
 			pages: [{ path: "/setup", label: "Setup", icon: "plug" }],
 			widgets: [{ id: "status", title: "Status" }],
 		});
-		// The runtime definition still wins where it declares a value.
 		expect(bothResolved!.admin).toMatchObject({
 			entry: "own/admin",
 			pages: [{ path: "/own", label: "Own" }],
 			settingsSchema: { a: { type: "string", label: "A" } },
 		});
+		expect(emptyResolved!.admin).toEqual({ pages: [], widgets: [] });
 	});
 
 	it("leaves native plugins without descriptor pages or widgets untouched", () => {
@@ -304,7 +315,6 @@ describe("generatePluginsModule() for a built standard plugin", () => {
 		expect(code).toContain(before);
 		expect(code).toContain(`({ ...createPlugin0({}), ...{} })`);
 		expect(code).not.toContain("withDescriptorAdmin");
-		// adminEntry alone does not wrap the plugin: admin.entry stays the definition's call.
 		expect(generatePluginsModule([{ ...plain, adminEntry: "@my/plain/admin" }])).toBe(code);
 	});
 

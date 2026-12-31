@@ -268,7 +268,6 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 
 	// Track whether we need the adapter import
 	let needsAdapter = false;
-	// Track whether a native descriptor carries admin metadata to merge
 	let needsDescriptorAdmin = false;
 
 	descriptors.forEach((descriptor, index) => {
@@ -344,10 +343,9 @@ export function generatePluginsModule(descriptors: PluginDescriptor[]): string {
 
 	const descriptorAdminHelper = needsDescriptorAdmin
 		? `
-// Fill admin fields the runtime definition leaves out from the plugin descriptor.
 function withDescriptorAdmin(plugin, fallback) {
   const admin = plugin.admin ?? {};
-  const list = (own, given) => (own?.length ? own : (given ?? own));
+  const list = (own, given) => own ?? given;
   return {
     ...plugin,
     admin: {
