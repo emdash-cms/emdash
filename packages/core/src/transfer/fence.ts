@@ -13,6 +13,7 @@ import { sql, type Kysely } from "kysely";
 import { apiError } from "../api/error.js";
 import { findMediaUsageActivationWriteFenceError } from "../api/media-usage-write-fence.js";
 import type { Database } from "../database/types.js";
+import { seedIncrementalCaptureActive } from "../media/usage/activation.js";
 import { isMissingTableError } from "../utils/db-errors.js";
 
 export type SiteWriteFenceCode =
@@ -131,6 +132,7 @@ export async function readSiteWriteFence(
 			exportRunning,
 		};
 	}
+	seedIncrementalCaptureActive(db, row?.media_state === "active");
 	return { error: null, exportRunning };
 }
 

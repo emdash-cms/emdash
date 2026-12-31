@@ -41,6 +41,7 @@ export interface ExtractMediaUsageOccurrencesInput {
 	fields: readonly MediaUsageExtractionField[];
 	data: Record<string, unknown>;
 	siteOrigin?: string;
+	onAbsoluteLocalMediaUrlCandidate?: () => void;
 }
 
 export interface ExtractedMediaUsageOccurrence {
