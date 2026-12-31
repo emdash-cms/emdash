@@ -1373,8 +1373,8 @@ export function ContentEditor({
 	const sentSaveKeyRef = React.useRef<string | null>(null);
 	/** Counts entry switches, a switch back to the same entry included: each one reloads the form. */
 	const entrySwitchesRef = React.useRef(0);
-	/** The entry switch count when the last autosave was sent. */
-	const autosaveSwitchesRef = React.useRef(0);
+	/** The entry switch count when this editor last sent an autosave, null until it has sent one. */
+	const autosaveSwitchesRef = React.useRef<number | null>(null);
 	/** The patch count when the pending autosave was sent. */
 	const pendingAutosavePatchesRef = React.useRef<number | null>(null);
 	const [rejectedAutosaveState, setRejectedAutosaveState] = React.useState<string | null>(null);
@@ -1383,8 +1383,8 @@ export function ContentEditor({
 	// and reference fields stay quiet until then.
 	const [saveAttempted, setSaveAttempted] = React.useState(false);
 	const isPublishingRef = React.useRef(false);
-	/** The entry switch count when the running publishing action started. */
-	const publishingSwitchesRef = React.useRef(0);
+	/** The entry switch count when the running publishing action sent the form's content, null if it sent none. */
+	const publishingSwitchesRef = React.useRef<number | null>(null);
 
 	// Synchronously reset form state when the underlying item changes (e.g. a
 	// translation switch where TanStack Router keeps ContentEditor mounted but
@@ -1538,7 +1538,8 @@ export function ContentEditor({
 			// While the notice is up the writer still has to choose between their copy
 			// and the newer version, so a refetch must not put the newer one into the
 			// form under them.
-			// An action still running from before a switch belongs to the entry it started on.
+			// An action still running from before a switch belongs to the entry it started on, and one
+			// that sent nothing from the form doesn't hold back what is read.
 			const publishingHere =
 				isPublishingRef.current && publishingSwitchesRef.current === entrySwitchesRef.current;
 			if (restored || (!publishingHere && !autosaveJustCompleted && !hasSaveConflictRef.current)) {
@@ -1790,7 +1791,12 @@ export function ContentEditor({
 	// Read at call time, not captured: a control that has not re-rendered since the
 	// last autosave settled would otherwise flush a payload that is already saved.
 	const hasPendingSaveRef = React.useRef(false);
-	hasPendingSaveRef.current = Boolean(formIsDirty || saveFeedbackActive || autosaveFeedbackActive);
+	// After switching back to an entry, a save can still run that this form didn't send. What it
+	// carries is newer than the form.
+	hasPendingSaveRef.current = Boolean(
+		formIsDirty ||
+		((saveFeedbackActive || autosaveFeedbackActive) && sentSaveKeyRef.current !== null),
+	);
 	const hasSaveConflictRef = React.useRef(false);
 	hasSaveConflictRef.current = Boolean(hasSaveConflict);
 	const currentSaveKey = React.useMemo(
@@ -2464,7 +2470,7 @@ export function ContentEditor({
 				: undefined;
 		const saved = payload && beginSave(payload);
 		isPublishingRef.current = true;
-		publishingSwitchesRef.current = entrySwitchesRef.current;
+		publishingSwitchesRef.current = payload ? entrySwitchesRef.current : null;
 		setIsPublishing(true);
 		const result = onPublish(payload);
 		if (!result) {
@@ -2547,7 +2553,7 @@ export function ContentEditor({
 			const payload = !room && hasPendingSaveRef.current ? createSavePayload() : undefined;
 			const saved = payload && beginSave(payload);
 			isPublishingRef.current = true;
-			publishingSwitchesRef.current = entrySwitchesRef.current;
+			publishingSwitchesRef.current = payload ? entrySwitchesRef.current : null;
 			setIsPublishing(true);
 
 			let result: void | Promise<void>;

@@ -66,7 +66,7 @@ const PUBLISHED = {
 	liveRevisionId: "revision-live",
 };
 
-const SCHEDULED = { ...CREATED, scheduledAt: "2030-01-01T09:00:00.000Z" };
+const SCHEDULED = { ...CREATED, status: "scheduled", scheduledAt: "2030-01-01T09:00:00.000Z" };
 
 const ENTRY_PATH = `/_emdash/api/content/posts/${CREATED.id}`;
 /** The server's answer to a room join while co-editing is off. */
@@ -138,19 +138,24 @@ function recordPuts() {
 	return bodies;
 }
 
-/** Holds every read of the saved entry from now on. */
-function holdEntryReads() {
+/** Holds the answer to every read of an entry, the saved one by default, until `release`. */
+function holdEntryReads(id = CREATED.id, collection = "posts") {
+	let release = () => {};
+	const released = new Promise<void>((resolve) => {
+		release = resolve;
+	});
 	const send = globalThis.fetch;
-	globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
-		const read = typeof input === "string" && input.includes(`/content/posts/${CREATED.id}`);
-		return read && (init?.method ?? "GET") === "GET"
-			? new Promise<Response>(() => {})
-			: send(input, init);
+	globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+		const answer = await send(input, init);
+		const read = typeof input === "string" && input.includes(`/content/${collection}/${id}`);
+		if (read && (init?.method ?? "GET") === "GET") await released;
+		return answer;
 	}) as typeof fetch;
+	return { release };
 }
 
-/** Holds every PUT from now on until `release`; `requested` settles once one is sent, `answered` once one has its response. */
-function holdPuts() {
+/** Holds every `method` request from now on until `release`; `requested` settles once one is sent, `answered` once one has its response. */
+function holdWrites(method: string) {
 	let release = () => {};
 	const released = new Promise<void>((resolve) => {
 		release = resolve;
@@ -165,7 +170,7 @@ function holdPuts() {
 	});
 	const send = globalThis.fetch;
 	globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-		if (init?.method !== "PUT") return send(input, init);
+		if (init?.method !== method) return send(input, init);
 		request();
 		await released;
 		const response = await send(input, init);
@@ -174,6 +179,8 @@ function holdPuts() {
 	}) as typeof fetch;
 	return { release, requested, answered };
 }
+
+const holdPuts = () => holdWrites("PUT");
 
 function reloadIsBlocked() {
 	const event = new Event("beforeunload", { cancelable: true });
@@ -421,6 +428,85 @@ describe("leaving the content editor", () => {
 		screen.getByRole("button", { name: "Save", exact: true }).element().click();
 
 		await expect.poll(reloadIsBlocked).toBe(false);
+	});
+
+	it("keeps what a Save stored in an entry opened by its slug, before the entry is read again", async () => {
+		const path = `/_emdash/api/content/posts/${CREATED.slug}`;
+		mockFetch
+			.on("GET", path, { data: { item: CREATED, _rev: "rev-1" } })
+			.on("POST", `${path}/room`, SINGLE_EDITOR)
+			.on("PUT", `${path}?locale=en`, {
+				data: { item: { ...CREATED, data: { title: "Edited title" } }, _rev: "rev-2" },
+			});
+		const { screen, title } = await renderEditor((router) => openPost(router, CREATED.slug));
+		await title.fill("Edited title");
+		await expect.poll(reloadIsBlocked).toBe(true);
+
+		holdEntryReads(CREATED.slug);
+		screen.getByRole("button", { name: "Save", exact: true }).element().click();
+		await expect.poll(reloadIsBlocked).toBe(false);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		await expect.element(title).toHaveValue("Edited title");
+	});
+
+	it("keeps what a Save stored while its schedule is removed before the entry is read again", async () => {
+		mockFetch
+			.on("GET", ENTRY_PATH, { data: { item: SCHEDULED, _rev: "rev-1" } })
+			.on("DELETE", `${ENTRY_PATH}/schedule?locale=en`, {
+				data: { item: { ...CREATED, data: { title: "Edited title" } }, _rev: "rev-3" },
+			});
+		const { queryClient, screen, title } = await renderEditor((router) =>
+			openPost(router, CREATED.id),
+		);
+		await title.fill("Edited title");
+		await expect.poll(reloadIsBlocked).toBe(true);
+		const writes = recordEntryWrites();
+
+		holdEntryReads();
+		screen.getByRole("button", { name: "Save", exact: true }).element().click();
+		await expect.poll(reloadIsBlocked).toBe(false);
+		screen.getByRole("button", { name: "Remove schedule" }).element().click();
+		await expect.poll(() => writes.length).toBe(2);
+		await expect.poll(() => queryClient.isMutating()).toBe(0);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		await expect.element(title).toHaveValue("Edited title");
+	});
+
+	it("shows that the schedule is gone when a read from before its removal arrives after another entry is opened", async () => {
+		const unscheduled = { data: { item: CREATED, _rev: "rev-3" } };
+		mockFetch
+			.on("GET", ENTRY_PATH, { data: { item: SCHEDULED, _rev: "rev-1" } })
+			.on("GET", `/_emdash/api/content/posts/${OTHER.id}`, { data: { item: OTHER } })
+			.on("POST", `/_emdash/api/content/posts/${OTHER.id}/room`, SINGLE_EDITOR)
+			.on("PUT", `${ENTRY_PATH}?locale=en`, { data: { item: SCHEDULED, _rev: "rev-2" } })
+			.on("DELETE", `${ENTRY_PATH}/schedule?locale=en`, unscheduled);
+		const { queryClient, router, screen, title } = await renderEditor((start, client) => {
+			client.setQueryDefaults(["content"], { gcTime: Infinity, staleTime: Infinity });
+			return openPost(start, CREATED.id);
+		});
+		await title.fill("Edited title");
+		await expect.poll(reloadIsBlocked).toBe(true);
+		const reads = holdEntryReads();
+		screen.getByRole("button", { name: "Save", exact: true }).element().click();
+		await expect.poll(reloadIsBlocked).toBe(false);
+		mockFetch.on("GET", ENTRY_PATH, unscheduled);
+		const removal = holdWrites("DELETE");
+		screen.getByRole("button", { name: "Remove schedule" }).element().click();
+		await removal.requested;
+		await openPost(router, OTHER.id);
+		await expect.element(title).toHaveValue("Other title");
+		removal.release();
+		await removal.answered;
+		await expect.poll(() => queryClient.isMutating()).toBe(0);
+		reads.release();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		await openPost(router, CREATED.id);
+
+		await expect
+			.element(screen.getByRole("button", { name: "Schedule", exact: true }))
+			.toBeVisible();
 	});
 
 	it("leaves a saved entry moved to the trash without saving or asking", async () => {
@@ -804,6 +890,112 @@ describe.each([
 			},
 			{ method: "POST", path: `${ENTRY_PATH}/publish?locale=en`, body: { _rev: "rev-2" } },
 		]);
+	}, 10_000);
+
+	it("publishes what an autosave is still sending when its entry is opened again", async () => {
+		const { router, screen, title, autosave, writes } = await holdAutosave();
+		const saved = { ...CREATED, data: { title: "Edited title" } };
+		await openPost(router, other.id, other.type);
+		await expect.element(title).toHaveValue("Other title");
+		await openPost(router, CREATED.id);
+		await expect.element(title).toHaveValue("Unsaved title");
+		await expect.element(title).toBeEnabled();
+		await publishNow(screen);
+		mockFetch
+			.on("GET", ENTRY_PATH, { data: { item: saved, _rev: "rev-2" } })
+			.on("POST", `${ENTRY_PATH}/publish?locale=en`, {
+				data: { item: { ...PUBLISHED, data: saved.data }, _rev: "rev-3" },
+			});
+		autosave.release();
+
+		await expect.poll(() => writes.length).toBe(2);
+		expect(writes[1]).toMatchObject({
+			method: "POST",
+			path: `${ENTRY_PATH}/publish?locale=en`,
+			body: { _rev: "rev-2" },
+		});
+		await expect.element(title).toHaveValue("Edited title");
+	}, 10_000);
+
+	/** Edits `item`, clicks Save, and opens it again from `other` while the save is held. */
+	async function reopenDuringSave(item: object) {
+		mockFetch.on("GET", ENTRY_PATH, { data: { item, _rev: "rev-1" } });
+		const editor = await renderEditor((start, client) => {
+			client.setQueryDefaults(["content"], { gcTime: Infinity });
+			return openPost(start, other.id, other.type);
+		});
+		const { router, screen, title } = editor;
+		await openPost(router, CREATED.id);
+		await expect.element(title).toHaveValue("Unsaved title");
+		await title.fill("Edited title");
+		const writes = recordEntryWrites();
+		const save = holdPuts();
+		screen.getByRole("button", { name: "Save", exact: true }).element().click();
+		await expect.element(screen.getByRole("button", { name: "Saving..." })).toBeVisible();
+		await openPost(router, other.id, other.type);
+		await expect.element(title).toHaveValue("Other title");
+		await openPost(router, CREATED.id);
+		await expect.element(title).toHaveValue("Unsaved title");
+		await expect.element(title).toBeEnabled();
+		return { ...editor, save, writes };
+	}
+
+	for (const { title: action, item, act, write } of ACTIONS) {
+		it(`${action} without sending its old content when it is opened again during its Save`, async () => {
+			const { screen, title, save, writes } = await reopenDuringSave(item);
+			await act(screen);
+			const saved = { ...item, data: { title: "Edited title" } };
+			const answer = { data: { item: saved, _rev: "rev-3" } };
+			mockFetch
+				.on("GET", ENTRY_PATH, { data: { item: saved, _rev: "rev-3" } })
+				.on("POST", `${ENTRY_PATH}/publish?locale=en`, answer)
+				.on("POST", `${ENTRY_PATH}/unpublish?locale=en`, answer)
+				.on("POST", `${ENTRY_PATH}/schedule?locale=en`, answer)
+				.on("DELETE", `${ENTRY_PATH}/schedule?locale=en`, answer);
+			save.release();
+
+			await expect.poll(() => writes.length).toBe(2);
+			expect(writes[1]).toMatchObject(write);
+			await expect.element(title).toHaveValue("Edited title");
+		});
+	}
+
+	for (const { title: action, item, act } of ACTIONS) {
+		it(`only ${action} if the Save it waits for succeeds`, async () => {
+			const { screen, save, writes } = await reopenDuringSave(item);
+			await act(screen);
+			mockFetch.on(
+				"PUT",
+				`${ENTRY_PATH}?locale=en`,
+				{ error: { code: "INTERNAL", message: "The server is down." } },
+				500,
+			);
+			save.release();
+
+			await expect.element(screen.getByText("The server is down.").first()).toBeVisible();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(writes).toHaveLength(1);
+		});
+	}
+
+	it("shows what an autosave saved when its entry is opened again before the other one has loaded", async () => {
+		mockFetch.on("GET", ENTRY_PATH, { data: { item: CREATED, _rev: "rev-1" } });
+		const { router, title } = await renderEditor((start, client) => {
+			client.setQueryDefaults(["content"], { gcTime: Infinity });
+			return openPost(start, CREATED.id);
+		});
+		const autosave = holdPuts();
+		const writes = recordEntryWrites();
+		await title.fill("Edited title");
+		await expect.poll(() => writes.length, { timeout: 5000 }).toBe(1);
+		holdEntryReads(other.id, other.type);
+		await openPost(router, other.id, other.type);
+		await expect.element(title).not.toBeInTheDocument();
+		await openPost(router, CREATED.id);
+		await expect.element(title).toHaveValue("Unsaved title");
+		autosave.release();
+
+		await expect.element(title).toHaveValue("Edited title");
 	}, 10_000);
 
 	it("shows what an autosave saved when its entry is opened again before it is read", async () => {

@@ -1573,6 +1573,8 @@ function ContentEditPage() {
 		handleEditorItemApplied(rawItem);
 	}, [rawItem?._rev, rawItem?.id, handleEditorItemApplied]);
 	const editorSaveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
+	/** What each entry last put in the queue, until it has finished. */
+	const queuedSavesRef = React.useRef(new Map<string, Promise<undefined>>());
 	/** Unpublish requests still running, by entry. */
 	const unpublishRequestsRef = React.useRef(new Map<string, Promise<void>>());
 	// Written together with the conflict state rather than on render, so a save
@@ -1587,8 +1589,13 @@ function ContentEditPage() {
 		};
 	}, [id]);
 	const serializeEditorSave = React.useCallback(
-		<T,>(operation: () => Promise<T>, { explicitSave = false, allowConflict = false } = {}) => {
+		<T,>(
+			// An action that sends nothing itself returns `earlierSave`, so it fails with that save.
+			operation: (earlierSave: Promise<undefined> | undefined) => Promise<T>,
+			{ explicitSave = false, allowConflict = false } = {},
+		) => {
 			const savesOverConflict = explicitSave && conflictedEntryIdRef.current === id;
+			const earlierSave = queuedSavesRef.current.get(id);
 			const result = editorSaveQueueRef.current.then(() => {
 				// The token the recovery fetched is only for a save the writer starts
 				// while the conflict shows; anything else would write over a version
@@ -1598,12 +1605,14 @@ function ContentEditPage() {
 						t`This entry changed somewhere else. Save anyway, or reload to get the newer version.`,
 					);
 				}
-				return operation();
+				return operation(earlierSave);
 			});
-			editorSaveQueueRef.current = result.then(
-				() => undefined,
-				() => undefined,
-			);
+			const queued = result.then(() => undefined);
+			queuedSavesRef.current.set(id, queued);
+			const finish = () => {
+				if (queuedSavesRef.current.get(id) === queued) queuedSavesRef.current.delete(id);
+			};
+			editorSaveQueueRef.current = queued.then(finish, finish);
 			return result;
 		},
 		[id, t],
@@ -2088,11 +2097,27 @@ function ContentEditPage() {
 			savedItem?: ContentItem,
 			savedPayload?: { references?: Record<string, string[]> },
 		) => {
-			await queryClient.cancelQueries({ queryKey: ["content", collection, id] });
+			// An earlier save can have landed without its content being read yet. The cached copy is
+			// older than that save, so it must not take the new revision token. The entry is read
+			// again instead, which replaces a running read only while the entry is on screen.
+			const savedContentUnread =
+				!savedItem &&
+				queryClient
+					.getQueryCache()
+					.findAll({ queryKey: ["content", collection, id] })
+					.some(({ state }) => state.isInvalidated);
+			await queryClient.cancelQueries({
+				queryKey: ["content", collection, id],
+				type: savedContentUnread ? "inactive" : "all",
+			});
 			const currentChangedItem = changedItem._rev
 				? changedItem
 				: await fetchContent(collection, id, { locale: rawItem?.locale ?? activeLocale });
 			recordWriteRevision(id, currentChangedItem);
+			if (savedContentUnread) {
+				void queryClient.invalidateQueries({ queryKey: ["content", collection, id] });
+				return;
+			}
 			queryClient.setQueriesData<ContentItem>(
 				{ queryKey: ["content", collection, id] },
 				(existing) => {
@@ -2353,8 +2378,8 @@ function ContentEditPage() {
 		) => {
 			const startedInRoom = roomRef.current !== null;
 			await serializeEditorSave(
-				async () => {
-					if (!payload) return;
+				async (earlierSave) => {
+					if (!payload) return earlierSave;
 					return updateMutation.mutateAsync({
 						targetCollection: collection,
 						targetId: id,
@@ -2432,8 +2457,8 @@ function ContentEditPage() {
 					});
 					return;
 				}
-				const savedItem = await serializeEditorSave(async () => {
-					if (!payload) return;
+				const savedItem = await serializeEditorSave(async (earlierSave) => {
+					if (!payload) return earlierSave;
 					return updateMutation.mutateAsync({
 						targetCollection: collection,
 						targetId: id,
@@ -2493,8 +2518,8 @@ function ContentEditPage() {
 					});
 					return;
 				}
-				const savedItem = await serializeEditorSave(async () => {
-					if (!payload) return;
+				const savedItem = await serializeEditorSave(async (earlierSave) => {
+					if (!payload) return earlierSave;
 					return updateMutation.mutateAsync({
 						targetCollection: collection,
 						targetId: id,
@@ -2568,8 +2593,8 @@ function ContentEditPage() {
 			},
 		) => {
 			if (roomRef.current) await prepareRoomOperation({ draft: true });
-			const savedItem = await serializeEditorSave(async () => {
-				if (!payload) return;
+			const savedItem = await serializeEditorSave(async (earlierSave) => {
+				if (!payload) return earlierSave;
 				return updateMutation.mutateAsync({
 					targetCollection: collection,
 					targetId: id,
@@ -2617,8 +2642,8 @@ function ContentEditPage() {
 			if (roomRef.current) {
 				await prepareRoomOperation().catch(failWithToast(t`Failed to unschedule`));
 			}
-			const savedItem = await serializeEditorSave(async () => {
-				if (!payload) return;
+			const savedItem = await serializeEditorSave(async (earlierSave) => {
+				if (!payload) return earlierSave;
 				return updateMutation.mutateAsync({
 					targetCollection: collection,
 					targetId: id,
