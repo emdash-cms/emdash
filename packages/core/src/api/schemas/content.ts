@@ -547,6 +547,7 @@ export const contentTranslationSchema = z.object({
 /** Response for content translations endpoint */
 export const contentTranslationsResponseSchema = z
 	.object({
+		entryId: z.string().meta({ description: "ID of the entry the request named" }),
 		translationGroup: z.string(),
 		translations: z.array(contentTranslationSchema),
 	})

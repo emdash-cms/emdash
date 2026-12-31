@@ -739,6 +739,9 @@ describe("EmDashClient", () => {
 			await client.unpublish("posts", "hello", { locale: "fr" });
 			await client.schedule("posts", "hello", { at: "2026-03-01T00:00:00Z", locale: "fr" });
 			await client.restore("posts", "hello", { locale: "fr" });
+			await client.discardDraft("posts", "hello", { locale: "fr" });
+			await client.compare("posts", "hello", { locale: "fr" });
+			await client.translations("posts", "hello", { locale: "fr" });
 
 			expect(calledPaths).toEqual([
 				"DELETE /_emdash/api/content/posts/hello?overrideLock=true&locale=fr",
@@ -746,6 +749,9 @@ describe("EmDashClient", () => {
 				"POST /_emdash/api/content/posts/hello/unpublish?locale=fr",
 				"POST /_emdash/api/content/posts/hello/schedule?locale=fr",
 				"POST /_emdash/api/content/posts/hello/restore?locale=fr",
+				"POST /_emdash/api/content/posts/hello/discard-draft?locale=fr",
+				"GET /_emdash/api/content/posts/hello/compare?locale=fr",
+				"GET /_emdash/api/content/posts/hello/translations?locale=fr",
 			]);
 		});
 	});

@@ -44,6 +44,7 @@ import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
 import type { WxrCategory, WxrPost, WxrTag, WxrTerm } from "../../../../../cli/wxr/parser.js";
+import { resolveContentCreateLocale } from "../../../../../i18n/config.js";
 import { importMediaWithProgress } from "../wordpress/media.js";
 
 export const prerender = false;
@@ -952,7 +953,11 @@ export async function importContent(
 
 			// Check if already exists (idempotency) — locale-aware lookup
 			if (config.skipExisting) {
-				const existing = await contentRepo.findBySlug(collection, slug, item.locale);
+				const existing = await contentRepo.findBySlug(
+					collection,
+					slug,
+					resolveContentCreateLocale(item.locale),
+				);
 				if (existing) {
 					// Still track the translation group mapping for later items
 					if (item.translationGroup) {

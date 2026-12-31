@@ -533,7 +533,11 @@ export async function importContent(
 			// per-post locale so the same slug in different locales doesn't
 			// false-positive as duplicate.
 			if (config.skipExisting) {
-				const existing = await contentRepo.findBySlug(collection, slug, postLocale);
+				const existing = await contentRepo.findBySlug(
+					collection,
+					slug,
+					resolveContentCreateLocale(postLocale),
+				);
 				if (existing) {
 					// Record the translation group mapping so later
 					// translations in this WXR can link to the existing

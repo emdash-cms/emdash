@@ -69,7 +69,7 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 
 	let unpublishing = false;
 	if (status === "draft") {
-		const existing = await emdash.handleContentGet(collection, id, locale);
+		const existing = await emdash.handleContentGetForWrite(collection, id, locale);
 		if (!existing.success) return unwrapResult(existing);
 		const existingItem = existing.data.item;
 		if (

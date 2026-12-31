@@ -133,6 +133,25 @@ describeEachDialect("editorial comment handlers", (dialect) => {
 		expect(thread.entryId).toBe(entry.id);
 	});
 
+	it("refuses a slug that names entries in more than one locale unless a locale is given", async () => {
+		await new ContentRepository(db).create({
+			type: "post",
+			slug: "mine",
+			locale: "fr",
+			data: { title: "La mienne" },
+			authorId: OWNER.id,
+		});
+
+		const result = await handleEditorialThreadCreate(
+			db,
+			REVIEWER,
+			{ collection: "post", id: "mine" },
+			{ anchor: TEXT_ANCHOR, body: "Source?" },
+		);
+
+		expect(result).toMatchObject({ success: false, error: { code: "AMBIGUOUS_LOCALE" } });
+	});
+
 	it("lists threads with what the caller may do", async () => {
 		const { id } = await startThread();
 

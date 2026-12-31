@@ -5,6 +5,7 @@ import { overlayDraft } from "../api/content-save.js";
 import { escapeHtml } from "../api/escape.js";
 import type { SiteUrlConfig } from "../api/public-url.js";
 import { getSiteBaseUrl } from "../api/site-url.js";
+import { resolveEntry } from "../content/entry-ref.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { EditorialThreadRepository } from "../database/repositories/editorial-threads.js";
 import { RevisionRepository } from "../database/repositories/revision.js";
@@ -82,7 +83,10 @@ async function entryTitle(db: Kysely<Database>, collection: string, entryId: str
 		.select(["title_field", "label_singular"])
 		.where("slug", "=", collection)
 		.executeTakeFirst();
-	const item = await new ContentRepository(db).findByIdOrSlugIncludingTrashed(collection, entryId);
+	const item = await resolveEntry(new ContentRepository(db), collection, entryId, {
+		access: "read",
+		includeTrashed: true,
+	});
 	const draft = item?.draftRevisionId
 		? await new RevisionRepository(db).findById(item.draftRevisionId)
 		: null;

@@ -121,10 +121,15 @@ function buildEmdash(
 		return { success: true as const, data: { item: opts.getItem, _rev: "rev1" } };
 	});
 
-	const handleContentTranslations = vi.fn(async () => ({
-		success: true as const,
-		data: { translationGroup: "tg-1", translations: opts.translations ?? [] },
-	}));
+	// A slug names the first (default-locale) translation, as the handler resolves it.
+	const handleContentTranslations = vi.fn(async (_collection: string, id: string) => {
+		const translations = opts.translations ?? [];
+		const entry = translations.find((t) => t.id === id) ?? translations[0];
+		return {
+			success: true as const,
+			data: { entryId: entry?.id ?? id, translationGroup: "tg-1", translations },
+		};
+	});
 
 	const handleContentListTrashed = vi.fn(async () => ({
 		success: true as const,

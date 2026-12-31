@@ -25,6 +25,7 @@
 import type { Kysely } from "kysely";
 
 import { withBasePath } from "../api/public-url.js";
+import { resolveEntry } from "../content/entry-ref.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import type { Database } from "../database/types.js";
 import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
@@ -134,7 +135,7 @@ export async function getHreflangAlternatesWithDb(
 	siteUrl = withBasePath(siteUrl, import.meta.env.BASE_URL);
 
 	const repo = new ContentRepository(db);
-	const item = await repo.findByIdOrSlug(collection, entryId);
+	const item = await resolveEntry(repo, collection, entryId, { access: "read" });
 	if (!item) return [];
 
 	// Legacy rows imported before i18n may have no translation_group;

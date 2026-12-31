@@ -1,6 +1,7 @@
 import { canActOnOwn, hasPermission, type RoleLevel } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 
+import { resolveEntry, type EntryAccess } from "../../content/entry-ref.js";
 import { ContentRepository } from "../../database/repositories/content.js";
 import {
 	EditorialThreadRepository,
@@ -12,6 +13,7 @@ import {
 	type EditorialThreadHead,
 } from "../../database/repositories/editorial-threads.js";
 import {
+	ContentAmbiguousLocaleError,
 	ContentMutationConflictError,
 	InvalidCursorError,
 	type ContentItem,
@@ -75,7 +77,11 @@ function isFailure<T>(value: T | Failure): value is Failure {
 
 const threadNotFound = () => fail(ErrorCode.NOT_FOUND, "Thread not found");
 
-async function loadEntry(db: Kysely<Database>, ref: EditorialEntryRef): Promise<Entry | Failure> {
+async function loadEntry(
+	db: Kysely<Database>,
+	ref: EditorialEntryRef,
+	access: EntryAccess = "write",
+): Promise<Entry | Failure> {
 	const fields = await db
 		.selectFrom("_emdash_collections as c")
 		.leftJoin("_emdash_fields as f", "f.collection_id", "c.id")
@@ -85,11 +91,11 @@ async function loadEntry(db: Kysely<Database>, ref: EditorialEntryRef): Promise<
 	if (fields.length === 0) {
 		return fail(ErrorCode.COLLECTION_NOT_FOUND, `Collection '${ref.collection}' not found`);
 	}
-	const item = await new ContentRepository(db).findByIdOrSlugIncludingTrashed(
-		ref.collection,
-		ref.id,
-		ref.locale,
-	);
+	const item = await resolveEntry(new ContentRepository(db), ref.collection, ref.id, {
+		locale: ref.locale,
+		access,
+		includeTrashed: true,
+	});
 	if (!item) return fail(ErrorCode.NOT_FOUND, "Content not found");
 
 	const fieldTypes = new Map<string, string>();
@@ -258,6 +264,9 @@ async function run<T>(
 		return await fn();
 	} catch (error) {
 		if (error instanceof InvalidCursorError) return fail(ErrorCode.INVALID_CURSOR, error.message);
+		if (error instanceof ContentAmbiguousLocaleError) {
+			return fail(ErrorCode.AMBIGUOUS_LOCALE, error.message);
+		}
 		if (error instanceof ContentMutationConflictError) {
 			return fail(
 				ErrorCode.CONFLICT,
@@ -278,7 +287,7 @@ export function handleEditorialThreadList(
 	options: { status: "open" | "resolved" | "all"; limit: number; cursor?: string },
 ): Promise<ApiResult<{ items: EditorialThreadView[]; nextCursor?: string }>> {
 	return run("list editorial threads", async () => {
-		const entry = await loadEntry(db, ref);
+		const entry = await loadEntry(db, ref, "read");
 		if (isFailure(entry)) return entry;
 		const page = await new EditorialThreadRepository(db).listForEntry(
 			entry.collection,
@@ -607,7 +616,7 @@ export function handleEditorialMentionable(
 	query: string,
 ): Promise<ApiResult<{ items: EditorialPerson[] }>> {
 	return run("list mentionable users", async () => {
-		const entry = await loadEntry(db, ref);
+		const entry = await loadEntry(db, ref, "read");
 		if (isFailure(entry)) return entry;
 		return { success: true, data: { items: await searchMentionableUsers(db, query) } };
 	});

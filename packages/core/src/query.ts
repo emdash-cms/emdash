@@ -1548,15 +1548,15 @@ export async function getEmDashReferences<D = Record<string, unknown>>(
 	try {
 		const { getDb } = await import("./loader.js");
 		const { ContentRepository } = await import("./database/repositories/content.js");
+		const { resolveEntry } = await import("./content/entry-ref.js");
 		const { resolveReferencePages } = await import("./references/resolve.js");
 
 		const db = await getDb();
 		const addressed = splitLocalePrefixedId(id, locale);
-		const entry = await new ContentRepository(db).findByIdOrSlug(
-			type,
-			addressed.id,
-			addressed.locale,
-		);
+		const entry = await resolveEntry(new ContentRepository(db), type, addressed.id, {
+			locale: addressed.locale,
+			access: "read",
+		});
 		if (!entry?.translationGroup) return { entries: [] };
 
 		// Preview tokens are entry-scoped, so a token minted for another entry
@@ -1903,15 +1903,20 @@ export interface TranslationsResult {
  * // translations = [{ id: "...", locale: "en", slug: "hello-world", status: "published" }, ...]
  * ```
  */
-export async function getTranslations(type: string, id: string): Promise<TranslationsResult> {
+export async function getTranslations(
+	type: string,
+	id: string,
+	options: { locale?: string } = {},
+): Promise<TranslationsResult> {
 	try {
 		const db = (await import("./loader.js")).getDb;
 		const dbInstance = await db();
 		const { ContentRepository } = await import("./database/repositories/content.js");
+		const { resolveEntry } = await import("./content/entry-ref.js");
 		const repo = new ContentRepository(dbInstance);
 
 		// Find the item to get its translation group
-		const item = await repo.findByIdOrSlug(type, id);
+		const item = await resolveEntry(repo, type, id, { locale: options.locale, access: "read" });
 		if (!item) {
 			return {
 				translationGroup: "",
