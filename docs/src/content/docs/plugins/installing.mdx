@@ -72,6 +72,18 @@ See [Plugin sandbox](/deployment/plugin-sandbox/) for development setup, runtime
 
 EmDash verifies the publisher's current signed records and checks the downloaded bundle before loading it through the sandbox runner. The plugin appears under **Plugins**, where you can disable or configure it. See [The plugin registry](/plugins/registry/#install-a-registry-plugin) for the complete verification and trust model.
 
+## When plugin changes take effect
+
+Plugin routes and write requests check the persisted plugin-state generation before dispatching, so they pick up enable, disable, install, update, and uninstall changes without redeployment. Signed-in GET and HEAD requests, including admin page reads, check at most once per second on each runtime. MCP uses POST, so its requests check every time. Scheduled work checks before dispatch too.
+
+Anonymous pages do not wait for a plugin-state query. On pages that read site settings, including those using `EmDashHead`, the `page:metadata` and `page:fragments` contributions refresh through the site-settings background check. The first settings read after the roughly 30-second cache interval starts that refresh; the triggering page can still use the previous state. Pages that do not read site settings do not trigger this background check. An in-flight request or plugin invocation is not canceled by **Disable** or **Uninstall**.
+
+Database replica lag and bundle loading can delay propagation. A runtime only applies newer generations, so an outdated replica read cannot undo a plugin-state change it has already applied.
+
+If a generation or snapshot read fails, ordinary requests and scheduled work keep the last applied state and log the error. A later check retries. Plugin routes instead return HTTP 503 when they cannot establish their state. Observing runtimes update routes and hooks without replaying installation, activation, or deactivation hooks.
+
+Changing a configured npm dependency or plugin code still requires a new deployment.
+
 ## Review permissions
 
 The consent dialog shows every permission declared by the plugin. Common permissions include:
