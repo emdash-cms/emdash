@@ -117,11 +117,16 @@ describe("admin media usage progress route", () => {
 		const response = await POST(routeContext(Role.ADMIN, ["admin"], "POST"));
 
 		await expectError(response, 500, "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR");
-		expect(log).toHaveBeenCalledWith("[media-usage] progress advance failed:", {
-			message: "Work retry failed",
-			cause: "D1 query exceeded resource limits",
-			stack: error.stack,
-		});
+		expect(log).toHaveBeenCalledWith(
+			expect.stringMatching(
+				/^\[media-usage\] progress advance failed \(error [0-9A-HJKMNP-TV-Z]{26}\):$/,
+			),
+			{
+				message: "Work retry failed",
+				cause: "D1 query exceeded resource limits",
+				stack: error.stack,
+			},
+		);
 	});
 
 	it("returns immediate continuation after exactly one activation step", async () => {

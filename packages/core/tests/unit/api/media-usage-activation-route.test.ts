@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { injectCoreRoutes } from "../../../src/astro/integration/routes.js";
 import { GET, POST } from "../../../src/astro/routes/api/admin/media-usage/activation.js";
 import {
+	readMediaUsageStepFailure,
+	recordMediaUsageStepFailure,
+} from "../../../src/media/usage/step-failure.js";
+import {
 	setupForDialectWithCollections,
 	teardownForDialect,
 	type DialectTestContext,
@@ -167,6 +171,21 @@ describe("admin media usage activation status route", () => {
 		}
 	});
 
+	it("clears an earlier failure once tracking starts turning on", async () => {
+		await recordMediaUsageStepFailure(
+			ctx!.db,
+			"MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR",
+			new Error("boom"),
+		);
+
+		const response = await POST(
+			routeContext(activationPost({ writersDrained: true }), Role.ADMIN, ["admin"]),
+		);
+
+		expect(response.status).toBe(200);
+		expect(await readMediaUsageStepFailure(ctx!.db)).toBeNull();
+	});
+
 	it("advances exactly one collection per confirmed request and is idempotent when active", async () => {
 		const first = await POST(
 			routeContext(activationPost({ writersDrained: true }), Role.ADMIN, ["admin"]),
@@ -258,9 +277,14 @@ describe("admin media usage activation status route", () => {
 			error: {
 				code: "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR",
 				message: expect.any(String),
+				details: { errorId: expect.any(String) },
 			},
 		});
 		expect(JSON.stringify(body)).not.toContain("ec_page");
+		expect(await readMediaUsageStepFailure(ctx!.db)).toMatchObject({
+			code: "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR",
+			errorId: body.error.details.errorId,
+		});
 		expect(await activationRow()).toEqual(
 			expect.objectContaining({
 				state: "activating",

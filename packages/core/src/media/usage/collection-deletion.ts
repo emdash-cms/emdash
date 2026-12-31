@@ -194,6 +194,21 @@ export class MediaUsageCollectionDeletionRepository {
 		return result.rows.map(rowToRecord);
 	}
 
+	/** Deletions still cleaning up or waiting for an operator, most recently updated first. */
+	async findRecent(limit: number): Promise<MediaUsageCollectionDeletionRecord[]> {
+		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+			throw new Error("Collection deletion limit must be from 1 to 100");
+		}
+		const rows = await this.db
+			.selectFrom("_emdash_media_usage_collection_deletions")
+			.selectAll()
+			.orderBy("updated_at", "desc")
+			.orderBy("collection_id", "desc")
+			.limit(limit)
+			.execute();
+		return rows.map(rowToRecord);
+	}
+
 	async hasNonterminal(): Promise<boolean> {
 		const row = await this.db
 			.selectFrom("_emdash_media_usage_collection_deletions")

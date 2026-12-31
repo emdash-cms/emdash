@@ -1582,6 +1582,33 @@ describe("EmDashClient", () => {
 			expect(capturedBody).toEqual({ writersDrained: true });
 		});
 
+		it("reads status and sends collection actions to their routes", async () => {
+			const requests: string[] = [];
+			const client = new EmDashClient({
+				baseUrl: "http://localhost:4321",
+				token: "test",
+				interceptors: [
+					async (request) => {
+						if (request.method === "POST") {
+							expect(request.headers.get("X-EmDash-Request")).toBe("1");
+						}
+						requests.push(`${request.method} ${new URL(request.url).pathname}`);
+						return jsonResponse({ slug: "blog_posts" });
+					},
+				],
+			});
+
+			await client.mediaGetUsageStatus();
+			await client.mediaReindexUsageCollection("blog_posts");
+			await client.mediaRetryUsageCollection("blog_posts");
+
+			expect(requests).toEqual([
+				"GET /_emdash/api/admin/media-usage/status",
+				"POST /_emdash/api/admin/media-usage/collections/blog_posts/reindex",
+				"POST /_emdash/api/admin/media-usage/collections/blog_posts/retry",
+			]);
+		});
+
 		it("serializes a bounded work-list query and returns the cursor page", async () => {
 			let capturedUrl: URL | undefined;
 			const page = {
