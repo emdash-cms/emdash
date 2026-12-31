@@ -834,7 +834,7 @@ export function Redirects() {
 									<tr>
 										<th scope="col">
 											<span className="flex flex-wrap items-center gap-x-1.5">
-												{t`Source`}
+												{t({ message: "Source", context: "redirect source" })}
 												<span className="flex items-center gap-1.5">
 													<ArrowNext className="size-3.5" aria-hidden="true" />
 													{t`Destination`}
