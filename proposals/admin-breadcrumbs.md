@@ -10,6 +10,8 @@ created: 2026-11-15
 
 # Breadcrumbs on nested admin pages
 
+> Amended by [A clearer schema builder for content types and block types](./schema-builder-redesign.md#block-types-page), which adds the block type pages to the table below. New content type becomes a dialog over the Content Types list, and `/content-types/new` keeps its trail behind the dialog.
+
 ## Problem and user case
 
 Many admin pages sit under another page: each settings page under Settings, one menu under Menus, one content type under Content Types, a media folder under Media. These pages have no consistent way to show where they sit or to go up one level. Each builds its own way back, and they differ:
@@ -50,11 +52,12 @@ The trail for each nested page:
 | One menu (`/menus/$name`)                               | Menus › {menu label}                                  |
 | One section (`/sections/$slug`)                         | Sections › {section title}                            |
 | New content type, Relations, one content type           | Content Types › New content type, Relations or {type} |
+| New block type, one block type                          | Block Types › New block type or {block type}          |
 | Plugin settings (`/plugins-manager/$pluginId/settings`) | Plugins › {plugin name}                               |
 | Registry plugin (`/plugins/registry/$publisher/$slug`)  | Registry › {plugin name}                              |
 | A media folder (`/media?folder=…`)                      | Media › {folder name}                                 |
 
-Some current crumbs come from data the page loads: a menu, section, content type, plugin or folder. Their routes are marked as dynamic. The page shows Kumo's loading skeleton in the current crumb while it loads, then the item's name. A page whose data is already cached names the crumb before the browser paints, so no skeleton appears. When no page claims the crumb, for example because the route shows "Access denied" or a not-found page instead, the crumb shows the route's label. Parent crumbs never wait on data, and the trail doesn't change length while a page loads.
+Some current crumbs come from data the page loads: a menu, section, content type, block type, plugin or folder. Their routes are marked as dynamic. The page shows Kumo's loading skeleton in the current crumb while it loads, then the item's name. A page whose data is already cached names the crumb before the browser paints, so no skeleton appears. When no page claims the crumb, for example because the route shows "Access denied" or a not-found page instead, the crumb shows the route's label. Parent crumbs never wait on data, and the trail doesn't change length while a page loads.
 
 The trail replaces the per-page back controls listed above: the settings back button, the content type, Relations, section and plugin settings back buttons, the menu editor's Back button, the registry plugin's "Back to plugins" link, and the media library's Back button and in-page folder trail. The empty folder's "Back to Main library" action stays, because it's a recovery action inside an empty state. Page headings stay where they are.
 
@@ -72,7 +75,7 @@ With a folder open, the **Media** crumb is a plain link to the library. The libr
 
 - Show one breadcrumb trail, in one place, on every nested page in the table above.
 - Replace those pages' back buttons and links with the trail's parent crumb, so nested pages have one way up.
-- Name dynamic levels (menus, sections, content types, plugins, folders) without the trail changing length while the page loads.
+- Name dynamic levels (menus, sections, content types, block types, plugins, folders) without the trail changing length while the page loads.
 - Support phone widths, right-to-left languages, screen readers and keyboard users.
 
 ## Non-goals
