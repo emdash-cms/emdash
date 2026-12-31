@@ -90,6 +90,31 @@ describe("buildFacets", () => {
 });
 
 describe("buildBskyPost", () => {
+	it("links the host-resolved public URL rather than the collection guess", () => {
+		const post = buildBskyPost({
+			template: "{url}",
+			collection: "posts",
+			content: { title: "Hello", slug: "hello" },
+			siteUrl: "https://example.com",
+			publicUrl: "https://example.com/updates/hello",
+		});
+
+		expect(post.text).toBe("https://example.com/updates/hello");
+		expect(post.embed?.external.uri).toBe("https://example.com/updates/hello");
+	});
+
+	it("falls back to the collection path when no public URL is known", () => {
+		const post = buildBskyPost({
+			template: "{url}",
+			collection: "posts",
+			content: { title: "Hello", slug: "hello" },
+			siteUrl: "https://example.com",
+		});
+
+		expect(post.text).toBe("https://example.com/posts/hello");
+	});
+
+
 	const baseContent = {
 		title: "My Article",
 		slug: "my-article",

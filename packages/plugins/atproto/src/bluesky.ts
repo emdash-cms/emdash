@@ -6,6 +6,7 @@
 
 import type { BlobRef } from "./atproto.js";
 import { buildContentPath, getContentString } from "./content.js";
+import { resolveDocumentUrl } from "./standard-site.js";
 
 // ── Pre-compiled regexes ────────────────────────────────────────
 
@@ -58,14 +59,22 @@ export function buildBskyPost(opts: {
 	siteUrl: string;
 	thumbBlob?: BlobRef;
 	langs?: string[];
+	/** Public URL of the entry, so the link matches the document's canonical URL */
+	publicUrl?: string | null;
 }): BskyPost {
-	const { template, collection, content, siteUrl, thumbBlob, langs } = opts;
+	const { template, collection, content, siteUrl, thumbBlob, langs, publicUrl } = opts;
 
 	const title = getContentString(content, "title") || "Untitled";
 	const excerpt =
 		getContentString(content, "excerpt") || getContentString(content, "description") || "";
-	const path = buildContentPath(collection, content);
-	const url = path ? `${stripTrailingSlash(siteUrl)}${path}` : siteUrl;
+	// Prefer the host-resolved URL, so the post links where the site serves the
+	// entry rather than at the `/<collection>/<slug>` guess.
+	const { canonicalUrl } = resolveDocumentUrl(
+		publicUrl,
+		siteUrl,
+		buildContentPath(collection, content),
+	);
+	const url = canonicalUrl ?? stripTrailingSlash(siteUrl);
 
 	// Apply template -- substitute before truncation so we can detect
 	// if the URL survives intact after truncation
