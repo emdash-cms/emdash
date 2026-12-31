@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import * as gutenberg from "@emdash-cms/gutenberg-to-portable-text";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST as executePost } from "../../../src/astro/routes/api/import/wordpress/execute.js";
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
@@ -283,6 +284,33 @@ describe("WXR execute chunked import", () => {
 
 		const second = await runImport();
 		expect(second).toMatchObject({ imported: 0, skipped: 1 });
+	});
+
+	it("reports conversion errors only for new posts when skipping existing posts", async ({
+		onTestFinished,
+	}) => {
+		const runImport = async (count: number) => {
+			const form = buildFormData(makeWxr(count), { skipExisting: true });
+			// eslint-disable-next-line typescript/no-unsafe-type-assertion
+			const response = await executePost(buildContext(form, harness.emdash) as any);
+			expect(response.status).toBe(200);
+			return response.json();
+		};
+
+		expect(await runImport(1)).toMatchObject({ data: { imported: 1, errors: [] } });
+
+		const converter = vi.spyOn(gutenberg, "gutenbergToPortableText").mockImplementation(() => {
+			throw new Error("Cannot convert post");
+		});
+		onTestFinished(() => converter.mockRestore());
+
+		expect(await runImport(2)).toMatchObject({
+			data: {
+				imported: 0,
+				skipped: 1,
+				errors: [{ title: "Post 2", error: "Cannot convert post" }],
+			},
+		});
 	});
 
 	it("schedules future posts and keeps missed schedules as drafts", async () => {
