@@ -97,6 +97,30 @@ After the deploy, open the admin, load at least one public page, edit and publis
 
 Most releases need nothing beyond the steps above. The entries below cover releases that change data EmDash already stored, or cannot repair it, and say when that needs an action from you.
 
+### Fixed: JSON-looking text fields
+
+In earlier versions, reads could turn valid JSON text starting with `{` or `[` in a `string`, `text`, or custom `slug` field into an object or array. The admin then showed a blank field and rejected saves with errors such as `expected string, received object` or `expected string, received array`. In collections with revisions, editing another field and publishing could also rewrite the untouched text, stripping whitespace and rounding large JSON numbers.
+
+Content reads through the REST API, MCP tools, and plugin content access backed by the content repository now preserve these stored strings exactly. Site/template loader reads and the sandboxed plugin fallback still parse JSON-looking text. See [JSON-looking text](/reference/field-types/#json-looking-text) for the read-surface differences.
+
+#### What should I do?
+
+If an API client or plugin expects a parsed object or array from one of these text fields, update it to parse the returned string explicitly, or use a `json` field for structured data.
+
+Upgrading prevents new read/save corruption but does not repair existing revisions. If a pending draft still has a blank field and fails string validation after upgrading, recover it before publishing:
+
+<Steps>
+
+1. Preserve any wanted draft edits outside the editor and create a [database recovery point](/guides/backups/). Discarding a draft removes all its pending changes, not just the affected text field. Find the original text in its source or a backup; serializing the incorrectly parsed value cannot restore lost formatting or numeric precision.
+
+2. If the entry has a correct published version, select **Discard changes** in the editor and confirm. Reload the entry and check that the text field contains the expected text. Reapply the other draft edits you preserved. If there is no correct published version, keep the draft and replace each affected field with its original text manually instead.
+
+3. Save and reload the entry. Check the text before publishing, including whitespace and large numbers where they matter.
+
+</Steps>
+
+If an affected draft was already published, discarding another draft will not restore the original text. Recover it from an original source or a backup and enter it again. The update cannot reconstruct whitespace or digits already lost on publication.
+
 ### Fixed: media URL link usage
 
 Media usage tracking now counts links to `/_emdash/api/media/file/` URLs in Portable Text paragraph link marks, HTML block `href` and `src` attributes, and whole string or URL field values, including fields inside blocks and repeaters. Both root-relative URLs and full same-site media URLs from **Copy URL** are recognized. Full URLs must match the configured site origin or, if unset, the **Site URL** setting or the URL recorded during setup. The **Site URL** setting is used only for HTTPS or loopback HTTP addresses (`localhost`, `127.0.0.1`, or `[::1]`); for other HTTP sites, set `siteUrl` instead (or `EMDASH_SITE_URL` on Node.js). If the site has moved, update its origin before running the repair.

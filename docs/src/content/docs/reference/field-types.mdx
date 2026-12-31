@@ -128,6 +128,14 @@ Text intended to hold a slug-like value. This custom field type does not generat
 
 Every content entry already has a reserved system `slug`, which EmDash manages separately for public URLs. Use a custom `slug` field only when the content model needs another stored slug-like value.
 
+### JSON-looking text
+
+The REST content API, MCP tools, and plugin content access backed by the content repository preserve stored `string`, `text`, and custom `slug` values as strings, even when the text is valid JSON. For example, `[2026]` remains a string, and `{ "@type": "WebPage" }` keeps its whitespace.
+
+Site/template loader reads still parse valid JSON text starting with `{` or `[` into objects or arrays. The sandboxed plugin fallback read does the same. The same field can therefore have different value types across these read paths. Use a [`json` field](#json) when consumers need structured data, or explicitly parse the string returned by the content API.
+
+Revisions created by earlier releases may already contain incorrectly parsed text values. If a draft field still appears blank or saving fails with `expected string, received object` or `expected string, received array`, follow [JSON-looking text field recovery](/deployment/updating/#fixed-json-looking-text-fields) before publishing it.
+
 ## Number types
 
 ### `number`
