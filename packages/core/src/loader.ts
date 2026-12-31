@@ -573,44 +573,37 @@ function isBareMediaKey(src: string): boolean {
 	return !src.startsWith("/") && !URL_SCHEME_PATTERN.test(src);
 }
 
-function normalizeLocalMediaValue(value: unknown): unknown {
+// Only call on freshly parsed JSON. Cached entries and database rows may be shared.
+function normalizeParsedMediaInPlace(value: unknown): void {
 	if (Array.isArray(value)) {
-		return value.map(normalizeLocalMediaValue);
+		for (const child of value) normalizeParsedMediaInPlace(child);
+		return;
 	}
+	if (!isRecord(value)) return;
 
-	if (!isRecord(value)) {
-		return value;
-	}
-
-	const normalized: Record<string, unknown> = {};
-	for (const [key, child] of Object.entries(value)) {
-		// `JSON.parse` keeps a stored `__proto__` key as an own property, which no
-		// write check reads as a field. Assigning it would make it the copy's
-		// prototype instead and expose its contents as the copy's own fields.
-		if (key === "__proto__") continue;
-		normalized[key] = normalizeLocalMediaValue(child);
-	}
-
-	if (
-		normalized.provider === "local" &&
-		typeof normalized.src === "string" &&
-		normalized.src.length > 0
-	) {
-		const src = normalized.src;
-		if (src.startsWith(LOCAL_MEDIA_FILE_PREFIX)) {
-			const id = src.slice(LOCAL_MEDIA_FILE_PREFIX.length);
-			if (!normalized.id && id) {
-				normalized.id = id;
-			}
-		} else if (isBareMediaKey(src)) {
-			if (!normalized.id) {
-				normalized.id = src;
-			}
-			normalized.src = `${LOCAL_MEDIA_FILE_PREFIX}${src}`;
+	for (const key of Object.keys(value)) {
+		// JSON.parse preserves __proto__ as an own key. Keep it out of returned data.
+		if (key === "__proto__") {
+			delete value[key];
+		} else if (typeof value[key] === "object") {
+			normalizeParsedMediaInPlace(value[key]);
 		}
 	}
 
-	return normalized;
+	if (value.provider === "local" && typeof value.src === "string" && value.src.length > 0) {
+		const src = value.src;
+		if (src.startsWith(LOCAL_MEDIA_FILE_PREFIX)) {
+			const id = src.slice(LOCAL_MEDIA_FILE_PREFIX.length);
+			if (!value.id && id) {
+				value.id = id;
+			}
+		} else if (isBareMediaKey(src)) {
+			if (!value.id) {
+				value.id = src;
+			}
+			value.src = `${LOCAL_MEDIA_FILE_PREFIX}${src}`;
+		}
+	}
 }
 
 /**
@@ -655,7 +648,9 @@ function mapRowToData(
 			try {
 				// Only parse if it looks like JSON (starts with { or [)
 				if (value.startsWith("{") || value.startsWith("[")) {
-					data[key] = normalizeLocalMediaValue(JSON.parse(value));
+					const parsed: unknown = JSON.parse(value);
+					normalizeParsedMediaInPlace(parsed);
+					data[key] = parsed;
 				} else {
 					data[key] = value;
 				}
@@ -911,7 +906,8 @@ function mapRevisionData(
 			result[key] = Boolean(value);
 			continue;
 		}
-		result[key] = normalizeLocalMediaValue(value);
+		normalizeParsedMediaInPlace(value);
+		result[key] = value;
 	}
 	return result;
 }

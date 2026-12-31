@@ -42,6 +42,7 @@ describe("Loader __proto__ keys in stored JSON", () => {
 		const [row] = rows as Record<string, unknown>[];
 		expect(row?.label).toBe("Weight");
 		expect(row?.source).toBeUndefined();
+		expect(Object.hasOwn(row!, "__proto__")).toBe(false);
 		expect(Object.getPrototypeOf(row)).toBe(Object.prototype);
 	}
 
