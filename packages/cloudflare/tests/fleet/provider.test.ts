@@ -1516,6 +1516,26 @@ describe("the Cloudflare fleet provider", () => {
 			});
 		});
 
+		it("hides every secret the command knows before it cuts the output", async () => {
+			const secret = "proxy-password-0123456789abcdef";
+			const cloudflare = provider(
+				{},
+				{ redact: (text) => text.replaceAll(secret, "[redacted]") },
+				async () => {
+					throw new Error(`✘ [ERROR] ${"y".repeat(275)} ${secret} ${"y".repeat(1_000)}`);
+				},
+			);
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+
+			const error = await failureOf(cloudflare.deploy(site, config.path));
+
+			expect(error.message).toMatch(/^wrangler deploy failed for emdash-bakery:\n/);
+			expect(error.message).toContain("[redacted]");
+			expect(error.message).not.toContain(secret.slice(0, 12));
+		});
+
 		it("hides the token when Wrangler printed it with a colour code inside", async () => {
 			let token = "";
 			const cloudflare = provider({}, {}, async (run) => {

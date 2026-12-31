@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { localSiteFetch } from "../src/conformance/index.js";
 import { FIXTURE_VERSION, writeProjectFixture } from "../src/conformance/project.js";
-import { runCli } from "./helpers/cli.js";
+import { runCli, STDIN_TERMINAL, STRIP_TYPES } from "./helpers/cli.js";
 import { serve, stopServers, type TestServer } from "./helpers/sites.js";
 
 const DIST = new URL("../dist/", import.meta.url);
@@ -48,7 +48,7 @@ console.log(JSON.stringify({
 }
 
 // Each test starts the built CLI several times, which can take more than 5 seconds on a busy runner.
-describe("emdash-fleet provision and adopt", { timeout: 30_000 }, () => {
+describe("emdash-fleet provision, adopt and reconcile", { timeout: 30_000 }, () => {
 	let dir: string;
 	let site: TestServer;
 	let migrateLog: string;
@@ -110,13 +110,19 @@ export default defineFleet({
 		);
 	}
 
-	function fleet(args: string[], env: Record<string, string> = {}) {
-		return runCli(args, dir, undefined, {
-			LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
-			EMDASH_TOKEN_BAKERY: SITE_TOKEN,
-			BAKERY_KEY: encryptionKey,
-			...env,
-		});
+	function fleet(args: string[], env: Record<string, string> = {}, input?: string) {
+		return runCli(
+			args,
+			dir,
+			input === undefined ? undefined : [...STRIP_TYPES, ...STDIN_TERMINAL],
+			{
+				LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
+				EMDASH_TOKEN_BAKERY: SITE_TOKEN,
+				BAKERY_KEY: encryptionKey,
+				...env,
+			},
+			input,
+		);
 	}
 
 	function platform(): {
@@ -256,6 +262,9 @@ export default defineFleet({
 		{ args: ["provision", "harbour", "--admin", "owner@example.com"], message: "repo layout" },
 		{ args: ["provision", "mill", "--admin", "owner@example.com"], message: 'no site "mill"' },
 		{ args: ["adopt"], message: "Missing the site's key" },
+		{ args: ["reconcile"], message: "--site" },
+		{ args: ["reconcile", "--abandon", "bakery", "--all"], message: "--abandon names its site" },
+		{ args: ["reconcile", "--all", "--yes"], message: "--yes answers the question of --abandon" },
 	])("exits with 2 and changes nothing for $args", async ({ args, message }) => {
 		const result = await fleet(args);
 
@@ -297,7 +306,7 @@ export default defineFleet({
 		await writeConfig({ provider: false });
 
 		expect((await fleet(["list"])).code).toBe(0);
-		for (const args of [PROVISION, ["adopt", "bakery"]]) {
+		for (const args of [PROVISION, ["reconcile", "--all"], ["adopt", "bakery"]]) {
 			// oxlint-disable-next-line no-await-in-loop -- one command at a time
 			const result = await fleet(args);
 			expect(result.stderr).toContain("names no provider");
@@ -402,5 +411,112 @@ export default defineFleet({
 			),
 		).toEqual(["resources", "database", "marker", "health"]);
 		expect(readFileSync(join(dir, "platform", "platform.json"), "utf8")).toBe(before);
+	});
+
+	it("reconciles the selected sites and lists resources no entry names", async () => {
+		await fleet(PROVISION);
+
+		const result = await fleet(["reconcile", "--all", "--json"]);
+
+		expect(result.code).toBe(0);
+		expect(JSON.parse(result.stdout)).toMatchObject({
+			command: "reconcile",
+			sites: [
+				{ key: "bakery", status: "done" },
+				{ key: "harbour", status: "skipped" },
+			],
+			unnamed: [],
+		});
+	});
+
+	it("prints the resources that no entry names, with the fleet in their marker", async () => {
+		await fleet(PROVISION);
+		const config = join(dir, "fleet.config.ts");
+		await writeFile(config, readFileSync(config, "utf8").replace("bakery: {", "mill: {"));
+
+		const result = await fleet(["reconcile", "--all"]);
+
+		expect(result.code).toBe(0);
+		expect(result.stdout).toContain("Resources that no entry names:\n  bakery (fleet agency)");
+	});
+
+	it("exits with 1 and says so when it couldn't read the resources that no entry names", async () => {
+		await fleet(PROVISION);
+		const config = join(dir, "fleet.config.ts");
+		const refusing = readFileSync(config, "utf8").replace(
+			/provider: (localProvider\(.*\)),/,
+			"provider: withoutList($1),",
+		);
+		await writeFile(
+			config,
+			`${refusing}
+function withoutList(provider) {
+	const withContext = provider.withContext.bind(provider);
+	provider.withContext = (context) =>
+		Object.assign(withContext(context), {
+			async listSiteKeys() {
+				throw new Error("the platform refused the list");
+			},
+		});
+	return provider;
+}
+`,
+		);
+
+		const result = await fleet(["reconcile", "--all"]);
+
+		expect(result.stdout).toMatch(/bakery\s+done/);
+		expect(result.stdout).toContain("Resources that no entry names: the platform refused the list");
+		expect(result.code).toBe(1);
+	});
+
+	it("abandons only with --yes when there's no terminal to ask on", async () => {
+		await fleet(PROVISION);
+
+		const refused = await fleet(["reconcile", "--abandon", "bakery"]);
+		expect(refused.code).toBe(2);
+		expect(refused.stderr).toContain("Pass --yes");
+		expect(platform().databases).toHaveProperty("emdash-bakery");
+
+		const result = await fleet(["reconcile", "--abandon", "bakery", "--yes"]);
+		expect(result.code).toBe(0);
+		expect(result.stdout).toMatch(/bakery\s+done/);
+		expect(platform()).toMatchObject({ databases: {}, deployments: {}, domains: {} });
+	});
+
+	it("names the storage that --abandon keeps before it asks", async () => {
+		const config = join(dir, "fleet.config.ts");
+		await writeFile(
+			config,
+			readFileSync(config, "utf8").replace(
+				"bakery: {",
+				'bakery: { resources: { mediaStorage: "shared-media" },',
+			),
+		);
+		await fleet(PROVISION);
+
+		const declined = await fleet(["reconcile", "--abandon", "bakery"], {}, "n\n");
+
+		const [deletes, keeps] = declined.stderr.split("It keeps the storage that the entry names:\n");
+		expect(deletes).toContain("  database emdash-bakery\n");
+		expect(deletes).not.toContain("shared-media");
+		expect(keeps).toMatch(/^ {2}mediaStorage shared-media\nDelete the resources of "bakery"\?/);
+	});
+
+	it("abandons on a terminal when the answer is y or yes, and on no other answer", async () => {
+		await fleet(PROVISION);
+
+		for (const answer of ["n", "yess", ""]) {
+			// oxlint-disable-next-line no-await-in-loop -- one answer at a time
+			const declined = await fleet(["reconcile", "--abandon", "bakery"], {}, `${answer}\n`);
+			expect(declined.stderr).toContain('Delete the resources of "bakery"? [y/N]');
+			expect(declined.stdout).toMatch(/bakery\s+skipped\s+not confirmed/);
+		}
+		expect(platform().databases).toHaveProperty("emdash-bakery");
+
+		const result = await fleet(["reconcile", "--abandon", "bakery"], {}, " Yes\n");
+		expect(result.code).toBe(0);
+		expect(result.stdout).toMatch(/bakery\s+done/);
+		expect(platform()).toMatchObject({ databases: {}, deployments: {}, domains: {} });
 	});
 });

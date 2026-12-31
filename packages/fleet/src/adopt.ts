@@ -94,6 +94,7 @@ export async function adopt(
 					env,
 					dryRun: false,
 					log: () => {},
+					redact,
 				})
 			: undefined;
 	for (const credential of run?.credentials ?? []) redact.add(credential);
@@ -111,6 +112,7 @@ export async function adopt(
 		current = "health";
 		const credential = siteTokenSource(site, env);
 		if (credential.problem) throw new CheckFailed(credential.problem, "CREDENTIAL_UNSENDABLE");
+		for (const value of Object.values(credential.headers)) redact.add(value);
 		const answer = await send(
 			new URL(HEALTH_PATH, site.url),
 			{ headers: credential.headers },
@@ -124,8 +126,11 @@ export async function adopt(
 		if (!health?.success) {
 			throw new CheckFailed(`${site.url} answered HTTP ${answer.status}, not as an EmDash site`);
 		}
-		adopted.version = health.data.data.version;
-		if (health.data.data.deploymentId) adopted.deploymentId = health.data.data.deploymentId;
+		// A site can echo a header it was sent.
+		adopted.version = redact(health.data.data.version);
+		if (health.data.data.deploymentId) {
+			adopted.deploymentId = redact(health.data.data.deploymentId);
+		}
 		record("health", "done", `${site.url} reports emdash ${adopted.version}`);
 	};
 
@@ -222,6 +227,9 @@ export async function adopt(
 
 		current = "marker";
 		const { marker } = state;
+		if (state.foreign) {
+			throw new CheckFailed("the database holds tables that aren't an EmDash site's");
+		}
 		if (marker === "invalid") {
 			throw new CheckFailed("the database holds a fleet marker this version can't read");
 		}
@@ -230,10 +238,15 @@ export async function adopt(
 				`the database belongs to the site "${marker.key}" of the fleet "${marker.fleet}"`,
 			);
 		}
+		if (!state.setupComplete) {
+			throw new CheckFailed(
+				`the site's setup isn't complete: finish it in the setup wizard, or with provision ${key} --admin <email>`,
+			);
+		}
 		record(
 			"marker",
 			"done",
-			marker ? `marked for ${fleet.name} (${marker.origin})` : "no marker: an adopted site",
+			`${marker ? `marked for ${fleet.name} (${marker.origin})` : "no marker: an adopted site"}${state.users.length === 0 ? "; the database has no user yet" : ""}`,
 		);
 
 		await checkHealth();

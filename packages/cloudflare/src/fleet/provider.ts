@@ -1045,8 +1045,9 @@ class CloudflareProvider implements FleetProvider {
 			const intro = rateLimited
 				? `${tool} deploy of ${site.names.deployment} was refused because the API's rate limit is used up. Run the command again in five minutes. ${tool} printed:\n`
 				: `${tool} deploy failed for ${site.names.deployment}:\n`;
+			const known = this.#run.redact ?? ((value: string) => value);
 			const tail = this.#api
-				.redact(output.trim())
+				.redact(known(output.trim()))
 				.split("\n")
 				.slice(-WRANGLER_OUTPUT_TAIL)
 				.map(shortened)

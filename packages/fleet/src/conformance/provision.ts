@@ -474,7 +474,13 @@ export function provisionTests(run: ConformanceRun, commands: CommandRun): void 
 		const bound = run.platform.provider.withContext(run.context());
 		await bound.ensureDatabase(run.spec(loaded));
 		await commands.dependencies.migrator!.apply(
-			{ site: run.spec(loaded), projectDir: join(run.root, "site"), target: [], env: {} },
+			{
+				site: run.spec(loaded),
+				projectDir: join(run.root, "site"),
+				target: [],
+				env: {},
+				redact: (text) => text,
+			},
 			{ pending: 1 },
 		);
 		const db = await bound.connectDatabase(run.spec(loaded));

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveFleetConfig } from "../src/config.js";
 import { cliMigrator, type MigrationRun } from "../src/migrate.js";
 import { FleetProviderError, siteSpec } from "../src/provider.js";
+import { createRedactor } from "../src/redact.js";
 
 describe("the emdash migrate runner", () => {
 	let projectDir: string;
@@ -30,7 +31,13 @@ describe("the emdash migrate runner", () => {
 			},
 			join(dir, "fleet.config.ts"),
 		);
-		return { site: siteSpec(fleet, fleet.sites[0]!), projectDir: dir, target: [], env: {} };
+		return {
+			site: siteSpec(fleet, fleet.sites[0]!),
+			projectDir: dir,
+			target: [],
+			env: {},
+			redact: createRedactor(),
+		};
 	}
 
 	it("says the project has no emdash when it isn't installed, even if another copy can be found", async () => {
@@ -83,6 +90,20 @@ describe("the emdash migrate runner", () => {
 		expect(message.length).toBeLessThan(1_000);
 	});
 
+	it("hides a secret before it cuts a line, so the cut leaves no part of it", async () => {
+		const secret = "proxy-password-0123456789abcdef";
+		await installEmdash(
+			`console.error("Migration failed: " + "x".repeat(270) + ${JSON.stringify(secret)} + "x".repeat(1_000));\nprocess.exit(1);\n`,
+		);
+
+		const failure = await cliMigrator
+			.status({ ...migration(projectDir), redact: createRedactor([secret]) })
+			.catch((error: unknown) => error);
+
+		expect((failure as Error).message).toContain("[redacted]");
+		expect((failure as Error).message).not.toContain(secret.slice(0, 12));
+	});
+
 	it.each([
 		{
 			place: "the middle of a long line",
@@ -91,6 +112,10 @@ describe("the emdash migrate runner", () => {
 		{
 			place: "a line above a stack trace",
 			printed: `"HTTP 429" + "\\n    at request (d1.mjs:1:1)".repeat(10)`,
+		},
+		{
+			place: "a colour code",
+			printed: `"HTTP " + String.fromCharCode(27) + "[31m429"`,
 		},
 	])(
 		"finds the platform's rate limit in what the message leaves out: $place",

@@ -609,6 +609,7 @@ export async function deploySite(
 			projectDir: build.projectDir,
 			target,
 			env: childEnvironment(fleet, env, provider.credentialEnv),
+			redact,
 		};
 		const pending = await migrator.status(migration);
 		if (pending.pending === 0) {
@@ -756,10 +757,17 @@ export async function deploySite(
 			key ? { [ENCRYPTION_KEY_SECRET]: key } : undefined,
 		);
 		deploymentId = deployed.deploymentId;
+		// A deployed site without its key gets deployed again, which binds the storage found by name.
+		const moved =
+			report.found.deployment && unbound.length > 0
+				? dryRun
+					? ` and bind the site to ${unbound.join(" and ")}, which the running deployment ${created.length > 0 ? "may not be" : "isn't"} bound to`
+					: `; the site now runs on ${unbound.join(" and ")}, which the earlier deployment ${created.length > 0 ? "may not have been" : "wasn't"} bound to`
+				: "";
 		record(
 			"deploy",
 			dryRun ? "skipped" : "done",
-			`${dryRun ? "would deploy" : "deployed"} ${spec.names.deployment}${key ? ` with ${ENCRYPTION_KEY_SECRET}` : ""}${dryRun ? "" : `, deployment ${shortId(deploymentId)}`}${report.found.domain ? "" : " (no public URL yet)"}`,
+			`${dryRun ? "would deploy" : "deployed"} ${spec.names.deployment}${key ? ` with ${ENCRYPTION_KEY_SECRET}` : ""}${dryRun ? "" : `, deployment ${shortId(deploymentId)}`}${report.found.domain ? "" : " (no public URL yet)"}${moved}`,
 		);
 	}
 
@@ -803,6 +811,8 @@ export async function completeSite(
 		const expected = `${version ? `emdash ${version}, ` : ""}deployment ${shortId(deploymentId)}`;
 		const credential = siteTokenSource(site, run.env);
 		if (credential.problem) throw new FleetUsageError("CREDENTIAL_UNSENDABLE", credential.problem);
+		// A site can echo a header it was sent, and its last answer goes into the step's failure.
+		for (const value of Object.values(credential.headers)) redact.add(value);
 		const reach = withZoneFallback(
 			run.dependencies.fetch ?? globalThis.fetch,
 			run.dependencies.fetchThroughZone ?? fetchThroughZone,
@@ -874,6 +884,7 @@ async function checkBuild(run: SiteRun, build: ProjectBuild): Promise<void> {
 		env: run.env,
 		dryRun: true,
 		log: () => {},
+		redact: run.redact,
 	});
 	await provider.ensureOtherStorage(run.spec, build);
 	await provider.writeDeployConfig(run.spec, build);
@@ -973,6 +984,7 @@ export async function provision(
 		env,
 		dryRun,
 		log: (line) => options.log?.(redact(line)),
+		redact,
 	});
 	for (const credential of credentials) redact.add(credential);
 	if (site.layout !== "shared") {

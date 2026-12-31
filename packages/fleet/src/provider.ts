@@ -4,7 +4,7 @@ import type { Database, Storage } from "emdash";
 import type { Kysely } from "kysely";
 
 import type { FleetSite, LoadedFleet, SiteEntry, SiteLayout, SiteResources } from "./config.js";
-import type { FleetEnv } from "./env.js";
+import { credentialAdvice, type FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { trimHttpWhitespace } from "./site-http.js";
 
@@ -110,6 +110,12 @@ export interface ProviderContext {
 	/** Read what exists, change nothing, and report each change through `log` instead. */
 	dryRun: boolean;
 	log(line: string): void;
+	/**
+	 * Hides every secret the command knows. A provider passes a tool's output
+	 * through it before it cuts that output, so a cut can't leave part of a
+	 * secret that nothing recognises afterwards.
+	 */
+	redact?(text: string): string;
 }
 
 export interface FleetProvider {
@@ -374,7 +380,8 @@ export interface ProviderRun {
 export function requireProvider(
 	fleet: LoadedFleet,
 	command: string,
-	context: Omit<ProviderContext, "fleetDir" | "processEnv">,
+	context: Omit<ProviderContext, "fleetDir" | "processEnv" | "redact"> &
+		Required<Pick<ProviderContext, "redact">>,
 ): ProviderRun {
 	const provider = fleet.provider;
 	if (!provider) {
@@ -389,7 +396,7 @@ export function requireProvider(
 		if (!trimHttpWhitespace(value)) {
 			throw new FleetUsageError(
 				"CREDENTIAL_MISSING",
-				`${name} ${context.env[name] === undefined ? "isn't set" : "is set but empty"}. \`${command}\` needs it for the ${provider.name} provider: set it in the environment, or in .env or .env.local beside ${fleet.configPath}.`,
+				`${name} ${context.env[name] === undefined ? "isn't set" : "is set but empty"}. \`${command}\` needs it for the ${provider.name} provider: ${credentialAdvice(provider.name, fleet.configPath, context.env[name] === undefined)}`,
 			);
 		}
 		credentials.push(trimHttpWhitespace(value));
