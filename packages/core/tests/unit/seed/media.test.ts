@@ -486,6 +486,78 @@ describe("$media seed resolution", () => {
 		expect(entry?.data.featured_image).toBeFalsy();
 	});
 
+	it.each([
+		{
+			name: "SSRF-blocked DNS resolution",
+			setup: () => {
+				const previous = setDefaultDnsResolver(async () => ["127.0.0.1"]);
+				return () => setDefaultDnsResolver(previous ?? null);
+			},
+		},
+		{
+			name: "SSRF-blocked redirect",
+			setup: () => {
+				mockFetch.mockResolvedValueOnce(
+					new Response(null, {
+						status: 302,
+						headers: { Location: "http://127.0.0.1/private.png" },
+					}),
+				);
+				return undefined;
+			},
+		},
+		{
+			name: "storage upload failure",
+			setup: () => {
+				mockFetch.mockResolvedValueOnce(createMockResponse(MOCK_PNG, "image/png"));
+				vi.spyOn(storage, "upload").mockRejectedValue(new Error("Storage unavailable"));
+				return undefined;
+			},
+		},
+	])("should not use an external fallback for $name", async ({ setup }) => {
+		const restoreResolver = setup();
+		try {
+			const seed: SeedFile = {
+				version: "1",
+				content: {
+					posts: [
+						{
+							id: "post-1",
+							slug: "hello",
+							data: {
+								title: "Hello",
+								featured_image: {
+									$media: {
+										url: "https://example.com/missing.png",
+										fallback: "external",
+										alt: "Missing",
+									},
+								},
+							},
+						},
+					],
+				},
+			};
+
+			const result = await applySeed(db, seed, {
+				includeContent: true,
+				storage,
+				baseUrl: "",
+			});
+
+			expect(result.media.skipped).toBe(1);
+			expect(result.media.created).toBe(0);
+			expect(result.content.created).toBe(1);
+
+			const contentRepo = new ContentRepository(db);
+			const entry = await contentRepo.findBySlug("posts", "hello");
+			expect(entry?.data.featured_image).toBeFalsy();
+			expect(await db.selectFrom("media").select("id").execute()).toHaveLength(0);
+		} finally {
+			restoreResolver?.();
+		}
+	});
+
 	it("should handle failed downloads gracefully", async () => {
 		mockFetch.mockResolvedValueOnce(createMockResponse(new Uint8Array(), "", false, 404));
 
@@ -519,7 +591,6 @@ describe("$media seed resolution", () => {
 		expect(result.media.skipped).toBe(1);
 		expect(result.content.created).toBe(1);
 
-		// Image field should be null/undefined (not resolved)
 		const contentRepo = new ContentRepository(db);
 		const entry = await contentRepo.findBySlug("posts", "hello");
 		expect(entry?.data.featured_image).toBeFalsy();
@@ -1351,5 +1422,8 @@ describe("$media seed resolution", () => {
 		expect(second.media.skipped).toBe(1);
 		expect(mockFetch).not.toHaveBeenCalled();
 		expect(storage.uploads).toHaveLength(0);
+		const repo = new ContentRepository(db);
+		expect((await repo.findBySlug("posts", "localhost"))?.data.featured_image).toBeFalsy();
+		expect((await repo.findBySlug("posts", "ambiguous"))?.data.featured_image).toBeFalsy();
 	});
 });

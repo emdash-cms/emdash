@@ -3,6 +3,8 @@
  * skip-media mode must not create local rows.
  */
 
+import { readFile } from "node:fs/promises";
+
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
 
 import { ContentRepository } from "../../../src/database/repositories/content.js";
@@ -19,6 +21,8 @@ import {
 } from "../../utils/test-db.js";
 
 const mediaUrl = "https://example.com/seed-media.png";
+const unavailableFeaturedImageUrl =
+	"https://images.unsplash.com/photo-1586765501019-cbe3973ef8fa?w=2000&q=80&fm=jpg";
 
 // Minimal 1x1 transparent PNG
 const tinyPng = new Uint8Array(
@@ -89,6 +93,11 @@ function makeTestStorage(): Storage & { uploads: Map<string, Uint8Array> } {
 	};
 }
 
+function getRequestUrl(input: Parameters<typeof globalThis.fetch>[0]): string {
+	if (typeof input === "string") return input;
+	return input instanceof URL ? input.href : input.url;
+}
+
 function makeSeed(): SeedFile {
 	return {
 		version: "1",
@@ -99,7 +108,7 @@ function makeSeed(): SeedFile {
 				labelSingular: "Media post",
 				fields: [
 					{ slug: "title", label: "Title", type: "string" },
-					{ slug: "hero", label: "Hero", type: "image" },
+					{ slug: "hero", label: "Hero", type: "image", required: true },
 				],
 			},
 		],
@@ -178,6 +187,161 @@ describeEachDialect("seed $media idempotency (#3919)", (dialect) => {
 		const secondPost = await contentRepo.findBySlug("mediapost", "seed-post", "en");
 		expect(secondPost?.data.hero).toMatchObject({ id: firstMediaId });
 	});
+
+	it.each(["http", "network", "body"])(
+		"keeps published sample entries with required images when a %s download fails",
+		async (failure) => {
+			const unavailableUrl = "https://example.com/unavailable.png";
+			fetchSpy!.mockImplementation(async (input) => {
+				if (getRequestUrl(input) === unavailableUrl) {
+					if (failure === "network") throw new TypeError("Network error");
+					if (failure === "http") return new Response(null, { status: 404 });
+					return new Response(
+						new ReadableStream({
+							start(controller) {
+								controller.error(new Error("Interrupted download"));
+							},
+						}),
+					);
+				}
+				return new Response(tinyPng, { headers: { "content-type": "image/png" } });
+			});
+			const seed = makeSeed();
+			seed.content!.mediapost = [
+				...seed.content!.mediapost!,
+				...["first", "second"].map((slug, index) => ({
+					id: slug,
+					slug,
+					status: "published" as const,
+					data: {
+						title: slug,
+						hero: {
+							$media: {
+								url: unavailableUrl,
+								fallback: "external" as const,
+								alt: `${slug} image`,
+								filename: "cover.png",
+								libraryCaption: "Library caption",
+								...(index === 0 ? { caption: "First use caption" } : {}),
+							},
+						},
+					},
+				})),
+			];
+
+			const result = await applySeed(ctx.db, seed, { includeContent: true, storage });
+			expect(result.content.created).toBe(3);
+			expect(result.media).toMatchObject({ created: 1, skipped: 2 });
+			expect(storage.uploads.size).toBe(1);
+			expect(await ctx.db.selectFrom("media").select("id").execute()).toHaveLength(1);
+			expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+			const repo = new ContentRepository(ctx.db);
+			const first = await repo.findBySlug("mediapost", "first", "en");
+			const second = await repo.findBySlug("mediapost", "second", "en");
+			expect(first?.status).toBe("published");
+			expect(second?.status).toBe("published");
+			expect(first?.data.hero).toMatchObject({
+				provider: "external",
+				id: expect.any(String),
+				src: unavailableUrl,
+				alt: "first image",
+				filename: "cover.png",
+				caption: "First use caption",
+			});
+			expect(second?.data.hero).toMatchObject({
+				provider: "external",
+				src: unavailableUrl,
+				alt: "second image",
+				caption: "Library caption",
+			});
+			expect((await repo.findBySlug("mediapost", "seed-post", "en"))?.data.hero).toMatchObject({
+				provider: "local",
+			});
+		},
+	);
+
+	it.each([false, true])(
+		"does not publish a download-only URL when another reference opts into fallback (opt-in first: %s)",
+		async (optInFirst) => {
+			const privateUrl = "https://example.com/private.png?sig=secret-token&sp=rl";
+			fetchSpy!.mockResolvedValue(new Response(null, { status: 404 }));
+			const seed = makeSeed();
+			seed.collections![0]!.fields.find((field) => field.slug === "hero")!.required = false;
+			const entries = [
+				{
+					id: "download-only",
+					slug: "download-only",
+					data: { hero: { $media: { url: privateUrl } } },
+				},
+				{
+					id: "opt-in",
+					slug: "opt-in",
+					data: { hero: { $media: { url: privateUrl, fallback: "external" as const } } },
+				},
+			];
+			seed.content!.mediapost = optInFirst ? entries.toReversed() : entries;
+
+			const result = await applySeed(ctx.db, seed, { includeContent: true, storage });
+			expect(result.content.created).toBe(2);
+			expect(result.media).toMatchObject({ created: 0, skipped: 2 });
+			const repo = new ContentRepository(ctx.db);
+			const downloadOnly = await repo.findBySlug("mediapost", "download-only", "en");
+			expect(downloadOnly).not.toBeNull();
+			expect(downloadOnly?.data.hero).toBeFalsy();
+			expect(JSON.stringify(downloadOnly?.data)).not.toContain("secret-token");
+			expect((await repo.findBySlug("mediapost", "opt-in", "en"))?.data.hero).toMatchObject({
+				provider: "external",
+				src: privateUrl,
+			});
+			expect(await ctx.db.selectFrom("media").select("id").execute()).toHaveLength(0);
+			expect(storage.uploads.size).toBe(0);
+		},
+	);
+
+	it.each(["portfolio", "portfolio-cloudflare"] as const)(
+		"applies the %s seed when a featured image download fails",
+		async (template) => {
+			fetchSpy!.mockImplementation(async (input) => {
+				if (getRequestUrl(input) === unavailableFeaturedImageUrl) {
+					return new Response(null, { status: 404 });
+				}
+				return new Response(tinyPng, { headers: { "content-type": "image/png" } });
+			});
+
+			const seed = JSON.parse(
+				await readFile(
+					new URL(`../../../../../templates/${template}/seed/seed.json`, import.meta.url),
+					"utf8",
+				),
+			) as SeedFile;
+			const result = await applySeed(ctx.db, seed, { includeContent: true, storage });
+
+			expect(result.content.created).toBeGreaterThan(0);
+			expect(result.media.created).toBe(1);
+			expect(result.media.skipped).toBeGreaterThan(0);
+			expect(
+				fetchSpy!.mock.calls.some(
+					([input]) => getRequestUrl(input) === unavailableFeaturedImageUrl,
+				),
+			).toBe(true);
+
+			const contentRepo = new ContentRepository(ctx.db);
+			const projects = await contentRepo.findMany("projects", { limit: 100 });
+			expect(projects.items).toHaveLength(6);
+			const unavailableProject = projects.items.find((item) => item.slug === "north-bakehouse");
+			expect(unavailableProject?.data.featured_image).toMatchObject({
+				provider: "external",
+				src: unavailableFeaturedImageUrl,
+			});
+			for (const project of projects.items.filter((item) => item.slug !== "north-bakehouse")) {
+				expect(project.data.featured_image).toMatchObject({ provider: "local" });
+			}
+
+			const mediaRows = await new MediaRepository(ctx.db).findMany({ limit: 100 });
+			expect(mediaRows.items).toHaveLength(1);
+		},
+	);
 
 	it("does not create media rows or storage objects in skip-media mode", async () => {
 		const seed = makeSeed();
