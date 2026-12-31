@@ -1,5 +1,12 @@
 # @emdash-cms/registry-cli
 
+## 0.13.10
+
+### Patch Changes
+
+- Updated dependencies [[`43af837`](https://github.com/emdash-cms/emdash/commit/43af8375983405e82a06bc90521e5873223ad14c)]:
+  - @emdash-cms/registry-verification@0.5.0
+
 ## 0.13.9
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @emdash-cms/plugin-embeds
 
+## 0.1.64
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @emdash-cms/blocks@1.9.0
+
 ## 0.1.63
 
 ### Patch Changes
