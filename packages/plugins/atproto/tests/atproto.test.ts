@@ -49,6 +49,66 @@ describe("rkeyFromUri", () => {
 	});
 });
 
+describe("uploadBlob", () => {
+	it("refreshes the session when the PDS returns a 400 ExpiredToken response", async () => {
+		const { uploadBlob } = await import("../src/atproto.js");
+		const kv = new Map<string, unknown>([
+			["settings:pdsHost", "bsky.social"],
+			["settings:handle", "example.com"],
+			["settings:appPassword", "app-password"],
+			["state:accessJwt", "stale-access"],
+			["state:refreshJwt", "refresh-token"],
+			["state:did", "did:plc:test"],
+		]);
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ error: "ExpiredToken", message: "Token has expired" }), {
+					status: 400,
+				}),
+			)
+			.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						accessJwt: "fresh-access",
+						refreshJwt: "fresh-refresh",
+						did: "did:plc:test",
+						handle: "example.com",
+					}),
+					{ status: 200 },
+				),
+			)
+			.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						blob: {
+							$type: "blob",
+							ref: { $link: "bafy-icon" },
+							mimeType: "image/png",
+							size: 4,
+						},
+					}),
+					{ status: 200 },
+				),
+			);
+		const ctx = {
+			http: { fetch },
+			kv: {
+				get: vi.fn(async (key: string) => kv.get(key) ?? null),
+				set: vi.fn(async (key: string, value: unknown) => {
+					kv.set(key, value);
+				}),
+			},
+		};
+
+		const blob = await uploadBlob(ctx as never, "bsky.social", "stale-access", new ArrayBuffer(4), "image/png");
+
+		expect(blob.ref.$link).toBe("bafy-icon");
+		expect(fetch).toHaveBeenCalledTimes(3);
+		expect(kv.get("state:accessJwt")).toBe("fresh-access");
+	});
+});
+
 describe("createRecord", () => {
 	it("refreshes the session when the PDS returns a 400 ExpiredToken response", async () => {
 		const kv = new Map<string, unknown>([

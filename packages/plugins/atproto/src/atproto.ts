@@ -497,14 +497,25 @@ export async function uploadBlob(
 	mimeType: string,
 ): Promise<BlobRef> {
 	const http = requireHttp(ctx);
-	const res = await http.fetch(xrpcUrl(pdsHost, "com.atproto.repo.uploadBlob"), {
-		method: "POST",
-		headers: {
-			Authorization: `Bearer ${accessJwt}`,
-			"Content-Type": mimeType,
-		},
-		body: imageBytes,
-	});
+	const upload = (token: string) =>
+		http.fetch(xrpcUrl(pdsHost, "com.atproto.repo.uploadBlob"), {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"Content-Type": mimeType,
+			},
+			body: imageBytes,
+		});
+
+	let res = await upload(accessJwt);
+
+	// Retry once when the PDS reports an expired access token. Without this an
+	// upload fails where record writes recover, so an image is dropped while the
+	// record it belongs to still succeeds.
+	if (await responseNeedsSessionRefresh(res)) {
+		const refreshed = await ensureSessionFresh(ctx, pdsHost);
+		if (refreshed) res = await upload(refreshed.accessJwt);
+	}
 
 	if (!res.ok) {
 		const body = await res.text().catch(() => "");
