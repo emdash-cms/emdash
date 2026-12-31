@@ -749,7 +749,7 @@ export class ContentRepository {
 		const tableName = getTableName(type);
 
 		const result = await sql<Record<string, unknown>>`
-			SELECT * FROM ${sql.ref(tableName)}
+			SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 			WHERE id = ${id}
 			AND deleted_at IS NULL
 		`.execute(this.db);
@@ -773,7 +773,7 @@ export class ContentRepository {
 		const deletedFilter = options.includeTrashed ? sql`` : sql`AND deleted_at IS NULL`;
 		for (const batch of chunks([...new Set(ids)], SQL_BATCH_SIZE)) {
 			const result = await sql<Record<string, unknown>>`
-				SELECT * FROM ${sql.ref(tableName)}
+				SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 				WHERE id IN (${sql.join(batch)}) ${deletedFilter}
 			`.execute(this.db);
 			for (const row of result.rows) {
@@ -797,7 +797,7 @@ export class ContentRepository {
 		const statusFilter = options.publishedOnly ? sql`AND status = ${"published"}` : sql``;
 		for (const batch of chunks([...new Set(slugs)], SQL_BATCH_SIZE)) {
 			const result = await sql<Record<string, unknown>>`
-				SELECT * FROM ${sql.ref(tableName)}
+				SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 				WHERE slug IN (${sql.join(batch)}) AND ${localeMatches("locale", locale)} ${deletedFilter} ${statusFilter}
 				ORDER BY ${localeOrder("locale", locale)}, id ASC
 			`.execute(this.db);
@@ -824,7 +824,7 @@ export class ContentRepository {
 		const tableName = getTableName(type);
 
 		const result = await sql<Record<string, unknown>>`
-			SELECT * FROM ${sql.ref(tableName)}
+			SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 			WHERE id = ${id}
 		`.execute(this.db);
 
@@ -921,14 +921,14 @@ export class ContentRepository {
 
 		const result = locale
 			? await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
+					SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
 					AND ${localeMatches("locale", locale)}
 					AND deleted_at IS NULL
 					ORDER BY ${localeOrder("locale", locale)}, id ASC
 				`.execute(this.db)
 			: await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
+					SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
 					AND deleted_at IS NULL
 					ORDER BY ${defaultLocaleFirst("locale")}, locale ASC, id ASC
@@ -970,13 +970,13 @@ export class ContentRepository {
 
 		const result = locale
 			? await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
+					SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
 					AND ${localeMatches("locale", locale)}
 					ORDER BY ${localeOrder("locale", locale)}, id ASC
 				`.execute(this.db)
 			: await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
+					SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 					WHERE slug = ${slug}
 					ORDER BY CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END,
 						${defaultLocaleFirst("locale")}, locale ASC, id ASC
@@ -1023,6 +1023,7 @@ export class ContentRepository {
 		let query = this.db
 			.selectFrom(tableName as keyof Database)
 			.selectAll()
+			.select(this.stringFieldsSelect(type))
 			.where("deleted_at" as never, "is", null);
 
 		// Apply filters with parameterized queries
@@ -1733,7 +1734,7 @@ export class ContentRepository {
 		const usesRevisions = Array.isArray(supports) && supports.includes("revisions");
 
 		const siblings = await sql<Record<string, unknown>>`
-			SELECT * FROM ${sql.ref(tableName)}
+			SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 			WHERE translation_group = ${translationGroup}
 			AND id != ${sourceId}
 		`.execute(this.db);
@@ -1895,7 +1896,7 @@ export class ContentRepository {
 			AND deleted_at IS NOT NULL
 			AND version = ${existing.version}
 			AND updated_at = ${existing.updatedAt}
-			RETURNING *
+			RETURNING *, ${this.stringFieldsSelect(type)}
 		`.execute(this.db);
 
 		const restored = result.rows[0];
@@ -1957,6 +1958,7 @@ export class ContentRepository {
 		let query = this.db
 			.selectFrom(tableName as keyof Database)
 			.selectAll()
+			.select(this.stringFieldsSelect(type))
 			.where("deleted_at" as never, "is not", null);
 
 		if (options.where?.locale) {
@@ -2484,7 +2486,7 @@ export class ContentRepository {
 			: sql``;
 
 		const result = await sql<Record<string, unknown>>`
-			SELECT * FROM ${sql.ref(tableName)}
+			SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 			WHERE ${readyToPublishCondition(now)}
 			${afterClause}
 			ORDER BY scheduled_at ASC, id ASC
@@ -2532,7 +2534,7 @@ export class ContentRepository {
 		const tableName = getTableName(type);
 
 		const result = await sql<Record<string, unknown>>`
-			SELECT * FROM ${sql.ref(tableName)}
+			SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 			WHERE translation_group = ${translationGroup}
 			AND deleted_at IS NULL
 			ORDER BY locale ASC
@@ -2600,7 +2602,7 @@ export class ContentRepository {
 		try {
 			for (const chunk of chunks(translationGroups, SQL_BATCH_SIZE)) {
 				const result = await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
+					SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 					WHERE translation_group IN (${sql.join(chunk)})
 					AND deleted_at IS NULL
 					${publishedFilter}
@@ -2640,7 +2642,7 @@ export class ContentRepository {
 		try {
 			for (const chunk of chunks(unique, SQL_BATCH_SIZE)) {
 				const idRows = await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
+					SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 					WHERE id IN (${sql.join(chunk)})
 					AND deleted_at IS NULL
 				`.execute(this.db);
@@ -2650,7 +2652,7 @@ export class ContentRepository {
 				}
 
 				const slugRows = await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
+					SELECT *, ${this.stringFieldsSelect(type)} FROM ${sql.ref(tableName)}
 					WHERE slug IN (${sql.join(chunk)})
 					AND deleted_at IS NULL
 					ORDER BY ${defaultLocaleFirst("locale")}, locale ASC, id ASC
@@ -3239,17 +3241,32 @@ export class ContentRepository {
 		return Number(result.rows[0]?.count || 0);
 	}
 
+	private stringFieldsSelect(type: string) {
+		const aggregate = isPostgres(this.db)
+			? sql`string_agg(field.slug, ',')`
+			: sql`group_concat(field.slug, ',')`;
+		return sql<string>`(
+			SELECT ${aggregate}
+			FROM _emdash_fields AS field
+			INNER JOIN _emdash_collections AS collection ON collection.id = field.collection_id
+			WHERE collection.slug = ${type} AND field.type IN ('string', 'text', 'slug')
+		)`.as("_emdash_string_fields");
+	}
+
 	/**
 	 * Map database row to ContentItem
 	 * Extracts system columns and puts content fields in data
 	 * Excludes null values from data to match input semantics
 	 */
 	private mapRow(type: string, row: Record<string, unknown>): ContentItem {
+		const stringFields = new Set(
+			typeof row._emdash_string_fields === "string" ? row._emdash_string_fields.split(",") : [],
+		);
 		const data: Record<string, unknown> = {};
 
 		for (const [key, value] of Object.entries(row)) {
-			if (!SYSTEM_COLUMNS.has(key) && value !== null) {
-				data[key] = deserializeValue(value);
+			if (key !== "_emdash_string_fields" && !SYSTEM_COLUMNS.has(key) && value !== null) {
+				data[key] = stringFields.has(key) ? value : deserializeValue(value);
 			}
 		}
 
