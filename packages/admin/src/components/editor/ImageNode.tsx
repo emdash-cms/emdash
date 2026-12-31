@@ -7,18 +7,17 @@
  */
 
 import { useLingui } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import type { NodeViewProps } from "@tiptap/react";
 import { ReactNodeViewRenderer, NodeViewWrapper } from "@tiptap/react";
 import * as React from "react";
 
-import { fetchMediaItem } from "../../lib/api/media.js";
 import { useStableCallback } from "../../lib/hooks";
-import { canonicalMediaProviderId, getMediaPreviewUrl } from "../../lib/media-utils.js";
+import { canonicalMediaProviderId } from "../../lib/media-utils.js";
 import { cn } from "../../lib/utils";
 import { ImageNode } from "../../portable-text/schema.js";
 import type { ImageAttributes, ImagePanelAttributes } from "./ImageDetailPanel";
 import { useCaptionField, useCaptionText } from "./useCaptionField.js";
+import { BLANK_IMAGE_SRC, useEditorMedia } from "./useEditorMedia.js";
 
 // Extend the Commands interface to include setImage
 declare module "@tiptap/react" {
@@ -79,13 +78,10 @@ function ImageNodeView({
 		canonicalMediaProviderId(node.attrs.provider) === "local"
 			? node.attrs.mediaId
 			: null;
-	const { data: currentMedia } = useQuery({
-		queryKey: ["media", mediaId],
-		queryFn: ({ signal }) => fetchMediaItem(mediaId!, { signal }),
-		enabled: mediaId !== null,
-	});
 	const storedSrc = typeof node.attrs.src === "string" ? node.attrs.src : "";
-	const displaySrc = getMediaPreviewUrl(currentMedia?.url || storedSrc, currentMedia?.contentHash);
+	const figureRef = React.useRef<HTMLElement>(null);
+	const { url } = useEditorMedia(figureRef, mediaId, storedSrc);
+	const displaySrc = url ?? BLANK_IMAGE_SRC;
 
 	/** Whether this node currently has its sidebar panel open */
 	const sidebarOpenRef = React.useRef(false);
@@ -289,7 +285,7 @@ function ImageNodeView({
 				alignment === "right" && "min-[641px]:[float:right] min-[641px]:ms-6",
 			)}
 		>
-			<figure className="relative my-0!">
+			<figure ref={figureRef} className="relative my-0!">
 				<img
 					src={displaySrc}
 					alt={node.attrs.alt || ""}
@@ -301,6 +297,8 @@ function ImageNodeView({
 						aspectRatio:
 							renderWidth && renderHeight ? `${renderWidth} / ${renderHeight}` : undefined,
 					}}
+					loading="lazy"
+					decoding="async"
 					draggable={false}
 				/>
 

@@ -12,7 +12,6 @@
 import { Button } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import { ArrowsClockwise, Subtitles, Trash, VideoCameraSlash } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import type { Editor } from "@tiptap/core";
 import type { NodeType } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
@@ -21,17 +20,14 @@ import { NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
 import * as React from "react";
 
 import { isDimension, isString } from "../../internal/video-block.js";
-import { fetchMediaItem, type MediaItem } from "../../lib/api/media.js";
-import {
-	canonicalMediaProviderId,
-	getMediaPreviewUrl,
-	localMediaFileUrl,
-} from "../../lib/media-utils.js";
+import type { MediaItem } from "../../lib/api/media.js";
+import { canonicalMediaProviderId, localMediaFileUrl } from "../../lib/media-utils.js";
 import { cn } from "../../lib/utils";
 import { getLocaleDir } from "../../locales/config.js";
 import { VideoBlockNode } from "../../portable-text/schema.js";
 import { MediaPickerModal } from "../MediaPickerModal";
 import { useCaptionField, useCaptionText } from "./useCaptionField.js";
+import { useEditorMedia } from "./useEditorMedia.js";
 
 /** Node attributes for a picked or uploaded Media Library video. */
 export function mediaItemToVideoAttrs(item: MediaItem) {
@@ -95,16 +91,16 @@ function VideoNodeView({
 		isString(attrs.mediaId) && attrs.mediaId && canonicalMediaProviderId(attrs.provider) === "local"
 			? attrs.mediaId
 			: null;
-	const { data: currentMedia } = useQuery({
-		queryKey: ["media", mediaId],
-		queryFn: ({ signal }) => fetchMediaItem(mediaId!, { signal }),
-		enabled: mediaId !== null,
-	});
+	const figureRef = React.useRef<HTMLElement>(null);
+	const { near, url } = useEditorMedia(figureRef, mediaId, storedSrc);
+	// A player can't be told to wait for its address, so it gets none until the
+	// block is near the viewport and the media item has arrived.
+	const waiting = !near || url === null;
+	const src = waiting ? "" : url;
+	const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
 	// Without a stored file URL the site can't play the video either, so the
 	// editor doesn't preview one.
-	const src = getMediaPreviewUrl(currentMedia?.url || storedSrc, currentMedia?.contentHash);
-	const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
-	const failed = !src || failedSrc === src;
+	const failed = !waiting && (!src || failedSrc === src);
 	const [pickerOpen, setPickerOpen] = React.useState(false);
 	const captionRef = React.useRef<HTMLTextAreaElement>(null);
 	const caption = isString(attrs.caption) ? attrs.caption : "";
@@ -114,7 +110,6 @@ function VideoNodeView({
 	});
 	const width = isDimension(attrs.width) ? attrs.width : undefined;
 	const height = isDimension(attrs.height) ? attrs.height : undefined;
-	const figureRef = React.useRef<HTMLElement>(null);
 
 	// ProseMirror leaves keys on the player and buttons to the browser, whose own editing
 	// would change the text around the block: typing replaces it, and Backspace joins the

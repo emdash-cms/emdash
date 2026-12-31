@@ -86,6 +86,8 @@ export function GalleryPreviewImage({
 			alt={image.alt || ""}
 			className={className}
 			style={{ objectPosition: getMediaObjectPosition(image) }}
+			loading="lazy"
+			decoding="async"
 			draggable={false}
 		/>
 	);
