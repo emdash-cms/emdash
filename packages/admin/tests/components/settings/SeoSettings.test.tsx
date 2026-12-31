@@ -3,10 +3,12 @@ import * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import type { MediaItem, SiteSettings, SiteSettingsUpdate } from "../../../src/lib/api";
+import type { MediaItem, SiteDomain, SiteSettings, SiteSettingsUpdate } from "../../../src/lib/api";
+import { ApiResponseError } from "../../../src/lib/api/client.js";
 import { render } from "../../utils/render";
 
 const mockFetchSettings = vi.fn<() => Promise<Partial<SiteSettings>>>();
+const mockFetchSiteDomain = vi.fn<() => Promise<SiteDomain>>();
 const mockUpdateSettings =
 	vi.fn<(settings: SiteSettingsUpdate) => Promise<Partial<SiteSettings>>>();
 
@@ -22,11 +24,17 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
+vi.mock("../../../src/lib/api/indexnow.js", () => ({
+	fetchIndexNow: async () => ({ enabled: false, reason: "disabled" }),
+	updateIndexNow: vi.fn(),
+}));
+
 vi.mock("../../../src/lib/api", async () => {
 	const actual = await vi.importActual("../../../src/lib/api");
 	return {
 		...actual,
 		fetchSettings: () => mockFetchSettings(),
+		fetchSiteDomain: () => mockFetchSiteDomain(),
 		updateSettings: (settings: SiteSettingsUpdate) => mockUpdateSettings(settings),
 	};
 });
@@ -96,6 +104,7 @@ async function renderSeoSettings() {
 beforeEach(() => {
 	vi.clearAllMocks();
 	mockFetchSettings.mockResolvedValue(defaultSettings);
+	mockFetchSiteDomain.mockResolvedValue({ configuredUrl: null, siteOrigin: null });
 	mockUpdateSettings.mockImplementation(async (settings) => {
 		mockFetchSettings.mockResolvedValue(settings);
 		return settings;
@@ -232,6 +241,25 @@ describe("SeoSettings", () => {
 		expect(screen.getByRole("alert").query()).toBeNull();
 	});
 
+	it("shows the author pattern correction instead of the server message", async () => {
+		mockUpdateSettings.mockRejectedValue(
+			new ApiResponseError(400, "VALIDATION_ERROR", "Raw server error", {
+				field: "seo.authorUrlPattern",
+			}),
+		);
+		const screen = await renderSeoSettings();
+		await screen.getByLabelText("Author Archive URL Pattern").fill("/authors");
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }).all()[0]);
+		await expect
+			.element(
+				screen.getByText(
+					"Use a path like /authors/{slug}/ or /authors/{id}/, or leave the field empty.",
+				),
+			)
+			.toBeVisible();
+		await expect.element(screen.getByText("Raw server error")).not.toBeInTheDocument();
+	});
+
 	it("keeps the form dirty when the header save action fails", async () => {
 		mockUpdateSettings.mockRejectedValue(new Error("Could not persist settings"));
 		const screen = await renderSeoSettings();
@@ -314,6 +342,52 @@ describe("SeoSettings", () => {
 			expect(mockUpdateSettings).toHaveBeenCalledWith(
 				expect.objectContaining({
 					seo: expect.objectContaining({ defaultOgImage: null }),
+				}),
+			);
+		});
+	});
+
+	it("warns when site URL is unset and hides the warning when configured via settings or config", async () => {
+		const unsetScreen = await renderSeoSettings();
+		await expect.element(unsetScreen.getByText("Site URL is not set")).toBeInTheDocument();
+		await unsetScreen.unmount();
+
+		mockFetchSiteDomain.mockResolvedValue({
+			configuredUrl: "https://configured.example.com",
+			siteOrigin: "https://configured.example.com",
+		});
+		const configOriginScreen = await renderSeoSettings();
+		await expect
+			.element(configOriginScreen.getByText("Site URL is not set"))
+			.not.toBeInTheDocument();
+		await configOriginScreen.unmount();
+
+		mockFetchSiteDomain.mockResolvedValue({ configuredUrl: null, siteOrigin: null });
+		mockFetchSettings.mockResolvedValue({
+			...defaultSettings,
+			url: "https://example.com",
+		});
+		const configuredScreen = await renderSeoSettings();
+		await expect.element(configuredScreen.getByText("Site URL is not set")).not.toBeInTheDocument();
+	});
+
+	it("edits and saves authorUrlPattern", async () => {
+		mockFetchSettings.mockResolvedValue({
+			...defaultSettings,
+			url: "https://example.com",
+		});
+		const screen = await renderSeoSettings();
+		await expect.element(screen.getByText("supports {slug} and {id}")).toBeVisible();
+		const input = screen.getByLabelText("Author Archive URL Pattern");
+		await input.fill("/authors/{slug}/");
+
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }).all()[0]);
+		await vi.waitFor(() => {
+			expect(mockUpdateSettings).toHaveBeenCalledWith(
+				expect.objectContaining({
+					seo: expect.objectContaining({
+						authorUrlPattern: "/authors/{slug}/",
+					}),
 				}),
 			);
 		});

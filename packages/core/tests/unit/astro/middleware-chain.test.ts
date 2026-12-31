@@ -100,7 +100,10 @@ vi.mock("../../../src/loader.js", () => ({
 import outerMiddleware from "../../../src/astro/middleware.js";
 import { onRequest as authMiddleware } from "../../../src/astro/middleware/auth.js";
 import { onRequest as requestContextMiddleware } from "../../../src/astro/middleware/request-context.js";
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
+import { configureIndexNow } from "../../../src/seo/indexnow-runtime.js";
 import { cookieHeader, createAstroCookies, createAstroSession } from "../../utils/astro-cookies.js";
+import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 const ROUTE_CACHE_CONTROL = "public, max-age=60";
 
@@ -246,4 +249,26 @@ describe("composed middleware chain", () => {
 		expect(user).toBeUndefined();
 		expect(response.headers.get("Cache-Control")).toBe(ROUTE_CACHE_CONTROL);
 	});
+});
+
+it("serves only the active IndexNow key at the host root and lets other text files through", async () => {
+	const db = await setupTestDatabase();
+	const original = MOCK_RUNTIME.db;
+	try {
+		MOCK_RUNTIME.db = db;
+		const options = new OptionsRepository(db);
+		await options.set("site:url", "https://example.com");
+		await configureIndexNow(db, "enable");
+		const config = await options.get<{ key: string }>("site:indexnow");
+		const path = "/" + config?.key + ".txt";
+		const { response } = await runChain({ path });
+		expect(response.headers.get("Content-Type")).toContain("text/plain");
+		expect(await response.text()).toBe(config?.key);
+		await configureIndexNow(db, "rotate");
+		expect(await (await runChain({ path })).response.text()).toBe("<p>ok</p>");
+		expect(await (await runChain({ path: "/notes.txt" })).response.text()).toBe("<p>ok</p>");
+	} finally {
+		MOCK_RUNTIME.db = original;
+		await teardownTestDatabase(db);
+	}
 });

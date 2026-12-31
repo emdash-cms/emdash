@@ -24,9 +24,11 @@ import {
 	invalidateCollectionCache,
 	type ObjectCacheBackend,
 } from "../../src/object-cache/index.js";
+import { peekEntryHeadMetadata } from "../../src/page/entry-head-metadata.js";
 import { peekSeoPanel } from "../../src/page/seo-panel.js";
 import { getEmDashCollection, getEmDashEntry } from "../../src/query.js";
 import { runWithContext } from "../../src/request-context.js";
+import { SchemaRegistry } from "../../src/schema/registry.js";
 import { getSeoMeta } from "../../src/seo/index.js";
 import { setEntryTitleField } from "../../src/seo/title-field.js";
 import { createPostFixture } from "../utils/fixtures.js";
@@ -775,5 +777,52 @@ describe("object cache: content read-through", () => {
 			undefined,
 		]);
 		expect(getLiveEntry).toHaveBeenCalledTimes(2);
+	});
+
+	it("invalidates cached entry head metadata when urlPattern, routable, or admin.seo.schemaType changes", async () => {
+		const registry = new SchemaRegistry(db);
+		const loader = emdashLoader();
+		const created = await handleContentCreate(db, "post", {
+			data: { title: "Cached Post" },
+			status: "published",
+		});
+		if (!created.success || !created.data) throw new Error("Failed to create post");
+		const post = created.data.item;
+
+		vi.mocked(getLiveEntry).mockImplementation(async (_col, filter) => {
+			const entry = await loader.loadEntry!({ filter: filter as { type: string; id: string } });
+			return { entry, error: undefined } as never;
+		});
+
+		const readHeadMeta = () =>
+			runWithContext({ editMode: false, db }, async () => {
+				await getEmDashEntry("post", post.slug!);
+				return peekEntryHeadMetadata("post", post.id);
+			});
+
+		const first = await readHeadMeta();
+		await flush();
+		expect(first?.schemaType).toBeUndefined();
+		expect(first?.urlPattern).toBeNull();
+		expect(first?.routable).toBe(true);
+
+		// Warm hit reuses cached head metadata without calling loader again.
+		const warm = await readHeadMeta();
+		expect(warm).toEqual(first);
+		expect(getLiveEntry).toHaveBeenCalledTimes(1);
+
+		await registry.updateCollection("post", { urlPattern: "/news/{slug}/" });
+		await flush();
+		expect((await readHeadMeta())?.urlPattern).toBe("/news/{slug}/");
+		await flush();
+
+		await registry.updateCollection("post", { routable: false });
+		await flush();
+		expect((await readHeadMeta())?.routable).toBe(false);
+		await flush();
+
+		await registry.updateCollection("post", { admin: { seo: { schemaType: "NewsArticle" } } });
+		await flush();
+		expect((await readHeadMeta())?.schemaType).toBe("NewsArticle");
 	});
 });

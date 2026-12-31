@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { absolutizeMediaUrl, resolvePageSiteOrigin } from "../../../src/page/absolute-url.js";
+import {
+	absolutizeMediaUrl,
+	resolvePageSiteOrigin,
+	resolvePrimaryImageUrl,
+} from "../../../src/page/absolute-url.js";
 import type { PublicPageContext } from "../../../src/plugins/types.js";
 
 function createPage(overrides: Partial<PublicPageContext> = {}): PublicPageContext {
@@ -285,5 +289,54 @@ describe("absolutizeMediaUrl", () => {
 				"https://live.example.com/og.png",
 			);
 		});
+	});
+});
+
+describe("resolvePrimaryImageUrl", () => {
+	it("rejects unsafe schemes and control characters instead of passing them through raw", () => {
+		const unsafe = [
+			"javascript:alert(1)",
+			"mailto:hi@example.com",
+			"file:///etc/passwd",
+			"blob:https://example.com/abc",
+			"data:text/plain,hello",
+			"https://example.com/og.png\r\nX-Injected: 1",
+			"  https://example.com/og.png",
+			"https://",
+			"//",
+			"///etc/passwd",
+		];
+		for (const bad of unsafe) {
+			expect(
+				resolvePrimaryImageUrl(createPage({ image: bad }), null, undefined, "https://example.com"),
+			).toBeNull();
+		}
+	});
+
+	it("falls back to the next safe image candidate when a higher-priority image is unsafe", () => {
+		const page = createPage({
+			seo: { ogImage: "javascript:alert(1)" },
+			image: "hero.png",
+		});
+		expect(resolvePrimaryImageUrl(page, null, undefined, "https://example.com")).toBe(
+			"https://example.com/hero.png",
+		);
+	});
+
+	it("passes through clean protocol-relative URLs and preserves relative fallback when no origin exists", () => {
+		expect(
+			resolvePrimaryImageUrl(
+				createPage({ image: "//cdn.example.com/x.png" }),
+				null,
+				undefined,
+				"https://example.com",
+			),
+		).toBe("//cdn.example.com/x.png");
+		expect(
+			resolvePrimaryImageUrl(
+				createPage({ url: "garbage", siteUrl: undefined, image: "hero.png" }),
+				null,
+			),
+		).toBe("hero.png");
 	});
 });

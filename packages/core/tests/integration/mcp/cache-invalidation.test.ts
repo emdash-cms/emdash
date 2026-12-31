@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { menuTag, siteSettingsTag, taxonomyTag } from "../../../src/cache/chrome-tags.js";
 import type { Database } from "../../../src/database/types.js";
+import { setI18nConfig } from "../../../src/i18n/config.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
 	connectMcpHarness,
@@ -60,6 +61,29 @@ describe("MCP write tools invalidate the route cache", () => {
 		await teardownTestDatabase(db);
 	});
 
+	it("purges rendered entries and lists only when collection head metadata changes", async () => {
+		for (const change of [
+			{ admin: { seo: { schemaType: "NewsArticle" } } },
+			{ routable: false },
+			{ urlPattern: "/news/{slug}" },
+			{ admin: { quickCreate: true } },
+		]) {
+			const result = await harness.client.callTool({
+				name: "schema_update_collection",
+				arguments: { slug: "post", ...change },
+			});
+			expect(result.isError, extractText(result)).toBeFalsy();
+			expect(invalidatedTags(invalidate)).toEqual([["post", "emdash:schema:post"]]);
+			invalidate.mockClear();
+		}
+		const adminOnly = await harness.client.callTool({
+			name: "schema_update_collection",
+			arguments: { slug: "post", admin: { quickCreate: false } },
+		});
+		expect(adminOnly.isError, extractText(adminOnly)).toBeFalsy();
+		expect(invalidate).not.toHaveBeenCalled();
+	});
+
 	async function createPost(title = "Hello"): Promise<string> {
 		const result = await harness.client.callTool({
 			name: "content_create",
@@ -95,6 +119,52 @@ describe("MCP write tools invalidate the route cache", () => {
 		expect(result.isError, extractText(result)).toBeFalsy();
 		const id = extractJson<{ item: { id: string } }>(result).item.id;
 		expect(invalidatedTags(invalidate)).toEqual([["post", id]]);
+	});
+
+	it("purges the source translation group for published sibling writes", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		try {
+			await new SchemaRegistry(db).updateCollection("post", { hasSeo: true });
+			const source = await createPost();
+			const created = await harness.client.callTool({
+				name: "content_create",
+				arguments: {
+					collection: "post",
+					data: { title: "Bonjour" },
+					locale: "fr",
+					translationOf: source,
+					status: "published",
+				},
+			});
+			expect(created.isError, extractText(created)).toBeFalsy();
+			const { id, translationGroup } = extractJson<{
+				item: { id: string; translationGroup: string };
+			}>(created).item;
+			const tags = ["post", id, `emdash:translations:post:${translationGroup}`];
+			expect(invalidatedTags(invalidate)).toEqual([tags]);
+			for (const [name, change] of [
+				["content_update", { seo: { noIndex: true } }],
+				["content_unpublish", {}],
+				["content_publish", {}],
+				["content_update", { status: "published", slug: "salut" }],
+				["content_update", { status: "draft" }],
+			] as const) {
+				invalidate.mockClear();
+				const result = await harness.client.callTool({
+					name,
+					arguments: {
+						collection: "post",
+						id,
+						_rev: await currentRev(harness.client, "post", id),
+						...change,
+					},
+				});
+				expect(result.isError, extractText(result)).toBeFalsy();
+				expect(invalidatedTags(invalidate)).toEqual([tags]);
+			}
+		} finally {
+			setI18nConfig(null);
+		}
 	});
 
 	it("content_publish invalidates the collection and the entry", async () => {

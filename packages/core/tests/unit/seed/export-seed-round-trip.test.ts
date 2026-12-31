@@ -13,7 +13,7 @@ import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { applySeed } from "../../../src/seed/apply.js";
 import type { SeedFile } from "../../../src/seed/types.js";
-import { setSiteSettings } from "../../../src/settings/index.js";
+import { getSiteSettingsWithDb, setSiteSettings } from "../../../src/settings/index.js";
 import type { Storage, UploadOptions } from "../../../src/storage/types.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
@@ -86,6 +86,26 @@ describe("exportSeed → applySeed round trip", () => {
 
 	afterEach(async () => {
 		await teardownTestDatabase(db);
+	});
+
+	it("warns and skips a legacy archive pattern while restoring the other SEO settings", async () => {
+		const seo = { authorUrlPattern: "/legacy-static-path", robotsTxt: "Keep" };
+		await setSiteSettings({ seo }, db);
+		const warn = vi.fn();
+		const seed = await exportSeed(db, undefined, { warn });
+		await applyToFreshDatabase(seed, async (restored) => {
+			expect((await getSiteSettingsWithDb(restored)).seo).toEqual({ robotsTxt: "Keep" });
+		});
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining("settings.seo.authorUrlPattern"));
+		expect((await getSiteSettingsWithDb(db)).seo).toEqual(seo);
+	});
+
+	it("restores a supported author archive pattern", async () => {
+		const seo = { authorUrlPattern: "/writers/{slug}/" };
+		await setSiteSettings({ seo }, db);
+		await applyToFreshDatabase(await exportSeed(db), async (restored) => {
+			expect((await getSiteSettingsWithDb(restored)).seo).toEqual(seo);
+		});
 	});
 
 	it("restores sections", async () => {

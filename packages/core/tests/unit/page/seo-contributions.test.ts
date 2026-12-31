@@ -10,18 +10,22 @@
  * site SEO settings, and EmDashHead.astro loads settings and includes them.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, onTestFinished } from "vitest";
 
 import type { ContentSeo } from "../../../src/database/repositories/types.js";
+import { createPublicPageContext } from "../../../src/page/context.js";
+import { primeEntryHeadMetadata } from "../../../src/page/entry-head-metadata.js";
 import { buildBlogPostingJsonLd } from "../../../src/page/jsonld.js";
 import {
 	applySeoPanelToPageContext,
 	generateBaseSeoContributions,
 	generateSiteSeoContributions,
+	resolveSeoPanelPage,
 } from "../../../src/page/seo-contributions.js";
 import { peekSeoPanel, primeSeoPanel } from "../../../src/page/seo-panel.js";
 import type { PublicPageContext } from "../../../src/plugins/types.js";
 import { runWithContext } from "../../../src/request-context.js";
+import { getSeoMeta } from "../../../src/seo/index.js";
 
 describe("generateSiteSeoContributions", () => {
 	it("returns empty array when no settings provided", () => {
@@ -258,6 +262,21 @@ describe("applySeoPanelToPageContext", () => {
 		expect(templateRobots.seo?.robots).toBe("noindex");
 	});
 
+	it("does not double-prefix a panel canonical that already includes the stored site path", () => {
+		const result = applySeoPanelToPageContext(
+			createPage({
+				url: "https://example.com/blog/posts/a",
+				path: "/blog/posts/a",
+			}),
+			{ ...emptySeo, canonical: "/blog/posts/a" },
+			{
+				siteUrl: "https://example.com/blog",
+			},
+		);
+
+		expect(result.canonical).toBe("https://example.com/blog/posts/a");
+	});
+
 	it("keeps JSON-LD consistent with the head tags (panel image and canonical)", () => {
 		const result = applySeoPanelToPageContext(
 			createPage({ articleMeta: { publishedTime: "2026-04-03T12:00:00.000Z" } }),
@@ -272,6 +291,87 @@ describe("applySeoPanelToPageContext", () => {
 			url: "https://example.com/posts/other-post",
 			mainEntityOfPage: { "@id": "https://example.com/posts/other-post" },
 		});
+	});
+
+	it("absolutizes relative page images identically for Open Graph, Twitter Card, and JSON-LD", () => {
+		const page = createPage({
+			url: "https://example.com/posts/hello/",
+			path: "/posts/hello/",
+			canonical: "https://example.com/posts/hello/",
+			image: "hero.png",
+		});
+
+		const contributions = generateBaseSeoContributions(page, null, undefined, {
+			siteSettings: { url: "https://example.com" },
+		});
+		const expected = "https://example.com/hero.png";
+
+		expect(contributions).toContainEqual({
+			kind: "property",
+			property: "og:image",
+			content: expected,
+		});
+		expect(contributions).toContainEqual({
+			kind: "meta",
+			name: "twitter:image",
+			content: expected,
+		});
+		const jsonld = contributions.find(
+			(c): c is Extract<typeof c, { kind: "jsonld" }> => c.kind === "jsonld",
+		);
+		const graph = (jsonld?.graph?.["@graph"] as Array<Record<string, unknown>>) ?? [];
+		const primaryImage = graph.find(
+			(n) => n["@id"] === "https://example.com/posts/hello/#primaryimage",
+		);
+		expect(primaryImage).toMatchObject({
+			"@type": "ImageObject",
+			url: expected,
+			contentUrl: expected,
+		});
+	});
+	it("falls back to the template image when the SEO panel image is malformed, has whitespace, or uses an unsafe scheme", () => {
+		const page = createPage({
+			image: "https://example.com/fallback-hero.jpg",
+			seo: { ogImage: "https://example.com/fallback-og.jpg" },
+		});
+
+		for (const badImage of [
+			"https://example.com/bad image.png",
+			"javascript:alert(1)",
+			"https://",
+			"//",
+			"///etc/passwd",
+		]) {
+			const overlaid = applySeoPanelToPageContext(
+				page,
+				{
+					title: null,
+					description: null,
+					image: badImage,
+					canonical: null,
+					noIndex: false,
+				},
+				{ siteUrl: "https://example.com" },
+			);
+			expect(overlaid.image).toBe("https://example.com/fallback-hero.jpg");
+			expect(overlaid.seo?.ogImage).toBe("https://example.com/fallback-og.jpg");
+		}
+	});
+
+	it("trims whitespace around SEO panel canonical values consistently with the sitemap", () => {
+		const page = createPage({ canonical: null });
+		const overlaid = applySeoPanelToPageContext(
+			page,
+			{
+				title: null,
+				description: null,
+				image: null,
+				canonical: " /posts/a ",
+				noIndex: false,
+			},
+			{ siteUrl: "https://example.com" },
+		);
+		expect(overlaid.canonical).toBe("https://example.com/posts/a");
 	});
 });
 
@@ -292,6 +392,77 @@ describe("SEO panel request cache", () => {
 	function testContext() {
 		return { editMode: false };
 	}
+
+	it.each([
+		["/posts/a", "/posts/a"],
+		["/über/posts/a", "/%C3%BCber/posts/a"],
+		["/%C3%BCber/posts/a", "/%C3%BCber/posts/a"],
+		["/posts/a?_preview=hidden#section", "/posts/a"],
+	])(
+		"preserves the stored panel path %s independently of the graph base",
+		async (canonical, expected) => {
+			vi.stubEnv("BASE_URL", "/über/");
+			onTestFinished(() => {
+				vi.unstubAllEnvs();
+			});
+			const siteUrl = "https://example.com";
+			const seo = { ...panelSeo, canonical };
+			const head = await runWithContext(testContext(), async () => {
+				primeSeoPanel("posts", "01AAA", seo);
+				return resolveSeoPanelPage(
+					{
+						kind: "content",
+						url: `${siteUrl}/%C3%BCber/posts/a`,
+						path: "/%C3%BCber/posts/a",
+						content: { collection: "posts", id: "01AAA", slug: "a" },
+					},
+					siteUrl,
+				);
+			});
+			expect(head.graphIds?.website).toBe(`${siteUrl}/%C3%BCber/#website`);
+			expect(head.canonical).toBe(`${siteUrl}${expected}`);
+			expect(getSeoMeta({ seo, data: {} }, { siteUrl }).canonical).toBe(head.canonical);
+			expect(getSeoMeta({ seo: panelSeo, data: {} }, { siteUrl, path: "/posts/a" }).canonical).toBe(
+				`${siteUrl}/%C3%BCber/posts/a`,
+			);
+		},
+	);
+
+	it.each([
+		["https://[", "/template", "/template"],
+		["https://[", null, "/posts/a/"],
+		[null, "https://[", "/posts/a/"],
+		["/posts/a", null, "/posts/a/"],
+		["/other?x=%20#fragment", null, "/other?x=%20"],
+	])(
+		"resolves panel %s and template %s against the published entry",
+		async (canonical, template, expected) => {
+			const content = { collection: "posts", id: "01AAA", slug: "a" };
+			const head = await runWithContext(testContext(), async () => {
+				primeSeoPanel("posts", content.id, { ...panelSeo, canonical });
+				primeEntryHeadMetadata("posts", content.id, {
+					...content,
+					status: "published",
+					publishedAt: null,
+					locale: "en",
+					urlPattern: "/posts/{slug}",
+					routable: true,
+				});
+				return resolveSeoPanelPage(
+					createPublicPageContext({
+						kind: "content",
+						url: "https://preview.test/alias",
+						content,
+						canonical: template,
+					}),
+					"https://example.com",
+					{ trailingSlash: "always" },
+				);
+			});
+			expect(head.canonical).toBe(`https://example.com${expected}`);
+			expect(head.graphIds?.webpage).toBe(`${head.canonical}#webpage`);
+		},
+	);
 
 	it("returns primed panel data within the same request context", async () => {
 		await runWithContext(testContext(), async () => {
@@ -320,5 +491,30 @@ describe("SEO panel request cache", () => {
 	it("returns null outside a request context instead of throwing", async () => {
 		primeSeoPanel("posts", "01NOCTX", panelSeo);
 		expect(await peekSeoPanel("posts", "01NOCTX")).toBeNull();
+	});
+
+	it("partitions overlay cache per request so overlapping requests keep identical object identity", async () => {
+		const sharedPage: PublicPageContext = {
+			kind: "custom",
+			url: "https://request.example/shared",
+			path: "/shared",
+		};
+		const ctxA = testContext();
+		const ctxB = testContext();
+
+		const headA = await runWithContext(ctxA, () =>
+			resolveSeoPanelPage(sharedPage, "https://tenant-a.example"),
+		);
+		const headB = await runWithContext(ctxB, () =>
+			resolveSeoPanelPage(sharedPage, "https://tenant-b.example"),
+		);
+		const bodyA = await runWithContext(ctxA, () => resolveSeoPanelPage(sharedPage));
+		const bodyC = await runWithContext(testContext(), () => resolveSeoPanelPage(sharedPage));
+
+		expect(headA.siteUrl).toBe("https://tenant-a.example");
+		expect(headB.siteUrl).toBe("https://tenant-b.example");
+		expect(bodyA).toBe(headA);
+		expect(bodyC.siteUrl).toBe("https://request.example");
+		expect(bodyC.canonical).toBe("https://request.example/shared");
 	});
 });

@@ -11,7 +11,7 @@ import { apiError, mapErrorStatus, unwrapResult } from "#api/error.js";
 import { claimEntryLockForWrite } from "#api/handlers/entry-lock.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
 import { contentRevisionConditionBody } from "#api/schemas.js";
-import { invalidateRouteCache } from "#cache/route-cache.js";
+import { contentUpdateTags, invalidateRouteCache } from "#cache/route-cache.js";
 
 export const prerender = false;
 
@@ -65,7 +65,7 @@ export const POST: APIRoute = async ({ params, request, locals, url, cache }) =>
 
 	if (!result.success) return unwrapResult(result);
 
-	await invalidateRouteCache(cache, [collection, resolvedId]);
+	await invalidateRouteCache(cache, contentUpdateTags(collection, resolvedId, existing.data));
 
 	return unwrapResult(result);
 };

@@ -52,8 +52,14 @@ import {
 import type { MediaUsageRepairRequest } from "../api/schemas/media-usage.js";
 import type { EmDashHandlers } from "../astro/types.js";
 import { hasScope } from "../auth/api-tokens.js";
-import { menuTag, siteSettingsTag, taxonomyTag } from "../cache/chrome-tags.js";
-import { invalidateRouteCache } from "../cache/route-cache.js";
+import {
+	bylineSaveTags,
+	bylineTag,
+	menuTag,
+	siteSettingsTag,
+	taxonomyTag,
+} from "../cache/chrome-tags.js";
+import { contentUpdateTags, invalidateRouteCache } from "../cache/route-cache.js";
 import { convertDataForRead, convertDataForWrite } from "../client/portable-text.js";
 import type { FieldSchema } from "../client/portable-text.js";
 import type { EditorialAnchor } from "../database/repositories/editorial-threads.js";
@@ -227,6 +233,13 @@ const settingsSeoSchema = z.object({
 		.max(100)
 		.optional()
 		.describe("Bing Webmaster Tools verification token"),
+	authorUrlPattern: z
+		.string()
+		.nullable()
+		.optional()
+		.describe(
+			"URL pattern for public author archive pages (e.g. /authors/{slug}/); empty string or null clears it",
+		),
 });
 
 const mediaUsageRepairToolSchema = z
@@ -271,7 +284,7 @@ const schemaUpdateCollectionToolSchema = z.object({
 	description: updateCollectionBody.shape.description.describe("New collection description"),
 	icon: updateCollectionBody.shape.icon.describe("New admin UI icon name"),
 	admin: updateCollectionBody.shape.admin.describe(
-		"Admin list columns and quick-create settings; replaces the current admin configuration",
+		"Admin list columns, quick-create, and SEO schemaType settings; replaces the current admin configuration",
 	),
 	hidden: updateCollectionBody.shape.hidden.describe("Hide the collection from the admin sidebar"),
 	sortOrder: updateCollectionBody.shape.sortOrder.describe(
@@ -1384,7 +1397,7 @@ export function createMcpServer(
 							actor: { ...actor, source: "mcp" },
 							origin: { source: "mcp" },
 						}),
-						[args.collection, itemId],
+						contentUpdateTags(args.collection, itemId, result.data),
 						true,
 					);
 				}
@@ -1579,7 +1592,7 @@ export function createMcpServer(
 						savedRev,
 						"publish",
 					),
-					[args.collection, resolvedId],
+					contentUpdateTags(args.collection, resolvedId, existing.data),
 					liveChanged,
 				);
 			}
@@ -1625,7 +1638,7 @@ export function createMcpServer(
 						savedRev,
 						"unpublish",
 					),
-					[args.collection, resolvedId],
+					contentUpdateTags(args.collection, resolvedId, existing.data),
 					liveChanged,
 				);
 			}
@@ -1644,7 +1657,16 @@ export function createMcpServer(
 				_rev: args._rev,
 			});
 			if (result.liveContentChanged === false) return unwrap(result);
-			return unwrapAndInvalidate(extra, result, [args.collection, resolvedId]);
+			return unwrapAndInvalidate(
+				extra,
+				result,
+				contentUpdateTags(
+					args.collection,
+					resolvedId,
+					existing.data,
+					result.liveSlugChanged ? undefined : args,
+				),
+			);
 		},
 	);
 
@@ -1689,7 +1711,7 @@ export function createMcpServer(
 				await ec.handleContentDelete(args.collection, resolvedId, {
 					actor: { id: userId, role: userRole, source: "mcp" },
 				}),
-				[args.collection, resolvedId],
+				contentUpdateTags(args.collection, resolvedId, existing.data),
 			);
 		},
 	);
@@ -1732,7 +1754,7 @@ export function createMcpServer(
 				await ec.handleContentRestore(args.collection, resolvedId, {
 					actor: { id: userId, role: userRole, source: "mcp" },
 				}),
-				[args.collection, resolvedId],
+				contentUpdateTags(args.collection, resolvedId, existing.data),
 			);
 		},
 	);
@@ -1833,7 +1855,7 @@ export function createMcpServer(
 					actor: { id: userId, role: userRole, source: "mcp" },
 					origin: { source: "mcp" },
 				}),
-				[args.collection, resolvedId],
+				contentUpdateTags(args.collection, resolvedId, existing.data),
 			);
 		},
 	);
@@ -1881,7 +1903,7 @@ export function createMcpServer(
 					actor: { id: userId, role: userRole, source: "mcp" },
 					origin: { source: "mcp" },
 				}),
-				[args.collection, resolvedId],
+				contentUpdateTags(args.collection, resolvedId, existing.data),
 			);
 		},
 	);
@@ -2247,6 +2269,7 @@ export function createMcpServer(
 				if (result.success) {
 					await invalidateBylines();
 					const byline = result.data;
+					await invalidateRouteCache(getExtra(extra).cache, bylineSaveTags(byline));
 					after(() => ec.hooks.runBylineAfterSave(byline, true));
 				}
 				return unwrap(result);
@@ -2277,8 +2300,8 @@ export function createMcpServer(
 				const { id, ...input } = args;
 				const result = await handleBylineUpdate(ec.db, id, input);
 				if (result.success) {
-					await invalidateBylines();
 					const byline = result.data;
+					await invalidateRouteCache(getExtra(extra).cache, bylineSaveTags(byline));
 					after(() => ec.hooks.runBylineAfterSave(byline, false));
 				}
 				return unwrap(result);
@@ -2307,13 +2330,16 @@ export function createMcpServer(
 			try {
 				const { BylineRepository } = await import("../database/repositories/byline.js");
 				const repo = new BylineRepository(ec.db);
-				const existing = ec.hooks.hasHooks("byline:afterDelete")
-					? await repo.findById(args.id)
-					: null;
+				const notify = ec.hooks.hasHooks("byline:afterDelete");
+				const cache = getExtra(extra).cache;
+				const existing = notify || cache?.enabled ? await repo.findById(args.id) : null;
 				const deleted = await repo.delete(args.id);
 				if (!deleted) return respondError("NOT_FOUND", `Byline '${args.id}' not found`);
-				await invalidateBylines();
-				if (existing) after(() => ec.hooks.runBylineAfterDelete(existing));
+				await invalidateRouteCache(
+					cache,
+					existing ? bylineSaveTags(existing) : [bylineTag(args.id)],
+				);
+				if (notify && existing) after(() => ec.hooks.runBylineAfterDelete(existing));
 				return jsonResult({ deleted: args.id });
 			} catch (error) {
 				return respondHandlerError(error, "BYLINE_DELETE_ERROR");
@@ -2623,7 +2649,7 @@ export function createMcpServer(
 				const { handleSchemaCollectionUpdate } = await import("../api/handlers/schema.js");
 				const result = await handleSchemaCollectionUpdate(ec.db, slug, input);
 				if (result.success) ec.invalidateUrlPatternCache();
-				return unwrap(result);
+				return unwrapAndInvalidate(extra, result, result.cacheTags ?? []);
 			} catch (error) {
 				return respondHandlerError(error, "SCHEMA_UPDATE_ERROR");
 			}

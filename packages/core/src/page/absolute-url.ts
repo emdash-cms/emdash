@@ -134,7 +134,7 @@ export function absolutizeMediaUrl(
 	// otherwise fall through to the relative-path join below).
 	if (WHITESPACE_OR_CONTROL_RE.test(url)) return null;
 
-	if (HTTP_URL_RE.test(url)) return url;
+	if (HTTP_URL_RE.test(url)) return URL.canParse(url) ? url : null;
 	if (PASSTHROUGH_SCHEME_RE.test(url)) return url;
 
 	// Reject protocol-relative URLs before any other handling. Order
@@ -151,4 +151,33 @@ export function absolutizeMediaUrl(
 	if (!origin) return url;
 	const safePath = url.startsWith("/") ? url : `/${url}`;
 	return `${origin.replace(TRAILING_SLASH_RE, "")}${safePath}`;
+}
+
+/**
+ * Resolve the primary image URL for a page, shared by `og:image`,
+ * `twitter:image`, and the JSON-LD `primaryimage` node so all crawler-facing
+ * outputs agree on the same URL.
+ */
+export function resolvePrimaryImageUrl(
+	page: PublicPageContext,
+	defaultOgImage?: string | null,
+	config?: SiteUrlConfig,
+	configuredSiteUrl?: string,
+): string | null {
+	const candidates = [page.seo?.ogImage, page.image, defaultOgImage];
+	for (const candidate of candidates) {
+		if (!candidate) continue;
+		if (
+			!WHITESPACE_OR_CONTROL_RE.test(candidate) &&
+			PROTOCOL_RELATIVE_RE.test(candidate) &&
+			candidate.length > 2 &&
+			candidate[2] !== "/" &&
+			URL.canParse(`https:${candidate}`)
+		) {
+			return candidate;
+		}
+		const resolved = absolutizeMediaUrl(candidate, configuredSiteUrl, page, config);
+		if (resolved) return resolved;
+	}
+	return null;
 }

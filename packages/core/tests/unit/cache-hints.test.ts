@@ -138,7 +138,7 @@ describe("Cache hints", () => {
 			// loadEntry returns the entry directly (LiveDataEntry), not { entry, cacheHint }
 			expect(result).toBeDefined();
 			expect(result!.cacheHint).toBeDefined();
-			expect(result!.cacheHint!.tags).toEqual([post.id]);
+			expect(result!.cacheHint!.tags).toEqual([post.id, "emdash:schema:post"]);
 		});
 	});
 

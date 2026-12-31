@@ -64,6 +64,7 @@ export function createRequestMetrics(start: number): RequestMetrics {
 }
 
 export interface EmDashRequestContext {
+	indexNowBatch?: import("./seo/indexnow-runtime.js").Notification[];
 	/** Whether the current request is in visual editing mode */
 	editMode: boolean;
 	/**
@@ -74,6 +75,7 @@ export interface EmDashRequestContext {
 	 * eventually-consistent object-cache snapshot.
 	 */
 	routeCacheFill?: boolean;
+	invalidateContentCache?: (tags: string[]) => Promise<void>;
 	/** Shares verified settings with components that render after cache headers are sent. @internal */
 	siteSettings?: {
 		snapshot?: { data: Partial<SiteSettings>; version: string };

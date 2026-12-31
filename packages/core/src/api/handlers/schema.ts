@@ -4,6 +4,7 @@
 
 import type { Kysely } from "kysely";
 
+import { collectionSchemaTag } from "../../cache/chrome-tags.js";
 import { backfillReferenceEdges } from "../../database/reference-backfill.js";
 import { RelationRepository, type Relation } from "../../database/repositories/relation.js";
 import { withTransaction } from "../../database/transaction.js";
@@ -308,14 +309,18 @@ export async function handleSchemaCollectionUpdate(
 	db: Kysely<Database>,
 	slug: string,
 	input: UpdateCollectionInput,
-): Promise<ApiResult<CollectionResponse>> {
+): Promise<ApiResult<CollectionResponse> & { cacheTags?: string[] }> {
 	try {
 		const registry = new SchemaRegistry(db);
-		const item = await registry.updateCollection(slug, input);
+		const cacheTags: string[] = [];
+		const item = await registry.updateCollection(slug, input, () => {
+			cacheTags.push(slug, collectionSchemaTag(slug));
+		});
 
 		return {
 			success: true,
 			data: { item },
+			cacheTags,
 		};
 	} catch (error) {
 		if (error instanceof SchemaError) {

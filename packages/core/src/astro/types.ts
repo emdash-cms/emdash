@@ -423,6 +423,7 @@ export interface EmDashHandlers {
 		HandlerResponse & {
 			/** This save's own write, when it staged a draft revision and wrote no live metadata. */
 			saved?: ContentWrite;
+			liveSlugChanged?: boolean;
 		}
 	>;
 

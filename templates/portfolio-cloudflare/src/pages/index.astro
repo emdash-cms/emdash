@@ -99,7 +99,7 @@ const showContent = Boolean(
 	pageTitle={seo?.ogTitle}
 	description={seo?.description}
 	image={seo?.ogImage}
-	canonical={seo?.canonical}
+	canonical="/"
 	robots={seo?.robots}
 	content={home
 		? { collection: "pages", id: home.data.id, slug: home.id }
