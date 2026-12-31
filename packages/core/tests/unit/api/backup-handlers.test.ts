@@ -8,7 +8,7 @@
 
 import { sql } from "kysely";
 import type { Kysely } from "kysely";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	BACKUP_STORAGE_PREFIX,
@@ -99,6 +99,7 @@ describe("backup handlers", () => {
 	});
 
 	afterEach(async () => {
+		vi.restoreAllMocks();
 		await db.destroy();
 	});
 
@@ -308,6 +309,26 @@ describe("backup handlers", () => {
 			// Immediately after, the last-run gate suppresses a second backup
 			await maybeRunScheduledBackup(db, storage);
 			expect(storage.files.size).toBe(1);
+		});
+
+		it("does not start a backup if the attempt cannot be persisted", async () => {
+			const storage = createFakeStorage();
+			await updateBackupSettings(db, { enabled: true, retention: 7 });
+			await sql`
+				CREATE TRIGGER fail_backup_attempt
+				BEFORE INSERT ON options
+				WHEN NEW.name = 'emdash:backups_last_attempt'
+				BEGIN
+					SELECT RAISE(ABORT, 'attempt unavailable');
+				END
+			`.execute(db);
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			const upload = vi.spyOn(storage, "upload");
+
+			await expect(maybeRunScheduledBackup(db, storage)).resolves.toBeUndefined();
+
+			expect(upload).not.toHaveBeenCalled();
+			expect(await new OptionsRepository(db).get("emdash:backups_last_run")).toBeNull();
 		});
 
 		it("runs again once the interval has passed", async () => {
