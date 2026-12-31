@@ -78,7 +78,7 @@ import {
 	MigrationFailedError,
 	MigrationLockHeldError,
 	MigrationRowLimitError,
-} from "./database/migrations/runner.js";
+} from "./database/migrations/status.js";
 import { AuditRepository } from "./database/repositories/audit.js";
 import { CommentRepository } from "./database/repositories/comment.js";
 import type { CommentStatus } from "./database/repositories/comment.js";

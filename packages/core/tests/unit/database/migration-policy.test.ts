@@ -14,7 +14,11 @@ import {
 	PendingMigrationsError,
 	resolveRuntimeMigrationMode,
 } from "../../../src/database/migrations/policy.js";
-import { MIGRATION_NAMES, runMigrations } from "../../../src/database/migrations/runner.js";
+import {
+	getRegisteredMigrationKeys,
+	MIGRATION_NAMES,
+	runMigrations,
+} from "../../../src/database/migrations/runner.js";
 import { createTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 class QueryCountingPlugin implements KyselyPlugin {
@@ -88,6 +92,27 @@ describe("runtime migration policy execution", () => {
 		expect(counter.count).toBe(1);
 	});
 
+	it("auto issues no query when the caller already confirmed the latest migration", async () => {
+		await runMigrations(db);
+		const counter = new QueryCountingPlugin();
+
+		await enforceRuntimeMigrationPolicy(db.withPlugin(counter), "auto", {
+			latestMigrationApplied: true,
+		});
+
+		expect(counter.count).toBe(0);
+	});
+
+	it("auto gives latestMigrationApplied precedence over appliedCount", async () => {
+		await enforceRuntimeMigrationPolicy(db, "auto", {
+			latestMigrationApplied: false,
+			appliedCount: MIGRATION_NAMES.length,
+		});
+
+		const rows = await db.selectFrom("_emdash_migrations").select("name").execute();
+		expect(rows).toHaveLength(MIGRATION_NAMES.length);
+	});
+
 	it("auto issues no query when the caller already read a current count", async () => {
 		await runMigrations(db);
 		const counter = new QueryCountingPlugin();
@@ -146,5 +171,11 @@ describe("runtime migration policy execution", () => {
 		await enforceRuntimeMigrationPolicy(db.withPlugin(counter), "manual");
 
 		expect(counter.count).toBe(0);
+	});
+});
+
+describe("migration registration order", () => {
+	it("registers runner migrations in the exact same order as MIGRATION_NAMES", () => {
+		expect(getRegisteredMigrationKeys()).toEqual(MIGRATION_NAMES);
 	});
 });

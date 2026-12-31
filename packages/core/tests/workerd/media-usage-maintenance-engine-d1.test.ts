@@ -59,8 +59,8 @@ afterAll(async () => {
 	await adminDb.destroy();
 });
 
-it("extracts HTML media links in workerd with attributes, entities, and deduped indices", () => {
-	const occurrences = extractMediaUsageOccurrences({
+it("extracts HTML media links in workerd with attributes, entities, and deduped indices", async () => {
+	const occurrences = await extractMediaUsageOccurrences({
 		fields: [{ slug: "body", type: "portableText" }],
 		data: {
 			body: [
