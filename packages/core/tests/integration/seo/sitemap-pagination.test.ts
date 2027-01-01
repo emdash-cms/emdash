@@ -101,6 +101,37 @@ describeEachDialect("sitemap pagination", (dialect) => {
 		}
 	});
 
+	it("keeps sitemap metadata separate when a draft in another collection shares the post ID", async () => {
+		await new SchemaRegistry(ctx.db).createCollection({
+			slug: "page",
+			label: "Pages",
+			labelSingular: "Page",
+			hasSeo: true,
+		});
+		await sql`INSERT INTO ec_post (id, slug, status, locale, updated_at)
+			VALUES ('shared', 'story', 'published', 'en', '2025-01-01')`.execute(ctx.db);
+		await sql`INSERT INTO ec_page (id, slug, status, locale)
+			VALUES ('shared', 'draft', 'draft', 'en')`.execute(ctx.db);
+		await sql`INSERT INTO _emdash_seo (collection, content_id, seo_image, updated_at)
+			VALUES ('page', 'shared', '/draft.png', '2025-02-01')`.execute(ctx.db);
+
+		const urls = { siteUrl: "https://example.com" };
+		const child = await handleSitemapData(ctx.db, "post", { urls });
+		expect(child.data?.collections[0]?.entries).toEqual([
+			expect.objectContaining({ id: "shared", image: null, updatedAt: "2025-01-01T00:00:00.000Z" }),
+		]);
+
+		await new SeoRepository(ctx.db).upsert("post", "shared", { canonical: "/elsewhere" });
+		await sql`INSERT INTO ec_post (id, slug, status, locale, updated_at)
+			VALUES ('visible', 'news', 'published', 'en', '2025-03-01')`.execute(ctx.db);
+		const index = await handleSitemapIndexData(ctx.db, 1, urls);
+		expect(index.data?.sitemaps).toEqual([
+			{ collection: "post", page: 2, lastmod: "2025-03-01T00:00:00.000Z" },
+		]);
+		const filtered = await handleSitemapData(ctx.db, "post", { urls });
+		expect(filtered.data?.collections[0]?.entries.map((entry) => entry.id)).toEqual(["visible"]);
+	});
+
 	it("keeps the page number and latest eligible timestamp across canonical overrides", async () => {
 		await sql`INSERT INTO ec_post (id, slug, status, locale, updated_at) VALUES
 			('a', 'one', 'published', 'en', '2025-01-01'),
