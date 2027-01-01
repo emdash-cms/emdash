@@ -48,6 +48,7 @@ const GOOGLE_SUPPORTED_LOGO_MIMES = new Set([
 ]);
 
 const GOOGLE_SUPPORTED_LOGO_EXTS = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
+const AREA_SERVED_LINE_BREAK_RE = /\r?\n/;
 
 function trimOptional(value?: string): string | undefined {
 	const trimmed = value?.trim();
@@ -672,7 +673,7 @@ export function SeoSettings() {
 									onChange={(e) =>
 										updateIdentity((current) => ({
 											...current,
-											areaServed: e.target.value.split(/\r?\n/),
+											areaServed: e.target.value.split(AREA_SERVED_LINE_BREAK_RE),
 										}))
 									}
 								/>
