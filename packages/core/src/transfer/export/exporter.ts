@@ -28,7 +28,12 @@ import type { Storage } from "../../storage/types.js";
 import { VERSION } from "../../version.js";
 import { TransferError, isTransferError, type TransferErrorCode } from "../errors.js";
 import { compareUtf16 } from "../format/canonical.js";
-import { KIND_FEATURE, requiredFeaturesFor, type SitePackageFeature } from "../format/features.js";
+import {
+	KIND_FEATURE,
+	requiredFeaturesFor,
+	usesSiteIdentityFeature,
+	type SitePackageFeature,
+} from "../format/features.js";
 import { RECORD_KINDS, type RecordKind, type SitePackageRecord } from "../format/kinds.js";
 import { TRANSFER_LIMITS } from "../format/limits.js";
 import {
@@ -158,6 +163,7 @@ const exportSummarySchema = z.strictObject({
 	chunks: z.record(z.string(), z.array(count)),
 	locales: z.array(z.string()),
 	trash: z.boolean(),
+	siteIdentity: z.boolean().default(false),
 	/** `code:kind` → count of declared export transformations. */
 	adjustments: z.record(z.string(), count),
 	fenceVerified: z.boolean(),
@@ -172,6 +178,7 @@ function emptySummary(): ExportSummary {
 		chunks: {},
 		locales: [],
 		trash: false,
+		siteIdentity: false,
 		adjustments: {},
 		fenceVerified: false,
 		index: [],
@@ -688,6 +695,7 @@ class ExportStep {
 				}
 				if ("locale" in record && typeof record.locale === "string") locales.add(record.locale);
 				if (record.kind === "entry" && record.deletedAt !== undefined) summary.trash = true;
+				if (usesSiteIdentityFeature(record)) summary.siteIdentity = true;
 			}
 			if (page.done) {
 				kindDone = true;
@@ -869,6 +877,7 @@ class ExportStep {
 		const locales = new Set([...summary.locales, defaultLocale]);
 		if (locales.size > 1) features.add("i18n");
 		if (summary.trash) features.add("trash");
+		if (summary.siteIdentity) features.add("site_identity");
 		const featureList = [...features].toSorted(compareUtf16);
 
 		const transformations: ExportTransformation[] = [];

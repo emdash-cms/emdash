@@ -50,6 +50,57 @@ test.describe("Bylines", () => {
 		).toBeVisible({ timeout: 5000 });
 	});
 
+	test("saves guest byline profile links across reload", async ({ admin, page, serverInfo }) => {
+		const unique = Date.now();
+		const name = `Profile Links Byline ${unique}`;
+		const slug = `profile-links-byline-${unique}`;
+		const profileValue = `e2e-byline-${unique}`;
+		const headers = apiHeaders(serverInfo.token, serverInfo.baseUrl);
+		const createResponse = await fetch(`${serverInfo.baseUrl}/_emdash/api/admin/bylines`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ displayName: name, slug, isGuest: true }),
+		});
+		expect(createResponse.ok).toBe(true);
+		const created = (await createResponse.json()) as { data: { id: string } };
+		const bylineId = created.data.id;
+
+		await admin.goto("/bylines");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+		await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
+
+		await page.getByRole("button", { name: "Add Profile Link" }).click();
+		const profileDialog = page.getByRole("dialog").last();
+		await profileDialog.getByRole("textbox", { name: "Handle or URL" }).fill(profileValue);
+		await profileDialog.getByRole("switch", { name: 'Verify identity with rel="me"' }).click();
+		await profileDialog.getByRole("button", { name: "Add", exact: true }).click();
+		await expect(page.getByText(profileValue, { exact: true })).toBeVisible();
+
+		const saveResponse = page.waitForResponse(
+			(response) =>
+				response.url().includes(`/api/admin/bylines/${bylineId}`) &&
+				response.request().method() === "PUT" &&
+				response.ok(),
+		);
+		await page.getByRole("button", { name: "Save", exact: true }).click();
+		await saveResponse;
+
+		const getResponse = await fetch(`${serverInfo.baseUrl}/_emdash/api/admin/bylines/${bylineId}`, {
+			headers,
+		});
+		expect(getResponse.ok).toBe(true);
+		const byline = (await getResponse.json()) as {
+			data: { profileLinks: Array<{ value: string; relMe: boolean }> };
+		};
+		expect(byline.data.profileLinks).toContainEqual(
+			expect.objectContaining({ value: profileValue, relMe: true }),
+		);
+
+		await page.getByRole("button", { name: `Edit ${name}`, exact: true }).click();
+		await expect(page.getByText(profileValue, { exact: true })).toBeVisible();
+	});
+
 	test("sets a byline avatar via the media picker and preserves it across edits (#1250)", async ({
 		admin,
 		page,

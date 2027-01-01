@@ -13,6 +13,7 @@ export default defineConfig({
 		"src/json-values.ts",
 		"src/portable-text-marks.ts",
 		"src/api-path.ts",
+		"src/profile-link-validation.ts",
 	],
 	format: ["esm"],
 	dts: true,

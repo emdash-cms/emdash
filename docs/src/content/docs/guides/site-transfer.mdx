@@ -39,7 +39,7 @@ The package stores JSON values, such as JSON fields and Portable Text, with thei
 
 ### Portable settings
 
-Only these settings are exported: `site:title`, `site:tagline`, `site:logo`, `site:favicon`, `site:postsPerPage`, `site:dateFormat`, `site:timezone`, `site:social`, `site:seo`, `emdash:site_title`, `emdash:site_tagline`, and `emdash:locale`.
+Only these settings are exported: `site:title`, `site:tagline`, `site:logo`, `site:favicon`, `site:identity`, `site:postsPerPage`, `site:dateFormat`, `site:timezone`, `site:social`, `site:seo`, `emdash:site_title`, `emdash:site_tagline`, and `emdash:locale`.
 
 The target site keeps its own site URL (`site:url` and `emdash:site_url`), staging status (`site:staging`), site ID, setup state, and backup settings. An import never overwrites them.
 
@@ -47,7 +47,7 @@ The import plan asks whether to keep the target's title and tagline, which the s
 
 ### Principals
 
-A user account never moves with a package. For each origin user that content, revisions, media, bylines, or comments refer to, the package carries a principal: the user's ID, display name, and email address. A principal has no role, password, passkey, session, or token.
+A user account never moves with a package. For each origin user that content, revisions, media, bylines, or comments refer to, the package carries a principal: the user's ID, display name, email address, and, when set, profile links. A principal has no role, password, passkey, session, or token. Import does not apply principal profile links to a mapped target user; mapping assigns content ownership and does not authorize changes to that user's profile.
 
 During import, you map each principal to a user on the target site or leave it unmapped. See [map authors to target users](#map-authors-to-target-users).
 

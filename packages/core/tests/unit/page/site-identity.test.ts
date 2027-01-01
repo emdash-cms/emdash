@@ -17,6 +17,25 @@
 import { describe, it, expect } from "vitest";
 
 import { renderSiteIdentity } from "../../../src/page/site-identity.js";
+import type { BylineInfo } from "../../../src/plugins/types.js";
+
+function author(
+	id: string,
+	displayName: string,
+	profileLinks: NonNullable<BylineInfo["profileLinks"]>,
+) {
+	return {
+		id,
+		slug: id,
+		displayName,
+		bio: null,
+		websiteUrl: null,
+		avatarMediaId: null,
+		locale: "en",
+		translationGroup: id,
+		profileLinks,
+	};
+}
 
 describe("renderSiteIdentity", () => {
 	it("returns empty string when no input provided", () => {
@@ -86,5 +105,122 @@ describe("renderSiteIdentity", () => {
 		expect(html).not.toContain("<script>");
 		expect(html).toContain("&quot;");
 		expect(html).toContain("&lt;");
+	});
+	it('emits rel="me" for verified https-resolving site links only', () => {
+		const html = renderSiteIdentity({
+			identity: {
+				links: [
+					{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: true },
+					{
+						id: "masto",
+						platform: "mastodon",
+						value: "https://mastodon.social/@alice",
+						sameAs: true,
+						relMe: true,
+					},
+					{
+						id: "http",
+						platform: "custom",
+						value: "http://example.com/alice",
+						sameAs: true,
+						relMe: true,
+					},
+					{ id: "off", platform: "twitter", value: "alice", sameAs: true, relMe: false },
+					{ id: "wechat", platform: "wechat", value: "wxid_alice", sameAs: true, relMe: true },
+				],
+			},
+		});
+
+		expect(html).toBe(
+			[
+				'<link rel="me" href="https://github.com/alice">',
+				'<link rel="me" href="https://mastodon.social/@alice">',
+			].join("\n"),
+		);
+	});
+
+	it('omits malformed Mastodon instances from rel="me" output', () => {
+		const html = renderSiteIdentity({
+			identity: {
+				links: [
+					{
+						id: "malformed-mastodon",
+						platform: "mastodon",
+						value: "@alice@evil.com:bad.test",
+						relMe: true,
+					},
+				],
+			},
+		});
+
+		expect(html).toBe("");
+	});
+
+	it('includes author archive rel="me" links and deduplicates site links', () => {
+		const html = renderSiteIdentity({
+			identity: {
+				links: [{ id: "site", platform: "github", value: "acme", relMe: true }],
+			},
+			authors: [
+				author("alice", "Alice", [
+					{ id: "author", platform: "github", value: "alice", relMe: true },
+					{ id: "site-duplicate", platform: "github", value: "acme", relMe: true },
+					{ id: "unverified", platform: "twitter", value: "alice", relMe: false },
+				]),
+			],
+		});
+
+		expect(html).toBe(
+			[
+				'<link rel="me" href="https://github.com/acme">',
+				'<link rel="me" href="https://github.com/alice">',
+			].join("\n"),
+		);
+	});
+
+	it("keeps links with matching IDs from different authors", () => {
+		const html = renderSiteIdentity({
+			authors: [
+				author("alice", "Alice", [
+					{ id: "link-github", platform: "github", value: "alice", relMe: true },
+				]),
+				author("bob", "Bob", [
+					{ id: "link-github", platform: "github", value: "bob", relMe: true },
+				]),
+			],
+		});
+
+		expect(html).toBe(
+			[
+				'<link rel="me" href="https://github.com/alice">',
+				'<link rel="me" href="https://github.com/bob">',
+			].join("\n"),
+		);
+	});
+
+	it('escapes rel="me" href values and drops invalid stored links', () => {
+		const html = renderSiteIdentity({
+			identity: {
+				links: [
+					{
+						id: "bad-inject",
+						platform: "custom",
+						label: "Bad",
+						value: "javascript:alert(1)",
+						relMe: true,
+					},
+					{
+						id: "quoted",
+						platform: "custom",
+						label: "Quoted",
+						value: 'https://example.com/"onload="x',
+						relMe: true,
+					},
+				],
+			},
+		});
+
+		expect(html).toContain('href="https://example.com/&quot;onload=&quot;x"');
+		expect(html).not.toContain("javascript:");
 	});
 });

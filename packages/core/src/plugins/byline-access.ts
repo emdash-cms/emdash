@@ -9,6 +9,8 @@ import {
 import type { Database } from "../database/types.js";
 import { validateIdentifier } from "../database/validate.js";
 import { localeMatches } from "../i18n/query.js";
+import { normalizeProfileLinks } from "../identity/links.js";
+import type { ProfileLink } from "../identity/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../utils/chunks.js";
 import type { BylineAccess, BylineCreditInfo, BylineInfo } from "./types.js";
 
@@ -26,9 +28,30 @@ interface PublicBylineFields {
 	avatarMediaId: string | null;
 	locale: string;
 	translationGroup: string | null;
+	jobTitle?: string | null;
+	profileLinks?: ProfileLink[] | null;
+	userId?: string | null;
+	user_profile_links?: string | null;
+	profile_links?: string | null;
+}
+
+function parsePublicProfileLinks(raw: string | null | undefined): ProfileLink[] | undefined {
+	if (!raw) return undefined;
+	try {
+		return normalizeProfileLinks(JSON.parse(raw));
+	} catch {
+		return [];
+	}
 }
 
 export function toBylineInfo(byline: PublicBylineFields): BylineInfo {
+	const profileLinks =
+		byline.profileLinks ??
+		parsePublicProfileLinks(
+			byline.userId !== null && byline.userId !== undefined
+				? byline.user_profile_links
+				: byline.profile_links,
+		);
 	return {
 		id: byline.id,
 		slug: byline.slug,
@@ -38,6 +61,8 @@ export function toBylineInfo(byline: PublicBylineFields): BylineInfo {
 		avatarMediaId: byline.avatarMediaId,
 		locale: byline.locale,
 		translationGroup: byline.translationGroup ?? byline.id,
+		...(byline.jobTitle !== undefined ? { jobTitle: byline.jobTitle } : {}),
+		...(profileLinks !== undefined ? { profileLinks } : {}),
 	};
 }
 
@@ -58,16 +83,21 @@ function clampListLimit(limit: number | undefined): number {
 function selectPublicBylines(db: Kysely<Database>) {
 	return db
 		.selectFrom("_emdash_bylines")
+		.leftJoin("users as u", "u.id", "_emdash_bylines.user_id")
 		.select([
-			"id",
-			"slug",
-			"display_name as displayName",
-			"bio",
-			"website_url as websiteUrl",
-			"avatar_media_id as avatarMediaId",
-			"locale",
-			"translation_group as translationGroup",
-			"created_at as createdAt",
+			"_emdash_bylines.id as id",
+			"_emdash_bylines.slug as slug",
+			"_emdash_bylines.display_name as displayName",
+			"_emdash_bylines.bio as bio",
+			"_emdash_bylines.website_url as websiteUrl",
+			"_emdash_bylines.avatar_media_id as avatarMediaId",
+			"_emdash_bylines.locale as locale",
+			"_emdash_bylines.translation_group as translationGroup",
+			"_emdash_bylines.job_title as jobTitle",
+			"_emdash_bylines.user_id as userId",
+			"_emdash_bylines.profile_links as profile_links",
+			"u.profile_links as user_profile_links",
+			"_emdash_bylines.created_at as createdAt",
 		]);
 }
 
@@ -107,24 +137,29 @@ async function loadEntryRefs(
 export function createBylineAccess(db: Kysely<Database>): BylineAccess {
 	return {
 		async get(id) {
-			const row = await selectPublicBylines(db).where("id", "=", id).executeTakeFirst();
+			const row = await selectPublicBylines(db)
+				.where("_emdash_bylines.id", "=", id)
+				.executeTakeFirst();
 			return row ? toBylineInfo(row) : null;
 		},
 
 		async list(options) {
 			const limit = clampListLimit(options?.limit);
 			let query = selectPublicBylines(db)
-				.orderBy("created_at", "desc")
-				.orderBy("id", "desc")
+				.orderBy("_emdash_bylines.created_at", "desc")
+				.orderBy("_emdash_bylines.id", "desc")
 				.limit(limit + 1);
 			if (options?.locale !== undefined)
-				query = query.where(localeMatches("locale", options.locale));
+				query = query.where(localeMatches("_emdash_bylines.locale", options.locale));
 			if (options?.cursor) {
 				const decoded = decodeCursor(options.cursor);
 				query = query.where((eb) =>
 					eb.or([
-						eb("created_at", "<", decoded.orderValue),
-						eb.and([eb("created_at", "=", decoded.orderValue), eb("id", "<", decoded.id)]),
+						eb("_emdash_bylines.created_at", "<", decoded.orderValue),
+						eb.and([
+							eb("_emdash_bylines.created_at", "=", decoded.orderValue),
+							eb("_emdash_bylines.id", "<", decoded.id),
+						]),
 					]),
 				);
 			}

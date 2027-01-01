@@ -5,7 +5,23 @@
  * The resulting context is passed to EmDashHead / EmDashBodyStart / EmDashBodyEnd.
  */
 
-import type { BreadcrumbItem, PublicPageContext } from "../plugins/types.js";
+import type { BreadcrumbItem, BylineInfo, PublicPageContext } from "../plugins/types.js";
+
+function sanitizeBylineInfo(raw: BylineInfo): BylineInfo {
+	const clean: BylineInfo = {
+		id: raw.id,
+		slug: raw.slug,
+		displayName: raw.displayName,
+		bio: raw.bio,
+		websiteUrl: raw.websiteUrl,
+		avatarMediaId: raw.avatarMediaId,
+		locale: raw.locale,
+		translationGroup: raw.translationGroup,
+	};
+	if (raw.jobTitle !== undefined) clean.jobTitle = raw.jobTitle;
+	if (raw.profileLinks !== undefined) clean.profileLinks = raw.profileLinks;
+	return clean;
+}
 
 /** Fields shared by both input forms */
 interface PageContextFields {
@@ -30,6 +46,8 @@ interface PageContextFields {
 		modifiedTime?: string | null;
 		author?: string | null;
 	};
+	/** Byline information for author archive pages. */
+	authors?: BylineInfo[];
 	/** Site name for structured data and og:site_name */
 	siteName?: string;
 	/**
@@ -98,6 +116,7 @@ export function createPublicPageContext(input: CreatePublicPageContextInput): Pu
 			: undefined,
 		seo: input.seo,
 		articleMeta: input.articleMeta,
+		authors: input.authors?.map(sanitizeBylineInfo),
 		siteName: input.siteName,
 		breadcrumbs: input.breadcrumbs,
 		siteUrl: input.siteUrl,

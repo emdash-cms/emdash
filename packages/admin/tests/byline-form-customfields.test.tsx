@@ -193,6 +193,7 @@ describe("BylinesPage — custom-field inputs (Phase 6 of #1174)", () => {
 
 	it("forwards customFields in the PATCH body on save", async () => {
 		const byline = makeByline({
+			jobTitle: "Legacy fixed title",
 			customFields: { job_title: "Senior editor" },
 		});
 		vi.mocked(fetchBylines).mockResolvedValue({ items: [byline], nextCursor: undefined });
@@ -227,6 +228,7 @@ describe("BylinesPage — custom-field inputs (Phase 6 of #1174)", () => {
 		const [bylineId, body] = vi.mocked(updateByline).mock.calls[0]!;
 		expect(bylineId).toBe(byline.id);
 		expect(body.customFields).toEqual({ job_title: "Senior editor" });
+		expect(body).not.toHaveProperty("jobTitle");
 	});
 
 	it("omits customFields from the PATCH body when field-defs fail to load", async () => {

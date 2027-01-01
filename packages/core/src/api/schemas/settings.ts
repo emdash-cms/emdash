@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+	siteIdentityInputSchema,
+	siteIdentityResponseSchema,
+	validateProfileLinkValue,
+} from "../../identity/schemas.js";
 import { httpUrl } from "./common.js";
 
 // ---------------------------------------------------------------------------
@@ -16,14 +21,23 @@ const mediaReferenceInput = z.object({
 	alt: z.string().optional(),
 });
 
-const socialSettings = z.object({
-	twitter: z.string().optional(),
-	github: z.string().optional(),
-	facebook: z.string().optional(),
-	instagram: z.string().optional(),
-	linkedin: z.string().optional(),
-	youtube: z.string().optional(),
-});
+const socialSettings = z
+	.object({
+		twitter: z.string().optional(),
+		github: z.string().optional(),
+		facebook: z.string().optional(),
+		instagram: z.string().optional(),
+		linkedin: z.string().optional(),
+		youtube: z.string().optional(),
+	})
+	.strict()
+	.superRefine((social, context) => {
+		for (const [platform, value] of Object.entries(social)) {
+			if (typeof value !== "string" || !value.trim()) continue;
+			const error = validateProfileLinkValue(platform, value);
+			if (error) context.addIssue({ code: "custom", path: [platform], message: error });
+		}
+	});
 
 const seoSettingsInput = z.object({
 	titleSeparator: z.string().max(10).optional(),
@@ -45,6 +59,7 @@ export const settingsUpdateBody = z
 		postsPerPage: z.number().int().min(1).max(100).optional(),
 		dateFormat: z.string().optional(),
 		timezone: z.string().optional(),
+		identity: siteIdentityInputSchema.nullable().optional(),
 		social: socialSettings.optional(),
 		seo: seoSettingsInput.optional(),
 	})
@@ -93,6 +108,7 @@ export const siteSettingsSchema = z
 		postsPerPage: z.number().int().optional(),
 		dateFormat: z.string().optional(),
 		timezone: z.string().optional(),
+		identity: siteIdentityResponseSchema.optional(),
 		social: socialSettings.optional(),
 		seo: seoSettingsResponse.optional(),
 	})

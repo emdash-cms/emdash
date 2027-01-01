@@ -19,6 +19,7 @@ import {
 	createRouter,
 	createRootRouteWithContext,
 	createRoute,
+	redirect,
 	Outlet,
 	Link,
 	useParams,
@@ -73,10 +74,10 @@ import { CacheSettings } from "./components/settings/CacheSettings.js";
 import { EmailSettings } from "./components/settings/EmailSettings";
 import { GeneralSettings } from "./components/settings/GeneralSettings";
 import { MediaUsageSettings } from "./components/settings/MediaUsageSettings";
+import { ProfileSettings } from "./components/settings/ProfileSettings";
 import { SecuritySettings } from "./components/settings/SecuritySettings";
 import { SeoSettings } from "./components/settings/SeoSettings";
 import { SidebarsSettings } from "./components/settings/SidebarsSettings";
-import { SocialSettings } from "./components/settings/SocialSettings";
 import { TransferSettings } from "./components/settings/TransferSettings";
 import { SetupWizard } from "./components/SetupWizard";
 import { Shell } from "./components/Shell";
@@ -493,8 +494,8 @@ const loginRoute = createRoute({
 function LoginPageWrapper() {
 	// Extract redirect URL from query params, sanitized to prevent open redirect / XSS
 	const searchParams = new URLSearchParams(window.location.search);
-	const redirect = sanitizeRedirectUrl(searchParams.get("redirect") || "/_emdash/admin");
-	return <LoginPage redirectUrl={redirect} />;
+	const redirectUrl = sanitizeRedirectUrl(searchParams.get("redirect") || "/_emdash/admin");
+	return <LoginPage redirectUrl={redirectUrl} />;
 }
 
 const magicLinkConfirmRoute = createRoute({
@@ -509,8 +510,8 @@ const magicLinkConfirmRoute = createRoute({
 });
 
 function MagicLinkConfirmPageWrapper() {
-	const { token, redirect } = useSearch({ from: "/login/magic-link" });
-	const safeRedirect = sanitizeRedirectUrl(redirect || "/_emdash/admin");
+	const { token, redirect: redirectParam } = useSearch({ from: "/login/magic-link" });
+	const safeRedirect = sanitizeRedirectUrl(redirectParam || "/_emdash/admin");
 	return <MagicLinkConfirmPage token={token ?? null} redirectUrl={safeRedirect} />;
 }
 
@@ -3360,22 +3361,20 @@ const generalSettingsRoute = createRoute({
 	},
 });
 
-// Social settings route
+const profileSettingsRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/settings/profile",
+	component: ProfileSettings,
+});
+
 const socialSettingsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/settings/social",
-	component: () => (
-		<RequireAdmin>
-			<SocialSettings />
-		</RequireAdmin>
-	),
-	staticData: {
-		pageTitle: msg`Social Settings`,
-		breadcrumb: { parent: "/settings", label: msg`Social Links` },
+	beforeLoad: () => {
+		throw redirect({ to: "/settings/seo", replace: true });
 	},
 });
 
-// SEO settings route
 const seoSettingsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/settings/seo",
@@ -4131,6 +4130,7 @@ const adminRoutes = adminLayoutRoute.addChildren([
 	settingsRoute,
 	mediaUsageSettingsRoute,
 	generalSettingsRoute,
+	profileSettingsRoute,
 	socialSettingsRoute,
 	seoSettingsRoute,
 	cacheSettingsRoute,

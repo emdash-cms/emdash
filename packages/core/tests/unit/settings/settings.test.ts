@@ -17,6 +17,7 @@ import { runWithContext } from "../../../src/request-context.js";
 import {
 	getPluginSettingWithDb,
 	getPluginSettingsWithDb,
+	getSiteIdentityWithDb,
 	getSiteSetting,
 	getSiteSettings,
 	getSiteSettingWithDb,
@@ -75,6 +76,143 @@ describe("Site Settings", () => {
 			const settings = await getSiteSettingsWithDb(db);
 			expect(settings.social?.twitter).toBe("@handle");
 			expect(settings.social?.github).toBe("user");
+		});
+
+		it("stores identity links and synchronizes legacy social map", async () => {
+			await setSiteSettings(
+				{
+					identity: {
+						type: "Organization",
+						links: [
+							{
+								id: "mastodon",
+								platform: "mastodon",
+								value: "https://mastodon.social/@alice",
+								sameAs: true,
+								relMe: true,
+							},
+							{ id: "github", platform: "github", value: "alice", sameAs: true, relMe: true },
+						],
+					},
+				},
+				db,
+			);
+
+			const settings = await getSiteSettingsWithDb(db);
+			expect(settings.identity?.links).toHaveLength(2);
+			expect(settings.identity?.links?.[0]?.platform).toBe("mastodon");
+			expect(settings.identity?.links?.[0]?.relMe).toBe(true);
+			expect(settings.social?.github).toBe("alice");
+
+			const identityRow = await db
+				.selectFrom("options")
+				.where("name", "=", "site:identity")
+				.select("value")
+				.executeTakeFirst();
+			expect(JSON.parse(identityRow?.value || "{}").links).toHaveLength(2);
+		});
+
+		it("merges legacy social updates into existing identity links without dropping custom links", async () => {
+			await setSiteSettings(
+				{
+					identity: {
+						type: "Organization",
+						links: [
+							{
+								id: "my-blog",
+								platform: "custom",
+								label: "My blog",
+								value: "https://blog.example.com",
+								sameAs: true,
+								relMe: false,
+							},
+							{
+								id: "gh-work",
+								platform: "github",
+								value: "https://github.com/alice-work",
+								sameAs: true,
+								relMe: true,
+							},
+						],
+					},
+				},
+				db,
+			);
+
+			await setSiteSettings({ social: { twitter: "@alice" } }, db);
+
+			const settings = await getSiteSettingsWithDb(db);
+			expect(settings.identity?.links).toHaveLength(3);
+			expect(settings.identity?.links?.find((l) => l.id === "my-blog")?.value).toBe(
+				"https://blog.example.com",
+			);
+			const gh = settings.identity?.links?.find((l) => l.platform === "github");
+			expect(gh?.value).toBe("https://github.com/alice-work");
+			expect(gh?.relMe).toBe(true);
+			const tw = settings.identity?.links?.find((l) => l.platform === "twitter");
+			expect(tw?.value).toBe("@alice");
+			expect(tw?.relMe).toBe(false);
+			expect(settings.social?.twitter).toBe("@alice");
+			expect(settings.social?.github).toBe("alice-work");
+		});
+
+		it("rejects invalid legacy social values when no identity exists", async () => {
+			await expect(
+				setSiteSettings({ social: { twitter: "javascript:alert(1)" } }, db),
+			).rejects.toThrow(/twitter.*URL must use http or https scheme/);
+
+			expect((await getSiteSettingsWithDb(db)).social).toBeUndefined();
+		});
+
+		it("rejects invalid legacy social values when merging into identity", async () => {
+			await setSiteSettings(
+				{
+					identity: {
+						type: "Organization",
+						links: [
+							{ id: "github", platform: "github", value: "alice", sameAs: true, relMe: false },
+						],
+					},
+				},
+				db,
+			);
+			const before = await getSiteSettingsWithDb(db);
+
+			await expect(
+				setSiteSettings({ social: { twitter: "javascript:alert(1)" } }, db),
+			).rejects.toThrow(/twitter.*URL must use http or https scheme/);
+
+			expect((await getSiteSettingsWithDb(db)).identity?.links).toEqual(before.identity?.links);
+			expect((await getSiteSettingsWithDb(db)).social).toEqual(before.social);
+		});
+
+		it("synthesizes identity from legacy social map when identity is absent", async () => {
+			await setSiteSettings({ social: { twitter: "@alice", github: "alice" } }, db);
+
+			const settings = await getSiteSettingsWithDb(db);
+			expect(settings.social?.twitter).toBe("@alice");
+			expect(settings.social?.github).toBe("alice");
+
+			const identity = await getSiteIdentityWithDb(db);
+			expect(identity.type).toBe("Organization");
+			expect(identity.links).toEqual([
+				{
+					id: "legacy-twitter",
+					platform: "twitter",
+					label: "X (Twitter)",
+					value: "@alice",
+					sameAs: true,
+					relMe: false,
+				},
+				{
+					id: "legacy-github",
+					platform: "github",
+					label: "GitHub",
+					value: "alice",
+					sameAs: true,
+					relMe: false,
+				},
+			]);
 		});
 
 		it("should store logo with mediaId", async () => {
@@ -530,6 +668,20 @@ describe("Site Settings caching", () => {
 		vi.restoreAllMocks();
 	});
 
+	it("loads legacy social from identity without an extra options query", async () => {
+		const { db, queries, reset } = await setupCountingDb();
+		await new OptionsRepository(db).set("site:identity", {
+			type: "Organization",
+			links: [{ id: "github", platform: "github", value: "alice", sameAs: true, relMe: false }],
+		});
+		reset();
+
+		const social = await getSiteSettingWithDb("social", db);
+
+		expect(social).toEqual({ github: "alice" });
+		expect(queries).toHaveLength(1);
+	});
+
 	it("refreshes settings changed by another isolate after 30 seconds", async () => {
 		const { db, queries, reset } = await setupCountingDb();
 		const now = Date.now();
@@ -772,17 +924,17 @@ describe("Site Settings caching", () => {
 			await getSiteSettings();
 		});
 
-		const original = OptionsRepository.prototype.setMany;
-		OptionsRepository.prototype.setMany = async () => {
-			throw new Error("simulated partial-write failure");
+		const original = OptionsRepository.prototype.writeMany;
+		OptionsRepository.prototype.writeMany = async () => {
+			throw new Error("simulated settings-write failure");
 		};
 
 		try {
 			await expect(setSiteSettings({ title: "Updated" }, db)).rejects.toThrow(
-				"simulated partial-write failure",
+				"simulated settings-write failure",
 			);
 		} finally {
-			OptionsRepository.prototype.setMany = original;
+			OptionsRepository.prototype.writeMany = original;
 		}
 
 		reset();
@@ -1036,5 +1188,32 @@ describe("Site settings public media URLs", () => {
 		const withoutResolver = await runWithContext({ editMode: false, db }, () => getSiteSettings());
 
 		expect(withoutResolver.logo?.url).toBe(`/_emdash/api/media/file/${logoKey}`);
+	});
+
+	it("resolves identity.logo and rewrites its storage public URL", async () => {
+		const repo = new MediaRepository(db);
+		const identityLogo = await repo.create({
+			filename: "publisher-logo.png",
+			mimeType: "image/png",
+			storageKey: "01KTRTJ6ZZZZZZZZZZZZZZZZZZ.png",
+		});
+		await setSiteSettings(
+			{
+				identity: {
+					type: "Organization",
+					logo: { mediaId: identityLogo.id, alt: "Publisher" },
+					links: [],
+				},
+			},
+			db,
+		);
+
+		const settings = await runWithContext({ editMode: false, db, publicMediaUrl }, () =>
+			getSiteSettings(),
+		);
+		expect(settings.identity?.logo?.url).toBe(
+			"https://media.example.com/01KTRTJ6ZZZZZZZZZZZZZZZZZZ.png",
+		);
+		expect(settings.identity?.logo?.alt).toBe("Publisher");
 	});
 });

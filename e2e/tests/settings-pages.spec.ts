@@ -1,7 +1,7 @@
 /**
  * Settings Pages E2E Tests
  *
- * Tests the Social, SEO, and Email settings sub-pages.
+ * Tests the SEO and Email settings sub-pages.
  * These are form-based pages that load settings from the API and save them.
  *
  * The primary class of bug we're catching: API response shape mismatches
@@ -12,73 +12,6 @@ import { test, expect } from "../fixtures";
 
 // API patterns
 const SETTINGS_API_PATTERN = /\/api\/settings$/;
-
-test.describe("Social Settings", () => {
-	test.beforeEach(async ({ admin }) => {
-		await admin.devBypassAuth();
-	});
-
-	test("page renders with heading and form", async ({ admin, page }) => {
-		await admin.goto("/settings/social");
-		await admin.waitForShell();
-		await admin.waitForLoading();
-
-		// Page heading
-		await expect(page.locator("h1")).toContainText("Social Links");
-
-		// Should show the social profiles section
-		await expect(page.locator("text=Social Profiles")).toBeVisible({ timeout: 10000 });
-	});
-
-	test("displays all social input fields", async ({ admin, page }) => {
-		await admin.goto("/settings/social");
-		await admin.waitForShell();
-		await admin.waitForLoading();
-
-		// Each social field should have a visible input with its label
-		for (const label of ["Twitter", "GitHub", "Facebook", "Instagram", "LinkedIn", "YouTube"]) {
-			await expect(page.locator(`label:has-text("${label}")`)).toBeVisible({ timeout: 5000 });
-		}
-
-		await expect(page.getByRole("button", { name: "Saved", exact: true }).first()).toBeVisible();
-	});
-
-	test("saves a social link and persists across reload", async ({ admin, page }) => {
-		await admin.goto("/settings/social");
-		await admin.waitForShell();
-		await admin.waitForLoading();
-
-		const testHandle = `@e2e-test-${Date.now()}`;
-
-		// Fill the first social input field (Twitter)
-		const firstInput = page.locator("form input").first();
-		await firstInput.fill(testHandle);
-
-		// Wait for the save response
-		const saveResponse = page.waitForResponse(
-			(res) =>
-				SETTINGS_API_PATTERN.test(res.url()) &&
-				res.request().method() === "POST" &&
-				res.status() === 200,
-			{ timeout: 15000 },
-		);
-
-		await page.getByRole("button", { name: "Save", exact: true }).first().click();
-		await saveResponse;
-
-		// Success banner should appear
-		await expect(page.locator("text=Social links saved")).toBeVisible({ timeout: 5000 });
-
-		// Reload the page
-		await admin.goto("/settings/social");
-		await admin.waitForShell();
-		await admin.waitForLoading();
-
-		// The value should persist
-		const firstInputAfterReload = page.locator("form input").first();
-		await expect(firstInputAfterReload).toHaveValue(testHandle, { timeout: 10000 });
-	});
-});
 
 test.describe("SEO Settings", () => {
 	test.beforeEach(async ({ admin }) => {
@@ -158,6 +91,107 @@ test.describe("SEO Settings", () => {
 			exact: true,
 		});
 		await expect(googleInputAfterReload).toHaveValue(testVerification, { timeout: 10000 });
+	});
+
+	test("preserves legacy social links when SEO settings are saved", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		const headers = {
+			"Content-Type": "application/json",
+			Authorization: `Bearer ${serverInfo.token}`,
+			"X-EmDash-Request": "1",
+			Origin: serverInfo.baseUrl,
+		};
+		const clearIdentity = await fetch(`${serverInfo.baseUrl}/_emdash/api/settings`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ identity: null }),
+		});
+		expect(clearIdentity.ok).toBe(true);
+
+		const legacyHandle = `legacy-${Date.now()}`;
+		const seedLegacySocial = await fetch(`${serverInfo.baseUrl}/_emdash/api/settings`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ social: { github: legacyHandle } }),
+		});
+		expect(seedLegacySocial.ok).toBe(true);
+
+		await admin.goto("/settings/seo");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+		await expect(page.getByText(legacyHandle, { exact: true })).toBeVisible();
+
+		await page
+			.getByRole("textbox", { name: "Google Verification", exact: true })
+			.fill(`e2e-legacy-${Date.now()}`);
+		const saveResponse = page.waitForResponse(
+			(response) =>
+				SETTINGS_API_PATTERN.test(response.url()) &&
+				response.request().method() === "POST" &&
+				response.ok(),
+		);
+		await page.getByRole("button", { name: "Save", exact: true }).first().click();
+		await saveResponse;
+
+		const settingsResponse = await fetch(`${serverInfo.baseUrl}/_emdash/api/settings`, {
+			headers: { Authorization: `Bearer ${serverInfo.token}`, Origin: serverInfo.baseUrl },
+		});
+		expect(settingsResponse.ok).toBe(true);
+		const settings = (await settingsResponse.json()) as {
+			data: {
+				social?: { github?: string };
+				identity?: { links?: Array<{ platform: string; value: string }> };
+			};
+		};
+		expect(settings.data.social?.github).toBe(legacyHandle);
+		expect(
+			settings.data.identity?.links?.some(
+				(link) => link.platform === "github" && link.value === legacyHandle,
+			),
+		).toBe(true);
+
+		await admin.goto("/settings/seo");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+		await expect(page.getByText(legacyHandle, { exact: true })).toBeVisible();
+	});
+});
+
+test.describe("Profile Settings", () => {
+	test.beforeEach(async ({ admin }) => {
+		await admin.devBypassAuth();
+	});
+
+	test("saves the signed-in user's profile links across reload", async ({ admin, page }) => {
+		const profileValue = `e2e-user-${Date.now()}`;
+		await admin.goto("/settings/profile");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+
+		await page.getByRole("button", { name: "Add Profile Link" }).click();
+		const dialog = page.getByRole("dialog");
+		await dialog.getByRole("textbox", { name: "Handle or URL" }).fill(profileValue);
+		await dialog.getByRole("switch", { name: 'Verify identity with rel="me"' }).click();
+		await dialog.getByRole("button", { name: "Add", exact: true }).click();
+		await expect(page.getByText(profileValue, { exact: true })).toBeVisible();
+
+		const saveResponse = page.waitForResponse(
+			(response) =>
+				response.url().includes("/api/auth/me") &&
+				response.request().method() === "POST" &&
+				response.ok(),
+		);
+		await page.getByRole("button", { name: "Save", exact: true }).first().click();
+		await saveResponse;
+		await expect(page.getByText("Profile links saved", { exact: true })).toBeVisible();
+
+		await admin.goto("/settings/profile");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+		await expect(page.getByText(profileValue, { exact: true })).toBeVisible();
 	});
 });
 

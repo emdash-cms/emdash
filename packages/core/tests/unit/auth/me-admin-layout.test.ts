@@ -328,7 +328,27 @@ describeEachDialect("/_emdash/api/auth/me admin layout", (dialect) => {
 			avatarUrl: null,
 			isFirstLogin: false,
 			adminLayout: null,
+			profileLinks: [],
 		});
+	});
+
+	it("returns the user's persisted profile links", async () => {
+		const user = await createUser();
+		const profileLinks = [
+			{
+				id: "github",
+				platform: "github",
+				label: "GitHub",
+				value: "ada",
+				sameAs: false,
+				relMe: true,
+			},
+		];
+		await users.update(user.id, { profileLinks });
+
+		const res = await get(db, user);
+		expect(res.status).toBe(200);
+		expect((await res.json()).data.profileLinks).toEqual(profileLinks);
 	});
 });
 
@@ -380,11 +400,12 @@ describe("/_emdash/api/auth/me statement counts [sqlite]", () => {
 		expect(queries).toHaveLength(1);
 	});
 
-	it("reads the layout without a query outside playground", async () => {
+	it("reads persisted current-user data with one query", async () => {
 		const user = await createUser();
 		await get(db, user);
-		expect(queries).toHaveLength(0);
+		expect(queries).toHaveLength(1);
 
+		queries.length = 0;
 		await get(db, playgroundUser(user), { playground: true });
 		expect(queries).toHaveLength(1);
 	});

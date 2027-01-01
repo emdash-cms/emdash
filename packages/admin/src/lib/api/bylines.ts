@@ -9,6 +9,7 @@ import {
 	throwResponseError,
 	type FindManyResult,
 } from "./client.js";
+import type { ProfileLink } from "./settings.js";
 
 /**
  * Runtime value type for a byline custom field (Discussion #1174).
@@ -27,6 +28,8 @@ export interface BylineSummary {
 	/** Storage key of the avatar's media file, when the server joined it. */
 	avatarStorageKey?: string | null;
 	websiteUrl: string | null;
+	jobTitle?: string | null;
+	profileLinks?: ProfileLink[];
 	userId: string | null;
 	isGuest: boolean;
 	createdAt: string;
@@ -53,6 +56,8 @@ export interface BylineInput {
 	bio?: string | null;
 	avatarMediaId?: string | null;
 	websiteUrl?: string | null;
+	jobTitle?: string | null;
+	profileLinks?: ProfileLink[];
 	userId?: string | null;
 	isGuest?: boolean;
 	/**
@@ -85,6 +90,8 @@ export interface BylineTranslationInput {
 	bio?: string | null;
 	avatarMediaId?: string | null;
 	websiteUrl?: string | null;
+	jobTitle?: string | null;
+	profileLinks?: ProfileLink[];
 }
 
 export interface BylineCreditInput {

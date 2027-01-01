@@ -213,6 +213,8 @@ describeEachDialect("site export", (dialect) => {
 		expect(manifest.features).toEqual(
 			expect.arrayContaining(["comments", "i18n", "media", "principals", "trash"]),
 		);
+		expect(manifest.features).not.toContain("site_identity");
+		expect(manifest.requiredFeatures).not.toContain("site_identity");
 
 		// Every hard reference in the package resolves inside it.
 		const index = new Map<string, Set<string>>();

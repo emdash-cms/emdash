@@ -2,11 +2,89 @@
  * Site settings APIs
  */
 
+import {
+	formatProfileLinkValueError,
+	PLATFORM_URL_DOMAINS,
+	validateProfileLinkValue as validateProfileLinkValueIssue,
+} from "@emdash-cms/internal-utils/profile-link-validation";
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
 import { apiPath } from "../../api-path.js";
 import { API_BASE_PATH, apiFetch, parseApiResponse } from "./client.js";
+
+export { PLATFORM_URL_DOMAINS };
+
+export interface ProfileLink {
+	id?: string;
+	platform: string;
+	value: string;
+	label?: string;
+	sameAs?: boolean;
+	relMe?: boolean;
+}
+
+export function validateProfileLinkValue(
+	platform: string,
+	value: string,
+	t: (msg: string) => string = (m) => m,
+): string | null {
+	const error = validateProfileLinkValueIssue(platform, value);
+	return error ? t(formatProfileLinkValueError(error)) : null;
+}
+
+export interface PostalAddress {
+	streetAddress?: string;
+	postalCode?: string;
+	addressLocality?: string;
+	addressRegion?: string;
+	addressCountry?: string;
+}
+
+export interface OrganizationIdentifier {
+	propertyID: string;
+	value: string;
+}
+
+export interface OrganizationPolicies {
+	publishingPrinciples?: string;
+	correctionsPolicy?: string;
+	ethicsPolicy?: string;
+	diversityPolicy?: string;
+	ownershipFundingInfo?: string;
+	actionableFeedbackPolicy?: string;
+}
+
+export interface SiteIdentity {
+	type: "Organization" | "Person";
+	name?: string;
+	alternateName?: string;
+	url?: string;
+	description?: string;
+	email?: string;
+	telephone?: string;
+	logo?: {
+		mediaId: string;
+		url?: string;
+		alt?: string;
+		contentType?: string;
+		width?: number;
+		height?: number;
+	};
+	image?: { mediaId: string; url?: string; alt?: string };
+	links?: ProfileLink[];
+	address?: PostalAddress;
+	areaServed?: string[];
+	foundingDate?: string;
+	identifiers?: OrganizationIdentifier[];
+	policies?: OrganizationPolicies;
+	parentOrganization?: {
+		name: string;
+		url?: string;
+	};
+	jobTitle?: string;
+	bylineId?: string;
+}
 
 export interface SiteSettings {
 	// Identity
@@ -14,6 +92,7 @@ export interface SiteSettings {
 	tagline?: string;
 	logo?: { mediaId: string; alt?: string; url?: string };
 	favicon?: { mediaId: string; url?: string };
+	identity?: SiteIdentity;
 
 	// URLs
 	url?: string;
@@ -31,6 +110,7 @@ export interface SiteSettings {
 		instagram?: string;
 		linkedin?: string;
 		youtube?: string;
+		[platform: string]: string | undefined;
 	};
 
 	// SEO
@@ -45,10 +125,11 @@ export interface SiteSettings {
 }
 export interface SiteSettingsUpdate extends Omit<
 	Partial<SiteSettings>,
-	"logo" | "favicon" | "seo"
+	"logo" | "favicon" | "seo" | "identity"
 > {
 	logo?: SiteSettings["logo"] | null;
 	favicon?: SiteSettings["favicon"] | null;
+	identity?: SiteIdentity | null;
 	seo?: Omit<NonNullable<SiteSettings["seo"]>, "defaultOgImage"> & {
 		defaultOgImage?: NonNullable<SiteSettings["seo"]>["defaultOgImage"] | null;
 	};
@@ -184,4 +265,22 @@ export async function invalidateCache(
 		body: JSON.stringify(input),
 	});
 	return parseApiResponse<CacheInvalidateResult>(response, i18n._(msg`Failed to invalidate cache`));
+}
+
+/**
+ * Update the signed-in user's public profile links.
+ */
+export async function updateCurrentUserProfileLinks(
+	profileLinks: ProfileLink[],
+): Promise<ProfileLink[]> {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/me`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ action: "setProfileLinks", profileLinks }),
+	});
+	const result = await parseApiResponse<{ profileLinks?: ProfileLink[] | null }>(
+		response,
+		i18n._(msg`Failed to update profile links`),
+	);
+	return result.profileLinks ?? [];
 }

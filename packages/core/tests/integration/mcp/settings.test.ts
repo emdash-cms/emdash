@@ -36,6 +36,19 @@ interface SiteSettingsResponse {
 	postsPerPage?: number;
 	dateFormat?: string;
 	timezone?: string;
+	identity?: {
+		type: "Organization" | "Person";
+		name?: string;
+		url?: string;
+		links?: Array<{
+			id: string;
+			platform: string;
+			label?: string;
+			value: string;
+			sameAs: boolean;
+			relMe: boolean;
+		}>;
+	};
 	social?: Record<string, string | undefined>;
 	seo?: Record<string, unknown>;
 }
@@ -485,5 +498,62 @@ describe("settings_update when src/pages/robots.txt overrides the injected route
 		expect(seo?.robotsTxt).toBeFalsy();
 		expect(seo?.disallowAiTraining).toBe(false);
 		expect(seo?.titleSeparator).toBe(" | ");
+	});
+});
+
+describe("settings_update identity", () => {
+	let db: Kysely<Database>;
+	let harness: McpHarness;
+
+	beforeEach(async () => {
+		db = await setupTestDatabase();
+		harness = await connectMcpHarness({ db, userId: ADMIN_ID, userRole: Role.ADMIN });
+	});
+
+	afterEach(async () => {
+		if (harness) await harness.cleanup();
+		await teardownTestDatabase(db);
+	});
+
+	it("updates and returns site identity", async () => {
+		const result = await harness.client.callTool({
+			name: "settings_update",
+			arguments: {
+				identity: {
+					type: "Organization",
+					name: "EmDash",
+					url: "https://emdash.cms",
+					links: [
+						{
+							id: "github-1",
+							platform: "github",
+							value: "https://github.com/emdashcms/emdash",
+							sameAs: true,
+							relMe: true,
+						},
+					],
+				},
+			},
+		});
+		expect(result.isError, extractText(result)).toBeFalsy();
+		const data = extractJson<SiteSettingsResponse>(result);
+		expect(data.identity?.type).toBe("Organization");
+		expect(data.identity?.name).toBe("EmDash");
+		expect(data.identity?.url).toBe("https://emdash.cms");
+		expect(data.identity?.links).toEqual([
+			{
+				id: "github-1",
+				platform: "github",
+				label: "GitHub",
+				value: "https://github.com/emdashcms/emdash",
+				sameAs: true,
+				relMe: true,
+			},
+		]);
+
+		const read = await harness.client.callTool({ name: "settings_get", arguments: {} });
+		expect(read.isError, extractText(read)).toBeFalsy();
+		const readData = extractJson<SiteSettingsResponse>(read);
+		expect(readData.identity?.links?.[0]?.value).toBe("https://github.com/emdashcms/emdash");
 	});
 });

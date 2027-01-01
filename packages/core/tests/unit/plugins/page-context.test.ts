@@ -153,4 +153,44 @@ describe("createPublicPageContext", () => {
 
 		expect(result.breadcrumbs).toEqual([]);
 	});
+
+	it("keeps author profile links and strips private byline fields", () => {
+		const result = createPublicPageContext({
+			url: "https://example.com/authors/alice",
+			kind: "custom",
+			pageType: "author",
+			authors: [
+				{
+					id: "byline-1",
+					slug: "alice",
+					displayName: "Alice",
+					bio: null,
+					websiteUrl: null,
+					avatarMediaId: null,
+					locale: "en",
+					translationGroup: "group-1",
+					profileLinks: [
+						{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: true },
+					],
+					userId: "user-1",
+					isGuest: false,
+					customFields: { privateNote: "private" },
+				} as never,
+			],
+		});
+
+		expect(result.authors).toEqual([
+			{
+				id: "byline-1",
+				slug: "alice",
+				displayName: "Alice",
+				bio: null,
+				websiteUrl: null,
+				avatarMediaId: null,
+				locale: "en",
+				translationGroup: "group-1",
+				profileLinks: [{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: true }],
+			},
+		]);
+	});
 });

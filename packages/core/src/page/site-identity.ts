@@ -9,23 +9,27 @@
  *   pipeline's `isSafeHref` allowlist rejects same-origin paths like
  *   `/_emdash/api/media/file/...` (which is correct for sandboxed plugin
  *   contributions, but blocks our own favicon URLs).
+ * - `rel="me"` verification must stay core-only so a sandboxed plugin
+ *   cannot claim ownership of a profile on the site's behalf.
  * - The data shape is fixed and small. Routing it through a generic
  *   deduper buys nothing.
  *
- * Currently emits only `<link rel="icon">`. Other site-identity tags
+ * Emits `<link rel="icon">` and `<link rel="me">`. Other site-identity tags
  * (`apple-touch-icon`, `theme-color`, `application-name`) need their own
  * configurable fields in `SiteSettings` before they ship; emitting them
  * automatically from the favicon would produce broken icons on iOS for
  * SVG favicons or blurry home-screen icons when the favicon is a small
  * PNG. Tracked separately.
- *
- * Templates that previously emitted their own `<link rel="icon">` are
- * getting their lines dropped in the same change that introduced this
- * helper.
  */
 
+import { filterValidProfileLinks } from "../identity/links.js";
+import { resolveProfileUrl } from "../identity/registry.js";
+import type { SiteIdentity } from "../identity/types.js";
+import type { BylineInfo } from "../plugins/types.js";
 import type { MediaReference } from "../settings/types.js";
 import { escapeHtmlAttr } from "./metadata.js";
+
+const HTTPS_URL_RE = /^https:\/\//i;
 
 /**
  * Subset of site settings consumed by `renderSiteIdentity`. Kept narrow
@@ -33,6 +37,44 @@ import { escapeHtmlAttr } from "./metadata.js";
  */
 export interface SiteIdentityInput {
 	favicon?: MediaReference;
+	identity?: Pick<SiteIdentity, "links"> | null;
+	authors?: BylineInfo[];
+}
+
+function collectBylineLinkLists(value: BylineInfo[] | undefined): unknown[][] {
+	if (!value) return [];
+	const linkLists: unknown[][] = [];
+	for (const entry of value) {
+		if (Array.isArray(entry.profileLinks)) {
+			linkLists.push(entry.profileLinks);
+		}
+	}
+	return linkLists;
+}
+
+function collectRelMeUrls(input: SiteIdentityInput): string[] {
+	const urls: string[] = [];
+	const seen = new Set<string>();
+
+	const addLinks = (links: unknown, source: string) => {
+		for (const link of filterValidProfileLinks(links, source)) {
+			if (link.relMe !== true) continue;
+			const resolved = resolveProfileUrl(link.platform, link.value);
+			if (!resolved || !HTTPS_URL_RE.test(resolved)) continue;
+			if (seen.has(resolved)) continue;
+			seen.add(resolved);
+			urls.push(resolved);
+		}
+	};
+
+	if (input.identity) {
+		addLinks(input.identity.links, "site:identity");
+	}
+	for (const links of collectBylineLinkLists(input.authors)) {
+		addLinks(links, "author profile links");
+	}
+
+	return urls;
 }
 
 /**
@@ -52,6 +94,10 @@ export function renderSiteIdentity(input: SiteIdentityInput | undefined): string
 		}
 		tag += ">";
 		parts.push(tag);
+	}
+
+	for (const url of collectRelMeUrls(input)) {
+		parts.push(`<link rel="me" href="${escapeHtmlAttr(url)}">`);
 	}
 
 	return parts.join("\n");

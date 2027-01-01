@@ -8,8 +8,10 @@ import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query"
 
 import { apiPath } from "../../api-path.js";
 import { apiFetch, onForbiddenResponse, parseApiResponse } from "./client.js";
+import type { ProfileLink } from "./settings.js";
 
 export const currentUserQueryKey = ["currentUser"] as const;
+export { updateCurrentUserProfileLinks } from "./settings.js";
 
 export interface CurrentUser {
 	id: string;
@@ -18,12 +20,8 @@ export interface CurrentUser {
 	role: number;
 	avatarUrl?: string;
 	isFirstLogin?: boolean;
-	/**
-	 * The stored sidebar layout as the server sent it. Read it through
-	 * `useAdminLayout()`, which validates it and adds unsaved changes. Absent
-	 * from older servers, which means "none".
-	 */
 	adminLayout?: unknown;
+	profileLinks?: ProfileLink[] | null;
 }
 
 async function fetchCurrentUser(): Promise<CurrentUser> {

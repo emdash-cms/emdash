@@ -237,6 +237,8 @@ const bylineInfoFields = {
 	avatarMediaId: anyValue,
 	locale: anyValue,
 	translationGroup: anyValue,
+	jobTitle: anyValue,
+	profileLinks: anyValue,
 } as const satisfies FieldsOf<BylineInfo>;
 
 /** Query parameters the host defines for its own credentials. */
@@ -306,6 +308,7 @@ const pageContextFields = {
 	content: { fields: pageContentFields },
 	seo: copiedValue,
 	articleMeta: copiedValue,
+	authors: copiedValue,
 	siteName: anyValue,
 	breadcrumbs: copiedValue,
 	siteUrl: anyValue,

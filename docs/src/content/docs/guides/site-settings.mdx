@@ -1,19 +1,19 @@
 ---
 title: Site Settings
-description: Read site identity, display, social, and SEO settings in Astro templates.
+description: Read site identity, display, and SEO settings in Astro templates.
 ---
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-Site settings hold values that apply across the site. Templates can use them for site identity, pagination, date handling, social profiles, and search metadata.
+Site settings hold values that apply across the site. Templates can use them for site identity, pagination, date handling, and search metadata.
 
 ## Configure settings
 
 Open **Settings** in the EmDash admin, then choose the page for the values you need:
 
 - **General** contains the site status (staging or live), site title, tagline, logo, favicon, public URL, posts per page, date format, and timezone. See [Hide a site until it goes live](/guides/seo/#hide-a-site-until-it-goes-live). Change the public URL with **Change domain**; see [Move to a New Domain](/guides/change-domain/).
-- **Social** contains profile handles for the supported social services.
-- **SEO** contains the title separator, default social image, verification values, `robots.txt` content, and the AI training opt-out. See [Built-in SEO Features](/guides/seo/) for what each one does.
+- **SEO** contains **Publisher Identity**, which describes the site as an organization or person and stores its profile links, as well as the title separator, default social image, verification values, `robots.txt` content, and the AI training opt-out. See [Built-in SEO Features](/guides/seo/) for what each one does.
+- **Profile** contains the signed-in user's profile links.
 
 <Steps>
 
@@ -29,13 +29,13 @@ Settings are optional until configured. A template should provide a suitable fal
 
 ## Read settings in a layout
 
-Use `getSiteSettings()` when a layout needs several values. It returns the configured keys as a partial object and resolves media references before returning them.
+Use `getSiteSettings()` when a layout needs several values. It returns the configured keys as a partial object and resolves media references before returning them. Use `getSiteIdentity()` when the template needs the publisher's Organization or Person details and profile links. If no publisher identity is configured, EmDash builds one from the site title, logo, URL, and legacy social settings.
 
 The following base layout uses site identity settings and lets `EmDashHead` apply the configured favicon, default social image, and site-wide verification metadata:
 
 ```astro title="src/layouts/Base.astro"
 ---
-import { getSiteSettings } from "emdash";
+import { getSiteIdentity, getSiteSettings } from "emdash";
 import { createPublicPageContext } from "emdash/page";
 import { EmDashHead } from "emdash/ui/hooks";
 
@@ -46,7 +46,8 @@ interface Props {
 
 const { title, description } = Astro.props;
 const settings = await getSiteSettings();
-const siteTitle = settings.title ?? "My site";
+const identity = await getSiteIdentity();
+const siteTitle = identity.name ?? settings.title ?? "My site";
 const fullTitle = title ? `${title} — ${siteTitle}` : siteTitle;
 const pageDescription = description ?? settings.tagline;
 
@@ -95,6 +96,8 @@ const page = createPublicPageContext({
 
 `EmDashHead` also calls `getSiteSettings()`. Request caching makes that call reuse the layout's result rather than run another settings query.
 
+EmDash does not include publisher or author profile links in its generated JSON-LD. On an author archive, pass its byline data as `authors` to `createPublicPageContext()` with `pageType: "author"`; `EmDashHead` uses site and author links marked `relMe` to emit `<link rel="me">` tags for valid HTTPS profile URLs.
+
 On a server-rendered content page, pass the content reference to `createPublicPageContext()` and fetch the entry with `getEmDashEntry()`. `EmDashHead` then applies the entry's SEO panel values over site defaults. See [Render SEO metadata on a content page](/guides/seo/#render-seo-metadata-on-a-content-page) for the complete content-page pattern.
 
 ## Read one setting
@@ -124,47 +127,7 @@ const formatted = new Intl.DateTimeFormat(Astro.currentLocale, {
 
 The `dateFormat` setting is a pattern string such as `MMMM d, yyyy`. `Intl.DateTimeFormat` does not consume that syntax; use a formatting library that supports pattern strings when the template needs to apply it exactly.
 
-## Render social profiles
-
-Social settings store handles or usernames rather than complete links. The template decides which profiles to show and turns each configured value into the service's URL.
-
-The following component renders the configured X and GitHub profiles:
-
-```astro title="src/components/SocialLinks.astro"
----
-import { getSiteSetting } from "emdash";
-
-const social = await getSiteSetting("social");
-const xHandle = social?.twitter?.replace(/^@/, "");
----
-
-{(xHandle || social?.github) && (
-  <nav aria-label="Social profiles">
-    <ul>
-      {xHandle && (
-        <li>
-          <a href={`https://x.com/${xHandle}`} rel="me noopener" target="_blank">
-            X
-          </a>
-        </li>
-      )}
-      {social?.github && (
-        <li>
-          <a
-            href={`https://github.com/${social.github}`}
-            rel="me noopener"
-            target="_blank"
-          >
-            GitHub
-          </a>
-        </li>
-      )}
-    </ul>
-  </nav>
-)}
-```
-
-Apply the same pattern to the configured Facebook, Instagram, LinkedIn, and YouTube values. Those fields store the page, profile, channel, or handle value entered in the admin; the theme remains responsible for the public URL format.
+Templates that already read `getSiteSetting("social")` can continue to do so. For new site and author profile links, use `getSiteIdentity()` and the byline data passed in `createPublicPageContext({ authors })`.
 
 ## Use media settings
 
