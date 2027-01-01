@@ -630,6 +630,7 @@ export async function setSiteSettings(
 	const updates: Record<string, unknown> = {};
 	const deletions: string[] = [];
 	const nestedPatches: [key: string, patch: Record<string, unknown>][] = [];
+	let identityPatch: SiteIdentityInput | undefined;
 
 	for (const [key, value] of Object.entries(settings)) {
 		if (value === undefined) continue;
@@ -639,28 +640,7 @@ export async function setSiteSettings(
 				deletions.push(`${SETTINGS_PREFIX}social`);
 			}
 		} else if (key === "identity" && isRecord(value)) {
-			const idInput = value as SiteIdentityInput;
-			const normalizedLinks = normalizeProfileLinks(idInput.links);
-			const cleanIdentity: SiteIdentity = {
-				type: idInput.type === "Person" ? "Person" : "Organization",
-				...(idInput.name ? { name: idInput.name.trim() } : {}),
-				...(idInput.alternateName ? { alternateName: idInput.alternateName.trim() } : {}),
-				...(idInput.description ? { description: idInput.description.trim() } : {}),
-				...(idInput.logo ? { logo: idInput.logo } : {}),
-				...(idInput.url ? { url: idInput.url.trim() } : {}),
-				...(idInput.email ? { email: idInput.email.trim() } : {}),
-				...(idInput.telephone ? { telephone: idInput.telephone.trim() } : {}),
-				...(idInput.address ? { address: idInput.address } : {}),
-				...(idInput.areaServed ? { areaServed: idInput.areaServed } : {}),
-				...(idInput.foundingDate ? { foundingDate: idInput.foundingDate.trim() } : {}),
-				...(idInput.identifiers ? { identifiers: idInput.identifiers } : {}),
-				...(idInput.policies ? { policies: idInput.policies } : {}),
-				...(idInput.jobTitle ? { jobTitle: idInput.jobTitle.trim() } : {}),
-				...(idInput.bylineId ? { bylineId: idInput.bylineId.trim() } : {}),
-				links: normalizedLinks,
-			};
-			updates[`${SETTINGS_PREFIX}identity`] = cleanIdentity;
-			updates[`${SETTINGS_PREFIX}social`] = profileLinksToLegacySocial(normalizedLinks);
+			identityPatch = value as SiteIdentityInput;
 		} else if (NESTED_SETTING_KEYS.has(key) && isRecord(value)) {
 			nestedPatches.push([key, value]);
 		} else {
@@ -668,7 +648,12 @@ export async function setSiteSettings(
 		}
 	}
 
-	if (Object.keys(updates).length === 0 && deletions.length === 0 && nestedPatches.length === 0) {
+	if (
+		Object.keys(updates).length === 0 &&
+		deletions.length === 0 &&
+		nestedPatches.length === 0 &&
+		identityPatch === undefined
+	) {
 		return;
 	}
 
@@ -676,6 +661,62 @@ export async function setSiteSettings(
 		await withTransaction(db, async (trx) => {
 			const transactionOptions = new OptionsRepository(trx);
 			await transactionOptions.writeMany(updates, deletions);
+
+			if (identityPatch) {
+				const identityKey = `${SETTINGS_PREFIX}identity`;
+				const socialKey = `${SETTINGS_PREFIX}social`;
+				const titleKey = `${SETTINGS_PREFIX}title`;
+				const logoKey = `${SETTINGS_PREFIX}logo`;
+				const urlKey = `${SETTINGS_PREFIX}url`;
+				const currentOptions = await transactionOptions.getMany<unknown>([
+					identityKey,
+					socialKey,
+					titleKey,
+					logoKey,
+					urlKey,
+				]);
+				const storedIdentity = currentOptions.get(identityKey);
+				const storedSocial = currentOptions.get(socialKey);
+				const storedLogo = currentOptions.get(logoKey);
+				const storedTitle = currentOptions.get(titleKey);
+				const storedUrl = currentOptions.get(urlKey);
+				const fallbackIdentity: SiteIdentityInput = isRecord(storedIdentity)
+					? (storedIdentity as SiteIdentityInput)
+					: {
+							type: "Organization",
+							...(typeof storedTitle === "string" ? { name: storedTitle } : {}),
+							...(isMediaReference(storedLogo) ? { logo: storedLogo } : {}),
+							...(typeof storedUrl === "string" ? { url: storedUrl } : {}),
+							links: legacySocialToProfileLinks(isRecord(storedSocial) ? storedSocial : undefined),
+						};
+				const idInput = { ...fallbackIdentity };
+				for (const [key, value] of Object.entries(identityPatch)) {
+					if (value !== undefined) Object.assign(idInput, { [key]: value });
+				}
+				const normalizedLinks = normalizeProfileLinks(idInput.links);
+				const cleanIdentity: SiteIdentity = {
+					type: idInput.type === "Person" ? "Person" : "Organization",
+					...(idInput.name ? { name: idInput.name.trim() } : {}),
+					...(idInput.alternateName ? { alternateName: idInput.alternateName.trim() } : {}),
+					...(idInput.description ? { description: idInput.description.trim() } : {}),
+					...(idInput.logo ? { logo: idInput.logo } : {}),
+					...(idInput.url ? { url: idInput.url.trim() } : {}),
+					...(idInput.email ? { email: idInput.email.trim() } : {}),
+					...(idInput.telephone ? { telephone: idInput.telephone.trim() } : {}),
+					...(idInput.address ? { address: idInput.address } : {}),
+					...(idInput.areaServed ? { areaServed: idInput.areaServed } : {}),
+					...(idInput.foundingDate ? { foundingDate: idInput.foundingDate.trim() } : {}),
+					...(idInput.identifiers ? { identifiers: idInput.identifiers } : {}),
+					...(idInput.policies ? { policies: idInput.policies } : {}),
+					...(idInput.jobTitle ? { jobTitle: idInput.jobTitle.trim() } : {}),
+					...(idInput.bylineId ? { bylineId: idInput.bylineId.trim() } : {}),
+					links: normalizedLinks,
+				};
+				await transactionOptions.writeMany({
+					[identityKey]: cleanIdentity,
+					[socialKey]: profileLinksToLegacySocial(normalizedLinks),
+				});
+			}
 
 			for (const [key, patch] of nestedPatches) {
 				const optionName = `${SETTINGS_PREFIX}${key}`;

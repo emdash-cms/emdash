@@ -161,7 +161,7 @@ export const mediaReferenceResponseSchema = z.object({
 
 /** Input schema for writing `site:identity`. */
 export const siteIdentityInputSchema = z.object({
-	type: z.enum(["Organization", "Person"]).default("Organization"),
+	type: z.enum(["Organization", "Person"]).optional(),
 	name: z.string().max(200).optional(),
 	alternateName: z.string().max(200).optional(),
 	description: z.string().max(1000).optional(),
@@ -176,7 +176,7 @@ export const siteIdentityInputSchema = z.object({
 	policies: organizationPoliciesSchema.optional(),
 	jobTitle: z.string().max(100).optional(),
 	bylineId: z.string().max(64).optional(),
-	links: profileLinkListSchema.optional().default([]),
+	links: profileLinkListSchema.optional(),
 });
 
 /** Response schema for reading `site:identity`. */
