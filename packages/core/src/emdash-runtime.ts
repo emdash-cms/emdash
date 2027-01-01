@@ -2192,8 +2192,13 @@ export class EmDashRuntime {
 	 * logged so read endpoints continue serving the current in-memory state.
 	 */
 	async refreshPluginStateIfReady(): Promise<void> {
+		await this.tryRefreshPluginState();
+	}
+
+	private async tryRefreshPluginState(): Promise<PluginStateSnapshot | undefined> {
 		try {
 			await this.refreshPluginState();
+			return this.pluginStateSnapshot;
 		} catch (error) {
 			if (isMissingTableError(error)) return;
 			console.error("EmDash: Failed to refresh plugin state:", error);
@@ -7604,11 +7609,20 @@ export class EmDashRuntime {
 	}
 
 	async getEnabledPluginMcpTools() {
-		await this.refreshPluginStateIfReady();
-		const tools = await this.getPluginMcpTools();
-		if (tools.length === 0) return tools;
+		const snapshot = await this.tryRefreshPluginState();
+		// Tool declarations are private. Only the absence of grants can skip the live consent read.
+		if (
+			snapshot &&
+			!snapshot.states.some(
+				(state) => state.status === "active" && state.mcpToolsEnabled && state.mcpToolsConsent,
+			)
+		)
+			return [];
 
-		const states = await new PluginStateRepository(this.db).getAll();
+		const [tools, states] = await Promise.all([
+			this.getPluginMcpTools(),
+			new PluginStateRepository(this.db).getAll(),
+		]);
 		const stateByPlugin = new Map(states.map((state) => [state.pluginId, state]));
 		return tools.filter((tool) => {
 			const state = stateByPlugin.get(tool.pluginId);

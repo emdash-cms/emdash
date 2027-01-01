@@ -17,20 +17,26 @@ import { createTestRuntime } from "../../utils/mcp-runtime.js";
 import { countQueries } from "../../utils/room-notifier.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
-it("checks for plugin changes without reloading consent when no MCP tools are registered", async () => {
-	const db = await setupTestDatabase();
-	try {
-		const tracked = countQueries(db);
-		const runtime = createTestRuntime(tracked.db);
-		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
-		const cold = tracked.count();
-		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
-		expect(tracked.count() - cold).toBe(1);
-		expect(cold).toBeLessThanOrEqual(2);
-	} finally {
-		await teardownTestDatabase(db);
-	}
-});
+it.each([false, true])(
+	"checks plugin state once without grants (tools declared: %s)",
+	async (declared) => {
+		const db = await setupTestDatabase();
+		try {
+			const tracked = countQueries(db);
+			const runtime = createTestRuntime(tracked.db, {
+				plugins: declared ? [builtPlugin(pluginEntry())] : [],
+			});
+			expect(await runtime.getPluginMcpTools()).toHaveLength(declared ? 2 : 0);
+			expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+			const cold = tracked.count();
+			expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+			expect(tracked.count() - cold).toBe(1);
+			expect(cold).toBeLessThanOrEqual(2);
+		} finally {
+			await teardownTestDatabase(db);
+		}
+	},
+);
 
 function pluginEntry(): SandboxedPluginEntry {
 	return {
@@ -60,6 +66,21 @@ function pluginEntry(): SandboxedPluginEntry {
 	};
 }
 
+function builtPlugin(entry: SandboxedPluginEntry) {
+	return adaptSandboxEntry(
+		{
+			routes: {
+				events: {
+					permission: "content:read",
+					methods: ["POST"],
+					handler: async () => ({}),
+				},
+			},
+		},
+		{ ...entry, entrypoint: "@acme/calendar", format: "standard" },
+	);
+}
+
 describe.each(["sandboxed", "built"] as const)("%s plugin MCP registration", (format) => {
 	let activeRuntime: EmDashRuntime | undefined;
 
@@ -70,18 +91,7 @@ describe.each(["sandboxed", "built"] as const)("%s plugin MCP registration", (fo
 	});
 
 	async function runtimeFor(entry: SandboxedPluginEntry) {
-		const plugin = adaptSandboxEntry(
-			{
-				routes: {
-					events: {
-						permission: "content:read",
-						methods: ["POST"],
-						handler: async () => ({}),
-					},
-				},
-			},
-			{ ...entry, entrypoint: "@acme/calendar", format: "standard" },
-		);
+		const plugin = builtPlugin(entry);
 		activeRuntime = await EmDashRuntime.create({
 			config: { database: { entrypoint: randomUUID(), config: {}, type: "sqlite" } },
 			plugins: format === "built" ? [plugin] : [],
