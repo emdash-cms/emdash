@@ -49,3 +49,9 @@ describe("widget public URLs", () => {
 		},
 	);
 });
+
+it("renders the default archive when the saved limit is null", async () => {
+	const container = await AstroContainer.create();
+	const html = await container.renderToString(Archives, { props: { limit: null } });
+	expect(html).toContain("/archives/2026/03");
+});
