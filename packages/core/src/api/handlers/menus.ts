@@ -80,6 +80,16 @@ function ambiguousMenuLocaleError(
 	};
 }
 
+function menuNotFound(name: string, locale?: string) {
+	return {
+		success: false,
+		error: {
+			code: "NOT_FOUND",
+			message: `Menu '${name}' not found${locale ? ` in locale '${locale}'` : ""}`,
+		},
+	} as const;
+}
+
 type ResolveMenuResult =
 	| { success: true; menu: Menu }
 	| { success: false; error: { code: "NOT_FOUND" | "AMBIGUOUS_LOCALE"; message: string } };
@@ -96,15 +106,7 @@ async function resolveMenu(
 ): Promise<ResolveMenuResult> {
 	const locale = options.locale ? resolveConfiguredLocale(options.locale) : undefined;
 	const matches = await repo.findByName(name, { locale });
-	if (matches.length === 0) {
-		return {
-			success: false,
-			error: {
-				code: "NOT_FOUND",
-				message: `Menu '${name}' not found${options.locale ? ` in locale '${options.locale}'` : ""}`,
-			},
-		};
-	}
+	if (matches.length === 0) return menuNotFound(name, options.locale);
 	const canonicalLocales = new Set(matches.map((match) => resolveConfiguredLocale(match.locale)));
 	if (locale === undefined && canonicalLocales.size > 1) {
 		return {
@@ -479,6 +481,7 @@ export async function handleMenuItemCreate(
 		const item = await repo.createItem(resolved.menu.id, resolved.menu.locale, input);
 		return { success: true, data: item };
 	} catch (error) {
+		if (error instanceof MenuGoneError) return menuNotFound(menuName, options.locale);
 		if (error instanceof MenuItemParentError) {
 			return { success: false, error: { code: "VALIDATION_ERROR", message: error.message } };
 		}
@@ -603,22 +606,7 @@ export async function handleMenuSetItems(
 		const { itemCount } = await repo.setItems(resolved.menu.id, resolved.menu.locale, items);
 		return { success: true, data: { name: menuName, itemCount } };
 	} catch (error) {
-		// `MenuGoneError` is thrown by the repository when the menu was
-		// deleted concurrently between `resolveMenu` and the setItems
-		// write. Returning NOT_FOUND mirrors the original handler's
-		// in-transaction `notFoundSentinel` branch and keeps the response
-		// shape stable for REST/MCP callers.
-		if (error instanceof MenuGoneError) {
-			return {
-				success: false,
-				error: {
-					code: "NOT_FOUND",
-					message: `Menu '${menuName}' not found${
-						options.locale ? ` in locale '${options.locale}'` : ""
-					}`,
-				},
-			};
-		}
+		if (error instanceof MenuGoneError) return menuNotFound(menuName, options.locale);
 		console.error("[emdash] handleMenuSetItems failed:", error);
 		return {
 			success: false,

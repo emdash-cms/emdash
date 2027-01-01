@@ -13,6 +13,7 @@
  * single menu item survives content translations.
  */
 
+import { sql } from "kysely";
 import type { Compilable, Insertable, Kysely, Selectable } from "kysely";
 import { ulid } from "ulidx";
 
@@ -76,6 +77,14 @@ async function executeMenuWrite(
 			await statement.execute();
 		}
 	});
+}
+
+// On PostgreSQL, replacements and deletes must lock the menu before any items.
+// A root append uses the same lock so the next statement sees the committed items.
+async function requireMenuForWrite(db: Kysely<Database>, menuId: string): Promise<void> {
+	const query = db.selectFrom("_emdash_menus").select("id").where("id", "=", menuId);
+	const menu = await (isPostgres(db) ? query.forNoKeyUpdate() : query).executeTakeFirst();
+	if (!menu) throw new MenuGoneError(menuId);
 }
 
 function insertItemRows(target: Kysely<Database>, rows: Insertable<MenuItemTable>[]) {
@@ -271,6 +280,18 @@ function rowToMenu(row: Selectable<MenuTable>): Menu {
 		locale: row.locale,
 		translationGroup: row.translation_group,
 	};
+}
+
+function nextItemOrder(db: Kysely<Database>, menuId: string, parentId?: string) {
+	const items = db
+		.selectFrom("_emdash_menu_items")
+		.select(({ fn }) => fn.max("sort_order").as("max"))
+		.where("menu_id", "=", menuId);
+	const siblings =
+		parentId == null
+			? items.where("parent_id", "is", null)
+			: items.where("parent_id", "=", parentId);
+	return sql<number>`coalesce((${siblings}), -1) + 1`;
 }
 
 function rowToMenuItem(row: Selectable<MenuItemTable>): MenuItem {
@@ -513,13 +534,19 @@ export class MenuRepository {
 	 * the same way before and after the migration.
 	 */
 	async delete(id: string): Promise<boolean> {
-		const existing = await this.findById(id);
-		if (!existing) return false;
-
-		await executeMenuWrite(this.db, (target) => [
-			target.deleteFrom("_emdash_menu_items").where("menu_id", "=", id),
-			target.deleteFrom("_emdash_menus").where("id", "=", id),
-		]);
+		try {
+			await executeMenuWrite(
+				this.db,
+				(target) => [
+					target.deleteFrom("_emdash_menu_items").where("menu_id", "=", id),
+					target.deleteFrom("_emdash_menus").where("id", "=", id),
+				],
+				(target) => requireMenuForWrite(target, id),
+			);
+		} catch (error) {
+			if (error instanceof MenuGoneError) return false;
+			throw error;
+		}
 		invalidateMenuObjectCache();
 		return true;
 	}
@@ -576,28 +603,12 @@ export class MenuRepository {
 		if (input.parentId !== undefined) {
 			await validateItemParents(this.db, menuId, [{ id, parentId: input.parentId }], id);
 		}
-		let sortOrder = input.sortOrder ?? 0;
-		if (input.sortOrder === undefined) {
-			const query = this.db
-				.selectFrom("_emdash_menu_items")
-				.select(({ fn }) => fn.max("sort_order").as("max"))
-				.where("menu_id", "=", menuId);
-			const maxOrder = await (
-				input.parentId == null
-					? query.where("parent_id", "is", null)
-					: query.where("parent_id", "=", input.parentId)
-			).executeTakeFirst();
-			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Kysely fn.max returns unknown; always a number for sort_order column
-			sortOrder = ((maxOrder?.max as number) ?? -1) + 1;
-		}
-
-		await this.db
-			.insertInto("_emdash_menu_items")
-			.values({
+		const insert = (db: Kysely<Database>) =>
+			db.insertInto("_emdash_menu_items").values({
 				id,
 				menu_id: menuId,
 				parent_id: input.parentId ?? null,
-				sort_order: sortOrder,
+				sort_order: input.sortOrder ?? nextItemOrder(db, menuId, input.parentId),
 				type: input.type,
 				reference_collection: input.referenceCollection ?? null,
 				reference_id: input.referenceId ?? null,
@@ -608,9 +619,29 @@ export class MenuRepository {
 				css_classes: input.cssClasses ?? null,
 				locale,
 				translation_group: id,
-			})
-			.execute();
+			});
 
+		if (input.sortOrder === undefined && isPostgres(this.db)) {
+			const created = await withTransaction(this.db, async (trx) => {
+				if (input.parentId == null) {
+					await requireMenuForWrite(trx, menuId);
+				} else {
+					const parent = await trx
+						.selectFrom("_emdash_menu_items")
+						.select("id")
+						.where("menu_id", "=", menuId)
+						.where("id", "=", input.parentId)
+						.forNoKeyUpdate()
+						.executeTakeFirst();
+					if (!parent) throw new MenuItemParentError("Parent item must exist in the same menu");
+				}
+				return insert(trx).returningAll().executeTakeFirstOrThrow();
+			});
+			invalidateMenuObjectCache();
+			return rowToMenuItem(created);
+		}
+
+		await insert(this.db).execute();
 		invalidateMenuObjectCache();
 
 		const row = await this.db
@@ -764,19 +795,7 @@ export class MenuRepository {
 					.set({ updated_at: new Date().toISOString() })
 					.where("id", "=", menuId),
 			],
-			// The handler resolved the menu before this call; if a concurrent
-			// menu_delete landed in between, inserting new items would
-			// silently orphan them. On SQLite the FK from migration 005 was
-			// removed by migration 036 and not restored, so nothing at the
-			// schema level stops the orphans.
-			async (target) => {
-				const stillThere = await target
-					.selectFrom("_emdash_menus")
-					.select("id")
-					.where("id", "=", menuId)
-					.executeTakeFirst();
-				if (!stillThere) throw new MenuGoneError(menuId);
-			},
+			(target) => requireMenuForWrite(target, menuId),
 		);
 
 		invalidateMenuObjectCache();
