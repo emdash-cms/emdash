@@ -139,6 +139,23 @@ describe("renderSiteIdentity", () => {
 		);
 	});
 
+	it('omits malformed Mastodon instances from rel="me" output', () => {
+		const html = renderSiteIdentity({
+			identity: {
+				links: [
+					{
+						id: "malformed-mastodon",
+						platform: "mastodon",
+						value: "@alice@evil.com:bad.test",
+						relMe: true,
+					},
+				],
+			},
+		});
+
+		expect(html).toBe("");
+	});
+
 	it('includes author archive rel="me" links and deduplicates site links', () => {
 		const html = renderSiteIdentity({
 			identity: {

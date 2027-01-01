@@ -391,6 +391,10 @@ describe("Platform Registry & Identity", () => {
 			expect(validateProfileLinkValue("twitter", "https://youtube.com/jack")).toContain(
 				"URL for twitter",
 			);
+			expect(validateProfileLinkValue("mastodon", "@alice@evil.com:bad.test")).toContain(
+				"Mastodon handle",
+			);
+			expect(validateProfileLinkValue("mastodon", "@alice@mastodon.social")).toBeNull();
 			expect(() => validateProfileLinkValue("constructor", "https://example.com")).not.toThrow();
 		});
 	});

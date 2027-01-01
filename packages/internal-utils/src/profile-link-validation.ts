@@ -123,6 +123,17 @@ export function validateProfileLinkValue(
 	if (platform === "mastodon" && !MASTODON_HANDLE_RE.test(cleanHandle)) {
 		return { code: "mastodon-format" };
 	}
+	if (platform === "mastodon") {
+		const instance = cleanHandle.slice(cleanHandle.indexOf("@") + 1);
+		try {
+			const parsed = new URL(`https://${instance}`);
+			if (parsed.pathname !== "/" || parsed.search || parsed.hash) {
+				return { code: "mastodon-format" };
+			}
+		} catch {
+			return { code: "mastodon-format" };
+		}
+	}
 	return null;
 }
 
