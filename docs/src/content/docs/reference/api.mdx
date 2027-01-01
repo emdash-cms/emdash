@@ -22,7 +22,7 @@ The maintained templates use these runtime exports:
 | `getEmDashEntry` | Reading one entry by ID or slug |
 | `getMenuWithCacheHint` | Rendering a navigation menu with cache invalidation |
 | `getSeoMeta` | Resolving an entry's SEO panel values and template fallbacks |
-| `getSiteSettings` | Reading public site identity and other global settings |
+| `getSiteSettings` | Reading site-wide settings |
 | `getSiteSettingsWithCacheHint` | Reading global settings with cache invalidation |
 | `getTaxonomyTermsWithCacheHint` | Rendering taxonomy filters with cache invalidation |
 | `getTermsForEntries` | Batch-loading one taxonomy for a list of entries |
@@ -433,26 +433,32 @@ can't load documents that use them. A `videoBlock` node has the attributes `src`
 
 ## Site settings
 
-Read site-wide settings with `getSiteSettings` and `getSiteSetting`:
+Read site-wide settings and the resolved publisher identity with these functions:
 
 ```ts
+function getSiteIdentity(): Promise<SiteIdentity>;
 function getSiteSettings(): Promise<Partial<SiteSettings>>;
 function getSiteSetting<K extends SiteSettingKey>(key: K): Promise<SiteSettings[K] | undefined>;
 ```
 
 ```ts
-import { getSiteSettings, getSiteSetting } from "emdash";
+import { getSiteIdentity, getSiteSettings, getSiteSetting } from "emdash";
 
 // Get all settings
 const settings = await getSiteSettings();
 
 // Get single setting
 const title = await getSiteSetting("title");
+
+// Get the publisher identity
+const identity = await getSiteIdentity();
 ```
 
 Settings are read-only from the runtime API. Use the admin API to update them.
 
 `getSiteSettings()` returns a partial object because unset keys are omitted. Media settings such as the site logo and favicon are resolved to media-reference objects before the function returns.
+
+`getSiteIdentity()` returns the configured Organization or Person, including resolved logo and profile links. If `site:identity` is unset, EmDash synthesizes an Organization from the site title, logo, URL, and legacy social settings.
 
 `getSiteSettingsWithCacheHint()` returns `{ data, cacheHint }`. Pass the hint to `Astro.cache.set()` when an Astro route cache should be invalidated after site settings change.
 
