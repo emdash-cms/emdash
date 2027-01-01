@@ -122,14 +122,7 @@ export function createScheduledHandler(
 			(async () => {
 				try {
 					const { runScheduledTasks } = await import("emdash/middleware");
-					// Invalidate incrementally as each collection batch publishes, so a
-					// scheduled() invocation killed mid-sweep (CPU/wall-clock limits on a
-					// large backlog) still purged the cache tags for everything it managed
-					// to publish — not just whatever completed before a single end-of-sweep
-					// purge that may never run.
 					const { published } = await runScheduledTasks({
-						onPublished: (refs) =>
-							invalidate([...new Set(refs.flatMap((ref) => [ref.collection, ref.id]))]),
 						invalidateContentCache: invalidate,
 						publishUpcomingWithinMs: PUBLISH_UPCOMING_WITHIN_MS,
 					});

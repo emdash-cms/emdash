@@ -42,7 +42,7 @@ export function resolveLocaleChain(explicit?: string): string[] {
 }
 
 const REPEATED_SLASHES = /\/{2,}/g;
-const TRAILING_SLASH = /\/$/;
+const URL_SUFFIX = /[?#]/;
 const DATE_TOKEN = /\{(year|month|day|hour|minute|second)\}/g;
 // SQLite-style datetime without timezone info ("2023-05-08 10:00:00").
 // Stored values are UTC; without this, `new Date()` would parse them in the
@@ -99,14 +99,11 @@ export function interpolateUrlPattern(options: {
 }): string {
 	const { pattern, collection, slug, id, date } = options;
 	const basePattern = pattern ?? `/${encodeURIComponent(collection)}/{slug}`;
-	let path = basePattern
+	const path = basePattern
 		.replaceAll("{slug}", encodeURIComponent(slug))
 		.replaceAll("{id}", encodeURIComponent(id));
-	path = applyDateTokens(path, date);
-	path = path.replace(REPEATED_SLASHES, "/");
-	if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
-	if (!path.startsWith("/")) path = `/${path}`;
-	return path;
+	const [pathname, suffix] = splitRoute(applyDateTokens(path, date));
+	return normalizePath(pathname) + suffix;
 }
 
 export interface ContentRoutePathOptions {
@@ -131,24 +128,20 @@ export async function getHostTrailingSlash(): Promise<"always" | "never" | "igno
 
 /** Resolve a content row to the route path shared by menus and public URL surfaces. */
 export function resolveContentRoutePath(options: ContentRoutePathOptions): string {
-	const path = interpolateUrlPattern(options);
-	if (options.trailingSlash === "always" && path !== "/") return `${path}/`;
-	if (options.trailingSlash === "never" && path !== "/") return path.replace(TRAILING_SLASH, "");
-	return path;
+	const [path, suffix] = splitRoute(interpolateUrlPattern(options));
+	return (options.trailingSlash === "always" && path !== "/" ? `${path}/` : path) + suffix;
 }
 
 /** Resolve a content row to its locale-aware route path. */
 export async function resolveLocalizedContentRoutePath(
 	options: ContentRoutePathOptions & { locale: string },
 ): Promise<string | null> {
-	const path = interpolateUrlPattern(options);
+	const [path, suffix] = splitRoute(interpolateUrlPattern(options));
 	const localized = await localizePath(path, options.locale);
 	if (localized === null) return null;
-	if (options.trailingSlash === "always" && localized !== "/") return `${localized}/`;
-	if (options.trailingSlash === "never" && localized !== "/") {
-		return localized.replace(TRAILING_SLASH, "");
-	}
-	return localized;
+	return (
+		(options.trailingSlash === "always" && localized !== "/" ? `${localized}/` : localized) + suffix
+	);
 }
 
 /**
@@ -288,6 +281,11 @@ async function readAstroI18nConfig(): Promise<AstroI18nConfig | null> {
 /** @internal -- exposed for tests to reset the module-level cache. */
 export function _resetAstroI18nCacheForTests(): void {
 	astroI18nCache = undefined;
+}
+
+function splitRoute(path: string): [string, string] {
+	const start = path.search(URL_SUFFIX);
+	return start < 0 ? [path, ""] : [path.slice(0, start), path.slice(start)];
 }
 
 function normalizePath(path: string): string {

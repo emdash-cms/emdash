@@ -50,6 +50,7 @@ function siteOrigin(page: PublicPageContext, config?: SiteUrlConfig): string {
  * Build a BlogPosting JSON-LD graph from page context.
  * Used for article-type content pages.
  *
+ * @deprecated Use `buildCorePageGraph()` from `emdash/page` instead.
  * @param page - Page context for the current request.
  * @param defaultOgImage - Optional site-wide fallback image URL, used when
  *   the page has no own OG image. Matches the fallback applied to `og:image`
@@ -104,6 +105,8 @@ export function buildBlogPostingJsonLd(
 /**
  * Build a WebSite JSON-LD graph from page context.
  * Used for non-article pages (homepage, listing pages, etc.)
+ *
+ * @deprecated Use `buildCorePageGraph()` from `emdash/page` instead.
  */
 export function buildWebSiteJsonLd(
 	page: PublicPageContext,

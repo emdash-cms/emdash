@@ -74,6 +74,7 @@ export interface EmDashRequestContext {
 	 * eventually-consistent object-cache snapshot.
 	 */
 	routeCacheFill?: boolean;
+	invalidateContentCache?: (tags: string[]) => Promise<void>;
 	/** Shares verified settings with components that render after cache headers are sent. @internal */
 	siteSettings?: {
 		snapshot?: { data: Partial<SiteSettings>; version: string };

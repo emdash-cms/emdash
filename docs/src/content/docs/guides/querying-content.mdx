@@ -330,8 +330,8 @@ A public render sees published entries and the published selection. A preview of
 ## Apply SEO and editing features
 
 For a collection with SEO support, `getSeoMeta()` resolves the editor's SEO title, description,
-image, canonical URL, and no-index choice with fallbacks from the entry. The current blog template
-passes that result to its base layout:
+image, canonical URL, and no-index choice with fallbacks from the entry. The blog template
+passes the entry identity to its layout so `<EmDashHead>` can resolve the canonical URL:
 
 ```astro
 ---
@@ -349,8 +349,9 @@ const seo = getSeoMeta(post, {
   pageTitle={seo.ogTitle}
   description={seo.description}
   image={seo.ogImage}
-  canonical={seo.canonical}
   robots={seo.robots}
+  type="article"
+  content={{ collection: "posts", id: post.data.id, slug: post.data.slug }}
 >
   <!-- Post content -->
 </Base>

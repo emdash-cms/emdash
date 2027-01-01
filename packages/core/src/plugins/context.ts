@@ -20,6 +20,7 @@ import {
 import { handleTermCreate } from "../api/handlers/taxonomies.js";
 import { CONTENT_TYPE_RE } from "../api/schemas/media.js";
 import { createRedirectBody, updateRedirectBody } from "../api/schemas/redirects.js";
+import { contentUpdateTags } from "../cache/route-cache.js";
 import { CommentRepository, type Comment } from "../database/repositories/comment.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { EntryLockRepository } from "../database/repositories/entry-locks.js";
@@ -61,7 +62,7 @@ import { invalidateSiteSettingsCache } from "../settings/index.js";
 import type { Storage } from "../storage/types.js";
 import { createBylineAccess } from "./byline-access.js";
 import { assertStorageKey } from "./conditional-storage.js";
-import { createContentAccess } from "./content-access.js";
+import { createContentAccess, publicSiteRoot } from "./content-access.js";
 import { CronAccessImpl } from "./cron.js";
 import type { EmailPipeline } from "./email.js";
 import {
@@ -781,7 +782,11 @@ async function afterContentWrite(recordWrite: void | (() => Promise<void>)): Pro
 export function createContentAccessWithWrite(
 	db: Kysely<Database>,
 	beforeContentWrite?: ContentWriteGuard,
-	accessOptions?: { site?: SiteInfo; revisions?: boolean },
+	accessOptions?: {
+		site?: SiteInfo;
+		revisions?: boolean;
+		invalidateContentCache?: (tags: string[]) => Promise<void>;
+	},
 	contentCreate?: (data: {
 		collection: string;
 		input: ContentWriteInput;
@@ -789,6 +794,14 @@ export function createContentAccessWithWrite(
 	}) => Promise<ContentItem>,
 ): ContentAccessWithWrite {
 	const readAccess = createContentAccess(db, accessOptions);
+
+	async function invalidate(collection: string, id: string, tags: string[]) {
+		try {
+			await accessOptions?.invalidateContentCache?.(tags);
+		} catch (error) {
+			console.error(`[plugin-content] Cache invalidation failed for ${collection}/${id}:`, error);
+		}
+	}
 
 	return {
 		...readAccess,
@@ -907,13 +920,15 @@ export function createContentAccessWithWrite(
 								: await trxSeoRepo.get(collection, item.id);
 					}
 
-					return result;
+					return { result, item };
 				});
+				if (seo)
+					await invalidate(collection, id, contentUpdateTags(collection, id, updated, { seo }));
 				if (hasFieldUpdates) {
 					await markContentMediaUsageCollectionStaleSafely(db, collection, "CONTENT_USAGE_STALE");
 				}
 				await afterContentWrite(recordWrite);
-				return updated;
+				return updated.result;
 			} catch (error) {
 				if (contentMutated) {
 					await markContentMediaUsageCollectionStaleSafely(db, collection, "CONTENT_USAGE_STALE");
@@ -925,15 +940,15 @@ export function createContentAccessWithWrite(
 		async delete(collection: string, id: string): Promise<boolean> {
 			const recordWrite = await beforeContentWrite?.();
 			const contentRepo = new ContentRepository(db);
-			const deleted = await contentRepo.delete(collection, id);
-			if (deleted) {
-				// A trashed entry can no longer be opened, so its holder can never
-				// release the lease itself. Mirrors handleContentDelete.
-				await new EntryLockRepository(db).releaseEntry(collection, id);
-				await markContentMediaUsageCollectionStaleSafely(db, collection, "CONTENT_USAGE_STALE");
-				await afterContentWrite(recordWrite);
-			}
-			return deleted;
+			const item = await contentRepo.deleteReturningGroup(collection, id);
+			if (!item) return false;
+			await invalidate(collection, id, contentUpdateTags(collection, id, { item }));
+			// A trashed entry can no longer be opened, so its holder can never
+			// release the lease itself. Mirrors handleContentDelete.
+			await new EntryLockRepository(db).releaseEntry(collection, id);
+			await markContentMediaUsageCollectionStaleSafely(db, collection, "CONTENT_USAGE_STALE");
+			await afterContentWrite(recordWrite);
+			return true;
 		},
 	};
 }
@@ -1449,6 +1464,7 @@ export interface SiteInfoOptions {
 	siteName?: string;
 	/** Site URL, resolved by the runtime in the same order as links in emails */
 	siteUrl?: string;
+	publicSiteUrl?: string;
 	/** Site locale from options table */
 	locale?: string;
 	/** Astro's `trailingSlash` config (from `virtual:emdash/config`). */
@@ -1460,7 +1476,9 @@ export interface SiteInfoOptions {
  * empty string.
  */
 export function createSiteInfo(options: SiteInfoOptions): SiteInfo {
+	const publicSiteUrl = options.publicSiteUrl === "" ? "" : publicSiteRoot(options.publicSiteUrl);
 	return {
+		...(publicSiteUrl !== undefined && publicSiteUrl !== options.siteUrl ? { publicSiteUrl } : {}),
 		name: options.siteName ?? "",
 		url: (options.siteUrl ?? "").replace(TRAILING_SLASH_RE, ""), // strip trailing slash
 		locale: options.locale ?? "en",
@@ -1618,6 +1636,7 @@ export interface PluginContextFactoryOptions {
 }
 
 export interface ContentActionCallbacks {
+	invalidateContentCache?: (tags: string[]) => Promise<void>;
 	/**
 	 * Register a sandbox invocation before it can call a content action.
 	 * `hookName` is the hook the host invoked, when the invocation runs one.
@@ -1788,6 +1807,7 @@ export class PluginContextFactory {
 				this.beforeContentWrite,
 				{
 					site: this.site,
+					invalidateContentCache: this.contentActions?.invalidateContentCache,
 					revisions: capabilities.has("content:revisions:read"),
 				},
 				this.contentCreate

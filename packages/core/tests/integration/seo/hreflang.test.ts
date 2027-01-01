@@ -133,6 +133,19 @@ describe("getHreflangAlternates (#1690)", () => {
 		]);
 	});
 
+	it.each([null, "", "   "])(
+		"omits a variant with slug %j as both sibling and source",
+		async (slug) => {
+			const { en, fr } = await createPair();
+			await sql`UPDATE ec_post SET slug = ${slug} WHERE id = ${en.id}`.execute(db);
+			expect(await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE })).toEqual([]);
+			expect(await getHreflangAlternatesWithDb(db, "post", fr.id, { siteUrl: SITE })).toEqual([
+				{ hreflang: "fr", href: `${SITE}/fr/blog/bonjour` },
+				{ hreflang: "x-default", href: `${SITE}/fr/blog/bonjour` },
+			]);
+		},
+	);
+
 	it("excludes unpublished siblings", async () => {
 		const en = await repo.create({
 			type: "post",
@@ -141,7 +154,7 @@ describe("getHreflangAlternates (#1690)", () => {
 			status: "published",
 			locale: "en",
 		});
-		await repo.create({
+		const draft = await repo.create({
 			type: "post",
 			slug: "bonjour",
 			data: { title: "Bonjour" },
@@ -153,6 +166,7 @@ describe("getHreflangAlternates (#1690)", () => {
 		const alternates = await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE });
 
 		expect(alternates.map((a) => a.hreflang)).toEqual(["en", "x-default"]);
+		expect(await getHreflangAlternatesWithDb(db, "post", draft.id, { siteUrl: SITE })).toEqual([]);
 	});
 
 	it("drops siblings whose locale is not in the configured list", async () => {
@@ -163,7 +177,7 @@ describe("getHreflangAlternates (#1690)", () => {
 			status: "published",
 			locale: "en",
 		});
-		await repo.create({
+		const unserved = await repo.create({
 			type: "post",
 			slug: "hallo",
 			data: { title: "Hallo" },
@@ -175,6 +189,9 @@ describe("getHreflangAlternates (#1690)", () => {
 		const alternates = await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE });
 
 		expect(alternates.map((a) => a.hreflang)).toEqual(["en", "x-default"]);
+		expect(await getHreflangAlternatesWithDb(db, "post", unserved.id, { siteUrl: SITE })).toEqual(
+			[],
+		);
 	});
 
 	it("falls back to the first routable variant for x-default when the default locale is missing", async () => {
@@ -234,6 +251,44 @@ describe("getHreflangAlternates (#1690)", () => {
 			.execute();
 
 		expect(await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE })).toEqual([]);
+	});
+
+	it("excludes siblings with off-page canonical overrides and returns empty when the entry itself is non-canonical", async () => {
+		const { en, fr } = await createPair();
+		await db
+			.insertInto("_emdash_seo")
+			.values({
+				collection: "post",
+				content_id: fr.id,
+				seo_no_index: 0,
+				seo_canonical: "https://syndicated.example/fr/hello",
+			})
+			.execute();
+
+		const alternates = await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE });
+		expect(alternates.map((a) => a.hreflang)).toEqual(["en", "x-default"]);
+
+		const fromNonCanonical = await getHreflangAlternatesWithDb(db, "post", fr.id, {
+			siteUrl: SITE,
+		});
+		expect(fromNonCanonical).toEqual([]);
+	});
+
+	it("excludes a legacy canonical outside Astro's base from alternates", async () => {
+		vi.stubEnv("BASE_URL", "/field-notes/");
+		const { en, fr } = await createPair();
+		await db
+			.insertInto("_emdash_seo")
+			.values({
+				collection: "post",
+				content_id: fr.id,
+				seo_no_index: 0,
+				seo_canonical: "/fr/blog/bonjour",
+			})
+			.execute();
+		const alternates = await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE });
+		expect(alternates.map((a) => a.hreflang)).toEqual(["en", "x-default"]);
+		expect(await getHreflangAlternatesWithDb(db, "post", fr.id, { siteUrl: SITE })).toEqual([]);
 	});
 
 	it("returns empty for a missing entry", async () => {

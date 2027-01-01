@@ -76,7 +76,6 @@ const seo = page
 	pageTitle={seo?.ogTitle}
 	description={seo?.description}
 	image={seo?.ogImage}
-	canonical={seo?.canonical}
 	robots={page ? seo?.robots : "noindex"}
 	content={page
 		? { collection: "pages", id: page.data.id, slug: page.id }

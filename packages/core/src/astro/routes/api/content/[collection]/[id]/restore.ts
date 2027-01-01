@@ -8,7 +8,7 @@ import type { APIRoute } from "astro";
 
 import { requireOwnerPerm, requirePerm } from "#api/authorize.js";
 import { apiError, mapErrorStatus, unwrapResult } from "#api/error.js";
-import { invalidateRouteCache } from "#cache/route-cache.js";
+import { contentUpdateTags, invalidateRouteCache } from "#cache/route-cache.js";
 
 export const prerender = false;
 
@@ -53,7 +53,7 @@ export const POST: APIRoute = async ({ params, locals, cache, url }) => {
 
 	if (!result.success) return unwrapResult(result);
 
-	await invalidateRouteCache(cache, [collection, resolvedId]);
+	await invalidateRouteCache(cache, contentUpdateTags(collection, resolvedId, existing.data));
 
 	return unwrapResult(result);
 };

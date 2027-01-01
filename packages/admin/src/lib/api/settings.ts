@@ -41,6 +41,7 @@ export interface SiteSettings {
 		disallowAiTraining?: boolean;
 		googleVerification?: string;
 		bingVerification?: string;
+		authorUrlPattern?: string;
 	};
 }
 export interface SiteSettingsUpdate extends Omit<
@@ -49,8 +50,9 @@ export interface SiteSettingsUpdate extends Omit<
 > {
 	logo?: SiteSettings["logo"] | null;
 	favicon?: SiteSettings["favicon"] | null;
-	seo?: Omit<NonNullable<SiteSettings["seo"]>, "defaultOgImage"> & {
+	seo?: Omit<NonNullable<SiteSettings["seo"]>, "defaultOgImage" | "authorUrlPattern"> & {
 		defaultOgImage?: NonNullable<SiteSettings["seo"]>["defaultOgImage"] | null;
+		authorUrlPattern?: string | null;
 	};
 	/** Hidden from search engines until the site goes live. */
 	staging?: boolean;

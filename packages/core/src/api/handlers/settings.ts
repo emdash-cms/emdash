@@ -12,7 +12,17 @@ import {
 } from "../../settings/index.js";
 import type { SiteSettings, SiteSettingsUpdate } from "../../settings/types.js";
 import type { Storage } from "../../storage/types.js";
+import { isValidAuthorUrlPattern } from "../schemas/settings.js";
 import type { ApiResult } from "../types.js";
+
+async function readSettings(db: Kysely<Database>, storage: Storage | null) {
+	const settings = await getSiteSettingsWithDb(db, storage);
+	// The admin resubmits the full response. Omitted fields survive the nested SEO patch.
+	if (settings.seo && typeof settings.seo.authorUrlPattern !== "string") {
+		delete settings.seo.authorUrlPattern;
+	}
+	return settings;
+}
 
 /**
  * Get all site settings
@@ -22,7 +32,7 @@ export async function handleSettingsGet(
 	storage: Storage | null,
 ): Promise<ApiResult<Partial<SiteSettings>>> {
 	try {
-		const settings = await getSiteSettingsWithDb(db, storage);
+		const settings = await readSettings(db, storage);
 		return { success: true, data: settings };
 	} catch {
 		return {
@@ -57,8 +67,25 @@ export async function handleSettingsUpdate(
 				},
 			};
 		}
+		const authorUrlPattern = input.seo?.authorUrlPattern;
+		if (
+			authorUrlPattern != null &&
+			!isValidAuthorUrlPattern(authorUrlPattern) &&
+			(typeof authorUrlPattern !== "string" ||
+				authorUrlPattern !== (await getSiteSettingWithDb("seo", db))?.authorUrlPattern)
+		) {
+			return {
+				success: false,
+				error: {
+					code: "VALIDATION_ERROR",
+					details: { field: "seo.authorUrlPattern" },
+					message:
+						"seo.authorUrlPattern must be empty or a root-relative path pattern using {slug} or {id} (e.g. /authors/{slug}/)",
+				},
+			};
+		}
 		await setSiteSettings(input, db);
-		const updatedSettings = await getSiteSettingsWithDb(db, storage);
+		const updatedSettings = await readSettings(db, storage);
 		return { success: true, data: updatedSettings };
 	} catch {
 		return {

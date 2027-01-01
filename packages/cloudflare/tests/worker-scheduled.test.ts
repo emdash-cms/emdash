@@ -4,7 +4,11 @@ const loopback = vi.hoisted(() => ({
 	default: undefined as { emdashInvalidateCache: (tags: string[]) => Promise<void> } | undefined,
 }));
 const scheduled = vi.hoisted(() => ({
-	general: vi.fn(async (_options?: unknown) => ({ published: [] })),
+	general: vi.fn(
+		async (_options: { invalidateContentCache: (tags: string[]) => Promise<void> }) => ({
+			published: [],
+		}),
+	),
 }));
 const cache = vi.hoisted(() => ({
 	invalidate: vi.fn(async (_options?: unknown) => {}),
@@ -86,36 +90,29 @@ it("runs any configured trigger when no expression is specified", async () => {
 	expect(scheduled.general).toHaveBeenCalledOnce();
 });
 
-it("invalidates cache tags after scheduled content is published", async () => {
-	scheduled.general.mockImplementationOnce(async (options) => {
-		const onPublished = (
-			options as {
-				onPublished: (published: Array<{ collection: string; id: string }>) => Promise<void>;
-			}
-		).onPublished;
-		await onPublished([
-			{ collection: "posts", id: "post-1" },
-			{ collection: "posts", id: "post-2" },
-		]);
+it.each([false, true])("delivers both scheduled purge batches (RPC: %s)", async (viaRpc) => {
+	const first = Array.from({ length: 100 }, (_, i) => `post-${i}`);
+	const second = ["emdash:translations:posts:shared"];
+	scheduled.general.mockImplementationOnce(async ({ invalidateContentCache }) => {
+		await invalidateContentCache(first);
+		await invalidateContentCache(second);
 		return { published: [] };
 	});
-	const handler = createScheduledHandler();
-
-	await invoke(handler, "custom expression");
-
-	expect(cache.invalidate).toHaveBeenCalledExactlyOnceWith({
-		tags: ["posts", "post-1", "post-2"],
-	});
+	const rpc = { emdashInvalidateCache: vi.fn(async (_tags: string[]) => {}) };
+	await invoke(
+		createScheduledHandler({ invalidateViaDefaultEntrypoint: viaRpc }),
+		"custom expression",
+		rpc,
+	);
+	expect(rpc.emdashInvalidateCache.mock.calls).toEqual(viaRpc ? [[first], [second]] : []);
+	expect(cache.invalidate.mock.calls).toEqual(
+		viaRpc ? [] : [[{ tags: first }], [{ tags: second }]],
+	);
 });
 
 it("provides cache invalidation to plugin actions in scheduled hooks", async () => {
 	scheduled.general.mockImplementationOnce(async (options) => {
-		const invalidateContentCache = (
-			options as {
-				invalidateContentCache: (tags: string[]) => Promise<void>;
-			}
-		).invalidateContentCache;
-		await invalidateContentCache(["posts", "post-1"]);
+		await options.invalidateContentCache(["posts", "post-1"]);
 		return { published: [] };
 	});
 	const handler = createScheduledHandler();
@@ -130,12 +127,7 @@ it("provides cache invalidation to plugin actions in scheduled hooks", async () 
 it("does nothing when no cache provider is configured", async () => {
 	astro.cacheProvider.mockResolvedValueOnce({ default: null });
 	scheduled.general.mockImplementationOnce(async (options) => {
-		const onPublished = (
-			options as {
-				onPublished: (published: Array<{ collection: string; id: string }>) => Promise<void>;
-			}
-		).onPublished;
-		await onPublished([{ collection: "posts", id: "post-1" }]);
+		await options.invalidateContentCache(["posts", "post-1"]);
 		return { published: [] };
 	});
 	const handler = createScheduledHandler();
@@ -149,12 +141,7 @@ it("retries cache provider loading after a transient failure", async () => {
 	const error = vi.spyOn(console, "error").mockImplementation(() => {});
 	astro.cacheProvider.mockRejectedValueOnce(new Error("provider unavailable"));
 	scheduled.general.mockImplementation(async (options) => {
-		const onPublished = (
-			options as {
-				onPublished: (published: Array<{ collection: string; id: string }>) => Promise<void>;
-			}
-		).onPublished;
-		await onPublished([{ collection: "posts", id: "post-1" }]);
+		await options.invalidateContentCache(["posts", "post-1"]);
 		return { published: [] };
 	});
 	const handler = createScheduledHandler();
@@ -189,62 +176,49 @@ async function invoke(
 	await Promise.all(pending);
 }
 
-it.each(["publishing", "plugin writes"])(
-	"evicts cached pages through the default entrypoint after scheduled %s",
-	async (source) => {
-		const pages = new Map([
-			["post-1", "stale"],
-			["unrelated", "keep"],
-		]);
-		let scope = "scheduled";
-		cache.invalidate.mockImplementationOnce(async (options) => {
-			// Model Workers Cache's entrypoint scoping: a successful cron purge evicts nothing.
-			if (scope !== "default") return;
-			for (const tag of (options as { tags: string[] }).tags) pages.delete(tag);
-		});
-		const worker = new EmDashWorker({} as ExecutionContext, {});
-		const rpc = {
-			async emdashInvalidateCache(tags: string[]) {
-				scope = "default";
-				try {
-					await worker.emdashInvalidateCache(tags);
-				} finally {
-					scope = "scheduled";
-				}
-			},
-		};
-		scheduled.general.mockImplementationOnce(async (options) => {
-			const callbacks = options as {
-				onPublished: (refs: Array<{ collection: string; id: string }>) => Promise<void>;
-				invalidateContentCache: (tags: string[]) => Promise<void>;
-			};
-			// The handler has returned before this waitUntil work invalidates anything.
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			if (source === "publishing") {
-				await callbacks.onPublished([{ collection: "posts", id: "post-1" }]);
-			} else {
-				await callbacks.invalidateContentCache(["posts", "post-1"]);
+it("evicts cached pages through the default entrypoint after scheduled writes", async () => {
+	const pages = new Map([
+		["post-1", "stale"],
+		["unrelated", "keep"],
+	]);
+	let scope = "scheduled";
+	cache.invalidate.mockImplementationOnce(async (options) => {
+		// Model Workers Cache's entrypoint scoping: a successful cron purge evicts nothing.
+		if (scope !== "default") return;
+		for (const tag of (options as { tags: string[] }).tags) pages.delete(tag);
+	});
+	const worker = new EmDashWorker({} as ExecutionContext, {});
+	const rpc = {
+		async emdashInvalidateCache(tags: string[]) {
+			scope = "default";
+			try {
+				await worker.emdashInvalidateCache(tags);
+			} finally {
+				scope = "scheduled";
 			}
-			return { published: [] };
-		});
+		},
+	};
+	scheduled.general.mockImplementationOnce(async (options) => {
+		// The handler has returned before this waitUntil work invalidates anything.
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		await options.invalidateContentCache(["posts", "post-1"]);
+		return { published: [] };
+	});
 
-		await invoke(
-			(controller, _env, ctx) => new EmDashWorker(ctx, {}).scheduled(controller),
-			"* * * * *",
-			rpc,
-		);
+	await invoke(
+		(controller, _env, ctx) => new EmDashWorker(ctx, {}).scheduled(controller),
+		"* * * * *",
+		rpc,
+	);
 
-		expect([...pages.entries()]).toEqual([["unrelated", "keep"]]);
-	},
-);
+	expect([...pages.entries()]).toEqual([["unrelated", "keep"]]);
+});
 
 it("logs RPC failures without attempting an ineffective cron-local purge", async () => {
 	const error = vi.spyOn(console, "error").mockImplementation(() => {});
 	const failure = new Error("RPC unavailable");
 	scheduled.general.mockImplementationOnce(async (options) => {
-		await (
-			options as { invalidateContentCache: (tags: string[]) => Promise<void> }
-		).invalidateContentCache(["posts"]);
+		await options.invalidateContentCache(["posts"]);
 		return { published: [] };
 	});
 
@@ -261,12 +235,7 @@ it("logs RPC failures without attempting an ineffective cron-local purge", async
 it("skips empty invalidations before making an RPC call", async () => {
 	const rpc = { emdashInvalidateCache: vi.fn(async () => {}) };
 	scheduled.general.mockImplementationOnce(async (options) => {
-		const callbacks = options as {
-			onPublished: (refs: []) => Promise<void>;
-			invalidateContentCache: (tags: string[]) => Promise<void>;
-		};
-		await callbacks.onPublished([]);
-		await callbacks.invalidateContentCache([]);
+		await options.invalidateContentCache([]);
 		return { published: [] };
 	});
 	await invoke(createScheduledHandler({ invalidateViaDefaultEntrypoint: true }), "* * * * *", rpc);
@@ -306,9 +275,7 @@ it("keeps legacy handlers local even when every loopback property looks callable
 	});
 	const entrypoint = new Proxy({ emdashInvalidateCache: rpc }, { get: () => rpc });
 	scheduled.general.mockImplementationOnce(async (options) => {
-		await (
-			options as { invalidateContentCache: (tags: string[]) => Promise<void> }
-		).invalidateContentCache(["posts"]);
+		await options.invalidateContentCache(["posts"]);
 		return { published: [] };
 	});
 	await invoke(createScheduledHandler(), "* * * * *", entrypoint);
@@ -318,9 +285,7 @@ it("keeps legacy handlers local even when every loopback property looks callable
 
 it("keeps legacy invalidation working without ExecutionContext.exports", async () => {
 	scheduled.general.mockImplementationOnce(async (options) => {
-		await (
-			options as { invalidateContentCache: (tags: string[]) => Promise<void> }
-		).invalidateContentCache(["posts"]);
+		await options.invalidateContentCache(["posts"]);
 		return { published: [] };
 	});
 	const pending: Promise<unknown>[] = [];
@@ -336,8 +301,7 @@ it("keeps legacy invalidation working without ExecutionContext.exports", async (
 it("does not retain the scheduled invocation's RPC stub for later plugin actions", async () => {
 	let retained: ((tags: string[]) => Promise<void>) | undefined;
 	scheduled.general.mockImplementationOnce(async (options) => {
-		retained = (options as { invalidateContentCache: (tags: string[]) => Promise<void> })
-			.invalidateContentCache;
+		retained = options.invalidateContentCache;
 		return { published: [] };
 	});
 	const expired = vi.fn(async () => {

@@ -618,8 +618,21 @@ export type {
 } from "./settings/types.js";
 
 // SEO
-export { getSeoMeta, getContentSeo, getHreflangAlternates } from "./seo/index.js";
-export type { SeoMeta, SeoMetaOptions, HreflangAlternate, HreflangOptions } from "./seo/index.js";
+export {
+	getSeoMeta,
+	getContentSeo,
+	getHreflangAlternates,
+	resolveEntryPublicUrl,
+} from "./seo/index.js";
+export type {
+	SeoMeta,
+	SeoMetaOptions,
+	HreflangAlternate,
+	HreflangOptions,
+	ResolveEntryPublicUrlInput,
+} from "./seo/index.js";
+export { graphId } from "./page/jsonld-graph.js";
+export type { CoreGraphNodeKey, GraphIdContext } from "./page/jsonld-graph.js";
 
 // Public page contribution types
 export type {

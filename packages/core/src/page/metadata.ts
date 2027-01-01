@@ -6,6 +6,11 @@
  */
 
 import type { PageMetadataContribution, PageMetadataLinkRel } from "../plugins/types.js";
+import {
+	applyJsonLdNodeContributions,
+	type BuiltPageGraph,
+	type JsonLdNodeContribution,
+} from "./jsonld-graph.js";
 
 // ── Resolved output ─────────────────────────────────────────────
 
@@ -109,12 +114,25 @@ export async function registerJsonLdCspHashes(
 
 // ── Merge / dedupe ──────────────────────────────────────────────
 
+export interface ResolvePageMetadataOptions {
+	/**
+	 * Core Schema.org `@graph` built for this page. When provided (and no
+	 * `{ kind: "jsonld", id: "primary" }` contribution replaces it),
+	 * `jsonld-node` contributions are applied onto this graph and emitted as
+	 * the `"primary"` JSON-LD script block.
+	 */
+	coreGraph?: BuiltPageGraph;
+	/** Core IDs visible to hooks before settings or a canonical override changed the graph. */
+	hookGraphIds?: Readonly<Record<string, string>>;
+}
+
 /**
  * Resolve a flat list of contributions into deduplicated metadata.
  * First contribution wins for any given dedupe key.
  */
 export function resolvePageMetadata(
 	contributions: PageMetadataContribution[],
+	options: ResolvePageMetadataOptions = {},
 ): ResolvedPageMetadata {
 	const result: ResolvedPageMetadata = {
 		meta: [],
@@ -126,7 +144,9 @@ export function resolvePageMetadata(
 	const seenMeta = new Set<string>();
 	const seenProperties = new Set<string>();
 	const seenLinks = new Set<string>();
+	let hasCanonical = false;
 	const seenJsonLd = new Set<string>();
+	const nodeContributions: JsonLdNodeContribution[] = [];
 
 	for (const c of contributions) {
 		switch (c.kind) {
@@ -157,8 +177,8 @@ export function resolvePageMetadata(
 					continue;
 				}
 				if (c.rel === "canonical") {
-					if (seenLinks.has("canonical")) continue;
-					seenLinks.add("canonical");
+					if (hasCanonical) continue;
+					hasCanonical = true;
 				} else {
 					const dedupeKey = c.key ?? c.hreflang ?? c.href;
 					if (seenLinks.has(dedupeKey)) continue;
@@ -172,14 +192,21 @@ export function resolvePageMetadata(
 				break;
 			}
 			case "jsonld": {
-				if (c.id) {
-					if (seenJsonLd.has(c.id)) continue;
-					seenJsonLd.add(c.id);
+				if (c.id && seenJsonLd.has(c.id)) continue;
+				try {
+					const json = safeJsonLdSerialize(c.graph);
+					if (c.id) seenJsonLd.add(c.id);
+					result.jsonld.push({
+						id: c.id,
+						json,
+					});
+				} catch (error) {
+					console.warn("[page:metadata] Dropped unserializable jsonld contribution:", error);
 				}
-				result.jsonld.push({
-					id: c.id,
-					json: safeJsonLdSerialize(c.graph),
-				});
+				break;
+			}
+			case "jsonld-node": {
+				nodeContributions.push(c);
 				break;
 			}
 			default:
@@ -187,6 +214,39 @@ export function resolvePageMetadata(
 				// TypeScript catches this at compile time for typed callers,
 				// but sandboxed plugins may return unexpected shapes.
 				break;
+		}
+	}
+
+	if (!seenJsonLd.has("primary")) {
+		const baseGraph: BuiltPageGraph | null =
+			options.coreGraph ??
+			(nodeContributions.length > 0
+				? { siteUrl: "", canonical: null, nodes: new Map(), ids: new Map() }
+				: null);
+		if (baseGraph) {
+			let assembled: Record<string, unknown> | null;
+			try {
+				assembled = applyJsonLdNodeContributions(
+					baseGraph,
+					nodeContributions,
+					options.hookGraphIds,
+				);
+			} catch (error) {
+				console.warn("[page:metadata] Failed to apply JSON-LD contributions:", error);
+				assembled = baseGraph.nodes.size
+					? { "@context": "https://schema.org", "@graph": [...baseGraph.nodes.values()] }
+					: null;
+			}
+			if (assembled) {
+				try {
+					result.jsonld.push({
+						id: "primary",
+						json: safeJsonLdSerialize(assembled),
+					});
+				} catch (error) {
+					console.warn("[page:metadata] Dropped unserializable primary jsonld graph:", error);
+				}
+			}
 		}
 	}
 

@@ -257,12 +257,32 @@ export const MAX_COLLECTION_GROUP_LENGTH = 100;
 /** Longest Phosphor icon name a collection may declare. */
 export const MAX_COLLECTION_ICON_LENGTH = 64;
 
+/** Schema.org types a collection can declare for its content entries. */
+export const COLLECTION_SEO_SCHEMA_TYPES = [
+	"BlogPosting",
+	"Article",
+	"NewsArticle",
+	"WebPage",
+] as const;
+
+export type CollectionSeoSchemaType = (typeof COLLECTION_SEO_SCHEMA_TYPES)[number];
+
+export function isCollectionSeoSchemaType(value: unknown): value is CollectionSeoSchemaType {
+	return (
+		typeof value === "string" && (COLLECTION_SEO_SCHEMA_TYPES as readonly string[]).includes(value)
+	);
+}
+
 /** Collection-level admin presentation options. */
 export interface CollectionAdminConfig {
 	/** Custom field slugs to show in the content list. */
 	listColumns?: string[];
 	/** Show a "new entry" quick action on the dashboard. Defaults to true. */
 	quickCreate?: boolean;
+	/** Collection-level SEO settings (e.g. Schema.org type for entries). */
+	seo?: {
+		schemaType?: CollectionSeoSchemaType;
+	};
 }
 
 /**

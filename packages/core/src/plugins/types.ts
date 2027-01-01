@@ -721,6 +721,16 @@ export interface BylineInfo {
 	locale: string;
 	/** Locale-agnostic identity shared by every translation of the byline. */
 	translationGroup: string;
+	/** Optional localized job title for author structured data. */
+	jobTitle?: string | null;
+	/** Optional profile links for author sameAs / rel="me" metadata. */
+	profileLinks?: Array<{
+		platform: string;
+		value: string;
+		label?: string;
+		relMe?: boolean;
+		sameAs?: boolean;
+	}>;
 }
 
 /** A byline credited on a content entry. */
@@ -966,6 +976,8 @@ export interface SiteInfo {
 	name: string;
 	/** Site URL (from settings or request) */
 	url: string;
+	/** Fallback root for public entries when the Site URL setting is empty. */
+	publicSiteUrl?: string;
 	/** Site locale (from settings, defaults to "en") */
 	locale: string;
 	/**
@@ -1602,6 +1614,33 @@ export interface PublicPageContext {
 	breadcrumbs?: BreadcrumbItem[];
 	/** Public-facing site URL (origin) for structured data */
 	siteUrl?: string;
+	/**
+	 * Query parameters that identify distinct pages and should be preserved
+	 * in the normalized canonical URL (e.g. `["cursor"]` or `["page"]`).
+	 * All other query parameters are stripped from canonical URLs.
+	 */
+	canonicalQueryParams?: string[];
+	/**
+	 * Public author profiles credited on this page (or the subject of a
+	 * `ProfilePage`). The profile subject's dates are used for structured
+	 * data. Page hooks receive only the public `BylineInfo` fields.
+	 */
+	authors?: Array<BylineInfo & { createdAt?: string; updatedAt?: string }>;
+	/**
+	 * Paywalled or subscription-gated content metadata for Schema.org
+	 * `isAccessibleForFree` / `hasPart` markup.
+	 */
+	access?: {
+		free: boolean;
+		selector?: string;
+	};
+	/**
+	 * Resolved `@id` values for the page's core JSON-LD graph nodes (for example
+	 * `publisher`, `website`, `webpage`, `article`, `author:<translationGroup>`),
+	 * populated by `<EmDashHead>` before page hooks run so plugins can reference
+	 * core nodes without reconstructing the site URL or author archive pattern.
+	 */
+	graphIds?: Record<string, string>;
 }
 
 // ── page:metadata ───────────────────────────────────────────────
@@ -1622,6 +1661,8 @@ export type PageMetadataLinkRel =
 	| "nlweb"
 	| "site.standard.document";
 
+export type JsonLdNodeContributionMode = "replace" | "merge" | "remove";
+
 export type PageMetadataContribution =
 	| { kind: "meta"; name: string; content: string; key?: string }
 	| { kind: "property"; property: string; content: string; key?: string }
@@ -1630,6 +1671,14 @@ export type PageMetadataContribution =
 			kind: "jsonld";
 			id?: string;
 			graph: Record<string, unknown> | Array<Record<string, unknown>>;
+	  }
+	| {
+			kind: "jsonld-node";
+			/** Core node key (e.g. `"publisher"`, `"article"`) or a new key for an added node. */
+			id: string;
+			/** Required for `"replace"` and `"merge"`. */
+			node?: Record<string, unknown>;
+			mode: JsonLdNodeContributionMode;
 	  };
 
 export type PageMetadataHandler = (

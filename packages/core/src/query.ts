@@ -54,6 +54,12 @@ import {
 	contentNamespaces,
 	invalidateSchemaObjectCache,
 } from "./object-cache/index.js";
+import {
+	type EntryHeadMetadata,
+	getEntryHeadMetadata,
+	primeEntryHeadMetadata,
+	setEntryHeadMetadata,
+} from "./page/entry-head-metadata.js";
 import { primeSeoPanel } from "./page/seo-panel.js";
 import type { ReferenceQuery, ReferenceSelection } from "./references/types.js";
 import { requestCached } from "./request-cache.js";
@@ -831,6 +837,9 @@ const CURSOR_RAW_FIELD = "__emdashCursorRaw";
 /** Enumerable field carrying the `ENTRY_TITLE_FIELD` value in snapshots. */
 const TITLE_FIELD_KEY = "__emdashTitleField";
 
+/** Enumerable field carrying the `EntryHeadMetadata` payload in snapshots. */
+const HEAD_METADATA_KEY = "__emdashHeadMetadata";
+
 /** Result wrapper distinguishing a cached error from a cacheable success. */
 type ContentSnapshot<S> =
 	| { ok: true; value: S }
@@ -839,10 +848,12 @@ type ContentSnapshot<S> =
 function dataSnapshot(data: Record<string, unknown>): Record<string, unknown> {
 	const rawCursor = Reflect.get(data, CURSOR_RAW_VALUES);
 	const titleField = getEntryTitleField(data);
+	const headMetadata = getEntryHeadMetadata(data);
 	return {
 		...data,
 		[CURSOR_RAW_FIELD]: rawCursor ?? {},
 		...(titleField ? { [TITLE_FIELD_KEY]: titleField } : {}),
+		...(headMetadata ? { [HEAD_METADATA_KEY]: headMetadata } : {}),
 	};
 }
 
@@ -851,8 +862,10 @@ function reviveData(raw: Record<string, unknown>): Record<string, unknown> {
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- snapshot field written by dataSnapshot
 	const rawCursor = (data[CURSOR_RAW_FIELD] as Record<string, unknown> | undefined) ?? {};
 	const titleField = data[TITLE_FIELD_KEY];
+	const headMetadata = data[HEAD_METADATA_KEY];
 	delete data[CURSOR_RAW_FIELD];
 	delete data[TITLE_FIELD_KEY];
+	delete data[HEAD_METADATA_KEY];
 	Object.defineProperty(data, CURSOR_RAW_VALUES, {
 		value: rawCursor,
 		enumerable: false,
@@ -860,6 +873,10 @@ function reviveData(raw: Record<string, unknown>): Record<string, unknown> {
 		writable: false,
 	});
 	if (typeof titleField === "string") setEntryTitleField(data, titleField);
+	if (isRecord(headMetadata)) {
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- snapshot field written by dataSnapshot
+		setEntryHeadMetadata(data, headMetadata as unknown as EntryHeadMetadata);
+	}
 	return data;
 }
 
@@ -1468,7 +1485,7 @@ async function resolveEmDashEntry<T extends string, D = InferCollectionData<T>>(
 
 	const snapshot = await cachedQuery<ContentSnapshot<CachedEntryValue>>({
 		namespace: namespaces,
-		key: `entry:v2:${id}|loc=${requestedLocale ?? ""}${referenceKey}`,
+		key: `entry:v3:${id}|loc=${requestedLocale ?? ""}${referenceKey}`,
 		load: async () => {
 			const result = await resolveNormal();
 			if (result.error) {
@@ -1494,12 +1511,17 @@ async function resolveEmDashEntry<T extends string, D = InferCollectionData<T>>(
 	if (revived && !canExposeRevisionMetadata(revived, type)) stripRevisionMetadata(revived);
 	if (revived) {
 		// On a warm object-cache hit the loader never runs, so prime the
-		// SEO panel cache from the snapshot's data (a no-op after a miss,
-		// where the loader already primed).
+		// SEO panel and head-metadata caches from the snapshot's data (a
+		// no-op after a miss, where the loader already primed).
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- snapshot `data` is always a record
-		const { id: rowId, seo } = revived.data as Record<string, unknown>;
+		const revivedData = revived.data as Record<string, unknown>;
+		const { id: rowId, seo } = revivedData;
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- `data.seo` is written by the loader as ContentSeo
 		if (seo && typeof rowId === "string") primeSeoPanel(type, rowId, seo as ContentSeo);
+		const headMetadata = getEntryHeadMetadata(revivedData);
+		if (headMetadata && typeof rowId === "string") {
+			primeEntryHeadMetadata(type, rowId, headMetadata);
+		}
 	}
 	return {
 		entry: revived,

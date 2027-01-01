@@ -164,6 +164,98 @@ describe("SEO timestamps in D1 sitemaps", () => {
 		expect((await sitemap()).entry?.id).toBe(CONTENT_ID);
 	});
 
+	it("includes only shards with a canonical public URL", async () => {
+		const options = { siteUrl: "https://example.com" };
+		await seo.upsert(COLLECTION, CONTENT_ID, { canonical: "https://other.example/posts/post-1" });
+		const foreign = await handleSitemapIndexData(db, 1, options);
+		expect(foreign).toMatchObject({ success: true, data: { sitemaps: [] } });
+		await seo.upsert(COLLECTION, CONTENT_ID, { canonical: "/posts/post-1" });
+		const self = await handleSitemapIndexData(db, 1, options);
+		expect(self).toMatchObject({
+			success: true,
+			data: { sitemaps: [{ collection: COLLECTION, page: 1 }] },
+		});
+	});
+
+	it("keeps shard numbers across batches of long canonical overrides", async () => {
+		await db.deleteFrom("_emdash_seo").execute();
+		await sql`
+			WITH RECURSIVE ids(i) AS (VALUES(1) UNION ALL SELECT i + 1 FROM ids WHERE i < 240)
+			INSERT INTO ec_posts (id, slug, status, locale)
+			SELECT printf('a%03d', i), printf('a%03d', i), 'published', 'en' FROM ids
+		`.execute(db);
+		try {
+			await sql`
+				INSERT INTO _emdash_seo (collection, content_id, seo_canonical, seo_no_index, updated_at)
+				SELECT 'posts', id, CASE WHEN id = 'a190' THEN '/posts/a190#' ELSE 'https://other.example/' END
+					|| ${"x".repeat(40000)}, 0, '2099-01-01T00:00:00Z'
+				FROM ec_posts WHERE id LIKE 'a%'
+			`.execute(db);
+			const sizes: number[] = [];
+			let largestRow = 0;
+			const bounded = db.withPlugin({
+				transformQuery: ({ node }) => node,
+				async transformResult({ result }) {
+					const bytes = result.rows.map(
+						(row) => new TextEncoder().encode(JSON.stringify(row)).length,
+					);
+					sizes.push(bytes.reduce((total, size) => total + size, 0));
+					largestRow = Math.max(largestRow, ...bytes);
+					return result;
+				},
+			});
+			const options = { siteUrl: "https://example.com" };
+			const result = await handleSitemapIndexData(bounded, 120, options);
+			expect(sizes).toHaveLength(3);
+			expect(largestRow).toBeLessThan(2_000_000);
+			expect(Math.max(...sizes)).toBeLessThan(9_600_000);
+			expect(result).toMatchObject({
+				success: true,
+				data: {
+					sitemaps: [
+						{ page: 2, lastmod: "2099-01-01T00:00:00.000Z" },
+						{ page: 3, lastmod: CONTENT_UPDATED_AT },
+					],
+				},
+			});
+			await sql`UPDATE ec_posts SET translation_group = substr(id, 2) WHERE id LIKE 'a%' AND id <= 'a120'`.execute(
+				db,
+			);
+			await sql`UPDATE ec_posts SET translation_group = printf('%03d', CAST(substr(id, 2) AS INTEGER) - 120), locale = 'fr' WHERE id LIKE 'a%' AND id > 'a120'`.execute(
+				db,
+			);
+			await sql`UPDATE _emdash_seo SET seo_canonical = '/posts/a070' WHERE content_id = 'a070'`.execute(
+				db,
+			);
+			await sql`UPDATE _emdash_seo SET seo_image = ${"y".repeat(30000)} WHERE content_id LIKE 'a%' AND content_id <> 'a070'`.execute(
+				db,
+			);
+			await sql`UPDATE _emdash_seo SET seo_image = ${"data:image/png;base64," + "a".repeat(30000)} WHERE content_id = 'a070'`.execute(
+				db,
+			);
+			sizes.length = 0;
+			const child = await handleSitemapData(bounded, COLLECTION, { pageSize: 120, urls: options });
+			expect(sizes).toHaveLength(3);
+			expect(Math.max(...sizes)).toBeLessThan(9_000_000);
+			if (!child.success) throw new Error(child.error.message);
+			expect(child.data.collections[0]?.entries.map((e) => e.id)).toEqual(["a070"]);
+			expect(child.data.collections[0]?.translations.map((e) => e.id)).toEqual(["a190"]);
+			expect(JSON.stringify(child).length).toBeLessThan(2000);
+			sizes.length = 0;
+			const small = await handleSitemapData(bounded, COLLECTION, {
+				pageSize: 1,
+				page: 70,
+				urls: options,
+			});
+			if (!small.success) throw new Error(small.error.message);
+			expect(small.data.collections[0]?.entries[0]?.id).toBe("a070");
+			expect(sizes).toHaveLength(2);
+		} finally {
+			await db.deleteFrom("_emdash_seo").where("content_id", "like", "a%").execute();
+			await sql`DELETE FROM ec_posts WHERE id LIKE 'a%'`.execute(db);
+		}
+	});
+
 	it("does not create a row or change lastmod for default-only first input", async () => {
 		await db.deleteFrom("_emdash_seo").execute();
 		await seo.upsert(COLLECTION, CONTENT_ID, { title: null });

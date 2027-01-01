@@ -12,8 +12,10 @@ type RouteContext = Parameters<typeof PUT>[0];
 describe("schema collection update route", () => {
 	let db: Kysely<Database>;
 	let registry: SchemaRegistry;
+	const invalidate = vi.fn();
 
 	beforeEach(async () => {
+		invalidate.mockClear();
 		db = await setupTestDatabase();
 		registry = new SchemaRegistry(db);
 		await registry.createCollection({ slug: "posts", label: "Posts" });
@@ -42,6 +44,7 @@ describe("schema collection update route", () => {
 		const response = await PUT(updateContext({ label: "Articles", urlPattern: "/{year}{slug}" }));
 
 		expect(response.status).toBe(400);
+		expect(invalidate).not.toHaveBeenCalled();
 		expect(await response.json()).toMatchObject({ error: { code: "INVALID_URL_PATTERN" } });
 		expect(await registry.getCollection("posts")).toMatchObject({
 			label: "Posts",
@@ -49,8 +52,20 @@ describe("schema collection update route", () => {
 		});
 	});
 
+	it.each([
+		{ admin: { seo: { schemaType: "NewsArticle" } } },
+		{ routable: false },
+		{ urlPattern: "/news/{slug}" },
+	])("invalidates rendered lists and entries for %j but not an unchanged save", async (body) => {
+		expect((await PUT(updateContext(body))).status).toBe(200);
+		expect(invalidate.mock.calls).toEqual([[{ tags: ["posts", "emdash:schema:posts"] }]]);
+		expect((await PUT(updateContext(body))).status).toBe(200);
+		expect(invalidate).toHaveBeenCalledTimes(1);
+	});
+
 	function updateContext(body: Record<string, unknown>): RouteContext {
 		return {
+			cache: { enabled: true, invalidate },
 			params: { slug: "posts" },
 			request: new Request("http://localhost/_emdash/api/schema/collections/posts", {
 				method: "PUT",

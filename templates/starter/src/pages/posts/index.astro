@@ -28,7 +28,7 @@ const postsWithTags = posts.map((post) => ({
 }));
 ---
 
-<Base title="All Posts">
+<Base type="archive" title="All Posts" canonicalQueryParams={["cursor"]}>
 	<h1>Posts</h1>
 
 	{
