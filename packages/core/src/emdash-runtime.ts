@@ -7605,10 +7605,10 @@ export class EmDashRuntime {
 
 	async getEnabledPluginMcpTools() {
 		await this.refreshPluginStateIfReady();
-		const [tools, states] = await Promise.all([
-			this.getPluginMcpTools(),
-			new PluginStateRepository(this.db).getAll(),
-		]);
+		const tools = await this.getPluginMcpTools();
+		if (tools.length === 0) return tools;
+
+		const states = await new PluginStateRepository(this.db).getAll();
 		const stateByPlugin = new Map(states.map((state) => [state.pluginId, state]));
 		return tools.filter((tool) => {
 			const state = stateByPlugin.get(tool.pluginId);

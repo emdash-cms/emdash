@@ -12,6 +12,25 @@ import { GET as getPlugin } from "../../../src/astro/routes/api/admin/plugins/[i
 import { GET as listPlugins } from "../../../src/astro/routes/api/admin/plugins/index.js";
 import { EmDashRuntime, type SandboxedPluginEntry } from "../../../src/emdash-runtime.js";
 import { adaptSandboxEntry } from "../../../src/plugins/adapt-sandbox-entry.js";
+import { PluginStateRepository } from "../../../src/plugins/state.js";
+import { createTestRuntime } from "../../utils/mcp-runtime.js";
+import { countQueries } from "../../utils/room-notifier.js";
+import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
+
+it("checks for plugin changes without reloading consent when no MCP tools are registered", async () => {
+	const db = await setupTestDatabase();
+	try {
+		const tracked = countQueries(db);
+		const runtime = createTestRuntime(tracked.db);
+		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+		const cold = tracked.count();
+		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+		expect(tracked.count() - cold).toBe(1);
+		expect(cold).toBeLessThanOrEqual(2);
+	} finally {
+		await teardownTestDatabase(db);
+	}
+});
 
 function pluginEntry(): SandboxedPluginEntry {
 	return {
@@ -74,6 +93,26 @@ describe.each(["sandboxed", "built"] as const)("%s plugin MCP registration", (fo
 		});
 		return activeRuntime;
 	}
+
+	it("honors consent changes on the next MCP request", async () => {
+		const entry = pluginEntry();
+		const runtime = await runtimeFor(entry);
+		const repo = new PluginStateRepository(runtime.db);
+		const tools = await runtime.getPluginMcpTools();
+		const consent = runtime.serializePluginMcpConsent(tools, entry.id);
+
+		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+		await repo.upsert(entry.id, entry.version, "active", {
+			mcpToolsEnabled: true,
+			mcpToolsConsent: consent,
+		});
+		expect((await runtime.getEnabledPluginMcpTools()).map((tool) => tool.name)).toEqual([
+			"broken",
+			"listEvents",
+		]);
+		await repo.upsert(entry.id, entry.version, "active", { mcpToolsConsent: null });
+		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+	});
 
 	it.each(["inputSchema", "outputSchema"] as const)(
 		"keeps other tools available after an unreadable %s",
