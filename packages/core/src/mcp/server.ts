@@ -3938,7 +3938,7 @@ export function createMcpServer(
 					.nullable()
 					.optional()
 					.describe(
-						"Site identity (Organization or Person) used for SEO structured data and rel='me' links",
+						"Site identity (Organization or Person) exposed to themes; verified profile links emit rel='me' tags",
 					),
 				seo: settingsSeoSchema.optional().describe("Site-wide SEO defaults"),
 			}),

@@ -474,7 +474,7 @@ export function SeoSettings() {
 			<form id="seo-settings-form" noValidate onSubmit={handleSubmit} className="grid gap-8">
 				<SettingsSection
 					title={t`Publisher Identity`}
-					description={t`Public publisher details and profile links emitted in Schema.org structured data and rel="me" verification tags.`}
+					description={t`Publisher details are available to themes. Verified profile links are emitted as rel="me" verification tags.`}
 					actions={<Badge variant="neutral">{t`Public`}</Badge>}
 				>
 					<SettingRow className="grid gap-4 sm:grid-cols-2">
@@ -507,7 +507,7 @@ export function SeoSettings() {
 					<SettingRow>
 						<SettingsMediaField
 							label={t`Publisher Logo`}
-							description={t`Logo representing your organization or personal brand in structured data. Falls back to the site logo when unset. Recommended: at least 112×112 pixels in JPEG, PNG, WebP, GIF, or SVG.`}
+							description={t`Logo for your organization or personal brand. Falls back to the site logo when unset. Recommended: at least 112×112 pixels in JPEG, PNG, WebP, GIF, or SVG.`}
 							image={identityView.logo}
 							altFallback={t`Publisher logo`}
 							missingMessage={t`The referenced logo is no longer available. Pick a new one or clear the reference.`}
