@@ -4,8 +4,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { RawBindingD1Dialect } from "../../../cloudflare/src/db/d1-dialect.js";
 import { runMigrations } from "../../src/database/migrations/runner.js";
+import { BylineRepository } from "../../src/database/repositories/byline.js";
 import { OptionsRepository } from "../../src/database/repositories/options.js";
+import { UserRepository } from "../../src/database/repositories/user.js";
 import type { Database } from "../../src/database/types.js";
+import type { ProfileLink } from "../../src/identity/types.js";
 import { setSiteSettings } from "../../src/settings/index.js";
 import { resetD1Schema } from "./d1-schema.js";
 
@@ -105,5 +108,32 @@ describe("site identity writes on D1", () => {
 
 		expect(await before.options.get("site:identity")).toEqual(before.identity);
 		expect(await before.options.get("site:social")).toEqual(before.social);
+	});
+});
+
+describe("profile links on D1", () => {
+	it("persists signed-in user and guest byline links", async () => {
+		const links: ProfileLink[] = [
+			{
+				id: "github",
+				platform: "github",
+				label: "GitHub",
+				value: "https://github.com/alice",
+				sameAs: true,
+				relMe: true,
+			},
+		];
+		const users = new UserRepository(db);
+		const user = await users.create({ email: "alice@example.test", profileLinks: links });
+		expect((await users.findById(user.id))?.profileLinks).toEqual(links);
+
+		const bylines = new BylineRepository(db);
+		const guest = await bylines.create({
+			slug: "alice-guest",
+			displayName: "Alice Guest",
+			isGuest: true,
+			profileLinks: links,
+		});
+		expect((await bylines.findById(guest.id))?.profileLinks).toEqual(links);
 	});
 });

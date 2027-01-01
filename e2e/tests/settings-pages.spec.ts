@@ -92,6 +92,107 @@ test.describe("SEO Settings", () => {
 		});
 		await expect(googleInputAfterReload).toHaveValue(testVerification, { timeout: 10000 });
 	});
+
+	test("preserves legacy social links when SEO settings are saved", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		const headers = {
+			"Content-Type": "application/json",
+			Authorization: `Bearer ${serverInfo.token}`,
+			"X-EmDash-Request": "1",
+			Origin: serverInfo.baseUrl,
+		};
+		const clearIdentity = await fetch(`${serverInfo.baseUrl}/_emdash/api/settings`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ identity: null }),
+		});
+		expect(clearIdentity.ok).toBe(true);
+
+		const legacyHandle = `legacy-${Date.now()}`;
+		const seedLegacySocial = await fetch(`${serverInfo.baseUrl}/_emdash/api/settings`, {
+			method: "POST",
+			headers,
+			body: JSON.stringify({ social: { github: legacyHandle } }),
+		});
+		expect(seedLegacySocial.ok).toBe(true);
+
+		await admin.goto("/settings/seo");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+		await expect(page.getByText(legacyHandle, { exact: true })).toBeVisible();
+
+		await page
+			.getByRole("textbox", { name: "Google Verification", exact: true })
+			.fill(`e2e-legacy-${Date.now()}`);
+		const saveResponse = page.waitForResponse(
+			(response) =>
+				SETTINGS_API_PATTERN.test(response.url()) &&
+				response.request().method() === "POST" &&
+				response.ok(),
+		);
+		await page.getByRole("button", { name: "Save", exact: true }).first().click();
+		await saveResponse;
+
+		const settingsResponse = await fetch(`${serverInfo.baseUrl}/_emdash/api/settings`, {
+			headers: { Authorization: `Bearer ${serverInfo.token}`, Origin: serverInfo.baseUrl },
+		});
+		expect(settingsResponse.ok).toBe(true);
+		const settings = (await settingsResponse.json()) as {
+			data: {
+				social?: { github?: string };
+				identity?: { links?: Array<{ platform: string; value: string }> };
+			};
+		};
+		expect(settings.data.social?.github).toBe(legacyHandle);
+		expect(
+			settings.data.identity?.links?.some(
+				(link) => link.platform === "github" && link.value === legacyHandle,
+			),
+		).toBe(true);
+
+		await admin.goto("/settings/seo");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+		await expect(page.getByText(legacyHandle, { exact: true })).toBeVisible();
+	});
+});
+
+test.describe("Profile Settings", () => {
+	test.beforeEach(async ({ admin }) => {
+		await admin.devBypassAuth();
+	});
+
+	test("saves the signed-in user's profile links across reload", async ({ admin, page }) => {
+		const profileValue = `e2e-user-${Date.now()}`;
+		await admin.goto("/settings/profile");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+
+		await page.getByRole("button", { name: "Add Profile Link" }).click();
+		const dialog = page.getByRole("dialog");
+		await dialog.getByRole("textbox", { name: "Handle or URL" }).fill(profileValue);
+		await dialog.getByRole("switch", { name: 'Verify identity with rel="me"' }).click();
+		await dialog.getByRole("button", { name: "Add", exact: true }).click();
+		await expect(page.getByText(profileValue, { exact: true })).toBeVisible();
+
+		const saveResponse = page.waitForResponse(
+			(response) =>
+				response.url().includes("/api/auth/me") &&
+				response.request().method() === "POST" &&
+				response.ok(),
+		);
+		await page.getByRole("button", { name: "Save", exact: true }).first().click();
+		await saveResponse;
+		await expect(page.getByText("Profile links saved", { exact: true })).toBeVisible();
+
+		await admin.goto("/settings/profile");
+		await admin.waitForShell();
+		await admin.waitForLoading();
+		await expect(page.getByText(profileValue, { exact: true })).toBeVisible();
+	});
 });
 
 test.describe("Language Switcher", () => {
