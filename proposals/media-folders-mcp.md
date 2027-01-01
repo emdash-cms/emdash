@@ -1,11 +1,11 @@
 ---
 title: Media Library folder management through MCP
 type: rfc
-status: proposed
+status: accepted
 authors:
   - Ondřej Varga (@onvarga)
 champion: Ondřej Varga (@onvarga)
-sponsor: null
+sponsor: Noah Pham (@noah-pham)
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/4936
 initiative: null
@@ -19,8 +19,6 @@ created: 2026-11-16
 Expose existing flat Media Library folders through five core Model Context Protocol (MCP) tools: `media_folder_list`, `media_folder_get`, `media_folder_create`, `media_folder_update`, and `media_folder_delete`. Add an optional `folderId` to `media_list` and `media_update` so clients can browse and organize existing media.
 
 The tools use the existing folder handlers, validation, and permissions. Deleting a flat folder returns its media to the Main library and preserves the files and their references.
-
-This is a proposed design, introduced in [Ideas Discussion #4936](https://github.com/emdash-cms/emdash/discussions/4936). Noah Pham [offered to sponsor the RFC](https://github.com/emdash-cms/emdash/pull/4937#issuecomment-7196419887). The order of review with [nested folders (#5366)](https://github.com/emdash-cms/emdash/pull/5366) remains open.
 
 ## Problem and user case
 
@@ -41,7 +39,7 @@ After this proposal is implemented, a client can create an Article images folder
 }
 ```
 
-The successful result contains `item.id` and `item.name`. The client passes that returned ID to `media_update` as `folderId`, together with the ID of an existing media item. It then calls `media_list` with that folder ID to verify the assignment. The media ID, storage key, and URL stay unchanged.
+The successful result contains `item.id` and `item.name`. Clients should select folders by ID because folders under different parents can share a name once nesting is available. The client passes that returned ID to `media_update` as `folderId`, together with the ID of an existing media item. It then calls `media_list` with that folder ID to verify the assignment. The media ID, storage key, and URL stay unchanged.
 
 If `media_upload` returns `deduplicated: true`, the ID belongs to an existing item. Leave it in its current folder unless the user explicitly requests a move and has permission to move it.
 
@@ -56,7 +54,7 @@ To return the item to the Main library, the client sends `folderId: null` to `me
 
 ## Non-goals
 
-Bulk moves and external-provider folders are out of scope. The flat interface leaves nesting, CLI commands and direct uploads into a folder to [#5366](https://github.com/emdash-cms/emdash/pull/5366). On a flat installation `media_upload` keeps its existing content-hash deduplication behavior.
+Bulk moves, external-provider folders, CLI commands and direct uploads into a folder are out of scope. `media_upload` keeps its existing content-hash deduplication behavior. See [Nested media folders (#5366)](https://github.com/emdash-cms/emdash/pull/5366) for nesting and upload deduplication in a nested library.
 
 ## Detailed design
 
@@ -98,21 +96,6 @@ The interface is additive. Existing calls retain their defaults and result shape
 Folders remain flat and shared. Removing a folder clears its assignments through the existing foreign-key behavior. Media IDs, storage keys, URLs, content references, and usage records remain intact.
 
 Rollback removes the additional MCP interface while existing folders and assignments remain accessible in the admin and REST API. Clients discover support through `tools/list`; clients with tool allowlists need to enable the desired names and refresh their catalog after upgrade.
-
-### Coordination with nested folders
-
-The rules above describe a flat library. [#5366](https://github.com/emdash-cms/emdash/pull/5366) extends the same five tools and `folderId` arguments. Keep one registration per tool, one permission model and one reference for each supported version. The proposed order is to review this interface first. The [proposal process](./README.md#change-an-accepted-proposal) requires the later design PR to update any affected accepted proposal before merge.
-
-- **If #4937 merges first**, #5366 amends this file in its design PR. If the flat tools have shipped, extend them in place. Otherwise implement them once with nesting.
-- **If #5366 merges first**, withdraw #4937 if the accepted RFC covers the full interface. If anything is missing, narrow #4937 to those gaps and amend `nested-media-folders.md` in the same design PR before merging. Do not ship a flat implementation over a nested library.
-
-For either order, the nested design governs the behavior of a nested library. These differences matter to a client upgrading from flat folders.
-
-- **Discovery.** Without `parentId`, list all folders. Filter by `"root"` for top-level folders or an ID for direct children. Return `parentId`, `folderCount` and `mediaCount`. Add the ancestor `path` to search results and to get, create and update results. Names are unique among siblings, so select folders by ID. Order by normalized name and then ID. Carry both values in the cursor and use both to resume the list. Use `name_norm` when available and fall back to `name_key` during migration. With a page size of one, two folders named “Péče” under different parents must each appear exactly once.
-- **Writes.** A create may specify a parent. An update takes a name, a parent or both. Omitting the parent keeps it on rename. Use `parentId: null` for the top level and reject `"root"` on writes. Preserve `FOLDER_CYCLE`, `FOLDER_TOO_DEEP`, `NOT_FOUND` and sibling `CONFLICT` errors.
-- **Delete.** Move direct media and child folders to the deleted folder’s parent atomically. At the top level the media return to the Main library and children become top-level folders. A child-name collision returns `CONFLICT` and leaves everything in place. Update the destructive tool’s description and tests with this behavior.
-- **Media.** Keep direct membership as the default. With `includeSubfolders` enabled, include descendants, so `"unfiled"` with that option spans the library. A move still uses the folder ID. Under #5366’s proposed upload rule, uploading to a named folder skips deduplication even when identical bytes already exist elsewhere. Test that the existing item stays put. An upload with no folder argument retains its existing default. The nested RFC still needs to settle how duplicates are handled, including an explicit `folderId: "unfiled"`.
-- **Storage.** Nesting needs the additive migration and rolling-upgrade handling in #5366. Preserve existing assignments and test that top-level cursors issued before the upgrade still work. The no-migration statement above applies only to the flat interface.
 
 ## Security and privacy
 
@@ -168,8 +151,3 @@ A single tool with an `action` argument would mix read and write operations unde
 ## Drawbacks
 
 Five additional tools increase catalog size and maintenance work. MCP and REST must keep validation, permissions, and errors aligned. Clients still need separate calls for folder creation and media assignment.
-
-## Open questions
-
-- Confirm the review order with #5366 and record the sponsor once the order is agreed.
-- Confirm the proposed public tool names and argument semantics before acceptance.
