@@ -1,11 +1,30 @@
 name: Roadmap initiative
 description: Track project-led work selected for the public roadmap
 title: "Roadmap: "
+type: Initiative
 body:
   - type: markdown
     attributes:
       value: |
         This form is for project-led initiatives selected through roadmap planning. A feature request does not become a roadmap initiative merely because this issue exists.
+
+        After filing, add this issue as a sub-issue of its theme and apply the theme's `theme/` label. The Project Lead sets its horizon, and its champion keeps its stage current, in the EmDash Roadmap project.
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Run many sites as easily as one
+        - The whole editorial workflow happens in EmDash
+        - The whole site lives in EmDash
+        - Switching from another CMS is easy
+        - Grow and earn from your audience
+        - A plugin ecosystem people can build a business on
+        - Build your own tools on EmDash
+        - Foundations
+    validations:
+      required: true
 
   - type: textarea
     id: outcome
@@ -37,32 +56,6 @@ body:
     attributes:
       label: Maintainer sponsor
       placeholder: "@github-handle"
-    validations:
-      required: true
-
-  - type: dropdown
-    id: horizon
-    attributes:
-      label: Horizon
-      options:
-        - Now
-        - Next
-        - Later
-        - Unscheduled
-    validations:
-      required: true
-
-  - type: dropdown
-    id: stage
-    attributes:
-      label: Stage
-      options:
-        - Discovery
-        - Design
-        - Ready
-        - Building
-        - Paused
-        - Shipped
     validations:
       required: true
 

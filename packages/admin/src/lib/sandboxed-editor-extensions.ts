@@ -1,5 +1,6 @@
 import type { ConfirmDialog } from "@emdash-cms/blocks";
 
+import { apiPath, withQuery, type ApiPath } from "../api-path.js";
 import type { AdminManifest } from "./api/client.js";
 
 export interface EditorDraftFieldSelectorDeclaration {
@@ -124,10 +125,7 @@ export function editorExtensionUrl(
 	kind: "panel" | "action",
 	extensionId: string,
 	locale?: string | null,
-): string {
-	const path = [collection, entryId, "plugin-extensions", pluginId, kind, extensionId]
-		.map(encodeURIComponent)
-		.join("/");
-	const search = locale ? `?locale=${encodeURIComponent(locale)}` : "";
-	return `/_emdash/api/content/${path}${search}`;
+): ApiPath {
+	const path = apiPath`/_emdash/api/content/${collection}/${entryId}/plugin-extensions/${pluginId}/${kind}/${extensionId}`;
+	return locale ? withQuery(path, { locale }) : path;
 }

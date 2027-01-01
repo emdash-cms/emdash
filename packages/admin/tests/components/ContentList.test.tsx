@@ -129,6 +129,18 @@ describe("ContentList", () => {
 				.toHaveAttribute("href", "/pl/posts/polski-test");
 		});
 
+		it("links published entries under the site base", async () => {
+			const items = [makeItem({ status: "published", slug: "hello", data: { title: "Hello" } })];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} urlPattern="/posts/{slug}" basePath="/blog" />,
+			);
+
+			await screen.getByRole("button", { name: "Actions for Hello" }).click();
+			await expect
+				.element(screen.getByRole("menuitem", { name: "View published" }))
+				.toHaveAttribute("href", "/blog/posts/hello");
+		});
+
 		it("falls back to data.name when title is missing", async () => {
 			const items = [makeItem({ id: "1", data: { name: "Named Item" } })];
 			const screen = await render(<ContentList {...defaultProps} items={items} />);
@@ -230,7 +242,11 @@ describe("ContentList", () => {
 				.element(screen.getByText(new Intl.NumberFormat("en").format(12345.67)))
 				.toBeInTheDocument();
 			await expect
-				.element(screen.getByText(new Intl.DateTimeFormat("en").format(new Date(openedAt))))
+				.element(
+					screen.getByText(
+						new Intl.DateTimeFormat("en", { timeZone: "UTC" }).format(new Date(openedAt)),
+					),
+				)
 				.toBeInTheDocument();
 			await expect.element(screen.getByText("No", { exact: true })).toBeInTheDocument();
 			await expect.element(screen.getByText("Not set")).toBeInTheDocument();
@@ -1150,6 +1166,134 @@ describe("ContentList", () => {
 				.not.toBeInTheDocument();
 			await expect.element(screen.getByText("1 selected")).toBeInTheDocument();
 		});
+
+		it("moves the selected entries to trash with Enter", async () => {
+			const onBulkDelete = vi.fn((ids: string[]) => Promise.resolve(ids));
+			const items = [
+				makeItem({ id: "a", data: { title: "Alpha" } }),
+				makeItem({ id: "b", data: { title: "Bravo" } }),
+			];
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onBulkDelete={onBulkDelete} />,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Move to trash", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			await expect
+				.element(
+					screen
+						.getByRole("dialog", { name: "Move to Trash?" })
+						.getByRole("button", { name: "Move to Trash", exact: true }),
+				)
+				.toHaveFocus();
+			await userEvent.keyboard("{Enter}");
+
+			expect(onBulkDelete).toHaveBeenCalledWith(["a", "b"]);
+		});
+	});
+
+	describe("bulk publish and set to draft", () => {
+		const items = [
+			makeItem({ id: "a", data: { title: "Alpha" } }),
+			makeItem({ id: "b", data: { title: "Bravo" } }),
+		];
+
+		it("publishes the selected entries with Enter", async () => {
+			const onBulkPublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onBulkPublish={onBulkPublish} />,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Publish", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Publish 2 items?" });
+			await expect
+				.element(dialog.getByRole("button", { name: "Publish", exact: true }))
+				.toHaveFocus();
+			expect(onBulkPublish).not.toHaveBeenCalled();
+			await userEvent.keyboard("{Enter}");
+
+			expect(onBulkPublish).toHaveBeenCalledWith(["a", "b"]);
+			await expect.element(dialog).not.toBeInTheDocument();
+		});
+
+		it("opens bulk Publish on Cancel when a selected entry is scheduled", async () => {
+			const onBulkPublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					items={[
+						items[0]!,
+						{ ...items[1]!, status: "scheduled", scheduledAt: "2099-01-01T00:00:00Z" },
+					]}
+					onBulkPublish={onBulkPublish}
+				/>,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Publish", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Publish 2 items?" });
+			await expect.element(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
+			await expect
+				.element(dialog)
+				.toHaveTextContent("This removes their schedules and publishes them immediately.");
+			await userEvent.keyboard("{Enter}");
+
+			await expect.element(dialog).not.toBeInTheDocument();
+			expect(onBulkPublish).not.toHaveBeenCalled();
+		});
+
+		it("opens bulk Set to draft on Cancel when a selected entry is scheduled", async () => {
+			const onBulkUnpublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					items={[
+						items[0]!,
+						{ ...items[1]!, status: "scheduled", scheduledAt: "2099-01-01T00:00:00Z" },
+					]}
+					onBulkUnpublish={onBulkUnpublish}
+				/>,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			await screen.getByRole("checkbox", { name: "Select Bravo" }).click();
+			screen.getByRole("button", { name: "Set to draft", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Set 2 items to draft?" });
+			await expect.element(dialog.getByRole("button", { name: "Cancel" })).toHaveFocus();
+			await expect.element(dialog).toHaveTextContent("This removes their schedules.");
+			await userEvent.keyboard("{Enter}");
+
+			await expect.element(dialog).not.toBeInTheDocument();
+			expect(onBulkUnpublish).not.toHaveBeenCalled();
+		});
+
+		it("sets the selected entries to draft with Enter", async () => {
+			const onBulkUnpublish = vi.fn((_ids: string[]) => Promise.resolve([]));
+			const screen = await render(
+				<ContentList {...defaultProps} items={items} onBulkUnpublish={onBulkUnpublish} />,
+			);
+			await screen.getByRole("checkbox", { name: "Select Alpha" }).click();
+			screen.getByRole("button", { name: "Set to draft", exact: true }).element().focus();
+
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog", { name: "Set 1 item to draft?" });
+			await expect
+				.element(dialog.getByRole("button", { name: "Set to draft", exact: true }))
+				.toHaveFocus();
+			expect(onBulkUnpublish).not.toHaveBeenCalled();
+			await userEvent.keyboard("{Enter}");
+
+			expect(onBulkUnpublish).toHaveBeenCalledWith(["a"]);
+			await expect.element(dialog).not.toBeInTheDocument();
+		});
 	});
 
 	describe("numbered pages", () => {
@@ -1247,6 +1391,11 @@ describe("ContentList", () => {
 			);
 			await screen.getByRole("checkbox", { name: "Select Post 22" }).click();
 			await screen.getByRole("button", { name: "Publish", exact: true }).click();
+			const confirm = screen
+				.getByRole("dialog", { name: "Publish 2 items?" })
+				.getByRole("button", { name: "Publish", exact: true });
+			await expect.element(confirm).toBeVisible();
+			confirm.element().click();
 
 			expect(onBulkPublish).toHaveBeenCalledWith(["post_3", "post_22"]);
 		});
@@ -1320,7 +1469,170 @@ describe("ContentList", () => {
 		});
 	});
 
+	describe("bylines column", () => {
+		function credit(id: string, displayName: string, avatarStorageKey: string | null = null) {
+			return {
+				byline: {
+					id,
+					slug: id,
+					displayName,
+					bio: null,
+					avatarMediaId: avatarStorageKey ? `media_${id}` : null,
+					avatarStorageKey,
+					websiteUrl: null,
+					userId: null,
+					isGuest: false,
+					createdAt: "2025-01-01T00:00:00Z",
+					updatedAt: "2025-01-01T00:00:00Z",
+					locale: "en",
+					translationGroup: null,
+				},
+				sortOrder: 0,
+				roleLabel: null,
+				source: "explicit" as const,
+			};
+		}
+
+		it("shows the first byline and how many more, and names them all to screen readers", async () => {
+			const items = [
+				makeItem({ bylines: [credit("ada", "Ada Lovelace"), credit("grace", "Grace Hopper")] }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("Ada Lovelace", { exact: true })).toBeVisible();
+			await expect.element(cell.getByText("+1", { exact: true })).toBeVisible();
+			await expect.element(cell).toHaveAccessibleName("Ada Lovelace and Grace Hopper");
+		});
+
+		it("leaves the cell empty for an entry without bylines", async () => {
+			const items = [makeItem({ bylines: [] })];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			await expect.element(firstRowCell("Bylines")).toBeEmptyDOMElement();
+		});
+
+		it("marks a byline inferred from the entry's author as automatic", async () => {
+			const items = [
+				makeItem({ bylines: [{ ...credit("dev", "Dev Admin"), source: "inferred" as const }] }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("(automatic)", { exact: true })).toBeVisible();
+			await expect.element(cell).toHaveAccessibleName("Dev Admin (automatic)");
+		});
+
+		it("shows at most three avatars and counts the rest", async () => {
+			const names = [
+				"Ada Lovelace",
+				"Grace Hopper",
+				"Alan Turing",
+				"Edsger Dijkstra",
+				"Barbara Liskov",
+			];
+			const items = [
+				makeItem({ bylines: names.map((name, index) => credit(`byline_${index}`, name)) }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("+4", { exact: true })).toBeVisible();
+			expect(cell.element().querySelectorAll("[data-byline-avatar]")).toHaveLength(3);
+		});
+
+		it("loads a small rendition of a byline's avatar, then the original if that fails", async () => {
+			const requested: string[] = [];
+			const recordFailure = (event: Event) => {
+				if (event.target instanceof HTMLImageElement) requested.push(event.target.src);
+			};
+			document.addEventListener("error", recordFailure, true);
+			try {
+				const items = [makeItem({ bylines: [credit("ada", "Ada Lovelace", "ada.png")] })];
+				await render(<ContentList {...defaultProps} items={items} />);
+
+				const original = `${location.origin}/_emdash/api/media/file/ada.png`;
+				await expect.poll(() => requested).toHaveLength(2);
+				const rendition = new URL(requested[0]!);
+				expect(rendition.pathname).toBe("/_image");
+				expect(rendition.searchParams.get("href")).toBe(original);
+				expect(rendition.searchParams.get("w")).toBe("40");
+				expect(requested[1]).toBe(original);
+			} finally {
+				document.removeEventListener("error", recordFailure, true);
+			}
+		});
+	});
+
 	describe("date column sources", () => {
+		it.each([
+			["UTC", "2026-11-25T02:32:22.335Z", "11/25/2026"],
+			["Not/AZone", "2026-11-25T02:32:22.335Z", "11/25/2026"],
+			["Asia/Tokyo", "2026-11-24T20:00", "11/24/2026"],
+			["America/Los_Angeles", "2018-07-04", "7/4/2018"],
+			["America/New_York", "2026-11-25T02:32:22.335Z", "11/24/2026"],
+			["America/New_York", "2026-07-01T02:30:00Z", "6/30/2026"],
+			["America/Los_Angeles", "2026-11-25T06:32:22.335Z", "11/24/2026"],
+			["Asia/Tokyo", "2026-07-01T23:30:00Z", "7/2/2026"],
+		])("formats datetime fields in site timezone %s", async (timezone, value, expected) => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					timezone={timezone}
+					dateField="event_date"
+					listColumns={[{ slug: "event_date", label: "Event date", kind: "datetime" }]}
+					items={[makeItem({ data: { title: "Event", event_date: value } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Event date")).toHaveTextContent(expected);
+			await expect.element(firstRowCell("Date")).toHaveTextContent(expected);
+		});
+
+		it("uses UTC by default for a datetime Date source without a custom column", async () => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					dateField="event_date"
+					items={[makeItem({ data: { title: "Event", event_date: "2026-11-25T02:32:22Z" } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent("11/25/2026");
+		});
+
+		it.each([undefined, "createdAt", "updatedAt", "publishedAt", "event_date"])(
+			"keeps system dates in browser timezone for %s",
+			async (dateField) => {
+				await render(
+					<ContentList
+						{...defaultProps}
+						timezone="Asia/Tokyo"
+						dateField={dateField}
+						items={[
+							makeItem({
+								createdAt: "2026-11-25T02:32:22Z",
+								updatedAt: "2026-11-25T02:32:22Z",
+								publishedAt: "2026-11-25T02:32:22Z",
+								data: { title: "Event", event_date: "invalid" },
+							}),
+						]}
+					/>,
+				);
+				await expect.element(firstRowCell("Date")).toHaveTextContent("11/24/2026");
+			},
+		);
+
+		it("preserves a date-only Date source when the site timezone differs", async () => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					timezone="America/Los_Angeles"
+					dateField="event_date"
+					items={[makeItem({ data: { title: "Event", event_date: "2018-07-04" } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent("7/4/2018");
+		});
+
 		it.each([
 			["publishedAt", "3/14/2015"],
 			["createdAt", "1/1/2020"],
@@ -1739,7 +2051,7 @@ describe("ContentList", () => {
 			await screen.rerender(listWithColumns(columns, { items: [], isLoading: true, listColumns }));
 			await expect
 				.element(screen.getByRole("cell", { name: "Loading..." }))
-				.toHaveAttribute("colspan", "6");
+				.toHaveAttribute("colspan", "7");
 		});
 
 		it("isolates broken headers and cells while healthy columns and core rows remain", async () => {
@@ -1803,7 +2115,7 @@ describe("ContentList", () => {
 
 			await expect
 				.element(screen.getByRole("cell", { name: "Loading..." }))
-				.toHaveAttribute("colspan", "5");
+				.toHaveAttribute("colspan", "6");
 		});
 
 		it("does not render contributed columns in Trash", async () => {

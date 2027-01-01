@@ -719,6 +719,54 @@ export async function fetchRepositoryTarball(
 	return download.body;
 }
 
+type ContentsEntry = {
+	type?: string;
+	encoding?: string;
+	content?: string;
+};
+
+/**
+ * Text files at `ref`, keyed by repo-relative path, with one request per path.
+ * A path missing at `ref`, or one that is not a regular file, is left out.
+ */
+export async function fetchRepositoryFiles(
+	owner: string,
+	repo: string,
+	ref: string,
+	paths: readonly string[],
+	token?: GitHubToken,
+): Promise<Map<string, string>> {
+	const files = new Map<string, string>();
+	const headers = token
+		? installationHeaders(token)
+		: {
+				accept: "application/vnd.github+json",
+				"user-agent": USER_AGENT,
+				"x-github-api-version": "2022-11-28",
+			};
+	for (const path of paths) {
+		const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+		const res = await githubFetch(
+			`${GITHUB_API}/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`,
+			{ headers },
+			token,
+		);
+		if (res.status === 404) {
+			await res.body?.cancel();
+			continue;
+		}
+		await requireGitHubResponse(res, "repository contents request");
+		const body = await res.json<ContentsEntry | ContentsEntry[]>();
+		if (Array.isArray(body) || body.type !== "file") continue;
+		if (body.encoding !== "base64" || typeof body.content !== "string") {
+			throw new Error(`repository contents for ${path} were not inline base64`);
+		}
+		const bytes = Uint8Array.from(atob(body.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+		files.set(path, new TextDecoder().decode(bytes));
+	}
+	return files;
+}
+
 /**
  * Fetch the PR's unified diff (the canonical base...head diff, 3-dot). Used to
  * stage the exact changed lines into the agent's workspace, since the cf-shell
@@ -775,15 +823,23 @@ export async function fetchPullRequestRevision(
 
 interface ComparisonCommit {
 	author?: { login?: string; type?: string } | null;
+	committer?: { login?: string; type?: string } | null;
 	commit?: {
 		author?: { name?: string; email?: string } | null;
 		message?: string;
+		verification?: { verified?: boolean } | null;
 	};
 }
 
+// Git author fields and messages can be set by anyone who pushes, so a
+// formatter commit must also carry a signature GitHub verified and be
+// committed by the bot account.
 function isAutoFormatCommit(commit: ComparisonCommit): boolean {
 	return (
-		commit.commit?.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
+		commit.commit?.verification?.verified === true &&
+		commit.committer?.login === EMDASH_BOT_LOGIN &&
+		commit.committer.type === "Bot" &&
+		commit.commit.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
 		commit.author?.login === EMDASH_BOT_LOGIN &&
 		commit.author.type === "Bot" &&
 		commit.commit.author?.name === AUTO_FORMAT_NAME &&
@@ -1365,14 +1421,78 @@ const FALLBACK_SUMMARY = "Automated review completed.";
  * when GitHub can't anchor inline comments (a finding points outside the diff),
  * the findings still reach the PR in the review body instead of being dropped.
  */
-function renderFindingsMarkdown(findings: ReviewResult["findings"]): string {
+function renderFindingsMarkdown(findings: ReviewResult["findings"], heading = "Findings"): string {
 	if (findings.length === 0) return "";
 	const lines = findings.map((f) => {
 		const label = f.severity === "needs_fixing" ? "needs fixing" : "suggestion";
 		const range = f.startLine && f.startLine < f.line ? `${f.startLine}-${f.line}` : `${f.line}`;
 		return `- **[${label}]** \`${f.path}:${range}\`\n\n  ${f.body.replace(/\n/g, "\n  ")}`;
 	});
-	return `\n\n---\n\n### Findings\n\n${lines.join("\n\n")}`;
+	return `\n\n---\n\n### ${heading}\n\n${lines.join("\n\n")}`;
+}
+
+const DIFF_FILE_HEADER = /^diff --git a\/.+ b\/(.+)$/;
+const DIFF_HUNK_HEADER = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
+
+interface HunkRange {
+	readonly side: "LEFT" | "RIGHT";
+	readonly start: number;
+	readonly end: number;
+}
+
+/** Line ranges of each file's hunks: base-side for LEFT anchors, head-side for RIGHT. */
+function diffHunks(diff: string): Map<string, HunkRange[]> {
+	const hunks = new Map<string, HunkRange[]>();
+	let ranges: HunkRange[] | undefined;
+	for (const text of diff.split("\n")) {
+		const file = DIFF_FILE_HEADER.exec(text);
+		if (file?.[1]) {
+			ranges = hunks.get(file[1]) ?? [];
+			hunks.set(file[1], ranges);
+			continue;
+		}
+		const hunk = DIFF_HUNK_HEADER.exec(text);
+		if (!hunk || !ranges) continue;
+		const base = Number(hunk[1]);
+		const head = Number(hunk[3]);
+		ranges.push(
+			{ side: "LEFT", start: base, end: base + Number(hunk[2] ?? 1) - 1 },
+			{ side: "RIGHT", start: head, end: head + Number(hunk[4] ?? 1) - 1 },
+		);
+	}
+	return hunks;
+}
+
+/**
+ * Moves findings GitHub can't anchor inline (outside the diff's hunks) into the
+ * review body. GitHub rejects a review if any one comment is outside the diff,
+ * which would push every other finding out of its inline comment too.
+ */
+export function foldOffDiffFindings(
+	result: ReviewResult,
+	diff: string,
+): { result: ReviewResult; folded: number } {
+	const hunks = diffHunks(diff);
+	const inline: ReviewResult["findings"] = [];
+	const offDiff: ReviewResult["findings"] = [];
+	for (const finding of result.findings) {
+		const start = finding.startLine ?? finding.line;
+		const inHunk = hunks
+			.get(finding.path)
+			?.some(
+				(range) => range.side === finding.side && range.start <= start && finding.line <= range.end,
+			);
+		(inHunk ? inline : offDiff).push(finding);
+	}
+	if (offDiff.length === 0) return { result, folded: 0 };
+	return {
+		result: {
+			...result,
+			summary: result.summary + renderFindingsMarkdown(offDiff, "Findings outside the diff"),
+			findings: inline,
+		},
+		folded: offDiff.length,
+	};
 }
 
 type ReviewLookup =
@@ -1404,10 +1524,16 @@ async function reviewWasPosted(
 					error: new Error(`review marker inspection failed: ${res.status}`),
 				};
 			}
-			const reviews = await res.json<Array<{ body?: string; commit_id?: string }>>();
+			const reviews =
+				await res.json<
+					Array<{ user?: { login?: string } | null; body?: string; commit_id?: string }>
+				>();
 			if (
 				reviews.some(
-					(review) => review.commit_id === commitId && review.body?.includes(marker) === true,
+					(review) =>
+						review.user?.login === REVIEWER_LOGIN &&
+						review.commit_id === commitId &&
+						review.body?.includes(marker) === true,
 				)
 			) {
 				return { status: "present" };

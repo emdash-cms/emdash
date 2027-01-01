@@ -4,13 +4,14 @@
  * Converts Portable Text to TipTap's ProseMirror JSON format for editing.
  */
 
-import { htmlBlockFields } from "@emdash-cms/admin/html-block";
+import { htmlBlockFields } from "@emdash-cms/internal-utils/html-block";
 import {
 	UnsafePortableTextTableError,
 	portableTextTableToProseMirror,
-} from "@emdash-cms/admin/portable-text-table";
+} from "@emdash-cms/internal-utils/portable-text-table";
 
 import { resolveImageMedia, sanitizeGalleryImages } from "./gallery.js";
+import { imageDarkVariantToAttrs, type ImageDarkVariantAttrs } from "./image-dark-variant.js";
 import { normalizeImageLink } from "./image-link.js";
 import {
 	UnsupportedPortableTextMarksError,
@@ -690,6 +691,11 @@ function imageDimension(value: unknown): number | undefined {
 	return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
+function darkVariantAttr(value: unknown): { darkVariant?: ImageDarkVariantAttrs } {
+	const darkVariant = imageDarkVariantToAttrs(value);
+	return darkVariant ? { darkVariant } : {};
+}
+
 /**
  * Convert image block to ProseMirror
  */
@@ -711,6 +717,7 @@ function convertImage(block: PortableTextImageBlock, preserveIdentity: boolean):
 				displayHeight: imageDimension(block.displayHeight),
 				alignment: imageAlignment(block.alignment),
 				link: normalizeImageLink(block.link),
+				...darkVariantAttr(block.darkVariant),
 			},
 			block._key,
 			preserveIdentity,

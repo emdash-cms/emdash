@@ -5,18 +5,22 @@
  */
 
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import virtualConfig from "virtual:emdash/config";
 
 export const prerender = false;
 
 import { apiSuccess, handleError } from "#api/error.js";
 import { isSafeRedirect } from "#api/redirect.js";
+import { deleteUnprefixedSessionCookie } from "#auth/auth-cookie.js";
 
-export const POST: APIRoute = async ({ session, url }) => {
+export const POST: APIRoute = async ({ session, url, cookies }) => {
 	try {
 		// Destroy session
 		if (session) {
 			session.destroy();
 		}
+		deleteUnprefixedSessionCookie(cookies, virtualConfig?.sessionCookieCarryOver);
 
 		// Check for redirect parameter
 		const redirect = url.searchParams.get("redirect");

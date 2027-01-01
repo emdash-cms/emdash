@@ -11,6 +11,8 @@ import {
 
 export interface UserAvatarProps {
 	user: { id: string; name?: string | null; avatarUrl?: string | null };
+	/** Tried when `user.avatarUrl` fails to load, before the generated avatar. */
+	fallbackAvatarUrl?: string | null;
 	/** Width and height in pixels. */
 	size: number;
 	/** Accessible name. Without one, the avatar is decorative and hidden from screen readers. */
@@ -20,10 +22,14 @@ export interface UserAvatarProps {
 const RING_COLOR = "light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1))";
 const ID_UNSAFE_CHARS = /[^A-Za-z0-9_-]/g;
 
-export function UserAvatar({ user, size, label }: UserAvatarProps) {
+/** Styled inline rather than with Tailwind, so the page editor's comments can show it too. */
+export function UserAvatar({ user, fallbackAvatarUrl, size, label }: UserAvatarProps) {
 	const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
-	const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
-	const src = user.avatarUrl && user.avatarUrl !== failedSrc ? user.avatarUrl : null;
+	const [failedSrcs, setFailedSrcs] = React.useState<readonly string[]>([]);
+	const src =
+		[user.avatarUrl, fallbackAvatarUrl].find(
+			(url): url is string => !!url && !failedSrcs.includes(url),
+		) ?? null;
 	const loaded = src !== null && src === loadedSrc;
 	const a11y = label
 		? ({ role: "img", "aria-label": label } as const)
@@ -32,17 +38,34 @@ export function UserAvatar({ user, size, label }: UserAvatarProps) {
 	return (
 		<span
 			{...a11y}
-			className="relative inline-block shrink-0 rounded-full"
-			style={{ width: size, height: size }}
+			style={{
+				position: "relative",
+				display: "inline-block",
+				flexShrink: 0,
+				width: size,
+				height: size,
+				borderRadius: "50%",
+			}}
 		>
 			{!loaded && <GeneratedAvatar id={user.id} name={user.name} size={size} />}
 			{src && (
 				<img
 					src={src}
 					alt=""
+					loading="lazy"
+					decoding="async"
+					draggable={false}
 					onLoad={() => setLoadedSrc(src)}
-					onError={() => setFailedSrc(src)}
-					className={`absolute inset-0 size-full rounded-full object-cover ${loaded ? "opacity-100" : "opacity-0"}`}
+					onError={() => setFailedSrcs((failed) => [...failed, src])}
+					style={{
+						position: "absolute",
+						inset: 0,
+						width: "100%",
+						height: "100%",
+						borderRadius: "50%",
+						objectFit: "cover",
+						opacity: loaded ? 1 : 0,
+					}}
 				/>
 			)}
 		</span>
@@ -71,7 +94,7 @@ function GeneratedAvatar({
 		<svg
 			viewBox="0 0 100 100"
 			aria-hidden="true"
-			className="block size-full forced-color-adjust-none"
+			style={{ display: "block", width: "100%", height: "100%", forcedColorAdjust: "none" }}
 		>
 			<defs>
 				<clipPath id={`${uid}c`}>

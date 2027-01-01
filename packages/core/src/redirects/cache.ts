@@ -17,6 +17,7 @@
  */
 
 import { after } from "../after.js";
+import { getRequestContext } from "../request-context.js";
 import {
 	createSingleFlightCache,
 	type SingleFlightCache,
@@ -162,6 +163,7 @@ export async function loadCachedRedirects(
 	source: RedirectSource,
 	options: LoadCachedRedirectsOptions = {},
 ): Promise<CachedRedirects> {
+	if (getRequestContext()?.dbIsIsolated) return compileRedirects(await source.load());
 	let verify = options.verify === true;
 	for (let attempt = 0; attempt < REDIRECT_CACHE_MAX_REFRESH_ATTEMPTS; attempt++) {
 		const cached = cacheState.redirects;

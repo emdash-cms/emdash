@@ -15160,6 +15160,13 @@ const verifier = new import_dist$2.Verifier((0, import_dist$2.toTrustMaterial)(i
 	ctlogThreshold: 1,
 	timestampThreshold: 1
 });
+/**
+* Lexicon parsing keeps unknown object keys, but the declared-access lexicon
+* requires unknown categories and operations to be rejected. Constraint keys
+* inside a known operation stay open. Built from the generated schema so it
+* follows the lexicon.
+*/
+const DECLARED_ACCESS_OPERATIONS = new Map(Object.entries(releaseExtension_exports.declaredAccessSchema.shape).flatMap(([category, schema]) => schema.type === "optional" && schema.wrapped.type === "object" ? [[category, new Set(Object.keys(schema.wrapped.shape))]] : []));
 
 //#endregion
 //#region ../../packages/registry-verification/dist/bundle.js

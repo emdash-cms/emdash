@@ -2,7 +2,7 @@ import { Toasty } from "@cloudflare/kumo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { Widgets } from "../../src/components/Widgets";
@@ -34,6 +34,8 @@ import * as api from "../../src/lib/api";
 const DELETE_WIDGET_AREA_MSG_REGEX = /This will delete the widget area and all its widgets/;
 const ADD_WIDGET_AREA_REGEX = /Add Widget Area/;
 const QUICK_LINKS_DELETE_MSG_REGEX = /"Quick Links" will be removed from this widget area/;
+const PHOTO =
+	"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'/%3E";
 const TAKEN_NAME = "Another widget area already uses this name. Enter a different one.";
 
 function mockDefaults() {
@@ -372,6 +374,67 @@ describe("Widgets", () => {
 		// Use exact text to avoid matching the widget type "(menu)" badge
 		await expect.element(screen.getByText("Display a navigation menu")).toBeInTheDocument();
 		await expect.element(screen.getByText("Shows recent posts")).toBeInTheDocument();
+	});
+
+	it("keeps a widget's image settings open when a widget whose panel was closed collapses", async () => {
+		const image = (key: string, alt: string) => ({
+			_type: "image",
+			_key: key,
+			asset: { _ref: "", url: PHOTO },
+			alt,
+		});
+		vi.mocked(api.fetchWidgetAreas).mockResolvedValue([
+			{
+				id: "a1",
+				name: "sidebar",
+				label: "Sidebar",
+				description: "Main sidebar",
+				widgets: [
+					{
+						id: "w1",
+						type: "content",
+						title: "Intro",
+						sort_order: 0,
+						content: [image("i1", "Diagram")],
+					},
+					{
+						id: "w2",
+						type: "content",
+						title: "Outro",
+						sort_order: 1,
+						content: [image("i2", "Chart")],
+					},
+				],
+			},
+		]);
+		const screen = await render(<Widgets />, { wrapper: Wrapper });
+
+		async function openSettingsFor(widgetTitle: RegExp, imageAlt: string) {
+			await screen.getByRole("button", { name: widgetTitle }).click();
+			await userEvent.click(screen.getByRole("img", { name: imageAlt }));
+			const toolbar = page.elementLocator(
+				await vi.waitFor(() => {
+					const found = [
+						...document.querySelectorAll<HTMLElement>("[data-emdash-image-bubble-menu]"),
+					].find((menu) => menu.checkVisibility());
+					expect(found).toBeDefined();
+					return found!;
+				}),
+			);
+			await toolbar.getByRole("button", { name: "Image settings" }).click();
+			await expect.element(screen.getByRole("textbox", { name: "Alt text" })).toHaveValue(imageAlt);
+		}
+
+		await openSettingsFor(/^Intro/, "Diagram");
+		await screen.getByRole("button", { name: "Close", exact: true }).click();
+		await openSettingsFor(/^Outro/, "Chart");
+		await screen.getByRole("textbox", { name: "Alt text" }).fill("Quarterly chart");
+		await screen.getByRole("button", { name: /^Intro/ }).click();
+
+		await expect.element(screen.getByRole("img", { name: "Diagram" })).not.toBeInTheDocument();
+		await expect
+			.element(screen.getByRole("textbox", { name: "Alt text" }))
+			.toHaveValue("Quarterly chart");
 	});
 
 	it("wraps the widget workspace in a horizontally scrollable container", async () => {

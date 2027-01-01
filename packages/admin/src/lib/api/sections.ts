@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, withQuery } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 export type SectionSource = "theme" | "user" | "import";
 
@@ -63,8 +64,7 @@ export async function fetchSections(options?: GetSectionsOptions): Promise<Secti
 	if (options?.limit) params.set("limit", String(options.limit));
 	if (options?.cursor) params.set("cursor", options.cursor);
 
-	const url = params.toString() ? `${API_BASE}/sections?${params}` : `${API_BASE}/sections`;
-	const response = await apiFetch(url);
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/sections`, params));
 	return parseApiResponse<SectionsResult>(response, i18n._(msg`Failed to fetch sections`));
 }
 
@@ -72,7 +72,7 @@ export async function fetchSections(options?: GetSectionsOptions): Promise<Secti
  * Fetch a single section by slug
  */
 export async function fetchSection(slug: string): Promise<Section> {
-	const response = await apiFetch(`${API_BASE}/sections/${slug}`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/sections/${slug}`);
 	return parseApiResponse<Section>(response, i18n._(msg`Failed to fetch section`));
 }
 
@@ -80,7 +80,7 @@ export async function fetchSection(slug: string): Promise<Section> {
  * Create a section
  */
 export async function createSection(input: CreateSectionInput): Promise<Section> {
-	const response = await apiFetch(`${API_BASE}/sections`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/sections`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -92,7 +92,7 @@ export async function createSection(input: CreateSectionInput): Promise<Section>
  * Update a section
  */
 export async function updateSection(slug: string, input: UpdateSectionInput): Promise<Section> {
-	const response = await apiFetch(`${API_BASE}/sections/${slug}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/sections/${slug}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -104,7 +104,7 @@ export async function updateSection(slug: string, input: UpdateSectionInput): Pr
  * Delete a section
  */
 export async function deleteSection(slug: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/sections/${slug}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/sections/${slug}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete section`));

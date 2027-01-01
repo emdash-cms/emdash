@@ -56,6 +56,7 @@ import {
 	OptionsRepository,
 	PluginRouteError,
 } from "emdash";
+import { BodyTooLargeError, readRequestJson } from "emdash/internal/request-body";
 import type { EmDashRuntime } from "emdash/middleware";
 
 const MD_EXT = /\.md$/;
@@ -717,7 +718,6 @@ export async function searchAISearch(
 
 	const effectiveQuery = applySynonyms(input.query, await getSynonymRewriter(kv));
 	const instance = await ensureAISearchInstance(ns, config);
-	const nowSeconds = Math.floor(Date.now() / 1000);
 	const requestedCollections = parseCollections(input.collection) ?? [];
 	const folderFilter =
 		requestedCollections.length === 1
@@ -733,7 +733,10 @@ export async function searchAISearch(
 				retrieval: {
 					...(input.maxResults === undefined ? {} : { max_num_results: input.maxResults }),
 					filters: {
-						visible_after: { $lte: nowSeconds },
+						// Scheduled content stays hidden until content:afterPublish
+						// re-indexes it with visible_after=0; an elapsed scheduled time
+						// does not mean the publish succeeded.
+						visible_after: { $eq: 0 },
 						locale: { $eq: locale },
 						...(folderFilter === undefined ? {} : { folder: folderFilter }),
 					},
@@ -921,10 +924,9 @@ export function createPlugin(config: AISearchConfig = {}): ResolvedPlugin {
 	/**
 	 * Index a content item in AI Search.
 	 *
-	 * @param visibleAfter Unix timestamp (seconds) when the content becomes
-	 *   visible. Use 0 for already-published content. For scheduled content,
-	 *   pass the `scheduled_at` timestamp so the query filter
-	 *   `visible_after <= now` excludes it until the scheduled time.
+	 * @param visibleAfter Use 0 for published content. For scheduled content,
+	 *   pass the `scheduled_at` timestamp; search only returns documents with
+	 *   `visible_after` 0, so it stays hidden until it is re-indexed on publish.
 	 */
 	async function indexContent(
 		content: Record<string, unknown>,
@@ -1007,8 +1009,8 @@ export function createPlugin(config: AISearchConfig = {}): ResolvedPlugin {
 
 	/**
 	 * Synchronize one content item with the public search index based on its
-	 * status. Published content is indexed as immediately visible, scheduled
-	 * content is indexed but gated behind its `visible_after` timestamp, and
+	 * status. Published content is indexed as visible, scheduled content is
+	 * indexed but hidden from search until it is published, and
 	 * anything else (draft, trashed) is removed from the index.
 	 */
 	function syncSearchIndex(
@@ -1170,8 +1172,8 @@ export function createPlugin(config: AISearchConfig = {}): ResolvedPlugin {
 						return;
 
 					// Sync based on the current status: published content is visible
-					// immediately (visible_after=0), scheduled content is indexed but
-					// gated until its scheduledAt timestamp, and drafts are removed.
+					// (visible_after=0), scheduled content is indexed but hidden until
+					// it is published, and drafts are removed.
 					return waitForSync(syncSearchIndex(content, collection, ctx));
 				},
 			},
@@ -1208,7 +1210,7 @@ export function createPlugin(config: AISearchConfig = {}): ResolvedPlugin {
 					if (!(await shouldSync(collection, ctx))) return;
 
 					// Index the item with its `visible_after` gate so it stays hidden
-					// from search results until the scheduled time arrives.
+					// from search results until it is published.
 					return waitForSync(syncSearchIndex(content, collection, ctx));
 				},
 			},
@@ -1486,10 +1488,13 @@ export async function handleAISearchSnippetRequest(
 ): Promise<Response> {
 	let body: SnippetSearchBody;
 	try {
-		const parsed: unknown = await request.json();
+		const parsed: unknown = await readRequestJson(request);
 		if (!isRecord(parsed)) throw new Error("Invalid request body");
 		body = parsed;
-	} catch {
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return Response.json({ success: false, error: "Request body too large" }, { status: 413 });
+		}
 		return Response.json({ success: false, error: "Invalid request body" }, { status: 400 });
 	}
 

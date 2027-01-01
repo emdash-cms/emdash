@@ -3,7 +3,7 @@ title: AI Search
 description: Add Cloudflare AI Search to an EmDash site with the first-party AI Search plugin.
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
 AI Search is a first-party native plugin that indexes published content into a [Cloudflare AI Search](https://developers.cloudflare.com/ai-search/) instance and serves search results to the site. It keeps the index current as content changes, and runs on Cloudflare Workers and Node.js.
 
@@ -42,13 +42,25 @@ Then connect the plugin to AI Search with a Workers binding or an API token. Whe
 
 ### Connect with a Workers binding
 
-On Cloudflare Workers, add an AI Search namespace binding to `wrangler.jsonc`:
+On Cloudflare Workers, add an AI Search namespace binding to `cloudflare.config.ts` (or `wrangler.jsonc` on `@astrojs/cloudflare` 14):
 
-```jsonc title="wrangler.jsonc"
-{
-	"ai_search_namespaces": [{ "binding": "AI_SEARCH", "namespace": "default" }],
-}
-```
+<Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    AI_SEARCH: bindings.aiSearchNamespace({
+      namespace: "default",
+    }),
+    ```
+  </TabItem>
+  <TabItem label="wrangler.jsonc">
+    ```jsonc
+    {
+      "ai_search_namespaces": [{ "binding": "AI_SEARCH", "namespace": "default" }]
+    }
+    ```
+  </TabItem>
+</Tabs>
 
 ### Connect with an API token
 
@@ -71,9 +83,9 @@ To stay within the limit, indexing uses at most half of it, so building the inde
 
 ## Options
 
-| Option     | Default     | Description                                                          |
-| ---------- | ----------- | -------------------------------------------------------------------- |
-| `binding`  | `AI_SEARCH` | Name of the `ai_search_namespaces` binding in `wrangler.jsonc`.      |
+| Option     | Default     | Description                                                                             |
+| ---------- | ----------- | --------------------------------------------------------------------------------------- |
+| `binding`  | `AI_SEARCH` | Name of the AI Search namespace binding in `cloudflare.config.ts` (or `wrangler.jsonc`). |
 | `instance` | `emdash`    | AI Search instance the plugin creates and owns inside the namespace. |
 
 ## Environment variables

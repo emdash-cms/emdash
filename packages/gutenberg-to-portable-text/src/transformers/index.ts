@@ -30,6 +30,7 @@ export const defaultTransformers: Record<string, BlockTransformer> = {
 	// Layout blocks
 	"core/columns": core.columns,
 	"core/group": core.group,
+	"core/details": core.details,
 	"core/separator": core.separator,
 	"core/spacer": core.separator,
 	"core/table": core.table,

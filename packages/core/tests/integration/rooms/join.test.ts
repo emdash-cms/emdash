@@ -30,9 +30,8 @@ const USERS = [EDITOR, AUTHOR, CONTRIBUTOR, SUBSCRIBER];
 function fakeRooms(...results: Issued[]) {
 	const queue = results.length > 0 ? [...results] : [{ token: "token-1" }];
 	return {
-		issueToken: vi.fn(
-			async (_roomId: string, _claims: TokenClaims): Promise<Issued> =>
-				queue.length > 1 ? queue.shift()! : queue[0]!,
+		issueToken: vi.fn(async (_roomId: string, _claims: TokenClaims): Promise<Issued> =>
+			queue.length > 1 ? queue.shift()! : queue[0]!,
 		),
 		isOpen: vi.fn(async () => false),
 		save: vi.fn(async () => null),
@@ -142,7 +141,7 @@ describeEachDialect("room join", (dialect) => {
 		});
 	});
 
-	it("joins users without edit access as viewers, named by their email when they have no name", async () => {
+	it("joins users without edit access as viewers, with an empty name, not their email, when they have no name", async () => {
 		const entry = await createEntry({ authorId: EDITOR.id });
 		const rooms = fakeRooms();
 
@@ -152,10 +151,7 @@ describeEachDialect("room join", (dialect) => {
 		expect(rooms.issueToken.mock.calls[0]?.[1]).toMatchObject({ access: "view", name: "Cora" });
 
 		await join(rooms, await createEntry(), { user: AUTHOR });
-		expect(rooms.issueToken.mock.calls[1]?.[1]).toMatchObject({
-			access: "edit",
-			name: "user_author@example.com",
-		});
+		expect(rooms.issueToken.mock.calls[1]?.[1]).toMatchObject({ access: "edit", name: "" });
 	});
 
 	it("refuses users without content:read_drafts and entries in Trash", async () => {

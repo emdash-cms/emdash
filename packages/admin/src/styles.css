@@ -162,6 +162,288 @@ body:has(> #admin-root) {
 	}
 }
 
+/*
+ * Core update banner: a ticket whose version stub is torn off along a
+ * perforation. The paper layer behind the content draws the surface, the
+ * stub's tint and the perforation; its mask cuts a notch at each end of the
+ * perforation, and the notch spans draw their rings. The mask stays off the
+ * content because it would also clip Kumo's fixed-position "Copied" toast.
+ * The mask can only use physical positions, so --perf mirrors the
+ * perforation's x in RTL.
+ */
+.emdash-update-ticket-frame {
+	container: emdash-update-ticket / inline-size;
+}
+
+.emdash-update-ticket {
+	--stub: 116px;
+	--perf: var(--stub);
+	--notch: 7px;
+	--pad-block: 14px;
+	--ring: light-dark(var(--color-kumo-line), var(--color-kumo-hairline));
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	grid-template-areas: "stub text actions dismiss";
+	align-items: center;
+	column-gap: 16px;
+	row-gap: 12px;
+	min-height: 64px;
+	padding-block: var(--pad-block);
+	padding-inline: 0 16px;
+}
+
+.emdash-update-ticket:dir(rtl) {
+	--perf: calc(100% - var(--stub));
+}
+
+.emdash-update-ticket-paper {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	overflow: hidden;
+	background: var(--color-kumo-base);
+	box-shadow: inset 0 0 0 1px var(--ring);
+	mask:
+		radial-gradient(
+			circle at var(--perf) 0,
+			transparent calc(var(--notch) - 0.5px),
+			#000 var(--notch)
+		),
+		radial-gradient(
+			circle at var(--perf) 100%,
+			transparent calc(var(--notch) - 0.5px),
+			#000 var(--notch)
+		);
+	mask-composite: intersect;
+}
+
+.emdash-update-ticket-paper::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: var(--stub);
+	border-inline-end: 1px dashed var(--color-kumo-line);
+	background: linear-gradient(
+		135deg,
+		light-dark(rgb(255 233 203 / 0.55), rgb(246 130 31 / 0.12)),
+		light-dark(rgb(255 247 236 / 0.2), rgb(206 47 85 / 0.04)) 70%
+	);
+}
+
+.emdash-update-ticket-stub {
+	grid-area: stub;
+	position: relative;
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	width: var(--stub);
+	margin-block: calc(var(--pad-block) * -1);
+	padding-inline: 16px;
+	overflow: hidden;
+}
+
+/* The faint logo starts on the version's cap height, clear of the eyebrow,
+   and sits behind the text so a long version can run over it. */
+.emdash-update-ticket-mark {
+	position: absolute;
+	z-index: -1;
+	inset-inline-end: 8px;
+	inset-block-start: calc(50% + 5px);
+	mask-image: linear-gradient(to top, transparent, #000 85%);
+}
+
+.emdash-update-ticket-notch {
+	position: absolute;
+	inset-inline-start: calc(var(--stub) - var(--notch) - 1px);
+	width: calc(var(--notch) * 2 + 2px);
+	height: calc(var(--notch) * 2 + 2px);
+	border-radius: 999px;
+	box-shadow: inset 0 0 0 1px var(--ring);
+	pointer-events: none;
+}
+
+.emdash-update-ticket-notch-before {
+	top: calc(var(--notch) * -1 - 1px);
+}
+
+.emdash-update-ticket-notch-after {
+	bottom: calc(var(--notch) * -1 - 1px);
+}
+
+.emdash-update-ticket-text {
+	grid-area: text;
+	min-width: 0;
+}
+
+.emdash-update-ticket-actions {
+	grid-area: actions;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+
+.emdash-update-ticket-command {
+	min-width: 0;
+	background-color: light-dark(var(--color-kumo-tint), var(--color-kumo-recessed));
+	font-size: 13px;
+	line-height: 20px;
+}
+
+.emdash-update-ticket-dismiss {
+	grid-area: dismiss;
+}
+
+.emdash-update-ticket-foot {
+	grid-area: foot;
+	display: none;
+}
+
+/* Each item carries its own leading "·"; the row starts one separator early
+   and the wrapper clips it, so no separator dangles at a line edge. */
+.emdash-update-ticket-meta {
+	--sep: 17px;
+	min-width: 0;
+	overflow-x: clip;
+	padding-inline: 4px;
+	margin-inline: -4px;
+}
+
+.emdash-update-ticket-meta-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	margin-inline-start: calc(var(--sep) * -1);
+}
+
+.emdash-update-ticket-meta-item {
+	display: flex;
+	min-width: 0;
+}
+
+.emdash-update-ticket-meta-item::before {
+	content: "·";
+	content: "·" / "";
+	flex: none;
+	width: var(--sep);
+	text-align: center;
+	color: var(--text-color-kumo-inactive);
+}
+
+@container emdash-update-ticket (width < 760px) {
+	.emdash-update-ticket {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			"stub text dismiss"
+			"stub actions actions"
+			"stub foot foot";
+		align-items: start;
+	}
+
+	.emdash-update-ticket-sub-link {
+		display: none;
+	}
+
+	.emdash-update-ticket-foot {
+		display: block;
+		margin-block-start: -2px;
+	}
+
+	.emdash-update-ticket-dismiss {
+		margin-block: -8px;
+	}
+
+	.emdash-update-ticket-command {
+		flex: 1;
+	}
+}
+
+/* The stub becomes a strip across the top, with the perforation along its
+   bottom edge and the notches on the left and right. */
+@container emdash-update-ticket (width < 520px) {
+	.emdash-update-ticket {
+		--stub-h: 46px;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"stub stub"
+			"text dismiss"
+			"actions actions"
+			"foot foot";
+		padding-inline-start: 16px;
+	}
+
+	.emdash-update-ticket-paper {
+		mask:
+			radial-gradient(
+				circle at 0 var(--stub-h),
+				transparent calc(var(--notch) - 0.5px),
+				#000 var(--notch)
+			),
+			radial-gradient(
+				circle at 100% var(--stub-h),
+				transparent calc(var(--notch) - 0.5px),
+				#000 var(--notch)
+			);
+		mask-composite: intersect;
+	}
+
+	.emdash-update-ticket-paper::before {
+		inset-inline: 0;
+		inset-block-end: auto;
+		width: auto;
+		height: var(--stub-h);
+		border-inline-end: 0;
+		border-block-end: 1px dashed var(--color-kumo-line);
+	}
+
+	.emdash-update-ticket-stub {
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 8px;
+		width: auto;
+		height: var(--stub-h);
+		margin-block: calc(var(--pad-block) * -1) 0;
+		margin-inline: -16px;
+	}
+
+	.emdash-update-ticket-mark {
+		inset-inline-end: 16px;
+		inset-block-start: 17px;
+	}
+
+	.emdash-update-ticket-notch {
+		top: calc(var(--stub-h) - var(--notch) - 1px);
+		bottom: auto;
+	}
+
+	.emdash-update-ticket-notch-before {
+		inset-inline-start: calc(var(--notch) * -1 - 1px);
+	}
+
+	.emdash-update-ticket-notch-after {
+		inset-inline-start: auto;
+		inset-inline-end: calc(var(--notch) * -1 - 1px);
+	}
+}
+
+@container emdash-update-ticket (width < 420px) {
+	.emdash-update-ticket {
+		column-gap: 12px;
+	}
+}
+
+@container emdash-update-ticket (width < 306px) {
+	.emdash-update-ticket-command {
+		font-size: 12px;
+	}
+}
+
 /* Keep editor menu choices visibly distinct from their dropdown surfaces. */
 [data-emdash-heading-item][data-highlighted] {
 	background-color: var(--color-kumo-interact) !important;
@@ -174,6 +456,11 @@ body:has(> #admin-root) {
 div:has(> [role="listbox"] > .emdash-compact-select-option) {
 	width: var(--anchor-width);
 	min-width: var(--anchor-width);
+}
+
+/* A confirmation with nothing in its body drops the body's padding, so its actions sit under the description. */
+div:has(> [data-emdash-confirm-body]:empty) {
+	padding-block: 0;
 }
 
 /* Transitions.dev — Text states swap */
@@ -213,6 +500,20 @@ div:has(> [role="listbox"] > .emdash-compact-select-option) {
 @media (prefers-reduced-motion: reduce) {
 	.t-text-swap {
 		transition: none !important;
+	}
+}
+
+/* Moves the avatar inside its tooltip trigger, so the trigger stays under the pointer. */
+.emdash-byline-avatars > [data-byline-avatar] > * {
+	transform: translateY(var(--shift, 0px)) scale(var(--scale-active, 1));
+	transform-origin: center;
+	transition: transform 320ms var(--emdash-byline-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.emdash-byline-avatars > [data-byline-avatar] > * {
+		transition: none;
+		transform: none;
 	}
 }
 
@@ -1168,13 +1469,40 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 		block-size: 18px;
 		padding-inline: 6px;
 		border-radius: 4px;
-		background-color: var(--emdash-author);
-		color: var(--emdash-author-text);
+		background-color: var(--emdash-author-flag-start);
+		background-image: linear-gradient(
+			to right,
+			var(--emdash-author-flag-start),
+			var(--emdash-author-flag-end)
+		);
+		color: white;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 18px;
 		white-space: nowrap;
 		user-select: none;
+	}
+
+	/*
+	 * The darker end sits at the inline start, where a caret label meets its
+	 * caret unless it has shifted to stay in the editor. The parent's direction
+	 * counts, since a pill's own follows the name.
+	 */
+	:dir(rtl) > .emdash-presence-pill {
+		background-image: linear-gradient(
+			to left,
+			var(--emdash-author-flag-start),
+			var(--emdash-author-flag-end)
+		);
+	}
+
+	/* Code runs left to right in any document, and so does a caret's label in it. */
+	.emdash-code-block .emdash-remote-caret > .emdash-presence-pill {
+		background-image: linear-gradient(
+			to right,
+			var(--emdash-author-flag-start),
+			var(--emdash-author-flag-end)
+		);
 	}
 }
 
@@ -1192,11 +1520,6 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 		cubic-bezier(0, 0, 0.2, 1);
 }
 
-.emdash-presence-photo {
-	outline: 1px solid light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
-	outline-offset: -1px;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	.emdash-presence-avatars > [data-presence-face] {
 		transform: none;
@@ -1205,43 +1528,20 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 }
 
 /*
- * The caret line keeps 3:1 against the page in both themes, which the badge
- * colors miss: dark mode takes lighter shades, and light mode a darker orange.
+ * A person's caret line is their palette's bottom color, lightened in dark
+ * mode where it would fall under 3:1 on a table header. It keeps 3:1 against
+ * the editor, its table headers and code blocks, as the mid gray without a
+ * person does.
  */
 .ProseMirror .emdash-remote-caret {
-	--emdash-caret: var(--color-neutral-500, oklch(55.6% 0 0));
 	position: relative;
 	margin-inline: -1px;
-	border-inline-start: 2px solid var(--emdash-caret);
+	border-inline-start: 2px solid light-dark(var(--emdash-author), var(--emdash-author-dark-line));
 	pointer-events: none;
 }
 
-.ProseMirror .emdash-remote-caret[data-author-color="purple"] {
-	--emdash-caret: light-dark(
-		var(--color-purple-600, oklch(55.8% 0.288 302.321)),
-		var(--color-purple-500, oklch(62.7% 0.265 303.9))
-	);
-}
-
-.ProseMirror .emdash-remote-caret[data-author-color="teal"] {
-	--emdash-caret: light-dark(
-		var(--color-teal-650, oklch(54.9% 0.096 184.565)),
-		var(--color-teal-500, oklch(70.4% 0.14 182.503))
-	);
-}
-
-.ProseMirror .emdash-remote-caret[data-author-color="blue"] {
-	--emdash-caret: light-dark(
-		var(--color-blue-600, oklch(54.6% 0.245 262.881)),
-		var(--color-blue-500, oklch(62.3% 0.214 259.815))
-	);
-}
-
-.ProseMirror .emdash-remote-caret[data-author-color="orange"] {
-	--emdash-caret: light-dark(
-		var(--color-yellow-700, oklch(55.4% 0.135 66.442)),
-		var(--color-orange-650, oklch(81.5% 0.197 76))
-	);
+.ProseMirror .emdash-remote-caret[data-author-color="neutral"] {
+	--emdash-author: var(--color-neutral-500, oklch(55.6% 0 0));
 }
 
 /* A wider target than the 2px caret, for showing the name on hover. */
@@ -1741,29 +2041,15 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
  * ========================================================================== */
 
 /*
- * Global, so the author dots in the Revisions list pick them up too. Text on
- * the solid colors is white, except on orange, which is light.
+ * Global, so the author dots in the Revisions list pick them up too. Elements
+ * set a person's colors inline, from their avatar's palette, and are neutral
+ * without one.
  */
 [data-author-color] {
 	--emdash-author: var(--color-kumo-badge-neutral);
-	--emdash-author-text: white;
-}
-
-[data-author-color="purple"] {
-	--emdash-author: var(--color-kumo-badge-purple);
-}
-
-[data-author-color="teal"] {
-	--emdash-author: var(--color-kumo-badge-teal);
-}
-
-[data-author-color="blue"] {
-	--emdash-author: var(--color-kumo-badge-blue);
-}
-
-[data-author-color="orange"] {
-	--emdash-author: var(--color-kumo-badge-orange);
-	--emdash-author-text: black;
+	--emdash-author-dark-line: var(--emdash-author);
+	--emdash-author-flag-start: var(--emdash-author);
+	--emdash-author-flag-end: var(--emdash-author);
 }
 
 [data-emdash-revision-view] {
@@ -1809,7 +2095,7 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 	text-decoration: none;
 }
 
-/* 40% of the author's colour keeps struck text above 4.5:1 on its tint on every surface, orange included. */
+/* 40% of the author's colour keeps struck text above 4.5:1 on its tint on every surface, in every palette. */
 [data-emdash-revision-view] del {
 	color: color-mix(in oklab, var(--emdash-author) 40%, var(--text-color-kumo-default));
 	text-decoration-line: line-through;
@@ -1972,4 +2258,117 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 	.emdash-revision-bar {
 		outline: 1px solid CanvasText;
 	}
+}
+
+/*
+ * Editorial comment highlights. Selections and co-editors already use colored
+ * washes, so comments are told apart by shape and stay neutral: a dotted line
+ * set below real underlines, solid with a gray wash when hovered or active.
+ */
+.ProseMirror {
+	--emdash-editorial-ink: var(--text-color-kumo-default);
+	--emdash-editorial-line: color-mix(in oklab, var(--emdash-editorial-ink) 55%, transparent);
+}
+
+.ProseMirror .emdash-editorial-text {
+	text-decoration-line: underline;
+	text-decoration-style: dotted;
+	text-decoration-thickness: 2px;
+	text-decoration-color: var(--emdash-editorial-line);
+	text-decoration-skip-ink: none;
+	text-underline-offset: 6px;
+	cursor: pointer;
+}
+
+.emdash-editorial-quote {
+	--emdash-editorial-ink: currentColor;
+	padding-inline: 1px;
+	color: inherit;
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+.ProseMirror .emdash-editorial-text:is(.emdash-editorial-hover, .emdash-editorial-active),
+.emdash-editorial-quote {
+	text-decoration-style: solid;
+	text-decoration-color: var(--emdash-editorial-ink);
+	background-color: color-mix(in oklab, var(--emdash-editorial-ink) 8%, transparent);
+	border-radius: 2px;
+}
+
+.ProseMirror .emdash-editorial-text.emdash-editorial-active {
+	background-color: color-mix(in oklab, var(--emdash-editorial-ink) 15%, transparent);
+}
+
+.ProseMirror .emdash-editorial-badge {
+	position: relative;
+	display: inline-block;
+	inline-size: 0;
+	block-size: 1em;
+	pointer-events: none;
+	user-select: none;
+}
+
+.ProseMirror .emdash-editorial-badge > span {
+	position: absolute;
+	inset-block-end: 0.9em;
+	inset-inline-start: 1px;
+	z-index: 1;
+	min-inline-size: 16px;
+	block-size: 16px;
+	padding-inline: 5px;
+	border-radius: 8px;
+	border-end-start-radius: 2px;
+	background-color: var(--emdash-editorial-ink);
+	color: var(--color-kumo-base);
+	box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 16px;
+	text-align: center;
+	white-space: nowrap;
+	animation: emdash-editorial-badge-in 120ms ease-out;
+}
+
+@keyframes emdash-editorial-badge-in {
+	from {
+		opacity: 0;
+		scale: 0.85;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ProseMirror .emdash-editorial-badge > span {
+		animation: none;
+	}
+}
+
+/*
+ * The bar is a pseudo-element so it paints over a block's own background,
+ * such as a code block's. Empty blocks use ::before for their placeholder.
+ */
+.ProseMirror .emdash-editorial-block:not(.is-empty) {
+	position: relative;
+}
+
+.ProseMirror .emdash-editorial-block:not(.is-empty)::before {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	z-index: 1;
+	inline-size: 3px;
+	background-color: var(--emdash-editorial-line);
+	content: "";
+	pointer-events: none;
+}
+
+.ProseMirror .emdash-editorial-block.is-empty {
+	box-shadow: inset 3px 0 0 var(--emdash-editorial-line);
+}
+
+.ProseMirror .emdash-editorial-block.is-empty:dir(rtl) {
+	box-shadow: inset -3px 0 0 var(--emdash-editorial-line);
 }

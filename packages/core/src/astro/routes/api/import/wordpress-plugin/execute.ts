@@ -7,14 +7,6 @@
  */
 
 import type { APIRoute } from "astro";
-import {
-	ContentRepository,
-	SchemaRegistry,
-	type WxrCategory,
-	type WxrPost,
-	type WxrTag,
-	type WxrTerm,
-} from "emdash";
 import type { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
@@ -23,6 +15,7 @@ import { handleTaxonomyCreate } from "#api/handlers/taxonomies.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpPluginExecuteBody } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { ContentRepository } from "#db/repositories/content.js";
 import { importCommentsFromPlugin } from "#import/comments.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { importMenusFromPlugin } from "#import/menus.js";
@@ -38,16 +31,19 @@ import {
 import { resolveAndValidateExternalUrl, SsrfError } from "#import/ssrf.js";
 import type { ImportConfig, ImportResult, NormalizedItem } from "#import/types.js";
 import { resolveImportByline, sanitizeCollectionSlug, sanitizeFieldSlug } from "#import/utils.js";
+import { recordCreatedEntry, signCreatedEntries } from "#import/wordpress-rewrite-scope.js";
 import {
 	attachPostTaxonomies,
 	loadTaxonomyPlanFromDb,
 	preImportWxrTaxonomies,
 	type TaxonomyImportPlan,
 } from "#import/wxr-taxonomies.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { FieldType } from "#schema/types.js";
 import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
+import type { WxrCategory, WxrPost, WxrTag, WxrTerm } from "../../../../../cli/wxr/parser.js";
 import { importMediaWithProgress } from "../wordpress/media.js";
 
 export const prerender = false;
@@ -181,7 +177,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		// Chunked mode: one bounded unit of work per invocation (issue #475).
 		if (body.phase) {
-			const chunk = await runImportPhase(emdash, body, config, postTypes, emdashManifest);
+			const chunk = await runImportPhase(emdash, body, config, postTypes, emdashManifest, user!.id);
 			return apiSuccess(chunk);
 		}
 
@@ -209,6 +205,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			emdash,
 			emdashManifest,
 			taxonomyPlan,
+			undefined,
+			user!.id,
 		);
 
 		// Import navigation menus, resolving item references through the
@@ -259,7 +257,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			result.taxonomiesCreated = taxonomyDefsCreated;
 		}
 
-		console.log("[WP Plugin Import] Import result:", JSON.stringify(result, null, 2));
+		console.log("[WP Plugin Import] Imported entries:", result.imported);
 
 		return apiSuccess({
 			success: true,
@@ -297,6 +295,7 @@ async function importMenusInto(
 			);
 			result.menus = {
 				created: menuResult.menusCreated,
+				skipped: menuResult.menusSkipped,
 				items: menuResult.itemsCreated,
 			};
 			for (const menuError of menuResult.errors) {
@@ -318,10 +317,11 @@ async function runImportPhase(
 	config: WpPluginImportConfig,
 	postTypes: string[],
 	manifest: EmDashManifest,
+	actorId: string,
 ): Promise<ChunkResponse> {
 	switch (body.phase) {
 		case "content":
-			return runContentChunk(emdash, body, config, postTypes, manifest);
+			return runContentChunk(emdash, body, config, postTypes, manifest, actorId);
 		case "comments":
 			return runCommentsChunk(emdash, body);
 		case "finalize":
@@ -345,6 +345,7 @@ async function runContentChunk(
 	config: WpPluginImportConfig,
 	postTypes: string[],
 	manifest: EmDashManifest,
+	actorId: string,
 ): Promise<ChunkResponse> {
 	const cursor = body.cursor ?? { postTypeIndex: 0, page: 1 };
 	const postType = postTypes[cursor.postTypeIndex];
@@ -388,6 +389,7 @@ async function runContentChunk(
 		manifest,
 		taxonomyPlan,
 		translationGroupMap,
+		actorId,
 	);
 
 	if (taxonomyDefsCreated.length > 0) {
@@ -707,9 +709,16 @@ async function buildTaxonomyPlan(
 	const terms: WxrTerm[] = [];
 
 	for (const taxonomy of taxonomies) {
+		const slugById = new Map(taxonomy.terms.map((term) => [term.id, term.slug]));
 		for (const term of taxonomy.terms) {
+			const parent = term.parent ? slugById.get(term.parent) : undefined;
 			if (taxonomy.name === "category") {
-				categories.push({ nicename: term.slug, name: term.name, description: term.description });
+				categories.push({
+					nicename: term.slug,
+					name: term.name,
+					description: term.description,
+					parent,
+				});
 			} else if (taxonomy.name === "post_tag") {
 				tags.push({ slug: term.slug, name: term.name, description: term.description });
 			} else if (taxonomy.name !== "nav_menu" && taxonomy.name !== "post_format") {
@@ -719,6 +728,7 @@ async function buildTaxonomyPlan(
 					slug: term.slug,
 					name: term.name,
 					description: term.description,
+					parent,
 				});
 			}
 		}
@@ -772,6 +782,7 @@ async function applySiteSettings(
 			emdash.storage,
 			() => {},
 			emdash.config?.imagePlaceholders ?? true,
+			emdash.config?.maxUploadSize,
 		);
 		for (const item of mediaResult.imported) {
 			if (item.originalUrl === parsed.logo?.url) {
@@ -816,11 +827,13 @@ export async function importContent(
 	manifest: EmDashManifest,
 	taxonomyPlan: TaxonomyImportPlan | undefined,
 	seedTranslationGroups?: Map<string, string>,
+	actorId?: string,
 ): Promise<{
 	result: ImportResult;
 	contentIdMap: Map<number, string>;
 	collectionByWpId: Map<number, string>;
 }> {
+	const createdEntries = new Map<string, number>();
 	const result: ImportResult = {
 		success: true,
 		imported: 0,
@@ -1074,10 +1087,7 @@ export async function importContent(
 				result.imported++;
 				result.byCollection[collection] = (result.byCollection[collection] || 0) + 1;
 
-				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- create handler returns { item, _rev }
-				const createdData = createResult.data as { item?: { id?: string } } | undefined;
-				const createdId = createdData?.item?.id;
-
+				const createdId = recordCreatedEntry(createdEntries, collection, createResult.data);
 				if (createdId) {
 					const wpId = Number(item.sourceId);
 					if (Number.isFinite(wpId)) {
@@ -1121,10 +1131,7 @@ export async function importContent(
 			} else {
 				result.errors.push({
 					title: item.title || "Untitled",
-					error:
-						typeof createResult.error === "object" && createResult.error !== null
-							? (createResult.error as { message?: string }).message || "Unknown error"
-							: String(createResult.error),
+					error: createResult.error.message || "Unknown error",
 				});
 			}
 		} catch (error) {
@@ -1140,6 +1147,13 @@ export async function importContent(
 		result.missingTaxonomies = taxonomyPlan.missingTaxonomies;
 	}
 
+	if (actorId && config.rewriteBatchId)
+		result.rewriteTokens = await signCreatedEntries(
+			emdash.db,
+			actorId,
+			createdEntries,
+			config.rewriteBatchId,
+		);
 	result.success = result.errors.length === 0;
 	return { result, contentIdMap, collectionByWpId };
 }

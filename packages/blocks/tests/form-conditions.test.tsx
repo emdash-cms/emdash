@@ -103,11 +103,6 @@ vi.mock("@cloudflare/kumo", () => ({
 			{customValue && <span>{customValue}</span>}
 		</div>
 	),
-	CodeBlock: ({ code, lang }: any) => (
-		<pre data-testid="code-block" data-lang={lang}>
-			<code>{code}</code>
-		</pre>
-	),
 	Checkbox: {
 		Group: ({ children, legend }: any) => (
 			<fieldset data-testid="checkbox-group">

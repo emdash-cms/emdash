@@ -334,6 +334,7 @@ export interface PostTypeMapping {
 
 /** Import configuration */
 export interface ImportConfig {
+	rewriteBatchId?: string;
 	postTypeMappings: Record<string, PostTypeMapping>;
 	skipExisting?: boolean;
 }
@@ -350,6 +351,7 @@ export interface FetchOptions {
 
 /** Import result */
 export interface ImportResult {
+	rewriteTokens?: string[];
 	success: boolean;
 	imported: number;
 	/** Entries not imported because the slug already exists in the collection and locale. */
@@ -363,7 +365,7 @@ export interface ImportResult {
 	/** Custom taxonomy defs auto-created during the import (plugin import) */
 	taxonomiesCreated?: string[];
 	/** Navigation menu import summary (plugin import) */
-	menus?: { created: number; items: number };
+	menus?: { created: number; skipped: number; items: number };
 	/** Comment import summary (plugin import) */
 	comments?: { imported: number; skipped: number };
 	/** Site settings applied from the source (plugin import) */

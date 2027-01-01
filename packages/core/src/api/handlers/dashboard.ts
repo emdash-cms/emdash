@@ -185,12 +185,12 @@ interface RecentItemRow {
 /**
  * Fetch the 10 most recently updated items across all collections.
  *
- * Uses UNION ALL over each ec_* table. The query is safe because
- * collection slugs come from the system table and are validated.
+ * Queries each ec_* table. Collection slugs come from the system table
+ * and are validated.
  *
- * `title` is not a standard column — it's a user-defined field. We query
- * `_emdash_fields` to discover which collections have one and fall back
- * to `slug` (which is always present) otherwise.
+ * Title fields are user-defined columns. Discover each collection's configured
+ * title field (defaulting to `title`) through `_emdash_fields`, and fall back
+ * to `slug`, then `id`, when no title is available.
  *
  * Without `includeDrafts`, only published entries are considered.
  */
@@ -201,15 +201,15 @@ async function fetchRecentItems(
 ): Promise<RecentItem[]> {
 	if (collections.length === 0) return [];
 
-	// Discover which collections have a "title" column
+	// Discover each collection's title column, if it exists.
 	const titleFields = await db
 		.selectFrom("_emdash_fields as f")
 		.innerJoin("_emdash_collections as c", "c.id", "f.collection_id")
-		.select(["c.slug as collection_slug"])
-		.where("f.slug", "=", "title")
+		.select(["c.slug as collection_slug", "f.slug as field_slug"])
+		.where((eb) => eb("f.slug", "=", eb.fn.coalesce("c.title_field", eb.val("title"))))
 		.execute();
 
-	const collectionsWithTitle = new Set(titleFields.map((r) => r.collection_slug));
+	const titleFieldByCollection = new Map(titleFields.map((r) => [r.collection_slug, r.field_slug]));
 	const statusFilter = includeDrafts ? sql`` : sql`AND status = 'published'`;
 
 	// Issue one query per collection in parallel, then merge in JS.
@@ -221,11 +221,12 @@ async function fetchRecentItems(
 		collections.map(async (col) => {
 			validateIdentifier(col.slug);
 			const table = `ec_${col.slug}`;
-			const hasTitle = collectionsWithTitle.has(col.slug);
+			const titleField = titleFieldByCollection.get(col.slug);
 
-			// Use title column if it exists, otherwise fall back to slug, id.
 			// All output uses snake_case to avoid SQLite quoting issues on D1.
-			const titleExpr = hasTitle ? sql`COALESCE(title, slug, id)` : sql`COALESCE(slug, id)`;
+			const titleExpr = titleField
+				? sql`COALESCE(${sql.ref(titleField)}, slug, id)`
+				: sql`COALESCE(slug, id)`;
 
 			const result = await sql<RecentItemRow>`
 				SELECT

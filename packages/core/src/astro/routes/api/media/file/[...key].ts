@@ -5,19 +5,22 @@
  */
 
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import virtualConfig from "virtual:emdash/config";
 
 import { apiError, handleError } from "#api/error.js";
 import { MediaRepository } from "#db/repositories/media.js";
 import { contentDisposition } from "#media/content-disposition.js";
 import {
+	cacheMediaResponse,
 	IMMUTABLE_IMAGE_CACHE,
 	MUTABLE_MEDIA_CACHE_CONTROL,
 	isNotModified,
 	validatorHeaders,
 } from "#media/image-endpoint.js";
 
+import { isRefusedStorageKey } from "../../../../../storage/key-guard.js";
 import { parseRangeHeader, resolveByteRange } from "../../../../../storage/range.js";
-import { isRefusedStorageKey } from "../../../../../transfer/staging/keys.js";
 
 export const prerender = false;
 
@@ -172,6 +175,14 @@ export const GET: APIRoute = async ({ params, locals, request, cache }) => {
 
 		const response = new Response(body, { status: 200, headers });
 		if (body) unusedBody = undefined;
+		if (
+			virtualConfig?.routeCacheProvider !== "memory" &&
+			!range &&
+			result.contentType.startsWith("image/") &&
+			!request.url.includes("?")
+		) {
+			cacheMediaResponse(cache, key);
+		}
 		return response;
 	} catch (error) {
 		// Check if it's a "not found" error

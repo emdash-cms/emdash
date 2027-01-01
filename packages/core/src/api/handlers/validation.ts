@@ -15,31 +15,19 @@
  */
 
 import { sql, type Kysely } from "kysely";
-import type { z } from "zod";
 
 import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
+import {
+	validateContentFields,
+	type ContentValidationIssue,
+} from "../../schema/content-validation.js";
 import { SchemaRegistry } from "../../schema/registry.js";
-import type { Field } from "../../schema/types.js";
-import { generateZodSchema } from "../../schema/zod-generator.js";
+import type { CollectionWithFields, Field } from "../../schema/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
 
-/**
- * One rejected value. `code` is `required`, `unknown_field`,
- * `reference_not_found` or `invalid_reference_target`, or else the Zod issue
- * code. Length, range and item-count failures carry `origin` and the bound,
- * format failures carry `format`.
- */
-export interface ContentValidationIssue {
-	path: string;
-	code: string;
-	message: string;
-	origin?: string;
-	minimum?: number;
-	maximum?: number;
-	format?: string;
-}
+export type { ContentValidationIssue } from "../../schema/content-validation.js";
 
 type ValidationResult =
 	| { ok: true }
@@ -77,68 +65,6 @@ function getReferenceTargetCollection(field: Field): string | undefined {
 }
 
 /**
- * Format a Zod issue path into a human-readable field reference, e.g.
- * `tags`, `tags.1`, `image.alt`.
- */
-function formatIssuePath(path: ReadonlyArray<PropertyKey>): string {
-	if (path.length === 0) return "(root)";
-	return path.map((seg) => String(seg)).join(".");
-}
-
-function isSubFieldPath(
-	path: ReadonlyArray<PropertyKey>,
-	fieldTypes: ReadonlyMap<string, string>,
-): boolean {
-	return path.length === 3 && fieldTypes.get(String(path[0])) === "repeater";
-}
-
-function isFieldOrSubFieldPath(
-	path: ReadonlyArray<PropertyKey>,
-	fieldTypes: ReadonlyMap<string, string>,
-): boolean {
-	return path.length === 1 || isSubFieldPath(path, fieldTypes);
-}
-
-function fromZodIssue(
-	issue: z.core.$ZodIssue,
-	fieldTypes: ReadonlyMap<string, string>,
-): ContentValidationIssue {
-	const result: ContentValidationIssue = {
-		path: formatIssuePath(issue.path),
-		code: issue.code,
-		message: issue.message,
-	};
-	switch (issue.code) {
-		case "invalid_type":
-		case "invalid_union":
-		case "invalid_value":
-			// Zod reports a missing or null value as a type, union or option
-			// mismatch. A key missing inside a value, such as a Portable Text
-			// block's `_type`, leaves the value malformed rather than the field empty.
-			if (issue.input == null && isFieldOrSubFieldPath(issue.path, fieldTypes)) {
-				result.code = "required";
-			}
-			break;
-		case "too_small":
-			result.origin = issue.origin;
-			if (typeof issue.minimum === "number") result.minimum = issue.minimum;
-			// A required repeater sub-field rejects "" as a one-character minimum.
-			if (issue.input === "" && isSubFieldPath(issue.path, fieldTypes)) {
-				result.code = "required";
-			}
-			break;
-		case "too_big":
-			result.origin = issue.origin;
-			if (typeof issue.maximum === "number") result.maximum = issue.maximum;
-			break;
-		case "invalid_format":
-			result.format = issue.format;
-			break;
-	}
-	return result;
-}
-
-/**
  * Validate `data` against the collection's field definitions.
  *
  * `partial: true` switches Zod into partial mode so updates can include
@@ -150,10 +76,11 @@ export async function validateContentData(
 	db: Kysely<Database>,
 	collection: string,
 	data: Record<string, unknown>,
-	options: { partial?: boolean } = {},
+	options: { partial?: boolean; collectionWithFields?: CollectionWithFields | null } = {},
 ): Promise<ValidationResult> {
-	const registry = new SchemaRegistry(db);
-	const collectionWithFields = await registry.getCollectionWithFields(collection);
+	const collectionWithFields =
+		options.collectionWithFields ??
+		(await new SchemaRegistry(db).getCollectionWithFields(collection));
 	if (!collectionWithFields) {
 		return {
 			ok: false,
@@ -164,63 +91,11 @@ export async function validateContentData(
 		};
 	}
 
+	const fieldResult = validateContentFields(collection, collectionWithFields.fields, data, options);
 	const issues: ContentValidationIssue[] = [];
-	const unsupportedField = collectionWithFields.fields.find((field) => field.unsupportedType);
-	if (unsupportedField?.unsupportedType) {
-		const { type, path } = unsupportedField.unsupportedType;
-		return {
-			ok: false,
-			error: {
-				code: "UNSUPPORTED_FIELD_TYPE",
-				message: `Collection '${collection}' field '${unsupportedField.slug}' uses unsupported field type '${type}' at '${path}'`,
-			},
-		};
-	}
-
-	// Detect unknown keys explicitly so callers get a useful error rather
-	// than silently dropped data. Leading-underscore keys (e.g. `_slug`,
-	// `_rev`) are reserved for internal handler/runtime use and aren't real
-	// fields; skip them.
-	const knownFields = new Set(collectionWithFields.fields.map((f) => f.slug));
-	for (const key of Object.keys(data)) {
-		if (key.startsWith("_")) continue;
-		if (!knownFields.has(key)) {
-			issues.push({
-				path: key,
-				code: "unknown_field",
-				message: `unknown field on collection '${collection}'`,
-			});
-		}
-	}
-
-	// Zod handles type, enum, length and missing-required (in non-partial
-	// mode) checks. Empty-string handling for required string fields is
-	// done as a separate pass below since Zod's `z.string()` accepts "".
-	const baseSchema = generateZodSchema(collectionWithFields);
-	const schema = options.partial ? baseSchema.partial() : baseSchema;
-	const parsed = schema.safeParse(data, { reportInput: true });
-	if (!parsed.success) {
-		const fieldTypes = new Map(collectionWithFields.fields.map((f) => [f.slug, f.type]));
-		for (const issue of parsed.error.issues) {
-			issues.push(fromZodIssue(issue, fieldTypes));
-		}
-	}
-
-	// Empty-string-on-required check. In create mode (partial=false) Zod
-	// already catches missing/null for required fields, but `z.string()`
-	// happily accepts "". In update mode (partial=true) the field is only
-	// checked if it's present in `data`.
-	for (const field of collectionWithFields.fields) {
-		if (!field.required) continue;
-		const present = Object.hasOwn(data, field.slug);
-		if (options.partial && !present) continue;
-		if (data[field.slug] === "") {
-			issues.push({
-				path: field.slug,
-				code: "required",
-				message: "required (empty value not allowed)",
-			});
-		}
+	if (!fieldResult.ok) {
+		if (fieldResult.error.code === "UNSUPPORTED_FIELD_TYPE") return fieldResult;
+		issues.push(...fieldResult.error.details.issues);
 	}
 
 	// Reference target existence. Only check fields that:

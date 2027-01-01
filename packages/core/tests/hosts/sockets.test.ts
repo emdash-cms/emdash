@@ -79,3 +79,31 @@ describe("room sockets", () => {
 		expect((await far.closed).code).toBe(1009);
 	});
 });
+
+describe("room sockets that stop reading", () => {
+	const host = useRoomHost({ title: "x".repeat(512 * 1024) });
+
+	it("terminates a socket once too much output is queued for it", async () => {
+		const { port } = await host.attached();
+		const socket = await openSocket(host.roomUrl(port, await host.token()));
+		expect(decodeMessage(await socket.next())).toMatchObject({ type: "welcome" });
+		expect(decodeMessage(await socket.next())).toMatchObject({ type: "sync-step-1" });
+
+		const requests = 40;
+		socket.ws.pause();
+		for (let i = 0; i < requests; i++) socket.ws.send(encodeSyncStep1(new Y.Doc()));
+		// Gives the room time to answer every request into the paused socket.
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+		let answers = 0;
+		socket.ws.on("message", () => answers++);
+		socket.ws.resume();
+
+		const closed = await Promise.race([
+			socket.closed,
+			new Promise<null>((resolve) => setTimeout(resolve, 5000, null)),
+		]);
+		expect(closed?.code).toBe(1006);
+		expect(answers).toBeLessThan(requests);
+		socket.ws.terminate();
+	});
+});

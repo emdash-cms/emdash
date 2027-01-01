@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 export interface PluginInfo {
 	id: string;
@@ -51,7 +52,7 @@ export interface PluginInfo {
  * Fetch all plugins
  */
 export async function fetchPlugins(): Promise<PluginInfo[]> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins`);
 	const result = await parseApiResponse<{ items: PluginInfo[] }>(
 		response,
 		i18n._(msg`Failed to fetch plugins`),
@@ -63,7 +64,7 @@ export async function fetchPlugins(): Promise<PluginInfo[]> {
  * Fetch a single plugin
  */
 export async function fetchPlugin(pluginId: string): Promise<PluginInfo> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${pluginId}`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${pluginId}`);
 	if (!response.ok) {
 		if (response.status === 404) {
 			throw new Error(i18n._(msg`Plugin "${pluginId}" not found`));
@@ -109,7 +110,7 @@ export interface PluginSettingsResponse {
  * Fetch a plugin's settings schema and current values
  */
 export async function fetchPluginSettings(pluginId: string): Promise<PluginSettingsResponse> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${pluginId}/settings`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${pluginId}/settings`);
 	return parseApiResponse<PluginSettingsResponse>(
 		response,
 		i18n._(msg`Failed to fetch plugin settings`),
@@ -124,7 +125,7 @@ export async function updatePluginSettings(
 	pluginId: string,
 	values: Record<string, unknown>,
 ): Promise<PluginSettingsResponse> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${pluginId}/settings`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${pluginId}/settings`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ values }),
@@ -139,7 +140,7 @@ export async function updatePluginSettings(
  * Enable a plugin
  */
 export async function enablePlugin(pluginId: string): Promise<PluginInfo> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${pluginId}/enable`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${pluginId}/enable`, {
 		method: "POST",
 	});
 	const result = await parseApiResponse<{ item: PluginInfo }>(
@@ -153,7 +154,7 @@ export async function enablePlugin(pluginId: string): Promise<PluginInfo> {
  * Disable a plugin
  */
 export async function disablePlugin(pluginId: string): Promise<PluginInfo> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${pluginId}/disable`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${pluginId}/disable`, {
 		method: "POST",
 	});
 	const result = await parseApiResponse<{ item: PluginInfo }>(
@@ -164,7 +165,7 @@ export async function disablePlugin(pluginId: string): Promise<PluginInfo> {
 }
 
 export async function setPluginMcpEnabled(pluginId: string, enabled: boolean): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${pluginId}/mcp`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${pluginId}/mcp`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ enabled }),

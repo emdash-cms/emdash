@@ -265,6 +265,7 @@ function buildFtsSearchSql(policy: ListingPolicyConfig, hasCapability: boolean):
 		FROM packages_fts
 		JOIN packages p ON p.rowid = packages_fts.rowid
 		WHERE packages_fts MATCH ?
+		AND p.installability_status = 'valid'
 		AND ${ACTIVE_PROFILE_SQL}
 		${policy.mode === "allowlist" ? `AND ${ALLOWLIST_PROFILE_SQL}` : ""}
 		AND ${ACTIVE_PROFILE_REDACTION_SQL}

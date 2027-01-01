@@ -9,6 +9,7 @@ import { EmDashRuntime } from "../../../src/emdash-runtime.js";
 import { pluginResponse } from "../../../src/plugin-types.js";
 import { definePlugin, definePluginRoute } from "../../../src/plugins/define-plugin.js";
 import { dispatchPluginApiRequest } from "../../../src/plugins/http-route-dispatch.js";
+import type { RouteCallerInput } from "../../../src/plugins/routes.js";
 import type { PluginRoute } from "../../../src/plugins/types.js";
 
 const runtimes: EmDashRuntime[] = [];
@@ -17,7 +18,7 @@ afterEach(async () => {
 	await Promise.all(runtimes.splice(0).map((runtime) => runtime.shutdown()));
 });
 
-async function invoke(route: PluginRoute, request: Request) {
+async function invoke(route: PluginRoute, request: Request, user?: RouteCallerInput) {
 	const runtime = await EmDashRuntime.create({
 		config: { database: { entrypoint: randomUUID(), config: {}, type: "sqlite" } },
 		plugins: [definePlugin({ id: "raw-demo", version: "1.0.0", routes: { test: route } })],
@@ -33,8 +34,67 @@ async function invoke(route: PluginRoute, request: Request) {
 		pluginId: "raw-demo",
 		path: "/test",
 		request,
+		user,
 	});
 }
+
+const editor: RouteCallerInput = {
+	id: "editor-1",
+	email: "editor@example.com",
+	name: null,
+	role: 40,
+	createdAt: new Date(0),
+};
+
+function redirectRoute(status: number, location: string, isPublic = false) {
+	return definePluginRoute({
+		public: isPublic,
+		...(isPublic ? {} : { permission: "content:read" }),
+		methods: ["GET", "POST", "PUT"],
+		response: "raw",
+		handler: async () => pluginResponse({ status, headers: { location } }),
+	});
+}
+
+function adminRequest(method: string) {
+	return new Request("https://example.com/_emdash/api/plugins/raw-demo/test", {
+		method,
+		headers: { "X-EmDash-Request": "1" },
+		...(method === "GET" ? {} : { body: "{}" }),
+	});
+}
+
+describe("raw plugin route redirects", () => {
+	const publishUrl = "/_emdash/api/content/posts/01ABC/publish";
+
+	it.each([
+		[307, "POST", false],
+		[308, "POST", false],
+		[302, "PUT", false],
+		[307, "POST", true],
+	])(
+		"refuses a %i redirect that would repeat a %s request (public: %s)",
+		async (status, method, isPublic) => {
+			const response = await invoke(
+				redirectRoute(status, publishUrl, isPublic),
+				adminRequest(method),
+				isPublic ? undefined : editor,
+			);
+			expect(response.status).toBe(500);
+			expect(response.headers.get("location")).toBeNull();
+		},
+	);
+
+	it.each([
+		[303, "POST"],
+		[302, "POST"],
+		[307, "GET"],
+	])("passes a %i redirect for a %s request", async (status, method) => {
+		const response = await invoke(redirectRoute(status, "/done"), adminRequest(method), editor);
+		expect(response.status).toBe(status);
+		expect(response.headers.get("location")).toBe("/done");
+	});
+});
 
 describe("trusted raw plugin route runtime", () => {
 	it("preserves request and response bytes across the full runtime boundary", async () => {

@@ -1,8 +1,10 @@
 import { sql } from "kysely";
 import { ulid } from "ulidx";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { _resetEnvCache } from "../../../src/api/public-url.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import { RevisionRepository } from "../../../src/database/repositories/revision.js";
 import { loadContentMediaUsageFields } from "../../../src/media/usage/content-fields.js";
 import {
@@ -45,6 +47,8 @@ describeEachDialect("content media usage snapshots", (dialect) => {
 	});
 
 	afterEach(async () => {
+		vi.unstubAllEnvs();
+		_resetEnvCache();
 		await teardownForDialect(ctx);
 	});
 
@@ -101,6 +105,7 @@ describeEachDialect("content media usage snapshots", (dialect) => {
 				type: "repeater",
 				validation: { subFields: [{ slug: "image", type: "image" }] },
 			},
+			{ slug: "title", type: "string" },
 		]);
 		expect(snapshot.occurrences).toEqual([
 			expect.objectContaining({ fieldPath: "attachment", mediaId: "media-file" }),
@@ -112,6 +117,65 @@ describeEachDialect("content media usage snapshots", (dialect) => {
 			expect.arrayContaining([expect.objectContaining({ mediaId: "media-ignored" })]),
 		);
 	});
+
+	it.each(["site:url", "emdash:site_url", "environment"])(
+		"counts absolute links using %s and ignores mismatched hosts",
+		async (source) => {
+			await registry.createField("posts", { slug: "download", label: "Download", type: "string" });
+			await registry.createField("posts", { slug: "source", label: "Source", type: "url" });
+			const options = new OptionsRepository(ctx.db);
+			if (source === "environment") {
+				await options.set("site:url", "https://other.example.test");
+				vi.stubEnv("EMDASH_SITE_URL", "https://content.example.test/preview");
+				_resetEnvCache();
+			} else {
+				await options.set(source, "https://content.example.test/preview");
+				if (source === "site:url")
+					await options.set("emdash:site_url", "https://other.example.test");
+			}
+			const media = await new MediaRepository(ctx.db).create({
+				filename: "linked.pdf",
+				mimeType: "application/pdf",
+				storageKey: "01K0LINKEDPDF.pdf",
+			});
+			const item = await insertPost(ctx, {
+				slug: "linked-files",
+				status: "published",
+				data: {
+					download:
+						"https://content.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf?download=1",
+					source: "https://other.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf",
+					body: [
+						{
+							_type: "block",
+							children: [{ _type: "span", text: "Download" }],
+							markDefs: [
+								{
+									_type: "link",
+									_key: "pdf-link",
+									href: "https://content.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf",
+								},
+							],
+						},
+					],
+				},
+			});
+
+			await sql`UPDATE ec_posts
+			SET download = ${"https://content.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf?download=1"},
+				source = ${"https://other.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf"}
+			WHERE id = ${item.id}`.execute(ctx.db);
+
+			const result = await loadContentMediaUsageSnapshots(ctx.db, "posts", item.id);
+			expect(result.success).toBe(true);
+			if (!result.success) throw new Error(result.error);
+			const occurrences = result.snapshots[0]?.occurrences ?? [];
+			expect(occurrences.filter((occurrence) => occurrence.mediaId === media.id)).toHaveLength(2);
+			expect(occurrences).not.toEqual(
+				expect.arrayContaining([expect.objectContaining({ fieldPath: "source" })]),
+			);
+		},
+	);
 
 	it("resolves every file URL in a batch with one extra query", async () => {
 		const media = new MediaRepository(ctx.db);
@@ -188,74 +252,77 @@ describeEachDialect("content media usage snapshots", (dialect) => {
 		expect(getSnapshot(result, "columns").source.contentTitle).toBe(title);
 	});
 
-	it("builds columns and draft overlay snapshots for a pending draft revision", async () => {
-		const item = await insertPost(ctx, {
-			slug: "live-post",
-			status: "published",
-			data: {
-				title: "Live Title",
-				hero: { id: "media-live", provider: "local", mimeType: "image/webp" },
-			},
-		});
-		const draft = await revisionRepo.create({
-			collection: "posts",
-			entryId: item.id,
-			data: {
-				_slug: "draft-post",
-				title: "Draft Title",
-				hero: { id: "media-draft", provider: "local", mimeType: "image/webp" },
-			},
-		});
-		await setDraftRevision(ctx, item.id, draft.id);
+	it.each(["draft-post", null] as const)(
+		"builds columns and draft overlay snapshots for a pending draft revision: %j",
+		async (stagedSlug) => {
+			const item = await insertPost(ctx, {
+				slug: "live-post",
+				status: "published",
+				data: {
+					title: "Live Title",
+					hero: { id: "media-live", provider: "local", mimeType: "image/webp" },
+				},
+			});
+			const draft = await revisionRepo.create({
+				collection: "posts",
+				entryId: item.id,
+				data: {
+					_slug: stagedSlug,
+					title: "Draft Title",
+					hero: { id: "media-draft", provider: "local", mimeType: "image/webp" },
+				},
+			});
+			await setDraftRevision(ctx, item.id, draft.id);
 
-		const result = await loadContentMediaUsageSnapshots(ctx.db, "posts", item.id);
+			const result = await loadContentMediaUsageSnapshots(ctx.db, "posts", item.id);
 
-		expect(result.success).toBe(true);
-		if (!result.success) throw new Error(result.error);
-		expect(result.snapshots.map((snapshot) => snapshot.source.sourceVariant)).toEqual([
-			"columns",
-			"draft_overlay",
-		]);
+			expect(result.success).toBe(true);
+			if (!result.success) throw new Error(result.error);
+			expect(result.snapshots.map((snapshot) => snapshot.source.sourceVariant)).toEqual([
+				"columns",
+				"draft_overlay",
+			]);
 
-		const columns = result.snapshots.find(
-			(snapshot) => snapshot.source.sourceVariant === "columns",
-		)!;
-		const overlay = result.snapshots.find(
-			(snapshot) => snapshot.source.sourceVariant === "draft_overlay",
-		)!;
+			const columns = result.snapshots.find(
+				(snapshot) => snapshot.source.sourceVariant === "columns",
+			)!;
+			const overlay = result.snapshots.find(
+				(snapshot) => snapshot.source.sourceVariant === "draft_overlay",
+			)!;
 
-		expect(columns.source).toEqual(
-			expect.objectContaining({
-				contentSlug: "live-post",
-				contentTitle: "Live Title",
-				revisionId: null,
-				sourceKey: buildContentMediaUsageSourceKey({
-					collectionSlug: "posts",
-					contentId: item.id,
-					sourceVariant: "columns",
+			expect(columns.source).toEqual(
+				expect.objectContaining({
+					contentSlug: "live-post",
+					contentTitle: "Live Title",
+					revisionId: null,
+					sourceKey: buildContentMediaUsageSourceKey({
+						collectionSlug: "posts",
+						contentId: item.id,
+						sourceVariant: "columns",
+					}),
 				}),
-			}),
-		);
-		expect(columns.occurrences).toEqual([
-			expect.objectContaining({ fieldPath: "hero", mediaId: "media-live" }),
-		]);
+			);
+			expect(columns.occurrences).toEqual([
+				expect.objectContaining({ fieldPath: "hero", mediaId: "media-live" }),
+			]);
 
-		expect(overlay.source).toEqual(
-			expect.objectContaining({
-				contentSlug: "draft-post",
-				contentTitle: "Draft Title",
-				revisionId: draft.id,
-				sourceKey: buildContentMediaUsageSourceKey({
-					collectionSlug: "posts",
-					contentId: item.id,
-					sourceVariant: "draft_overlay",
+			expect(overlay.source).toEqual(
+				expect.objectContaining({
+					contentSlug: stagedSlug,
+					contentTitle: "Draft Title",
+					revisionId: draft.id,
+					sourceKey: buildContentMediaUsageSourceKey({
+						collectionSlug: "posts",
+						contentId: item.id,
+						sourceVariant: "draft_overlay",
+					}),
 				}),
-			}),
-		);
-		expect(overlay.occurrences).toEqual([
-			expect.objectContaining({ fieldPath: "hero", mediaId: "media-draft" }),
-		]);
-	});
+			);
+			expect(overlay.occurrences).toEqual([
+				expect.objectContaining({ fieldPath: "hero", mediaId: "media-draft" }),
+			]);
+		},
+	);
 
 	it("merges draft overlays over columns when the draft changes unrelated fields", async () => {
 		const item = await insertPost(ctx, {

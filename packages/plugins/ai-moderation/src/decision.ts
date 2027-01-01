@@ -43,6 +43,10 @@ export function computeDecision(
 		let shouldHold = false;
 		const flaggedCategories: string[] = [];
 
+		if (guard.categories.length === 0) {
+			return { status: "pending", reason: "AI flagged for review" };
+		}
+
 		for (const catId of guard.categories) {
 			const action = categoryActions.get(catId);
 			if (action === "block") {

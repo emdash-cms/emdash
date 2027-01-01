@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleRegistryUninstall } from "#api/index.js";
+import { handleRegistryUninstall } from "#api/handlers/registry.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
 
 import { checkSiteWriteFence } from "../../../../../../../transfer/fence.js";

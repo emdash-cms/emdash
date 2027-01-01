@@ -67,9 +67,7 @@ describe("getCommentsWithDb", () => {
 		expect(result.total).toBe(3);
 	});
 
-	it("falls back to a count query when the list is truncated", async () => {
-		// `findByContent` clamps the page size to 100, so 101 approved comments
-		// guarantees a truncated list and a non-empty nextCursor.
+	it("walks cursor pages past the 100-row repository limit without a count query", async () => {
 		const totalComments = 101;
 		for (let i = 0; i < totalComments; i++) {
 			await repo.create(approvedInput(`Comment ${i}`));
@@ -82,7 +80,43 @@ describe("getCommentsWithDb", () => {
 		});
 
 		expect(queries).toHaveLength(2);
-		expect(result.items).toHaveLength(100);
+		expect(result.items).toHaveLength(totalComments);
+		expect(result.total).toBe(totalComments);
+	});
+
+	it("falls back to a count query when comments exceed MAX_COMMENTS (500)", async () => {
+		const totalComments = 501;
+		const createdAt = "2026-01-01T00:00:00.000Z";
+		for (let start = 0; start < totalComments; start += 50) {
+			const end = Math.min(start + 50, totalComments);
+			const rows = Array.from({ length: end - start }, (_, offset) => {
+				const idx = start + offset;
+				return {
+					id: `comment-${String(idx).padStart(4, "0")}`,
+					collection: "post",
+					content_id: "content-1",
+					parent_id: null,
+					author_name: "Jane",
+					author_email: "jane@example.com",
+					author_user_id: null,
+					ip_hash: null,
+					body: `Comment ${idx}`,
+					status: "approved",
+					created_at: createdAt,
+					updated_at: createdAt,
+				};
+			});
+			await db.insertInto("_emdash_comments").values(rows).execute();
+		}
+
+		queries.length = 0;
+		const result = await getCommentsWithDb(db, {
+			collection: "post",
+			contentId: "content-1",
+		});
+
+		expect(queries).toHaveLength(6);
+		expect(result.items).toHaveLength(500);
 		expect(result.total).toBe(totalComments);
 	});
 

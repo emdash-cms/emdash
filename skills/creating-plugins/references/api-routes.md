@@ -135,6 +135,10 @@ The response header allowlist is `Accept-Ranges`, `Content-Disposition`, `Conten
 `Retry-After`. The host removes other plugin-supplied headers, adds security headers, and applies the
 route-owned cache policy.
 
+A raw redirect cannot make the browser repeat a request other than `GET` or `HEAD`: the host answers
+`500` for `307` or `308` on such a request, and for `301` or `302` on a request other than `POST`.
+Redirect after a write with `303`.
+
 Raw routes cannot return active same-origin types, including HTML, JavaScript or ECMAScript, XHTML,
 SVG, XML, CSS, WebAssembly, `multipart/related`, and `multipart/x-mixed-replace`. A raw route also
 cannot back an MCP tool. Do not return or throw a WHATWG `Response`; it is not the portable response

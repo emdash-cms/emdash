@@ -72,6 +72,7 @@ function buildContext(
 	request: Request,
 	cookies: AstroCookies,
 	session: { set: ReturnType<typeof vi.fn> } = { set: vi.fn() },
+	config: Record<string, unknown> = {},
 ): APIContext {
 	return {
 		params: {},
@@ -82,7 +83,7 @@ function buildContext(
 		locals: {
 			emdash: {
 				db,
-				config: {},
+				config,
 				storage: undefined,
 			},
 		},
@@ -201,5 +202,160 @@ describe("POST /setup/admin — recovery when setup_complete but no users exist"
 		expect(res.status).toBe(400);
 		const body = (await res.json()) as { error?: { code?: string } };
 		expect(body.error?.code).toBe("ADMIN_EXISTS");
+	});
+});
+
+/**
+ * With an external auth provider the same state — `setup_complete` set, no
+ * users — is not a half-state: POST /setup leaves it that way on purpose, and
+ * the first identity the provider verifies becomes the admin. The admin-step
+ * routes are public, so in a production build they must not hand out a
+ * passkey admin (and a session) to a caller the provider never saw.
+ */
+describe("POST /setup/admin — external auth provider", () => {
+	let db: Kysely<Database>;
+
+	const externalAuthConfig = {
+		auth: {
+			type: "cloudflare-access",
+			entrypoint: "@emdash-cms/cloudflare/auth",
+			config: { teamDomain: "team.cloudflareaccess.com" },
+		},
+	};
+
+	const credentialBody = {
+		credential: {
+			id: "AA",
+			rawId: "AA",
+			type: "public-key",
+			response: { clientDataJSON: "AA", attestationObject: "AA" },
+		},
+	};
+
+	async function countUsers(): Promise<number> {
+		const row = await db
+			.selectFrom("users")
+			.select((eb) => eb.fn.countAll<number>().as("count"))
+			.executeTakeFirstOrThrow();
+		return Number(row.count);
+	}
+
+	beforeEach(async () => {
+		db = await setupTestDatabase();
+	});
+
+	afterEach(async () => {
+		vi.unstubAllEnvs();
+		await teardownTestDatabase(db);
+	});
+
+	it.each([
+		["after POST /setup marked setup complete", true],
+		["before the wizard has run", false],
+	])("refuses to start passkey admin registration in production (%s)", async (_label, complete) => {
+		const options = new OptionsRepository(db);
+		if (complete) await options.set("emdash:setup_complete", true);
+		vi.stubEnv("DEV", false);
+
+		const { jar, cookies } = createCookieJar();
+		const res = await postAdmin(
+			buildContext(
+				db,
+				buildRequest("/_emdash/api/setup/admin", adminBody),
+				cookies,
+				undefined,
+				externalAuthConfig,
+			),
+		);
+
+		expect(res.status).toBe(400);
+		const body = (await res.json()) as { error?: { code?: string } };
+		expect(body.error?.code).toBe("NOT_SUPPORTED");
+		expect(jar.size).toBe(0);
+		expect(await options.get("emdash:setup_state")).toBeNull();
+	});
+
+	it("refuses /setup/admin/verify in production even with a matching setup nonce", async () => {
+		const options = new OptionsRepository(db);
+		await options.set("emdash:setup_complete", true);
+		await options.set("emdash:setup_state", {
+			step: "admin",
+			email: adminBody.email,
+			name: adminBody.name,
+			nonce: "nonce-value",
+		});
+		vi.stubEnv("DEV", false);
+
+		const session = { set: vi.fn() };
+		const { cookies } = createCookieJar({ emdash_setup_nonce: "nonce-value" });
+		const res = await postAdminVerify(
+			buildContext(
+				db,
+				buildRequest("/_emdash/api/setup/admin/verify", credentialBody),
+				cookies,
+				session,
+				externalAuthConfig,
+			),
+		);
+
+		expect(res.status).toBe(400);
+		const body = (await res.json()) as { error?: { code?: string } };
+		expect(body.error?.code).toBe("NOT_SUPPORTED");
+		expect(session.set).not.toHaveBeenCalled();
+		expect(await countUsers()).toBe(0);
+	});
+
+	it("refuses /setup/admin/verify in production when no session driver is configured", async () => {
+		const options = new OptionsRepository(db);
+		await options.set("emdash:setup_complete", true);
+		vi.stubEnv("DEV", false);
+
+		const { cookies } = createCookieJar();
+		const res = await postAdminVerify({
+			...buildContext(
+				db,
+				buildRequest("/_emdash/api/setup/admin/verify", credentialBody),
+				cookies,
+				undefined,
+				externalAuthConfig,
+			),
+			session: undefined,
+		});
+
+		expect(res.status).toBe(400);
+		const body = (await res.json()) as { error?: { code?: string } };
+		expect(body.error?.code).toBe("NOT_SUPPORTED");
+		expect(await countUsers()).toBe(0);
+	});
+
+	it("keeps the admin step available in dev, where external auth falls back to passkeys", async () => {
+		const options = new OptionsRepository(db);
+		await options.set("emdash:setup_complete", true);
+
+		const { cookies } = createCookieJar();
+		const res = await postAdmin(
+			buildContext(
+				db,
+				buildRequest("/_emdash/api/setup/admin", adminBody),
+				cookies,
+				undefined,
+				externalAuthConfig,
+			),
+		);
+
+		expect(res.status).toBe(200);
+	});
+
+	it("keeps the recovery path in production when passkey auth is in use", async () => {
+		const options = new OptionsRepository(db);
+		await options.set("emdash:setup_complete", true);
+		vi.stubEnv("DEV", false);
+
+		const { cookies } = createCookieJar();
+		const res = await postAdmin(
+			buildContext(db, buildRequest("/_emdash/api/setup/admin", adminBody), cookies),
+		);
+
+		expect(res.status).toBe(200);
 	});
 });

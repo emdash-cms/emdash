@@ -7,6 +7,7 @@
 
 import { gutenbergToPortableText } from "@emdash-cms/gutenberg-to-portable-text";
 
+import { upstreamPath } from "../../utils/api-path.js";
 import { encodeBase64 } from "../../utils/base64.js";
 import type { PluginComment } from "../comments.js";
 import type { PluginMenu } from "../menus.js";
@@ -23,6 +24,7 @@ import type {
 	NormalizedItem,
 	PostTypeAnalysis,
 	AttachmentInfo,
+	NavMenuAnalysis,
 } from "../types.js";
 import {
 	BASE_REQUIRED_FIELDS,
@@ -251,13 +253,13 @@ function pluginApiUrl(
 ): string {
 	if (restRoute) {
 		const url = new URL(siteUrl + "/");
-		url.searchParams.set("rest_route", `/emdash/v1/${path}`);
+		url.searchParams.set("rest_route", String(upstreamPath`/emdash/v1/${path}`));
 		for (const [key, value] of Object.entries(params)) {
 			url.searchParams.set(key, value);
 		}
 		return url.toString();
 	}
-	const url = new URL(`${siteUrl}/wp-json/emdash/v1/${path}`);
+	const url = new URL(`${siteUrl}${String(upstreamPath`/wp-json/emdash/v1/${path}`)}`);
 	for (const [key, value] of Object.entries(params)) {
 		url.searchParams.set(key, value);
 	}
@@ -511,6 +513,26 @@ export const wordpressPluginSource: ImportSource = {
 		const categoryTaxonomy = data.taxonomies.find((t) => t.name === "category");
 		const tagTaxonomy = data.taxonomies.find((t) => t.name === "post_tag");
 
+		// Fetch navigation menus (added in emdash-exporter 1.1.0).
+		// Non-fatal: older plugin versions have no /menus endpoint.
+		let navMenus: NavMenuAnalysis[] | undefined;
+		try {
+			const menusResponse = await fetchPluginApi(siteUrl, "menus", {}, headers, 30000);
+			if (menusResponse.ok) {
+				const pluginMenus: PluginMenu[] = await menusResponse.json();
+				if (pluginMenus.length > 0) {
+					navMenus = pluginMenus.map((m) => ({
+						name: m.name,
+						label: m.label,
+						itemCount: m.items.length,
+					}));
+				}
+			}
+		} catch (e) {
+			if (e instanceof SiteChallengeError) throw e;
+			console.warn("Failed to fetch menus:", e);
+		}
+
 		return {
 			sourceId: "wordpress-plugin",
 			site: {
@@ -531,6 +553,7 @@ export const wordpressPluginSource: ImportSource = {
 				displayName: a.display_name,
 				postCount: a.post_count,
 			})),
+			navMenus,
 			i18n: pluginI18nToDetection(data.i18n),
 		};
 	},

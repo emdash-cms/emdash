@@ -1,6 +1,11 @@
 import type { Kysely } from "kysely";
 
-import { handlePluginDisable, handlePluginEnable } from "../api/handlers/plugins.js";
+import {
+	applyRuntimePluginManifestInfo,
+	handlePluginDisable,
+	handlePluginEnable,
+	type RuntimePluginManifestInfo,
+} from "../api/handlers/plugins.js";
 import type { Database } from "../database/types.js";
 import type { SandboxedPluginEntry } from "../emdash-runtime.js";
 import { setCronTasksEnabled } from "./cron.js";
@@ -11,9 +16,25 @@ export interface PluginLifecycleRuntime {
 	db: Kysely<Database>;
 	configuredPlugins: ResolvedPlugin[];
 	sandboxedPluginEntries: SandboxedPluginEntry[];
-	setPluginStatus(pluginId: string, status: "active" | "inactive"): Promise<void>;
+	setPluginStatus(
+		pluginId: string,
+		status: "active" | "inactive",
+		generation?: bigint,
+	): Promise<void>;
 	syncMarketplacePlugins(): Promise<void>;
 	syncRegistryPlugins(): Promise<void>;
+	getRuntimePluginManifestInfo?: (pluginId: string) => RuntimePluginManifestInfo | null;
+	getPluginMcpTools?: (pluginId?: string) => Promise<
+		Array<{
+			pluginId: string;
+			name: string;
+			mcpName: string;
+			description: string;
+			route: string;
+			permission: string;
+			destructive: boolean;
+		}>
+	>;
 }
 
 export async function enableRuntimePlugin(runtime: PluginLifecycleRuntime, pluginId: string) {
@@ -25,11 +46,12 @@ export async function enableRuntimePlugin(runtime: PluginLifecycleRuntime, plugi
 	);
 	if (!result.success) return result;
 
+	const generation = new PluginStateRepository(runtime.db).getLastWrittenGeneration();
 	const source = result.data.item.source;
 	if (source === "registry") await runtime.syncRegistryPlugins();
 	else if (source === "marketplace") await runtime.syncMarketplacePlugins();
 	try {
-		await runtime.setPluginStatus(pluginId, "active");
+		await runtime.setPluginStatus(pluginId, "active", generation);
 	} catch (error) {
 		console.error(`EmDash: Failed to activate plugin "${pluginId}":`, error);
 		try {
@@ -53,6 +75,25 @@ export async function enableRuntimePlugin(runtime: PluginLifecycleRuntime, plugi
 		};
 	}
 	await setCronTasksEnabled(runtime.db, pluginId, true);
+	if (source === "registry" || source === "marketplace") {
+		result.data.item = applyRuntimePluginManifestInfo(
+			result.data.item,
+			runtime.getRuntimePluginManifestInfo?.(pluginId),
+		);
+		if (runtime.getPluginMcpTools) {
+			const tools = await runtime.getPluginMcpTools(pluginId);
+			result.data.item.mcpTools = tools
+				.filter((tool) => tool.pluginId === pluginId)
+				.map(({ pluginId: _, name, mcpName, description, route, permission, destructive }) => ({
+					name,
+					mcpName,
+					description,
+					route,
+					permission,
+					destructive,
+				}));
+		}
+	}
 	return result;
 }
 
@@ -65,7 +106,14 @@ export async function disableRuntimePlugin(runtime: PluginLifecycleRuntime, plug
 	);
 	if (!result.success) return result;
 
-	await runtime.setPluginStatus(pluginId, "inactive");
-	await setCronTasksEnabled(runtime.db, pluginId, false);
+	try {
+		await runtime.setPluginStatus(
+			pluginId,
+			"inactive",
+			new PluginStateRepository(runtime.db).getLastWrittenGeneration(),
+		);
+	} finally {
+		await setCronTasksEnabled(runtime.db, pluginId, false);
+	}
 	return result;
 }

@@ -1,6 +1,5 @@
 ---
 import { sanitizeHref } from "../utils/url.js";
-import { sanitizeContent } from "../utils/sanitize.js";
 
 /**
  * Portable Text Embed block component
@@ -68,7 +67,9 @@ const vimeoId = getVimeoId(videoUrl);
 // Check if this is a self-hosted video or audio
 const isSelfHostedVideo = provider === "video";
 const isSelfHostedAudio = provider === "audio";
-const sanitizedHtml = html ? sanitizeContent(html) : "";
+const usesProviderHtml = !isSelfHostedVideo && !isSelfHostedAudio && !youtubeId && !vimeoId;
+const sanitizedHtml =
+	usesProviderHtml && html ? (await import("../utils/sanitize.js")).sanitizeContent(html) : "";
 // sanitize-html keeps an iframe from a host it doesn't allow but drops its `src`.
 const embedHtml = sanitizedHtml.replace(IFRAME_PATTERN, (iframe, attributes: string) =>
 	SRC_ATTRIBUTE_PATTERN.test(attributes.replace(ATTRIBUTE_VALUE_PATTERN, "")) ? iframe : "",

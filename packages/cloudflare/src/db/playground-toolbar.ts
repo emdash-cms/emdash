@@ -363,7 +363,20 @@ export function renderPlaygroundToolbar(config: PlaygroundToolbarConfig): string
     resetBtn.classList.add("ec-pg-spinning");
     statusEl.className = "ec-pg-status";
     statusEl.textContent = "Resetting\\u2026";
-    location.href = "/_playground/reset";
+    fetch("/_playground/reset", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-EmDash-Request": "1" }
+    }).then(function(response) {
+      if (!response.ok) throw new Error("Reset failed");
+      location.href = "/playground";
+    }).catch(function() {
+      resetBtn.disabled = false;
+      resetBtn.classList.remove("ec-pg-spinning");
+      statusEl.className = "ec-pg-status ec-pg-status--expired";
+      statusEl.textContent = "Reset failed";
+      setTimeout(updateStatus, 3000);
+    });
   });
 
   dismissBtn.addEventListener("click", function() {

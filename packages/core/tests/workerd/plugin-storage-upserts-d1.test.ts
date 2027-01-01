@@ -197,41 +197,56 @@ describe("plugin storage upserts through Cloudflare RPC and D1", () => {
 		expect((await rows())[0]?.revision).not.toBe(before?.revision);
 	});
 
-	it("storagePutMany stops on a unique collision and keeps completed writes", async () => {
-		const rpc = bridge();
-		await addUniqueValueIndex();
-		await rpc.storagePut("records", "existing", "initial");
-		await rpc.storagePut("records", "reserved", "unique");
-		const before = await rows();
+	it.each([0, 100])(
+		"storagePutMany rolls back the failing chunk after %i committed items",
+		async (completedCount) => {
+			const rpc = bridge();
+			await addUniqueValueIndex();
+			await rpc.storagePut("records", "existing", "initial");
+			await rpc.storagePut("records", "reserved", "unique");
+			const before = await rows();
 
-		async function putMany(): Promise<void> {
-			await rpc.storagePutMany("records", [
-				{ id: "existing", data: "updated" },
-				{ id: "collision", data: "unique" },
-				{ id: "later", data: "unreached" },
-			]);
-		}
-		await expect(putMany()).rejects.toThrow();
+			const completed = Array.from({ length: completedCount }, (_, index) => ({
+				id: `completed-${index}`,
+				data: `completed value ${index}`,
+			}));
+			const later = Array.from({ length: 100 }, (_, index) => ({
+				id: `later-${index}`,
+				data: `unreached value ${index}`,
+			}));
+			async function putMany(): Promise<void> {
+				await rpc.storagePutMany("records", [
+					...completed,
+					{ id: "existing", data: "updated" },
+					{ id: "collision", data: "unique" },
+					...later,
+				]);
+			}
+			await expect(putMany()).rejects.toThrow();
 
-		expect(await rows()).toEqual([
-			{
-				...before[0],
-				data: JSON.stringify("updated"),
-				revision: expect.any(String),
-				updated_at: expect.any(String),
-			},
-			before[1],
-		]);
-		const completed = before[0]!;
-		const preserved = before[1]!;
-		expect(
-			await rpc.storageCompareAndSet("records", completed.id, completed.revision, "stale"),
-		).toEqual({ applied: false });
-		expect(
-			(await rpc.storageCompareAndSet("records", preserved.id, preserved.revision, "available"))
-				.applied,
-		).toBe(true);
-	});
+			const after = await rows();
+			expect(after.filter((row) => !row.id.startsWith("completed-"))).toEqual(before);
+			expect(after).toHaveLength(before.length + completedCount);
+			for (const item of completed) {
+				expect(after.find((row) => row.id === item.id)).toMatchObject({
+					data: JSON.stringify(item.data),
+					revision: expect.any(String),
+				});
+			}
+			for (const preserved of before) {
+				expect(
+					(
+						await rpc.storageCompareAndSet(
+							"records",
+							preserved.id,
+							preserved.revision,
+							JSON.parse(preserved.data),
+						)
+					).applied,
+				).toBe(true);
+			}
+		},
+	);
 
 	it("writes only the matching plugin, collection, and key", async () => {
 		const owner = bridge();

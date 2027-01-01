@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, handleError, unwrapResult } from "#api/error.js";
-import { handleMarketplaceInstall, handleMarketplaceUninstall } from "#api/index.js";
+import { handleMarketplaceInstall, handleMarketplaceUninstall } from "#api/handlers/marketplace.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
 import { finalizePluginInstall } from "#plugins/install-finalization.js";
 import { pluginPublicRouteAcknowledgementSchema } from "#plugins/routes.js";
@@ -46,10 +46,12 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 		const body = await parseOptionalBody(request, installBodySchema, {});
 		if (isParseError(body)) return body;
 
-		const configuredPluginIds = new Set<string>(
-			emdash.configuredPlugins.map((p: { id: string }) => p.id),
-		);
+		const configuredPluginIds = new Set<string>([
+			...emdash.configuredPlugins.map((p: { id: string }) => p.id),
+			...emdash.sandboxedPluginEntries.map((p: { id: string }) => p.id),
+		]);
 
+		// oxlint-disable-next-line emdash/no-request-origin -- the marketplace site hash; existing installs are keyed by the request origin
 		const siteOrigin = new URL(request.url).origin;
 
 		const result = await handleMarketplaceInstall(

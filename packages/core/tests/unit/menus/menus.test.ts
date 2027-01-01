@@ -504,6 +504,69 @@ describe("Navigation Menus", () => {
 			expect(menu!.items[0].url).toBe("/projects/");
 		});
 
+		it("lets an update turn a custom link into an entry link that follows the slug", async () => {
+			const { handleMenuCreate, handleMenuItemCreate, handleMenuItemUpdate } =
+				await import("../../../src/api/handlers/menus.js");
+			await setupProjectsCollection();
+			await sql`
+				INSERT INTO ec_projects (id, slug, status, locale, translation_group)
+				VALUES ('proj-1', 'widget-co', 'published', 'en', 'group-proj-1')
+			`.execute(db);
+			await handleMenuCreate(db, { name: "primary", label: "Primary" });
+			const created = await handleMenuItemCreate(db, "primary", {
+				type: "custom",
+				label: "Widget Co",
+				customUrl: "/projects/widget-co",
+			});
+			if (!created.success) throw new Error(created.error.message);
+
+			const linked = await handleMenuItemUpdate(db, "primary", created.data.id, {
+				type: "collection",
+				referenceCollection: "projects",
+				referenceId: "group-proj-1",
+				customUrl: null,
+			});
+			expect(linked.success && linked.data).toMatchObject({
+				type: "collection",
+				referenceCollection: "projects",
+				referenceId: "group-proj-1",
+				customUrl: null,
+				label: "Widget Co",
+			});
+			await sql`UPDATE ec_projects SET slug = 'widget-company' WHERE id = 'proj-1'`.execute(db);
+			expect((await getMenuWithDb("primary", db))!.items[0].url).toBe("/projects/widget-company");
+
+			const unlinked = await handleMenuItemUpdate(db, "primary", created.data.id, {
+				type: "custom",
+				referenceCollection: null,
+				referenceId: null,
+				customUrl: "https://example.com/widget",
+			});
+			expect(unlinked.success).toBe(true);
+			expect((await getMenuWithDb("primary", db))!.items[0].url).toBe("https://example.com/widget");
+		});
+
+		it("clears the old link's fields when an update changes the type", async () => {
+			const { handleMenuCreate, handleMenuItemCreate, handleMenuItemUpdate } =
+				await import("../../../src/api/handlers/menus.js");
+			await setupProjectsCollection();
+			await handleMenuCreate(db, { name: "primary", label: "Primary" });
+			const created = await handleMenuItemCreate(db, "primary", {
+				type: "collection",
+				label: "Widget Co",
+				referenceCollection: "projects",
+				referenceId: "group-proj-1",
+			});
+			if (!created.success) throw new Error(created.error.message);
+
+			const updated = await handleMenuItemUpdate(db, "primary", created.data.id, {
+				type: "collection",
+				referenceCollection: "projects",
+			});
+			expect(updated.success && updated.data).toMatchObject({ referenceId: null });
+			expect((await getMenuWithDb("primary", db))!.items[0].url).toBe("/projects/");
+		});
+
 		it("skips entry references whose content row no longer exists", async () => {
 			// Same contract as page/post items: an unresolvable reference
 			// hides the item instead of rendering a dead link.

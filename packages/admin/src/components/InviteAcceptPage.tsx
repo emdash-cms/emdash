@@ -9,12 +9,16 @@ import { useLingui } from "@lingui/react/macro";
 import { useSearch } from "@tanstack/react-router";
 import * as React from "react";
 
+import { apiPath } from "../api-path.js";
 import { useAdminBranding } from "../lib/admin-branding-context";
 import { validateInviteToken, type InviteVerifyResult } from "../lib/api";
 import { useAuthProviderList } from "../lib/auth-provider-context";
 import { PasskeyRegistration } from "./auth/PasskeyRegistration";
 import { BrandLogo } from "./Logo.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
+
+const INVITE_OPTIONS_PATH = apiPath`/_emdash/api/auth/invite/register-options`;
+const INVITE_COMPLETE_PATH = apiPath`/_emdash/api/auth/invite/complete`;
 
 type InviteStep = "verify" | "register" | "error";
 
@@ -80,8 +84,8 @@ function RegisterStep({ inviteData, token }: RegisterStepProps) {
 
 			<div className="pt-4 border-t">
 				<PasskeyRegistration
-					optionsEndpoint="/_emdash/api/auth/invite/register-options"
-					verifyEndpoint="/_emdash/api/auth/invite/complete"
+					optionsEndpoint={INVITE_OPTIONS_PATH}
+					verifyEndpoint={INVITE_COMPLETE_PATH}
 					onSuccess={handleInviteSuccess}
 					additionalData={{ token, name: name || undefined }}
 					showEducation

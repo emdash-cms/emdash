@@ -12,7 +12,7 @@ import { mkdtemp, rm, readFile, writeFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, onTestFinished } from "vitest";
 
 import {
 	prepareWordPressImport,
@@ -500,6 +500,55 @@ describe("WordPress Import Integration", () => {
 
 			// Pages directory should not exist
 			await expect(readdir(join(testDir, "pages"))).rejects.toThrow();
+		});
+	});
+
+	describe("Custom field mapping", () => {
+		async function convertWithMeta(
+			meta: Record<string, string>,
+			password = "",
+		): Promise<Record<string, unknown>> {
+			const extra = Object.entries(meta)
+				.map(
+					([key, value]) =>
+						`<wp:postmeta><wp:meta_key><![CDATA[${key}]]></wp:meta_key><wp:meta_value><![CDATA[${value}]]></wp:meta_value></wp:postmeta>`,
+				)
+				.join("\n");
+			const xml = (await readFile(FIXTURE_PATH, "utf-8")).replace(
+				"<wp:post_password><![CDATA[]]></wp:post_password>",
+				`<wp:post_password><![CDATA[${password}]]></wp:post_password>\n${extra}`,
+			);
+			const exportPath = join(testDir, "export.xml");
+			await writeFile(exportPath, xml);
+			const configPath = join(testDir, ".wp-migration.json");
+			const options = { outputDir: testDir, configPath, verbose: false, dryRun: false };
+			await prepareWordPressImport(exportPath, { ...options, json: false });
+			await executeWordPressImport(exportPath, {
+				...options,
+				skipMedia: true,
+				json: true,
+				resume: false,
+			});
+			return JSON.parse(await readFile(join(testDir, "posts", "hello-world.json"), "utf-8"));
+		}
+
+		it("keeps a password-protected post as a draft when a custom field is named status", async () => {
+			const post = await convertWithMeta({ status: "published" }, "secret");
+			expect(post.status).toBe("draft");
+		});
+
+		it("ignores custom field paths that name object prototype properties", async () => {
+			onTestFinished(() => {
+				delete (Object.prototype as Record<string, unknown>).injected;
+			});
+			const post = await convertWithMeta({
+				"section.__proto__.injected": "yes",
+				"constructor.prototype.injected": "yes",
+				"section.title": "kept",
+			});
+			expect(({} as Record<string, unknown>).injected).toBeUndefined();
+			expect(Object.prototype).not.toHaveProperty("injected");
+			expect(post.section).toEqual({ title: "kept" });
 		});
 	});
 

@@ -4,7 +4,6 @@ import {
 	Checkbox,
 	DatePicker,
 	DropdownMenu,
-	LayerDialog,
 	Loader,
 	Popover,
 	Select,
@@ -46,6 +45,7 @@ import {
 	resolveContentListColumns,
 	type ResolvedContentListColumn,
 } from "../lib/content-list-columns.js";
+import { toDatetimeLocalInputValue } from "../lib/datetime-local.js";
 import { useConfirmedRequest } from "../lib/dialog-form.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { useDebouncedValue } from "../lib/hooks.js";
@@ -64,6 +64,7 @@ import {
 	type BylineFilterState,
 } from "./BylineFilter.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
+import { bylineAvatarSlots, ContentBylineNames, ContentBylines } from "./ContentBylines.js";
 import {
 	ContentStatusBadge,
 	ContentStatusLabel,
@@ -145,6 +146,8 @@ export interface ContentListProps {
 	trashedCount?: number;
 	/** i18n config — present when multiple locales are configured */
 	i18n?: { defaultLocale: string; locales: string[]; prefixDefaultLocale?: boolean };
+	/** Astro's `base` without its trailing slash, for links into the public site */
+	basePath?: string;
 	/** Currently active locale filter */
 	activeLocale?: string;
 	/** Callback when locale filter changes */
@@ -155,6 +158,8 @@ export interface ContentListProps {
 	titleField?: string;
 	/** Collection field slug (datetime) powering the Date column (falls back to updated date). */
 	dateField?: string;
+	/** Site timezone used to display datetime fields. */
+	timezone?: string;
 	/**
 	 * Controlled sort state. When `onSortChange` is also provided, the column
 	 * headers become sort controls that invoke it. Uncontrolled sort keeps
@@ -180,12 +185,11 @@ export interface ContentListProps {
 	 * Filter controls. The whole bar is opt-in: it only renders when
 	 * `onStatusFilterChange` is provided, keeping the component
 	 * backward-compatible for callers that haven't wired filters yet. Each
-	 * control renders independently based on the presence of its callback
-	 * (and, for the author filter, a non-empty `authors` list).
+	 * control renders independently based on the presence of its callback.
 	 */
 	statusFilter?: ContentStatusFilter;
 	onStatusFilterChange?: (status: ContentStatusFilter) => void;
-	/** Authors who have content in this collection, for the author filter. */
+	/** Authors who have content in this collection; the filter is disabled until non-empty. */
 	authors?: ContentAuthor[];
 	/** Selected author id; empty string means "all authors". */
 	authorFilter?: string;
@@ -238,16 +242,11 @@ export const CONTENT_LIST_PAGE_SIZES = [20, 50, 100];
 
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/**
- * Parse a dateField value for the Date column. Returns null if missing or
- * unparseable (so the caller falls back to a system date instead of showing
- * "Invalid Date"). Bare `YYYY-MM-DD` is read as local midnight to avoid a
- * previous-day shift in negative-UTC timezones.
- */
-function parseListDate(value: unknown): Date | null {
-	if (typeof value !== "string" || !value) return null;
-	const normalized = DATE_ONLY_RE.test(value) ? `${value}T00:00:00` : value;
-	const parsed = new Date(normalized);
+/** UTC surrogate for the site's calendar date, unaffected by browser-local DST gaps. */
+function parseListDatetime(value: unknown, timezone: string): Date | null {
+	const wallClock = toDatetimeLocalInputValue(value, timezone);
+	if (!wallClock) return null;
+	const parsed = new Date(`${wallClock.slice(0, 10)}T00:00:00Z`);
 	return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
@@ -291,11 +290,13 @@ export function ContentList({
 	hasMoreTrashed,
 	trashedCount = 0,
 	i18n,
+	basePath,
 	activeLocale,
 	onLocaleChange,
 	urlPattern,
 	titleField,
 	dateField,
+	timezone = "UTC",
 	sort,
 	onSortChange,
 	total,
@@ -378,6 +379,7 @@ export function ContentList({
 	const paginatedItems = paged
 		? filteredItems
 		: filteredItems.slice(clampedPage * PAGE_SIZE, (clampedPage + 1) * PAGE_SIZE);
+	const bylineSlots = bylineAvatarSlots(paginatedItems);
 
 	// Auto-fetch the next API page when the user is on a client page whose
 	// items haven't been loaded yet. Skip during client-side search because
@@ -476,6 +478,12 @@ export function ContentList({
 	);
 	const [bulkBusy, setBulkBusy] = React.useState(false);
 	const [bulkTrashOpen, setBulkTrashOpen] = React.useState(false);
+	const [bulkPublishOpen, setBulkPublishOpen] = React.useState(false);
+	const [bulkUnpublishOpen, setBulkUnpublishOpen] = React.useState(false);
+	const selectionHasSchedule = [...selectedIds].some(
+		(id) =>
+			!!(items.find((item) => item.id === id) ?? selectedRowsRef.current.get(id))?.scheduledAt,
+	);
 	const runBulk = (fn?: BulkActionHandler) => {
 		if (!fn || selectedCount === 0 || bulkBusy) return;
 		const ids = [...selectedIds];
@@ -496,7 +504,7 @@ export function ContentList({
 		})();
 	};
 	const colSpan =
-		(i18n ? 5 : 4) + listColumns.length + extensionColumns.length + (bulkEnabled ? 1 : 0);
+		(i18n ? 6 : 5) + listColumns.length + extensionColumns.length + (bulkEnabled ? 1 : 0);
 	const trashColSpan = i18n ? 4 : 3;
 	const titleSortField = titleField ?? "title";
 	const dateSortField = dateField ?? "updatedAt";
@@ -601,26 +609,88 @@ export function ContentList({
 							onClear={clearSelection}
 						>
 							{onBulkPublish && (
-								<Button
-									size="sm"
-									variant="secondary"
-									disabled={bulkBusy}
-									onClick={() => runBulk(onBulkPublish)}
-									icon={<Upload />}
-								>
-									{t`Publish`}
-								</Button>
+								<ConfirmDialog
+									open={bulkPublishOpen}
+									onClose={() => setBulkPublishOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="secondary"
+											disabled={bulkBusy}
+											onClick={() => setBulkPublishOpen(true)}
+											icon={<Upload />}
+										>
+											{t`Publish`}
+										</Button>
+									}
+									variant="primary"
+									undoable={!selectionHasSchedule}
+									title={plural(selectedCount, {
+										one: "Publish # item?",
+										other: "Publish # items?",
+									})}
+									description={
+										selectionHasSchedule
+											? plural(selectedCount, {
+													one: "This removes its schedule and publishes it immediately.",
+													other: "This removes their schedules and publishes them immediately.",
+												})
+											: plural(selectedCount, {
+													one: "Visitors will see it immediately.",
+													other: "Visitors will see them immediately.",
+												})
+									}
+									confirmLabel={t`Publish`}
+									pendingLabel={t`Publish`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkPublishOpen(false);
+										runBulk(onBulkPublish);
+									}}
+								/>
 							)}
 							{onBulkUnpublish && (
-								<Button
-									size="sm"
-									variant="secondary"
-									disabled={bulkBusy}
-									onClick={() => runBulk(onBulkUnpublish)}
-									icon={<CircleDashed aria-hidden="true" />}
-								>
-									{t`Set to draft`}
-								</Button>
+								<ConfirmDialog
+									open={bulkUnpublishOpen}
+									onClose={() => setBulkUnpublishOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="secondary"
+											disabled={bulkBusy}
+											onClick={() => setBulkUnpublishOpen(true)}
+											icon={<CircleDashed aria-hidden="true" />}
+										>
+											{t`Set to draft`}
+										</Button>
+									}
+									undoable={!selectionHasSchedule}
+									title={plural(selectedCount, {
+										one: "Set # item to draft?",
+										other: "Set # items to draft?",
+									})}
+									description={
+										selectionHasSchedule
+											? plural(selectedCount, {
+													one: "This removes its schedule. Visitors won't see it until you publish it again.",
+													other:
+														"This removes their schedules. Visitors won't see them until you publish them again.",
+												})
+											: plural(selectedCount, {
+													one: "Visitors won't see it until you publish it again.",
+													other: "Visitors won't see them until you publish them again.",
+												})
+									}
+									confirmLabel={t`Set to draft`}
+									pendingLabel={t`Set to draft`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkUnpublishOpen(false);
+										runBulk(onBulkUnpublish);
+									}}
+								/>
 							)}
 							{bulkTagEnabled && (
 								<Button
@@ -656,46 +726,35 @@ export function ContentList({
 								</span>
 							)}
 							{onBulkDelete && (
-								<LayerDialog.Root
+								<ConfirmDialog
 									open={bulkTrashOpen}
-									onOpenChange={setBulkTrashOpen}
-									disablePointerDismissal
-								>
-									<LayerDialog.Trigger
-										render={(p) => (
-											<Button
-												{...p}
-												size="sm"
-												variant="destructive"
-												icon={<Trash />}
-												disabled={bulkBusy}
-											>
-												{t`Move to trash`}
-											</Button>
-										)}
-									/>
-									<LayerDialog.Content size="sm">
-										<LayerDialog.Title>{t`Move to Trash?`}</LayerDialog.Title>
-										<LayerDialog.Description>
-											{plural(selectedCount, {
-												one: "Move # item to trash? You can restore it later.",
-												other: "Move # items to trash? You can restore them later.",
-											})}
-										</LayerDialog.Description>
-										<LayerDialog.Body>{null}</LayerDialog.Body>
-										<LayerDialog.Actions dismissLabel={t`Cancel`}>
-											<LayerDialog.Action
-												variant="destructive"
-												onClick={() => {
-													setBulkTrashOpen(false);
-													runBulk(onBulkDelete);
-												}}
-											>
-												{t`Move to Trash`}
-											</LayerDialog.Action>
-										</LayerDialog.Actions>
-									</LayerDialog.Content>
-								</LayerDialog.Root>
+									onClose={() => setBulkTrashOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="destructive"
+											icon={<Trash />}
+											disabled={bulkBusy}
+											onClick={() => setBulkTrashOpen(true)}
+										>
+											{t`Move to trash`}
+										</Button>
+									}
+									undoable
+									title={t`Move to Trash?`}
+									description={plural(selectedCount, {
+										one: "Move # item to trash? You can restore it later.",
+										other: "Move # items to trash? You can restore them later.",
+									})}
+									confirmLabel={t`Move to Trash`}
+									pendingLabel={t`Move to Trash`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkTrashOpen(false);
+										runBulk(onBulkDelete);
+									}}
+								/>
 							)}
 						</DataTableBulkBar>
 					)}
@@ -747,6 +806,9 @@ export function ContentList({
 										{column.label}
 									</th>
 								))}
+								<th scope="col" {...tertiaryColumn}>
+									{t`Bylines`}
+								</th>
 								<SortableTh
 									field="status"
 									sort={sort}
@@ -830,14 +892,17 @@ export function ContentList({
 										key={item.id}
 										item={item}
 										visibleItems={paginatedItems}
+										bylineSlots={bylineSlots}
 										collection={collection}
 										onDelete={deleteRow}
 										onDuplicate={!canDuplicate || canDuplicate(item) ? onDuplicate : undefined}
 										showLocale={!!i18n}
 										i18n={i18n}
+										basePath={basePath}
 										urlPattern={urlPattern}
 										titleField={titleField}
 										dateField={dateField}
+										timezone={timezone}
 										listColumns={listColumns}
 										selectable={bulkEnabled}
 										selected={selectedIds.has(item.id)}
@@ -1008,7 +1073,7 @@ function FilterBar({
 }: FilterBarProps) {
 	const { t } = useLingui();
 
-	const showAuthorFilter = !!onAuthorFilterChange && !!authors && authors.length > 0;
+	const showAuthorFilter = !!onAuthorFilterChange;
 	const showDateFilter = !!onDateFilterChange;
 
 	const statusItems: Record<ContentStatusFilter, string> = {
@@ -1070,17 +1135,20 @@ function FilterBar({
 				<Select
 					size="sm"
 					aria-label={t`Filter by author`}
+					disabled={!authors?.length}
 					value={authorFilter}
 					onValueChange={(v) => onAuthorFilterChange?.(v ?? "")}
 					items={{
 						"": t`All authors`,
-						...Object.fromEntries(authors.map((a) => [a.id, a.name || a.email])),
+						...Object.fromEntries(
+							(authors ?? []).map((a) => [a.id, a.name || a.email || t`Unnamed user`]),
+						),
 					}}
 				>
 					<Select.Option value="">{t`All authors`}</Select.Option>
-					{authors.map((a) => (
+					{authors?.map((a) => (
 						<Select.Option key={a.id} value={a.id}>
-							{a.name || a.email}
+							{a.name || a.email || t`Unnamed user`}
 						</Select.Option>
 					))}
 				</Select>
@@ -1459,14 +1527,17 @@ function renderItemCount({
 interface ContentListItemProps {
 	item: ContentItem;
 	visibleItems: readonly ContentItem[];
+	bylineSlots: number;
 	collection: string;
 	onDelete?: RowRequest;
 	onDuplicate?: (id: string) => void;
 	showLocale?: boolean;
 	i18n?: { defaultLocale: string; locales: string[]; prefixDefaultLocale?: boolean };
+	basePath?: string;
 	urlPattern?: string;
 	titleField?: string;
 	dateField?: string;
+	timezone: string;
 	listColumns: ContentListColumn[];
 	selectable?: boolean;
 	selected?: boolean;
@@ -1477,14 +1548,17 @@ interface ContentListItemProps {
 function ContentListItem({
 	item,
 	visibleItems,
+	bylineSlots,
 	collection,
 	onDelete,
 	onDuplicate,
 	showLocale,
 	i18n,
+	basePath,
 	urlPattern,
 	titleField,
 	dateField,
+	timezone,
 	listColumns,
 	selectable,
 	selected,
@@ -1496,6 +1570,7 @@ function ContentListItem({
 	// A configured dateField drives the Date column; fall back to the
 	// last-updated / created date when it's unset, empty, or unparseable.
 	let configuredDate: Date | null = null;
+	let dateTimezone: string | undefined;
 	if (dateField === "publishedAt" || dateField === "createdAt" || dateField === "updatedAt") {
 		const value = item[dateField];
 		if (value) {
@@ -1503,7 +1578,8 @@ function ContentListItem({
 			if (!Number.isNaN(parsed.getTime())) configuredDate = parsed;
 		}
 	} else if (dateField) {
-		configuredDate = parseListDate(item.data[dateField]);
+		configuredDate = parseListDatetime(item.data[dateField], timezone);
+		if (configuredDate) dateTimezone = "UTC";
 	}
 	const date = configuredDate ?? parseTimestamp(item.updatedAt || item.createdAt);
 	const trash = useConfirmedRequest(onDelete && (() => onDelete(item.id)));
@@ -1514,7 +1590,8 @@ function ContentListItem({
 		/>
 	);
 	const localeChip = showLocale && <LocaleChip locale={item.locale} />;
-	const formattedDate = <bdi>{formatDate(date, lingui.locale)}</bdi>;
+	const formattedDate = <bdi>{formatDate(date, lingui.locale, { timeZone: dateTimezone })}</bdi>;
+	const credits = item.bylines ?? [];
 
 	return (
 		<tr data-selected={selected || undefined}>
@@ -1540,11 +1617,20 @@ function ContentListItem({
 					{statusBadge}
 					{localeChip}
 					{formattedDate}
+					<ContentBylineNames credits={credits} />
 				</RowMeta>
 			</td>
 			{listColumns.map((column) => (
-				<ContentListCustomCell key={column.slug} column={column} value={item.data[column.slug]} />
+				<ContentListCustomCell
+					key={column.slug}
+					column={column}
+					value={item.data[column.slug]}
+					timezone={timezone}
+				/>
 			))}
+			<td className="max-w-56" {...tertiaryColumn}>
+				<ContentBylines credits={credits} slots={bylineSlots} />
+			</td>
 			<td {...tertiaryColumn}>{statusBadge}</td>
 			{showLocale && <td {...tertiaryColumn}>{localeChip}</td>}
 			<td
@@ -1602,6 +1688,7 @@ function ContentListItem({
 								i18n,
 								id: item.id,
 								date: item.publishedAt,
+								basePath,
 							})}
 							target="_blank"
 							rel="noreferrer"
@@ -1628,6 +1715,7 @@ function ContentListItem({
 				</RowActionsMenu>
 				<ConfirmDialog
 					{...trash.dialog}
+					undoable
 					title={t`Move to Trash?`}
 					description={t`Move "${title}" to trash? You can restore it later.`}
 					confirmLabel={t`Move to Trash`}
@@ -1641,15 +1729,18 @@ function ContentListItem({
 function ContentListCustomCell({
 	column,
 	value,
+	timezone,
 }: {
 	column: ContentListColumn;
 	value: unknown;
+	timezone: string;
 }): React.ReactNode {
 	const { i18n, t } = useLingui();
 	const text = formatListColumnValue(column, value, {
 		emptyLabel: t`Not set`,
 		falseLabel: t`No`,
 		locale: i18n.locale,
+		timezone,
 		trueLabel: t`Yes`,
 	});
 	return (
@@ -1665,13 +1756,14 @@ interface ListColumnFormatOptions {
 	emptyLabel: string;
 	falseLabel: string;
 	locale: string;
+	timezone: string;
 	trueLabel: string;
 }
 
 function formatListColumnValue(
 	column: ContentListColumn,
 	value: unknown,
-	{ emptyLabel, falseLabel, locale, trueLabel }: ListColumnFormatOptions,
+	{ emptyLabel, falseLabel, locale, timezone, trueLabel }: ListColumnFormatOptions,
 ): string {
 	if (value === null || value === undefined || value === "") return emptyLabel;
 
@@ -1711,8 +1803,8 @@ function formatListColumnValue(
 		case "datetime": {
 			const text = scalarListColumnValue(value);
 			if (text === undefined) return emptyLabel;
-			const date = new Date(text);
-			return Number.isNaN(date.getTime()) ? text : new Intl.DateTimeFormat(locale).format(date);
+			const date = parseListDatetime(text, timezone);
+			return date ? formatDate(date, locale, { timeZone: "UTC" }) : text;
 		}
 		case "number": {
 			if (typeof value === "number" || typeof value === "bigint") {

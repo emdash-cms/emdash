@@ -278,7 +278,7 @@ function termCountNamespaces(collections: string[]): string[] {
  * tree for hierarchical).
  *
  * The term list and the visible-entry counts are loaded and cached separately:
- * the list depends only on the taxonomy epoch, while the counts additionally
+ * the list depends only on term changes, while the counts additionally
  * depend on every counted collection's content epoch and cost an aggregate over
  * the whole assignment pivot. Callers that don't render counts pass
  * `includeCounts: false` and skip that aggregate entirely, while still sharing
@@ -315,12 +315,12 @@ export async function getTaxonomyTermsWithCacheHint(
 	return { data, cacheHint: { tags: [taxonomyTag(taxonomyName)] } };
 }
 
-/** Terms without counts, under the cache keys the layout prefetch warms. */
+/** Terms without counts, under a namespace independent of assignment changes. */
 function getTermList(def: TaxonomyDef, locale: string | undefined): Promise<TaxonomyTerm[]> {
 	const localeKey = locale ?? "*";
 	return requestCached(`taxonomy-terms:${def.name}:${localeKey}`, () =>
 		cachedQuery({
-			namespace: CacheNamespace.TAXONOMIES,
+			namespace: CacheNamespace.TAXONOMY_TERMS,
 			key: `termList:${def.name}:${localeKey}`,
 			load: () => loadTaxonomyTerms(def, locale),
 		}),

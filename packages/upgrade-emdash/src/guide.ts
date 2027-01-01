@@ -1,3 +1,4 @@
+import { packageExec } from "./project.js";
 import type { ChangelogEntry, UpgradePlan } from "./types.js";
 
 function codeBlock(commands: readonly string[]): string {
@@ -28,9 +29,11 @@ ${entry.body}`;
 
 function renderMigrationGuide(plan: UpgradePlan): string {
 	const added = plan.migrations.added ?? [];
+	const cfDeploy = packageExec(plan.packageManager, "cf", "deploy --prebuilt");
+	const wranglerDeploy = packageExec(plan.packageManager, "wrangler", "deploy");
 	const deploy = plan.commands.deploy
 		? `Deploy the same build artifact:\n\n${codeBlock([plan.commands.deploy])}`
-		: "Deploy the same build artifact with the project's deployment workflow, without rebuilding it. On Cloudflare Workers, run `wrangler deploy`.";
+		: `Deploy the same build artifact with the project's deployment workflow, without rebuilding it. On Cloudflare Workers, run \`${cfDeploy}\` (or \`${wranglerDeploy}\` on \`@astrojs/cloudflare\` 14).`;
 	const apply = `${codeBlock([plan.commands.migrationApply])}
 
 The command shows the target and asks for confirmation. In a non-interactive shell, add \`--expected-target-fingerprint\` with the target fingerprint that the status command printed for the reviewed database.`;

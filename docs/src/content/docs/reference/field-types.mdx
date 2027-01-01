@@ -108,7 +108,7 @@ The content API and the admin editor reject anything else, including protocol-re
 }
 ```
 
-URL fields are stored as text. Seeds and plugin content updates preserve scheme-less values such as `www.example.com`, but reject unsafe schemes and values that a browser resolves to another site. Site imports apply the same checks to URL fields in entries, revisions, repeaters, and blocks.
+URL fields are stored as text. Seeds and plugin content updates preserve scheme-less values such as `www.example.com`, but reject unsafe schemes and values that a browser resolves to another site. They also reject a value that is not text, and text that starts with `[` or `{`, because queries return stored text that looks like JSON as an array or object. Site imports apply the same checks to URL fields in entries, revisions, repeaters, and blocks, and refuse a block whose block type or version is not in the package.
 
 Entries saved by earlier EmDash releases can hold an unsafe `url` value. Those values stay stored and queries return them unchanged. A write that sends the value again is rejected until the value is corrected. This includes an admin save of that entry and duplicating it. To render such values safely, pass `url` values through [`sanitizeHref()`](/reference/api/#sanitizehref-and-issafehref) before putting them in an `href`.
 
@@ -288,6 +288,10 @@ The value is stored as a JSON array of Portable Text blocks, for example:
 ]
 ```
 
+**Widget options:**
+
+- `darkVariant` — Offer editors a second slot for each image in the text, shown in dark color schemes (default: false). The variant is stored on the image node as `darkVariant`. `portableText` fields in block types accept it too. See [Dark Mode](/guides/dark-mode/#rich-text-images).
+
 Plugins can add custom block types (embeds, widgets, etc.) to the editor. These appear in the slash command menu. Rendering the saved block on the public site requires an Astro component from a native plugin or companion package. See [Portable Text rendering components](/plugins/creating-native-plugins/portable-text-components/).
 
 <Aside>
@@ -317,11 +321,11 @@ Reference to an uploaded image. Includes metadata like dimensions and alt text.
 
 **Widget options:**
 
-- `darkVariant` — Offer editors a second slot for an image shown in dark color schemes (default: false). See [Dark Mode](/guides/dark-mode/).
+- `darkVariant` — Offer editors a second slot for an image shown in dark color schemes (default: false). `image` fields in block types accept it too. See [Dark Mode](/guides/dark-mode/).
 
 **Validation options:**
 
-- `allowedMimeTypes` — Non-empty list of exact MIME types accepted for the selected media
+- `allowedMimeTypes` — Non-empty list of MIME types accepted for the selected media and its dark mode variant. An entry that ends in `/`, such as `image/`, accepts every type in that family.
 
 The value is stored as an object with the media reference and its metadata:
 
@@ -339,7 +343,7 @@ The value is stored as an object with the media reference and its metadata:
 }
 ```
 
-With `darkVariant` enabled, the value can carry the dark counterpart under `darkVariant`, in the same shape:
+With `darkVariant` enabled, the value can carry the dark mode variant under `darkVariant`, in the same shape:
 
 ```json
 {
@@ -372,7 +376,7 @@ Reference to an uploaded file such as a document or PDF.
 
 **Validation options:**
 
-- `allowedMimeTypes` — Non-empty list of exact MIME types accepted for the selected media
+- `allowedMimeTypes` — Non-empty list of MIME types accepted for the selected media. An entry that ends in `/`, such as `application/`, accepts every type in that family.
 
 The value is stored as a provider reference with cached metadata:
 
@@ -392,6 +396,12 @@ The value is stored as a provider reference with cached metadata:
 persisted value as-is and do not hydrate it from the media library. See
 [Render a file in a template](/guides/media-library/#render-a-file-in-a-template) for how to
 get the file URL.
+
+### URLs in image and file values
+
+The `src`, `url`, and `previewUrl` of an image or file value, including a `darkVariant`, must each be an `http:` or `https:` URL or a path without a scheme, such as `/_emdash/api/media/file/report.pdf`. The content API rejects a value with any other scheme, such as `javascript:` or `data:`, and a value that contains control characters. Seeds and plugin content writes are checked the same way, except for values inside a `blocks` field.
+
+Entries saved by earlier EmDash releases can hold a media URL with an unsafe scheme. Those values stay stored and queries return them unchanged. A write that sends the value again is rejected until the value is corrected. To render such values safely, pass the URL through [`sanitizeHref()`](/reference/api/#sanitizehref-and-issafehref) before putting it in an `href`.
 
 ## Relational types
 
@@ -531,9 +541,16 @@ The allowed sub-field types are `string`, `text`, `url`, `number`, `integer`, `b
 
 Repeater validation accepts these properties:
 
-- `subFields` — One or more sub-field definitions. Each definition requires `slug`, `label`, and `type`; it can also set `required`. A `select` sub-field supplies its choices through `options`.
+- `subFields` — One or more sub-field definitions. Each definition requires `slug`, `label`, and `type`; it can also set `required`. A `select` sub-field supplies its choices through `options`, and an `image` sub-field accepts the settings in [Image sub-fields](#image-sub-fields).
 - `minItems` — Minimum number of rows. Must be zero or greater.
 - `maxItems` — Maximum number of rows. Must be one or greater and cannot be less than `minItems`.
+
+#### Image sub-fields
+
+An `image` sub-field accepts these settings, including in a repeater inside a block type:
+
+- `validation.allowedMimeTypes` — Non-empty list of MIME types accepted for the row's image, its dark mode variant, and uploads to it. An entry that ends in `/`, such as `image/`, accepts every type in that family. Set it when defining the schema in a seed file, through the schema API, or in code. For example, `validation: { allowedMimeTypes: ["image/svg+xml"] }` opts that sub-field into SVG uploads; the global upload defaults remain unchanged.
+- `darkVariant` — Set to `true` to offer editors a second slot for each row's image, shown in dark color schemes. The variant is stored on the image value as `darkVariant` (`row.logo.darkVariant`). See [Dark Mode](/guides/dark-mode/). Setting `darkVariant` on a sub-field of any other type is rejected.
 
 ### `blocks`
 

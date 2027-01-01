@@ -11,6 +11,7 @@ export {
 	type ContentAuthor,
 	handleContentGet,
 	handleContentGetIncludingTrashed,
+	handleContentGetById,
 	handleContentCreate,
 	handleContentUpdate,
 	handleContentDuplicate,
@@ -163,6 +164,7 @@ export {
 	type PluginInfo,
 	type PluginListResponse,
 	type PluginResponse,
+	type RuntimePluginManifestInfo,
 } from "./plugins.js";
 export {
 	handlePluginSettingsGet,

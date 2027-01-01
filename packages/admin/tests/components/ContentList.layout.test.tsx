@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { ContentList } from "../../src/components/ContentList.js";
-import type { ContentItem, TrashedContentItem } from "../../src/lib/api";
+import type { ContentAuthor, ContentItem, TrashedContentItem } from "../../src/lib/api";
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context.js";
 import { render } from "../utils/render.js";
 
@@ -49,6 +49,29 @@ const posts: ContentItem[] = Array.from({ length: 50 }, (_, index) => ({
 	liveRevisionId: null,
 	draftRevisionId: null,
 }));
+
+function credit(id: string, displayName: string) {
+	return {
+		byline: {
+			id,
+			slug: id,
+			displayName,
+			bio: null,
+			avatarMediaId: null,
+			avatarStorageKey: null,
+			websiteUrl: null,
+			userId: null,
+			isGuest: false,
+			createdAt: "2025-01-01T00:00:00Z",
+			updatedAt: "2025-01-01T00:00:00Z",
+			locale: "en",
+			translationGroup: null,
+		},
+		sortOrder: 0,
+		roleLabel: null,
+		source: "explicit" as const,
+	};
+}
 
 function pagination(totalCount: number) {
 	return {
@@ -222,10 +245,95 @@ describe("Content list at phone width", () => {
 			expect(bounds.right).toBeLessThanOrEqual(trayBounds.right);
 		}
 	});
+
+	it("wraps a byline name that has no spaces instead of scrolling sideways", async () => {
+		const screen = await render(
+			<div style={{ width: 272 }}>
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={[
+						{
+							...posts[0]!,
+							bylines: [
+								credit("bart", "bartholomew.fitzgerald@northwindindustriesholdings.example.com"),
+								credit("ada", "Ada Lovelace"),
+							],
+						},
+					]}
+				/>
+			</div>,
+		);
+		const tray = screen.getByRole("table").element().parentElement!;
+		const titleCell = screen.getByRole("link", { name: "Post 0" }).element().closest("td")!;
+
+		await expect.element(page.elementLocator(titleCell).getByText("+1")).toBeVisible();
+		expect(tray.scrollWidth).toBeLessThanOrEqual(tray.clientWidth);
+	});
+});
+
+describe("Content list bylines column", () => {
+	function visibleName(row: HTMLElement, name: string) {
+		return [...row.querySelectorAll("td *")].find(
+			(element) =>
+				element.textContent === name &&
+				!element.firstElementChild &&
+				element.checkVisibility({ visibilityProperty: true }),
+		)!;
+	}
+
+	it("starts every row's first byline name on one line", async () => {
+		const screen = await render(
+			<ContentList
+				collection="posts"
+				collectionLabel="Posts"
+				items={[
+					{ ...posts[0]!, bylines: [credit("ada", "Ada Lovelace")] },
+					{
+						...posts[1]!,
+						bylines: [
+							credit("grace", "Grace Hopper"),
+							credit("alan", "Alan Turing"),
+							credit("ada", "Ada Lovelace"),
+						],
+					},
+				]}
+			/>,
+		);
+		const row = (title: string) =>
+			screen.getByRole("link", { name: title, exact: true }).element().closest("tr")!;
+		const solo = visibleName(row("Post 0"), "Ada Lovelace").getBoundingClientRect();
+		const team = visibleName(row("Post 1"), "Grace Hopper").getBoundingClientRect();
+
+		expect(solo.left).toBe(team.left);
+	});
+
+	it("keeps a byline name in its own reading order in right-to-left locales", async () => {
+		const screen = await render(
+			<div dir="rtl">
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={[{ ...posts[0]!, bylines: [credit("fox", "🦊 Fox")] }]}
+				/>
+			</div>,
+		);
+		const row = screen.getByRole("link", { name: "Post 0", exact: true }).element().closest("tr")!;
+		const text = visibleName(row, "🦊 Fox").firstChild!;
+		const glyphs = (start: number, end: number) => {
+			const range = document.createRange();
+			range.setStart(text, start);
+			range.setEnd(text, end);
+			return range.getBoundingClientRect();
+		};
+
+		expect(glyphs(0, 2).left).toBeLessThan(glyphs(3, 6).left);
+	});
 });
 
 describe("Content list below 42rem", () => {
 	const title = "Announcing springtime collections and recommendations";
+	const bylineName = "Ada Lovelace";
 
 	function NarrowList({ width }: { width: number }) {
 		return (
@@ -241,6 +349,7 @@ describe("Content list below 42rem", () => {
 							draftRevisionId: "rev_draft",
 							locale: "fr",
 							data: { title },
+							bylines: [credit("ada", bylineName), credit("grace", "Grace Hopper")],
 						},
 					]}
 					i18n={{ defaultLocale: "en", locales: ["en", "fr"] }}
@@ -272,7 +381,7 @@ describe("Content list below 42rem", () => {
 			screen.getByRole("columnheader", { name: "Status", includeHidden: true }).element(),
 		).not.toBeVisible();
 		await expect.element(titleCell.getByText("Pending changes")).toBeVisible();
-		for (const text of ["fr", entryDate]) {
+		for (const text of ["fr", entryDate, bylineName]) {
 			const copies = visibleCopies(link.closest("tr")!, text);
 			expect(copies, text).toHaveLength(1);
 			expect(copies[0]!.closest("td"), text).toBe(link.closest("td"));
@@ -303,7 +412,7 @@ describe("Content list below 42rem", () => {
 			.getByRole("link", { name: title, exact: true })
 			.element()
 			.closest("td")!;
-		for (const text of ["fr", entryDate]) {
+		for (const text of ["fr", entryDate, bylineName]) {
 			const copies = visibleCopies(titleCell.closest("tr")!, text);
 			expect(copies, text).toHaveLength(1);
 			expect(copies[0]!.closest("td"), text).not.toBe(titleCell);
@@ -356,6 +465,89 @@ describe("Content list Trash tab at phone width", () => {
 		await expect.element(titleCell.getByText("fr", { exact: true })).toBeVisible();
 		await expect.element(titleCell.getByText(entryDate, { exact: true })).toBeVisible();
 		expect(tray.scrollWidth).toBeLessThanOrEqual(tray.clientWidth);
+	});
+});
+
+describe("Content list author filter layout", () => {
+	const author: ContentAuthor = {
+		id: "author-1",
+		name: "A very long author name that must not widen the toolbar after loading",
+		avatarUrl: null,
+	};
+
+	function filteredList(authors?: ContentAuthor[], onAuthorFilterChange?: (id: string) => void) {
+		return (
+			<div style={{ width: 390 }}>
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={posts.slice(0, 3)}
+					statusFilter="all"
+					onStatusFilterChange={vi.fn()}
+					authors={authors}
+					authorFilter=""
+					onAuthorFilterChange={onAuthorFilterChange}
+					dateFilter={{ field: "createdAt", from: "", to: "" }}
+					onDateFilterChange={vi.fn()}
+					bylineFilter={{ bylineIds: [], none: false, includeInferred: false }}
+					onBylineFilterChange={vi.fn()}
+				/>
+			</div>
+		);
+	}
+
+	function layout(screen: Awaited<ReturnType<typeof render>>) {
+		const bounds = (element: Element) => {
+			const rect = element.getBoundingClientRect();
+			return { top: rect.top, left: rect.left, width: rect.width };
+		};
+		return {
+			status: bounds(screen.getByRole("combobox", { name: "Filter by status" }).element()),
+			byline: bounds(screen.getByRole("button", { name: "Filter by byline" }).element()),
+			dateField: bounds(
+				screen.getByRole("combobox", { name: "Date field to filter on" }).element(),
+			),
+			dateRange: bounds(screen.getByRole("button", { name: /Filter by date range:/ }).element()),
+			table: bounds(screen.getByRole("table").element()),
+		};
+	}
+
+	it.each(["ltr", "rtl"])(
+		"keeps controls and the table in place while authors load in %s",
+		async (direction) => {
+			await page.viewport(390, 844);
+			const list = (authors?: ContentAuthor[]) => (
+				<div dir={direction}>{filteredList(authors, vi.fn())}</div>
+			);
+			const screen = await render(list());
+			const before = layout(screen);
+			expect(screen.getByRole("combobox", { name: "Filter by author" }).element()).toBeDisabled();
+
+			await screen.rerender(list([author]));
+
+			expect(layout(screen)).toEqual(before);
+			expect(
+				screen.getByRole("combobox", { name: "Filter by author" }).element(),
+			).not.toBeDisabled();
+		},
+	);
+
+	it("keeps the layout and author control disabled for an empty author result", async () => {
+		await page.viewport(390, 844);
+		const screen = await render(filteredList(undefined, vi.fn()));
+		const before = layout(screen);
+
+		await screen.rerender(filteredList([], vi.fn()));
+
+		expect(layout(screen)).toEqual(before);
+		expect(screen.getByRole("combobox", { name: "Filter by author" }).element()).toBeDisabled();
+	});
+
+	it("omits the author control when its callback is absent", async () => {
+		await page.viewport(390, 844);
+		const screen = await render(filteredList([author]));
+
+		expect(screen.getByRole("combobox", { name: "Filter by author" }).query()).toBeNull();
 	});
 });
 

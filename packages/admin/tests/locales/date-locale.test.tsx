@@ -83,6 +83,16 @@ describe("date locales", () => {
 			expect(loader).toHaveBeenCalledTimes(1);
 		});
 
+		test("falls back to US English once when a pruned date locale resolves to undefined", async () => {
+			const loader = vi.fn(() => Promise.resolve(undefined as unknown as DayPickerLocale));
+			addLocale("x-pruned", loader);
+
+			expect(await loadDateLocale("x-pruned")).toBe(enUS);
+			expect(await loadDateLocale("x-pruned")).toBe(enUS);
+			expect(getLoadedDateLocale("x-pruned")).toBe(enUS);
+			expect(loader).toHaveBeenCalledTimes(1);
+		});
+
 		test("shares one load between concurrent callers", async () => {
 			const loader = vi.fn(() => Promise.resolve(de));
 			addLocale("x-shared", loader);

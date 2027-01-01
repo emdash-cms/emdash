@@ -386,7 +386,7 @@ export function getSiteSettings(): Promise<Partial<SiteSettings>> {
 		const snapshot = await requestCached("siteSettingsSnapshot", async () => {
 			const ctx = getRequestContext();
 			const requestSettings = ctx?.siteSettings;
-			if (ctx?.routeCacheFill) return loadSiteSettingsSnapshot(await getDb());
+			if (ctx?.routeCacheFill || ctx?.dbIsIsolated) return loadSiteSettingsSnapshot(await getDb());
 			let loaded = requestSettings?.snapshot ?? (await loadCachedSiteSettings());
 			// A cold streamed component may join a load started before verification.
 			// Reload an older result instead of streaming that snapshot into a fill.

@@ -53,7 +53,9 @@ describe("sandboxed editor extension resolution", () => {
 	});
 
 	it("encodes every path selector and keeps content locale separate", () => {
-		expect(editorExtensionUrl("posts", "id/1", "publisher/plugin", "panel", "health", "ar")).toBe(
+		expect(
+			String(editorExtensionUrl("posts", "id/1", "publisher/plugin", "panel", "health", "ar")),
+		).toBe(
 			"/_emdash/api/content/posts/id%2F1/plugin-extensions/publisher%2Fplugin/panel/health?locale=ar",
 		);
 	});

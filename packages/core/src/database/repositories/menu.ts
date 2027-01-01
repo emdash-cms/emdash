@@ -221,7 +221,10 @@ export interface CreateMenuItemInput {
 
 export interface UpdateMenuItemInput {
 	label?: string;
-	customUrl?: string;
+	type?: string;
+	referenceCollection?: string | null;
+	referenceId?: string | null;
+	customUrl?: string | null;
 	target?: string;
 	titleAttr?: string;
 	cssClasses?: string;
@@ -392,6 +395,20 @@ export class MenuRepository {
 			.orderBy("sort_order", "asc")
 			.execute();
 		return rows.map(rowToMenuItem);
+	}
+
+	/** Batch variant of {@link findItems}: the items of several menus, unordered. */
+	async findItemsForMenus(menuIds: string[]): Promise<MenuItem[]> {
+		const items: MenuItem[] = [];
+		for (const batch of chunks(menuIds, SQL_BATCH_SIZE)) {
+			const rows = await this.db
+				.selectFrom("_emdash_menu_items")
+				.selectAll()
+				.where("menu_id", "in", batch)
+				.execute();
+			for (const row of rows) items.push(rowToMenuItem(row));
+		}
+		return items;
 	}
 
 	/**
@@ -627,7 +644,15 @@ export class MenuRepository {
 
 		const values: Record<string, unknown> = {};
 		if (input.label !== undefined) values.label = input.label;
-		if (input.customUrl !== undefined) values.custom_url = input.customUrl;
+		if (input.type !== undefined) {
+			// A new type replaces the whole link, so the old link's fields don't linger.
+			values.type = input.type;
+			values.reference_collection = input.referenceCollection ?? null;
+			values.reference_id = input.referenceId ?? null;
+			values.custom_url = input.customUrl ?? null;
+		} else if (input.customUrl !== undefined) {
+			values.custom_url = input.customUrl;
+		}
 		if (input.target !== undefined) values.target = input.target;
 		if (input.titleAttr !== undefined) values.title_attr = input.titleAttr;
 		if (input.cssClasses !== undefined) values.css_classes = input.cssClasses;

@@ -15,6 +15,7 @@ import { z } from "zod";
 import type { PluginDescriptor } from "../astro/integration/runtime.js";
 import { safeJsonSchemaToZod } from "../mcp/json-schema.js";
 import type { RouteEntry, RouteHandler, SandboxedPlugin } from "../plugin-types.js";
+import { assertPortableTextBlockFields } from "./define-plugin.js";
 import { PLUGIN_CAPABILITIES, HOOK_NAMES } from "./manifest-schema.js";
 import { sanitizeHeadersForSandbox } from "./request-meta.js";
 import { normalizePluginCapabilities, warnDeprecatedPluginCapabilities } from "./types.js";
@@ -337,6 +338,7 @@ export function adaptSandboxEntry(
 		admin.settingsSchema = descriptor.settingsSchema;
 	}
 	if (descriptor.portableTextBlocks) {
+		assertPortableTextBlockFields(pluginId, descriptor.portableTextBlocks);
 		admin.portableTextBlocks = descriptor.portableTextBlocks;
 	}
 	if (descriptor.fieldWidgets) {

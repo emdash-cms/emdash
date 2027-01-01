@@ -16,8 +16,11 @@ import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { Database } from "../../../src/database/types.js";
+import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
+import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import {
 	connectMcpHarness,
+	currentRev,
 	extractJson,
 	revOf,
 	extractText,
@@ -125,6 +128,100 @@ describe("MCP content_unpublish — publishedAt preservation", () => {
 		});
 		const secondTs = extractJson<{ item: { publishedAt: string } }>(secondPub).item.publishedAt;
 		expect(secondTs).toBe(publishedAt);
+	});
+});
+
+describe("MCP authenticated lifecycle hook attribution", () => {
+	let db: Kysely<Database>;
+	let harness: McpHarness;
+
+	beforeEach(async () => {
+		db = await setupTestDatabaseWithCollections();
+		harness = await connectMcpHarness({
+			db,
+			userId: ADMIN_ID,
+			userRole: Role.ADMIN,
+			runtimeOptions: {
+				plugins: [
+					definePlugin({
+						id: "actor-probe",
+						version: "1.0.0",
+						capabilities: ["content:read", "content:write"],
+						hooks: {
+							"content:afterDelete": async (event) => {
+								deleteEvents.push(event);
+							},
+							"content:afterRestore": async (event) => {
+								restoreEvents.push(event);
+							},
+							"content:afterUnschedule": async (event) => {
+								unscheduleEvents.push(event);
+							},
+						},
+					}),
+				],
+			},
+		});
+	});
+
+	const deleteEvents: Array<{ actor?: unknown; permanent: boolean }> = [];
+	const restoreEvents: Array<{ actor?: unknown }> = [];
+	const unscheduleEvents: Array<{ actor?: unknown }> = [];
+
+	afterEach(async () => {
+		if (harness) await harness.cleanup();
+		await teardownTestDatabase(db);
+		deleteEvents.length = 0;
+		restoreEvents.length = 0;
+		unscheduleEvents.length = 0;
+	});
+
+	it("attributes MCP unschedule, restore, and both delete paths", async () => {
+		const created = await harness.client.callTool({
+			name: "content_create",
+			arguments: { collection: "post", data: { title: "Lifecycle" } },
+		});
+		const id = extractJson<{ item: { id: string } }>(created).item.id;
+		const actor = { id: ADMIN_ID, role: Role.ADMIN, source: "mcp" };
+
+		await harness.client.callTool({
+			name: "content_schedule",
+			arguments: {
+				collection: "post",
+				id,
+				scheduledAt: new Date(Date.now() + 60_000).toISOString(),
+				_rev: await currentRev(harness.client, "post", id),
+			},
+		});
+		await harness.client.callTool({
+			name: "content_unschedule",
+			arguments: { collection: "post", id },
+		});
+		await harness.client.callTool({
+			name: "content_delete",
+			arguments: { collection: "post", id },
+		});
+		await harness.client.callTool({
+			name: "content_restore",
+			arguments: { collection: "post", id },
+		});
+		await harness.client.callTool({
+			name: "content_delete",
+			arguments: { collection: "post", id },
+		});
+		await harness.client.callTool({
+			name: "content_permanent_delete",
+			arguments: { collection: "post", id },
+		});
+		await waitForDeferredTasks();
+
+		expect(unscheduleEvents).toHaveLength(1);
+		expect(unscheduleEvents[0]?.actor).toEqual(actor);
+		expect(restoreEvents).toHaveLength(1);
+		expect(restoreEvents[0]?.actor).toEqual(actor);
+		expect(deleteEvents).toHaveLength(3);
+		expect(deleteEvents.map((event) => event.permanent)).toEqual([false, false, true]);
+		expect(deleteEvents.map((event) => event.actor)).toEqual([actor, actor, actor]);
 	});
 });
 

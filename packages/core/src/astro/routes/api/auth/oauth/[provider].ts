@@ -14,9 +14,14 @@ import {
 	type OAuthConsumerConfig,
 } from "@emdash-cms/auth";
 
-import { getPublicOrigin } from "#api/public-url.js";
+import { getSiteOrigin } from "#api/site-origin.js";
+import { publicOriginIsHttps, setAuthCookie } from "#auth/auth-cookie.js";
 import { getOAuthEnv } from "#auth/oauth-env.js";
-import { createOAuthStateStore } from "#auth/oauth-state-store.js";
+import {
+	createOAuthStateStore,
+	OAUTH_STATE_TTL_MS,
+	oauthStateCookie,
+} from "#auth/oauth-state-store.js";
 
 type ProviderName = "github" | "google" | "microsoft";
 
@@ -100,7 +105,7 @@ function getOAuthConfig(env: Record<string, unknown>): OAuthConsumerConfig["prov
 	return providers;
 }
 
-export const GET: APIRoute = async ({ params, request, locals, redirect }) => {
+export const GET: APIRoute = async ({ params, request, locals, cookies, redirect }) => {
 	const { emdash } = locals;
 	const provider = params.provider;
 
@@ -143,8 +148,9 @@ export const GET: APIRoute = async ({ params, request, locals, redirect }) => {
 			);
 		}
 
+		const publicOrigin = getSiteOrigin(url, emdash?.config);
 		const config: OAuthConsumerConfig = {
-			baseUrl: `${getPublicOrigin(url, emdash?.config)}/_emdash`,
+			baseUrl: `${publicOrigin}/_emdash`,
 			providers,
 		};
 
@@ -157,9 +163,19 @@ export const GET: APIRoute = async ({ params, request, locals, redirect }) => {
 		const rawInvite = url.searchParams.get("invite");
 		const inviteToken = rawInvite && INVITE_TOKEN_REGEX.test(rawInvite) ? rawInvite : undefined;
 
-		const { url: authUrl } = await createAuthorizationUrl(config, provider, stateStore, {
+		const { url: authUrl, state } = await createAuthorizationUrl(config, provider, stateStore, {
 			inviteToken,
 		});
+
+		const stateCookie = oauthStateCookie(state);
+		if (!stateCookie) throw new Error("Unexpected OAuth state format");
+		setAuthCookie(
+			cookies,
+			stateCookie,
+			publicOriginIsHttps(url, emdash?.config),
+			state,
+			OAUTH_STATE_TTL_MS / 1000,
+		);
 
 		return redirect(authUrl);
 	} catch (error) {

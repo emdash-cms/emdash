@@ -10,7 +10,7 @@ import type { Duplex } from "node:stream";
 
 import { WebSocketServer, type RawData, type WebSocket } from "ws";
 
-import { MAX_UPDATE_BYTES } from "../limits.js";
+import { MAX_QUEUED_SEND_BYTES, MAX_UPDATE_BYTES } from "../limits.js";
 import { CLOSE_CODES, roomIdFromPath, type RoomConnection } from "../types.js";
 import type { AcceptedConnection } from "./registry.js";
 
@@ -154,7 +154,12 @@ function connect(ws: WebSocket, room: string, token: string): void {
 	ws.on("error", () => {});
 	const connection: RoomConnection = {
 		send: (bytes) => {
-			if (ws.readyState === ws.OPEN) ws.send(bytes);
+			if (ws.readyState !== ws.OPEN) return;
+			if (ws.bufferedAmount + bytes.byteLength > MAX_QUEUED_SEND_BYTES) {
+				ws.terminate();
+				return;
+			}
+			ws.send(bytes);
 		},
 		close: (code, reason) => ws.close(code, reason),
 	};

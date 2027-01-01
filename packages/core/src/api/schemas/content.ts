@@ -24,7 +24,12 @@ export const contentSeoInput = z
 	.object({
 		title: z.string().max(200).nullish(),
 		description: z.string().max(500).nullish(),
-		image: z.string().nullish(),
+		image: z
+			.string()
+			.nullish()
+			.describe(
+				"Sharing image URL: an absolute URL or /_emdash/api/media/file/<storageKey>, not a media ID. Use null to clear.",
+			),
 		canonical: httpUrl.nullish(),
 		noIndex: z.boolean().optional(),
 	})
@@ -430,8 +435,12 @@ export const contentItemSchema = z
 		publishedAt: z.string().nullable(),
 		scheduledAt: z.string().nullable(),
 		liveRevisionId: z.string().nullable(),
-		draftRevisionId: z.string().nullable(),
-		version: z.number().int(),
+		draftRevisionId: z.string().nullable().optional().meta({
+			description: "Omitted for callers without content:read_drafts",
+		}),
+		version: z.number().int().optional().meta({
+			description: "Omitted for callers without content:read_drafts",
+		}),
 		locale: z.string().nullable(),
 		translationGroup: z.string().nullable(),
 		seo: contentSeoSchema.optional(),
@@ -476,7 +485,8 @@ export const contentAuthorSchema = z
 	.object({
 		id: z.string(),
 		name: z.string().nullable(),
-		email: z.string(),
+		/** Omitted for callers without `users:read`. */
+		email: z.string().optional(),
 		avatarUrl: z.string().nullable(),
 	})
 	.meta({ id: "ContentAuthor" });

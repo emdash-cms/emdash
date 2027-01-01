@@ -8,9 +8,9 @@ import type { ContentItem } from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
 import { getI18nConfig, resolveConfiguredLocale } from "../../i18n/config.js";
 import { localizePath, resolveLocalizedContentRoutePath } from "../../i18n/resolve.js";
+import { invalidateTaxonomyAssignmentsObjectCache } from "../../object-cache/index.js";
 import { SchemaRegistry } from "../../schema/registry.js";
 import { compileUrlPattern } from "../../schema/url-pattern.js";
-import { invalidateTermCache } from "../../taxonomies/index.js";
 import { chunks } from "../../utils/chunks.js";
 import type { bulkTagBody } from "../schemas/taxonomies.js";
 import type { ApiResult } from "../types.js";
@@ -296,7 +296,7 @@ export async function handleBulkTag(
 				results.push({ input: source, status: "failed", reason: "save_failed", entry });
 			}
 		}
-		if (changed) invalidateTermCache();
+		if (changed) invalidateTaxonomyAssignmentsObjectCache();
 		let cacheRefreshFailed = false;
 		if (input.apply && invalidate && (purge.size > 1 || input.refreshOnly)) {
 			try {

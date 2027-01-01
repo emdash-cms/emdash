@@ -5,8 +5,9 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, withQuery } from "../../api-path.js";
 import {
-	API_BASE,
+	API_BASE_PATH,
 	apiFetch,
 	parseApiResponse,
 	throwResponseError,
@@ -57,6 +58,7 @@ export interface MediaUsageOccurrenceDetail {
 		| "file_field"
 		| "portable_text_image"
 		| "portable_text_video"
+		| "link"
 		| "unknown";
 }
 
@@ -174,7 +176,7 @@ export async function fetchMediaList(options?: {
 		if (q) params.set("q", q);
 	}
 
-	const url = `${API_BASE}/media${params.toString() ? `?${params}` : ""}`;
+	const url = withQuery(apiPath`${API_BASE_PATH}/media`, params);
 	const response = await apiFetch(url);
 	return parseApiResponse<MediaListResult>(response, i18n._(msg`Failed to fetch media`));
 }
@@ -189,7 +191,7 @@ export async function fetchMediaItem(
 	id: string,
 	options?: MediaUploadOptions,
 ): Promise<LocalMediaItem> {
-	const response = await apiFetch(`${API_BASE}/media/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}`, {
 		signal: options?.signal,
 	});
 	const data = await parseApiResponse<{ item: LocalMediaItem }>(
@@ -207,10 +209,11 @@ export async function fetchMediaUsageDetails(
 	if (options?.cursor !== undefined) params.set("cursor", options.cursor);
 	if (options?.limit !== undefined) params.set("limit", String(options.limit));
 
-	const query = params.toString();
 	const response = await apiFetch(
-		`${API_BASE}/media/${encodeURIComponent(mediaId)}/usage${query ? `?${query}` : ""}`,
-		{ signal: options?.signal },
+		withQuery(apiPath`${API_BASE_PATH}/media/${mediaId}/usage`, params),
+		{
+			signal: options?.signal,
+		},
 	);
 	if (response.status === 401 || response.status === 403) {
 		throw new MediaUsageAccessDeniedError();
@@ -229,8 +232,7 @@ export async function fetchMediaFolders(
 	if (options.cursor !== undefined) params.set("cursor", options.cursor);
 	const search = normalizeMediaSearch(options.search);
 	if (search) params.set("q", search);
-	const query = params.toString();
-	const response = await apiFetch(`${API_BASE}/media/folders${query ? `?${query}` : ""}`);
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/media/folders`, params));
 	return parseApiResponse<MediaFolderListResult>(
 		response,
 		i18n._(msg`Failed to fetch media folders`),
@@ -238,7 +240,7 @@ export async function fetchMediaFolders(
 }
 
 export async function fetchMediaFolder(id: string): Promise<MediaFolder> {
-	const response = await apiFetch(`${API_BASE}/media/folders/${encodeURIComponent(id)}`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders/${id}`);
 	const data = await parseApiResponse<{ item: MediaFolder }>(
 		response,
 		i18n._(msg`Failed to fetch media folder`),
@@ -247,7 +249,7 @@ export async function fetchMediaFolder(id: string): Promise<MediaFolder> {
 }
 
 export async function createMediaFolder(name: string): Promise<MediaFolder> {
-	const response = await apiFetch(`${API_BASE}/media/folders`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ name }),
@@ -260,7 +262,7 @@ export async function createMediaFolder(name: string): Promise<MediaFolder> {
 }
 
 export async function renameMediaFolder(id: string, name: string): Promise<MediaFolder> {
-	const response = await apiFetch(`${API_BASE}/media/folders/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ name }),
@@ -273,7 +275,7 @@ export async function renameMediaFolder(id: string, name: string): Promise<Media
 }
 
 export async function deleteMediaFolder(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/media/folders/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/folders/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete media folder`));
@@ -330,7 +332,7 @@ async function getUploadUrl(
 	try {
 		const contentHash =
 			opts?.deduplicate === false ? undefined : await computeContentHash(file, opts?.signal);
-		const response = await apiFetch(`${API_BASE}/media/upload-url`, {
+		const response = await apiFetch(apiPath`${API_BASE_PATH}/media/upload-url`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			signal: opts?.signal,
@@ -380,7 +382,7 @@ async function confirmUpload(
 	},
 	options?: MediaUploadOptions,
 ): Promise<LocalMediaItem> {
-	const response = await apiFetch(`${API_BASE}/media/${mediaId}/confirm`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${mediaId}/confirm`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(metadata || {}),
@@ -639,7 +641,7 @@ async function uploadMediaDirect(file: File, opts?: UploadMediaOptions): Promise
 	if (opts?.folderId === null) formData.append("folderId", "unfiled");
 	else if (opts?.folderId !== undefined) formData.append("folderId", opts.folderId);
 
-	const response = await apiFetch(`${API_BASE}/media`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media`, {
 		method: "POST",
 		body: formData,
 		signal: opts?.signal,
@@ -707,7 +709,7 @@ export async function replaceMediaImage(
 	formData.append("file", file);
 	formData.append("width", String(dimensions.width));
 	formData.append("height", String(dimensions.height));
-	const response = await apiFetch(`${API_BASE}/media/${encodeURIComponent(id)}/replace`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}/replace`, {
 		method: "PUT",
 		body: formData,
 		signal: options?.signal,
@@ -723,7 +725,7 @@ export async function replaceMediaImage(
  * Delete media
  */
 export async function deleteMedia(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/media/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete media`));
@@ -743,7 +745,7 @@ export interface MediaUpdateInput {
 }
 
 export async function updateMedia(id: string, input: MediaUpdateInput): Promise<LocalMediaItem> {
-	const response = await apiFetch(`${API_BASE}/media/${encodeURIComponent(id)}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -799,7 +801,7 @@ export interface MediaProviderItem {
  * Fetch all configured media providers
  */
 export async function fetchMediaProviders(): Promise<MediaProviderInfo[]> {
-	const response = await apiFetch(`${API_BASE}/media/providers`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/providers`);
 	const data = await parseApiResponse<{ items: MediaProviderInfo[] }>(
 		response,
 		i18n._(msg`Failed to fetch media providers`),
@@ -828,7 +830,7 @@ export async function fetchProviderMedia(
 		if (value) params.set("mimeType", value);
 	}
 
-	const url = `${API_BASE}/media/providers/${providerId}${params.toString() ? `?${params}` : ""}`;
+	const url = withQuery(apiPath`${API_BASE_PATH}/media/providers/${providerId}`, params);
 	const response = await apiFetch(url);
 	return parseApiResponse<FindManyResult<MediaProviderItem>>(
 		response,
@@ -850,7 +852,7 @@ export async function uploadToProvider(
 	formData.append("file", file);
 	if (alt) formData.append("alt", alt);
 
-	const response = await apiFetch(`${API_BASE}/media/providers/${providerId}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/media/providers/${providerId}`, {
 		method: "POST",
 		body: formData,
 		signal: options?.signal,
@@ -866,8 +868,11 @@ export async function uploadToProvider(
  * Delete media from a specific provider
  */
 export async function deleteFromProvider(providerId: string, itemId: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/media/providers/${providerId}/${itemId}`, {
-		method: "DELETE",
-	});
+	const response = await apiFetch(
+		apiPath`${API_BASE_PATH}/media/providers/${providerId}/${itemId}`,
+		{
+			method: "DELETE",
+		},
+	);
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete from provider`));
 }

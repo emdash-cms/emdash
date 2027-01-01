@@ -6,7 +6,12 @@ import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createDatabase } from "../../../src/database/connection.js";
-import { MIGRATION_COUNT, runMigrations } from "../../../src/database/migrations/runner.js";
+import {
+	createMigrator,
+	MIGRATION_COUNT,
+	MIGRATION_NAMES,
+	runMigrations,
+} from "../../../src/database/migrations/runner.js";
 
 /**
  * Reproduces the issue from #762: when two callers run migrations
@@ -100,15 +105,18 @@ describe("Migration race condition (#762)", () => {
 	});
 
 	it("should still surface unrelated migration errors", async () => {
-		// Exercises the non-race error path so a regression that swallows
-		// real errors is caught. We migrate once, then delete a single row
-		// from `_emdash_migrations` so the migrator tries to re-run that
-		// migration and fails with `table ... already exists` — a non-race
-		// error that must NOT be swallowed.
+		// Keep a contiguous applied prefix with one pending migration.
 		const db = createDatabase({ url: `file:${dbPath}` });
 		try {
-			await runMigrations(db);
-			await sql`DELETE FROM _emdash_migrations WHERE name = '001_initial'`.execute(db);
+			await createMigrator(db).migrateTo(MIGRATION_NAMES.at(-2)!);
+			await sql`
+				CREATE TRIGGER reject_migration_history_insert
+				BEFORE INSERT ON _emdash_migrations
+				BEGIN
+					SELECT RAISE(ABORT, 'migration history is read-only');
+				END
+			`.execute(db);
+
 			await expect(runMigrations(db)).rejects.toThrow(/Migration failed/i);
 		} finally {
 			await db.destroy();

@@ -2,6 +2,8 @@
  * Transformers for WordPress core/* blocks
  */
 
+import { parseFragment, serialize } from "parse5";
+
 import {
 	decodeUrlEntities,
 	extractAlt,
@@ -26,7 +28,6 @@ const LI_TAG_PATTERN = /<li[^>]*>([\s\S]*?)<\/li>/i;
 const UL_TAG_PATTERN = /<ul[^>]*>([\s\S]*)<\/ul>/i;
 const OL_TAG_PATTERN = /<ol[^>]*>([\s\S]*)<\/ol>/i;
 const NESTED_LIST_PATTERN = /<[uo]l[^>]*>[\s\S]*<\/[uo]l>/gi;
-const P_TAG_PATTERN = /<p[^>]*>([\s\S]*?)<\/p>/gi;
 const P_TAG_SINGLE_PATTERN = /<p[^>]*>([\s\S]*?)<\/p>/i;
 const HREF_PATTERN = /href="([^"]*)"/i;
 const ANCHOR_HREF_PATTERN = /<a\b[^>]*?\shref="([^"]*)"/i;
@@ -308,47 +309,69 @@ function extractTopLevelListItems(html: string): string[] {
 export const quote: BlockTransformer = (block, _options, context) => {
 	const blocks: PortableTextBlock[] = [];
 
-	// Extract paragraphs from the blockquote
-	let match;
-
-	while ((match = P_TAG_PATTERN.exec(block.innerHTML)) !== null) {
-		const content = match[1] || "";
-		const { children, markDefs } = context.parseInlineContent(content);
-
-		const quoteBlock: PortableTextTextBlock = {
-			_type: "block",
-			_key: context.generateKey(),
-			style: "blockquote",
-			children,
-		};
-
-		if (markDefs.length > 0) {
-			quoteBlock.markDefs = markDefs;
-		}
-
-		blocks.push(quoteBlock);
+	const fragment = parseFragment(block.innerHTML);
+	const wrapper = fragment.childNodes.find(
+		(node) => "tagName" in node && node.tagName === "blockquote",
+	);
+	const cite =
+		wrapper && "childNodes" in wrapper
+			? wrapper.childNodes.find((node) => "tagName" in node && node.tagName === "cite")
+			: undefined;
+	const htmlCitation = cite && "tagName" in cite ? serialize(cite) : undefined;
+	let quoteHtml = block.innerHTML;
+	if (cite && wrapper && "childNodes" in wrapper) {
+		wrapper.childNodes = wrapper.childNodes.filter((node) => node !== cite);
+		quoteHtml = serialize(fragment);
 	}
 
-	// If no paragraphs found, treat entire content as quote
-	if (blocks.length === 0) {
-		const { children, markDefs } = context.parseInlineContent(block.innerHTML);
+	if (block.innerBlocks.length > 0) {
+		blocks.push(
+			...context
+				.transformBlocks(block.innerBlocks)
+				.map((child) =>
+					child._type === "block" ? { ...child, style: "blockquote" as const } : child,
+				),
+		);
+	} else {
+		// Extract paragraphs from the blockquote
+		for (const { content } of findTagPairs(quoteHtml, ["p"])) {
+			const { children, markDefs } = context.parseInlineContent(content);
 
-		const quoteBlock: PortableTextTextBlock = {
-			_type: "block",
-			_key: context.generateKey(),
-			style: "blockquote",
-			children,
-		};
+			const quoteBlock: PortableTextTextBlock = {
+				_type: "block",
+				_key: context.generateKey(),
+				style: "blockquote",
+				children,
+			};
 
-		if (markDefs.length > 0) {
-			quoteBlock.markDefs = markDefs;
+			if (markDefs.length > 0) {
+				quoteBlock.markDefs = markDefs;
+			}
+
+			blocks.push(quoteBlock);
 		}
 
-		blocks.push(quoteBlock);
+		// If no paragraphs found, treat entire content as quote
+		if (blocks.length === 0) {
+			const { children, markDefs } = context.parseInlineContent(quoteHtml);
+
+			const quoteBlock: PortableTextTextBlock = {
+				_type: "block",
+				_key: context.generateKey(),
+				style: "blockquote",
+				children,
+			};
+
+			if (markDefs.length > 0) {
+				quoteBlock.markDefs = markDefs;
+			}
+
+			blocks.push(quoteBlock);
+		}
 	}
 
 	// Handle citation if present
-	const citation = attrString(block.attrs, "citation");
+	const citation = attrString(block.attrs, "citation") || htmlCitation;
 	if (citation) {
 		const { children, markDefs } = context.parseInlineContent(citation);
 
@@ -547,6 +570,39 @@ export const columns: BlockTransformer = (block, _options, context) => {
  */
 export const group: BlockTransformer = (block, _options, context) => {
 	return context.transformBlocks(block.innerBlocks);
+};
+
+/**
+ * core/details → summary paragraph followed by editable inner blocks
+ */
+export const details: BlockTransformer = (block, options, context) => {
+	if (block.innerBlocks.length === 0) {
+		return [
+			{
+				_type: "htmlBlock",
+				_key: context.generateKey(),
+				html: block.innerHTML,
+				originalBlockName: block.blockName,
+				originalAttrs: Object.keys(block.attrs).length > 0 ? block.attrs : undefined,
+			},
+		];
+	}
+
+	// innerHTML contains the summary and wrapper, but not the nested blocks.
+	const fragment = parseFragment(block.innerHTML);
+	const wrapper = fragment.childNodes.find(
+		(node) => "tagName" in node && node.tagName === "details",
+	);
+	const summary =
+		wrapper && "childNodes" in wrapper
+			? wrapper.childNodes.find((node) => "tagName" in node && node.tagName === "summary")
+			: undefined;
+	const summaryBlocks =
+		summary && "tagName" in summary
+			? paragraph({ ...block, innerHTML: serialize(summary) }, options, context)
+			: [];
+
+	return [...summaryBlocks, ...context.transformBlocks(block.innerBlocks)];
 };
 
 /**

@@ -36,16 +36,24 @@ export default defineConfig({
 
 ### Configuration
 
-| Option      | Type     | Description                           |
-| ----------- | -------- | ------------------------------------- |
-| `binding`   | `string` | R2 binding name from `wrangler.jsonc` |
-| `publicUrl` | `string` | Optional public URL for the bucket    |
+| Option      | Type     | Description                                                       |
+| ----------- | -------- | ----------------------------------------------------------------- |
+| `binding`   | `string` | R2 binding name from `cloudflare.config.ts` (or `wrangler.jsonc`) |
+| `publicUrl` | `string` | Optional public URL for the bucket                                |
 
 ### Setup
 
-Add the R2 binding to your Wrangler configuration:
+Add the R2 binding to your Cloudflare configuration:
 
 <Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    MEDIA: bindings.r2({
+      name: "emdash-media",
+    }),
+    ```
+  </TabItem>
   <TabItem label="wrangler.jsonc">
     ```jsonc
     {
@@ -259,6 +267,8 @@ Adapters that do not support signed uploads:
 - **R2 binding** (use S3 adapter with R2 credentials instead)
 - **Local**
 
+A signed upload URL accepts uploads until it expires, so EmDash does not keep a confirmed file at the key the URL writes to. When a signed upload is confirmed, EmDash copies the file to a new key, makes the media item ready under that key, and deletes the original. The copy uses the adapter's optional `copy()` method, which the S3 adapter implements as a copy inside the bucket. For an adapter without `copy()`, EmDash downloads the file and uploads it again.
+
 ## Storage interface
 
 All storage adapters implement the same interface:
@@ -272,6 +282,7 @@ interface Storage {
 	}): Promise<UploadResult>;
 
 	download(key: string, options?: DownloadOptions): Promise<DownloadResult>;
+	copy?(options: { sourceKey: string; key: string; contentType: string }): Promise<void>;
 	delete(key: string): Promise<void>;
 	exists(key: string): Promise<boolean>;
 	list(options?: ListOptions): Promise<ListResult>;

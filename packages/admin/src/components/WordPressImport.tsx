@@ -60,7 +60,10 @@ import {
 	type AuthorMapping,
 	type NavMenu,
 	type UserListItem,
+	apiPath,
+	withQuery,
 } from "../lib/api";
+import { createRewriteBatchId, MediaImportGrantStore } from "../lib/import-media-grants.js";
 import { cn } from "../lib/utils";
 import { CaretNext } from "./ArrowIcons.js";
 import { MediaImportSummary } from "./MediaImportSummary.js";
@@ -185,6 +188,16 @@ export function WordPressImport() {
 	const [skipMedia, setSkipMedia] = React.useState(false);
 	const [mediaProgress, setMediaProgress] = React.useState<MediaImportProgress | null>(null);
 	const [wpImportProgress, setWpImportProgress] = React.useState<WpImportProgress | null>(null);
+	const mediaGrantStore = React.useRef(new MediaImportGrantStore());
+	const [rewriteBatchId, setRewriteBatchId] = React.useState(createRewriteBatchId);
+	const mediaOnlySelection =
+		importSource?.type === "wxr" &&
+		!Object.values(selections).some((selection) => selection.enabled);
+	const mediaRewriteScope = mediaOnlySelection
+		? mediaGrantStore.current.get(rewriteBatchId).length > 0
+			? "batch"
+			: "none"
+		: "site";
 
 	// New state for import options
 	const [importMenus, setImportMenus] = React.useState(true);
@@ -234,8 +247,8 @@ export function WordPressImport() {
 		const error = params.get("error");
 
 		if (error === "auth_rejected") {
-			setImportError(t`WordPress authorization was rejected`);
-			setStep("probe-result");
+			setImportError(t`WordPress did not approve the connection, or the approval expired.`);
+			setStep("choose");
 			// Clean up URL
 			window.history.replaceState({}, "", window.location.pathname);
 			return;
@@ -345,7 +358,8 @@ export function WordPressImport() {
 		onSuccess: (data) => {
 			setImportError(null);
 			setWpImportProgress(null);
-			setResult(data);
+			const rewriteTokens = mediaGrantStore.current.add(rewriteBatchId, data.rewriteTokens);
+			setResult({ ...data, rewriteTokens });
 			if (analysis && analysis.attachments.count > 0) {
 				setStep("media");
 			} else {
@@ -370,7 +384,9 @@ export function WordPressImport() {
 			setMediaError(null);
 			setMediaProgress(null);
 			setMediaResult(data);
-			if (Object.keys(data.urlMap).length > 0) {
+			const canRewrite =
+				!mediaOnlySelection || mediaGrantStore.current.get(rewriteBatchId).length > 0;
+			if (Object.keys(data.urlMap).length > 0 && canRewrite) {
 				setStep("rewriting");
 				rewriteMutation.mutate(data.urlMap);
 			} else {
@@ -386,9 +402,44 @@ export function WordPressImport() {
 
 	// URL rewrite mutation
 	const rewriteMutation = useMutation({
-		mutationFn: (urlMap: Record<string, string>) => rewriteContentUrls(urlMap),
+		mutationFn: (urlMap: Record<string, string>) => {
+			const cached = mediaGrantStore.current.get(rewriteBatchId);
+			return rewriteContentUrls(
+				urlMap,
+				undefined,
+				cached.length ? cached : (result?.rewriteTokens ?? []),
+				(consumed, replacements) => {
+					const cachedTokens = mediaGrantStore.current.replaceConsumed(
+						rewriteBatchId,
+						consumed,
+						replacements,
+					);
+					setResult((current) => (current ? { ...current, rewriteTokens: cachedTokens } : current));
+				},
+				rewriteBatchId,
+				{ batchOnly: mediaOnlySelection },
+			);
+		},
 		onSuccess: (data) => {
 			setRewriteResult(data);
+			const rewriteTokens = mediaGrantStore.current.replace(rewriteBatchId, data.rewriteTokens);
+			setResult((current) =>
+				current
+					? {
+							...current,
+							rewriteTokens,
+							success: current.success && data.errors.length === 0,
+							errors: [
+								...current.errors,
+								...data.errors.map((error) => ({
+									title:
+										error.collection === "*" ? t`Media Import` : `${error.collection}/${error.id}`,
+									error: error.error,
+								})),
+							],
+						}
+					: current,
+			);
 			setStep("complete");
 		},
 		onError: (error) => {
@@ -447,7 +498,8 @@ export function WordPressImport() {
 		onSuccess: (data) => {
 			setImportError(null);
 			setWpImportProgress(null);
-			setResult(data);
+			const rewriteTokens = mediaGrantStore.current.add(rewriteBatchId, data.rewriteTokens);
+			setResult({ ...data, rewriteTokens });
 			if (analysis && analysis.attachments.count > 0) {
 				setStep("media");
 			} else {
@@ -496,6 +548,7 @@ export function WordPressImport() {
 		// A pasted migration key skips probing entirely -- it carries the
 		// site URL and credentials.
 		if (handleMigrationKey(input)) return;
+		setImportError(null);
 		setStep("probing");
 		probeMutation.mutate(input);
 	};
@@ -547,7 +600,14 @@ export function WordPressImport() {
 
 		// Build the WordPress Application Password authorization URL
 		const wpUrl = probeResult.url.replace(TRAILING_SLASH_REGEX, "");
-		const callbackUrl = `${window.location.origin}/_emdash/api/import/wordpress-plugin/callback`;
+		// The callback compares `state` with this cookie. WordPress keeps the
+		// existing query string when it appends its parameters to `success_url`.
+		const state = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) =>
+			n.toString(36),
+		).join("");
+		const secure = window.location.protocol === "https:" ? "; secure" : "";
+		document.cookie = `emdash_wp_auth_state=${state}; path=/_emdash/; max-age=600; samesite=lax${secure}`;
+		const callbackUrl = `${window.location.origin}${String(withQuery(apiPath`/_emdash/api/import/wordpress-plugin/callback`, { state }))}`;
 
 		// WordPress requires a valid UUID for app_id
 		const appId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
@@ -581,6 +641,18 @@ export function WordPressImport() {
 
 	const executeImport = () => {
 		if (!analysis || !importSource) return;
+		if (mediaOnlySelection) {
+			setResult({
+				success: true,
+				imported: 0,
+				skipped: 0,
+				errors: [],
+				byCollection: {},
+				rewriteTokens: mediaGrantStore.current.get(rewriteBatchId),
+			});
+			setStep("media");
+			return;
+		}
 		setStep("importing");
 
 		// Build author mappings record (wpLogin -> emdashUserId)
@@ -592,6 +664,7 @@ export function WordPressImport() {
 		// Build extended config with new options
 		const config: ImportConfig = {
 			postTypeMappings: selections,
+			rewriteBatchId,
 			skipExisting: true,
 			authorMappings: authorMappingsRecord,
 			importMenus,
@@ -622,7 +695,7 @@ export function WordPressImport() {
 		setPrepareResult(null);
 
 		// If there are authors to map, show the author mapping step
-		if (analysis.authors.length > 0) {
+		if (analysis.authors.length > 0 && selectedCount > 0) {
 			setStep("authors");
 			return;
 		}
@@ -657,7 +730,11 @@ export function WordPressImport() {
 		}
 	};
 
-	const handleReset = () => {
+	const resetImport = (continueBatch: boolean) => {
+		if (!continueBatch) {
+			setRewriteBatchId(createRewriteBatchId());
+			mediaGrantStore.current = new MediaImportGrantStore();
+		}
 		setStep("choose");
 		setUrlInput("");
 		setProbeResult(null);
@@ -686,6 +763,9 @@ export function WordPressImport() {
 		setAuthorMappings([]);
 		setEmDashUsers([]);
 	};
+
+	const handleReset = () => resetImport(false);
+	const handleContinueBatch = () => resetImport(true);
 
 	const handleStartMediaImport = () => {
 		if (!analysis) return;
@@ -805,6 +885,15 @@ export function WordPressImport() {
 			</div>
 
 			{/* Choose step - URL input or file upload */}
+			{step === "choose" && importError && (
+				<div
+					role="alert"
+					className="mb-6 flex gap-3 rounded-lg border border-kumo-danger/50 bg-kumo-danger/10 p-4"
+				>
+					<WarningCircle className="h-5 w-5 shrink-0 text-kumo-danger" aria-hidden="true" />
+					<p className="text-sm text-kumo-danger">{importError}</p>
+				</div>
+			)}
 			{step === "choose" && (
 				<ChooseStep
 					urlInput={urlInput}
@@ -977,6 +1066,7 @@ export function WordPressImport() {
 			{step === "media" && analysis && (
 				<MediaStep
 					attachments={analysis.attachments}
+					rewriteScope={mediaRewriteScope}
 					error={mediaError}
 					onImport={handleStartMediaImport}
 					onSkip={handleSkipMedia}
@@ -1005,6 +1095,9 @@ export function WordPressImport() {
 					rewriteResult={rewriteResult}
 					skippedMedia={skipMedia}
 					onReset={handleReset}
+					onContinueBatch={
+						importSource?.type === "wxr" && rewriteBatchId ? handleContinueBatch : undefined
+					}
 				/>
 			)}
 		</div>
@@ -1731,6 +1824,7 @@ function ReviewStep({
 	const { t } = useLingui();
 	const navMenus = getNavMenus(analysis);
 	const hasMenus = navMenus && navMenus.length > 0;
+	const mediaOnly = !isPluginSource && selectedCount === 0 && analysis.attachments.count > 0;
 
 	return (
 		<div className="space-y-6">
@@ -1799,7 +1893,7 @@ function ReviewStep({
 			</div>
 
 			{/* Structure section - Menus and Taxonomies */}
-			{hasMenus && (
+			{hasMenus && !mediaOnly && (
 				<div className="rounded-lg border bg-kumo-base">
 					<div className="border-b p-4">
 						<h3 className="font-medium">{t`Structure`}</h3>
@@ -1916,6 +2010,12 @@ function ReviewStep({
 				</div>
 			)}
 
+			{mediaOnly && (
+				<p className="rounded-lg border-s-4 border-s-kumo-brand border border-kumo-line bg-kumo-base p-4 text-sm text-kumo-subtle">
+					{t`Only media will be imported. Content, menus, categories, and tags in this file will not be imported.`}
+				</p>
+			)}
+
 			{selectedCount > 0 && (
 				<div className="rounded-lg border-s-4 border-s-kumo-brand border border-kumo-line bg-kumo-base p-4">
 					<div className="flex gap-3">
@@ -1966,7 +2066,10 @@ function ReviewStep({
 				<Button variant="outline" onClick={onReset}>
 					{t`Cancel`}
 				</Button>
-				<Button onClick={onStartImport} disabled={selectedCount === 0}>
+				<Button
+					onClick={onStartImport}
+					disabled={selectedCount === 0 && (isPluginSource || analysis.attachments.count === 0)}
+				>
 					{needsNewCollections > 0 || needsNewFields > 0
 						? t`Create Schema & Import`
 						: t`Start Import`}
@@ -2080,11 +2183,13 @@ function PostTypeRow({
 
 function MediaStep({
 	attachments,
+	rewriteScope,
 	error,
 	onImport,
 	onSkip,
 }: {
 	attachments: { count: number; items: AttachmentInfo[] };
+	rewriteScope: "site" | "batch" | "none";
 	error: string | null;
 	onImport: () => void;
 	onSkip: () => void;
@@ -2142,7 +2247,13 @@ function MediaStep({
 							<ul className="mt-1 space-y-1 text-kumo-subtle">
 								<li>{t`• Files are downloaded from your WordPress site`}</li>
 								<li>{t`• Uploaded to your EmDash media storage`}</li>
-								<li>{t`• URLs in your content are updated automatically`}</li>
+								<li>
+									{rewriteScope === "none"
+										? t`• Existing content will not be changed`
+										: rewriteScope === "batch"
+											? t`• Only unchanged entries created in this split import will be updated`
+											: t`• URLs in your content are updated automatically`}
+								</li>
 							</ul>
 						</div>
 					</div>
@@ -2241,6 +2352,7 @@ function CompleteStep({
 	rewriteResult,
 	skippedMedia,
 	onReset,
+	onContinueBatch,
 }: {
 	result: ImportResult;
 	prepareResult: PrepareResult | null;
@@ -2248,6 +2360,7 @@ function CompleteStep({
 	rewriteResult: RewriteUrlsResult | null;
 	skippedMedia: boolean;
 	onReset: () => void;
+	onContinueBatch?: () => void;
 }) {
 	const hasMediaErrors = mediaResult && mediaResult.failed.length > 0;
 	const hasContentErrors = result.errors.length > 0;
@@ -2300,13 +2413,23 @@ function CompleteStep({
 				}),
 			);
 		}
-		if (result.menus && result.menus.created > 0) {
-			parts.push(
-				plural(result.menus.created, {
-					one: "# menu imported",
-					other: "# menus imported",
-				}),
-			);
+		if (result.menus && (result.menus.created > 0 || result.menus.skipped > 0)) {
+			if (result.menus.created > 0) {
+				parts.push(
+					plural(result.menus.created, {
+						one: "# menu imported",
+						other: "# menus imported",
+					}),
+				);
+			}
+			if (result.menus.skipped > 0) {
+				parts.push(
+					plural(result.menus.skipped, {
+						one: "# menu skipped (already exists)",
+						other: "# menus skipped (already exist)",
+					}),
+				);
+			}
 		}
 		if (result.comments && result.comments.imported > 0) {
 			parts.push(
@@ -2493,10 +2616,20 @@ function CompleteStep({
 				</div>
 			)}
 
-			<div className="flex gap-3">
+			{onContinueBatch && (
+				<p className="text-sm text-kumo-subtle">
+					{t`Start an independent import, or continue this batch only with another part of the same trusted export.`}
+				</p>
+			)}
+			<div className="flex flex-wrap gap-3">
 				<Button variant="outline" onClick={onReset}>
 					{t`Import Another File`}
 				</Button>
+				{onContinueBatch && (
+					<Button variant="outline" onClick={onContinueBatch}>
+						{t`Continue This Split Import`}
+					</Button>
+				)}
 				<LinkButton href="/_emdash/admin">{t`Go to Dashboard`}</LinkButton>
 			</div>
 		</div>

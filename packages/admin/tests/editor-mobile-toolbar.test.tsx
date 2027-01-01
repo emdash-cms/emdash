@@ -4,13 +4,13 @@ import { msg } from "@lingui/core/macro";
 import { I18nProvider } from "@lingui/react";
 import { RouterContextProvider } from "@tanstack/react-router";
 import * as React from "react";
-import { afterEach, describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 
 import { ContentEditor, type FieldDescriptor } from "../src/components/ContentEditor";
 
 import "../dist/styles.css";
-import type { ContentItem } from "../src/lib/api";
+import type { AdminManifest, ContentItem } from "../src/lib/api";
 import { loadMessages } from "../src/locales/loadMessages";
 import { LocaleDirectionProvider } from "../src/locales/LocaleDirectionProvider.js";
 import { createAdminRouter } from "../src/router";
@@ -51,6 +51,7 @@ async function renderDirectEditor(
 		isAutosaving?: boolean;
 		isNew?: boolean;
 		supportsRevisions?: boolean;
+		manifest?: AdminManifest;
 	} = {},
 ) {
 	const router = createAdminRouter(createTestQueryClient());
@@ -67,6 +68,7 @@ async function renderDirectEditor(
 							fields={fields}
 							item={options.isNew ? undefined : entry}
 							isNew={options.isNew}
+							manifest={options.manifest}
 							supportsDrafts
 							supportsRevisions={options.supportsRevisions}
 							supportsPreview={options.supportsPreview}
@@ -109,6 +111,11 @@ function actionRects(toolbar: HTMLElement) {
 	return rects(actionGrid(toolbar));
 }
 
+function gridCell(grid: HTMLElement) {
+	const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
+	return { gap, width: (grid.clientWidth - gap * 3) / 4 };
+}
+
 function expectFourColumnGrid(toolbar: HTMLElement) {
 	const grid = actionGrid(toolbar);
 	const columnWidth = grid.clientWidth / 4;
@@ -120,6 +127,7 @@ function expectFourColumnGrid(toolbar: HTMLElement) {
 }
 
 afterEach(async () => {
+	vi.unstubAllGlobals();
 	await page.viewport(1280, 800);
 	i18n.loadAndActivate({ locale: "en", messages: {} });
 });
@@ -144,16 +152,14 @@ describe("ContentEditor mobile action bar", () => {
 		const grid = expectFourColumnGrid(toolbar);
 		const buttons = actionRects(toolbar);
 		const publish = buttons.find(({ name }) => name === "Publish now" || name === "Publish");
-		const settings = buttons.find(({ name }) => name === "Settings");
-		const distraction = buttons.find(({ name }) => name?.startsWith("Enter distraction-free"));
+		const settings = buttons.find(({ name }) => name === "Show settings");
 		expect(publish).toBeDefined();
 		expect(settings).toBeDefined();
-		expect(distraction).toBeDefined();
 		expect(toolbar.textContent).not.toContain("Saved");
 		expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
-		const gap = distraction!.rect.left - settings!.rect.right;
-		expect(publish!.rect.width).toBeCloseTo(settings!.rect.width * 2 + gap, 0);
-		expect(settings!.rect.width).toBeCloseTo(distraction!.rect.width, 0);
+		const cell = gridCell(grid);
+		expect(settings!.rect.width).toBeCloseTo(cell.width, 0);
+		expect(publish!.rect.width).toBeCloseTo(cell.width * 2 + cell.gap, 0);
 		expect(publish!.rect.top).toBeCloseTo(settings!.rect.top, 0);
 		expect(grid.clientWidth).toBeGreaterThanOrEqual(toolbar.clientWidth - 24);
 	});
@@ -175,7 +181,7 @@ describe("ContentEditor mobile action bar", () => {
 		expect(
 			actionRects(toolbar).map(({ rect }) => [rect.x, rect.y, rect.width, rect.height]),
 		).toEqual(before);
-		expect(actionRects(toolbar)).toHaveLength(3);
+		expect(actionRects(toolbar)).toHaveLength(2);
 	});
 
 	it.each(["published-with-changes", "scheduled"])(
@@ -198,30 +204,27 @@ describe("ContentEditor mobile action bar", () => {
 		},
 	);
 
-	it("uses four equal action cells for a published post", async () => {
+	it("uses equal action cells for a published post", async () => {
 		await page.viewport(390, 800);
 		const { toolbar } = await renderDirectEditor(item(true));
 		const grid = expectFourColumnGrid(toolbar);
 		const buttons = actionRects(toolbar);
-		for (const name of ["Unpublish Post", "Live View", "Settings"]) {
+		for (const name of ["Unpublish Post", "Live View", "Show settings"]) {
 			expect(buttons.find(({ name: found }) => found === name)).toBeDefined();
 		}
-		const distraction = buttons.find(({ name }) => name?.startsWith("Enter distraction-free"));
 		const actionButtons = buttons.filter(
 			({ name }) => name !== "Save" && name !== "Saved" && !name?.startsWith("Back to"),
 		);
-		expect(distraction).toBeDefined();
-		expect(actionButtons).toHaveLength(4);
-		expect(new Set(actionButtons.map(({ rect }) => Math.round(rect.width))).size).toBe(1);
+		expect(actionButtons).toHaveLength(3);
+		const cell = gridCell(grid);
+		for (const { rect } of actionButtons) expect(rect.width).toBeCloseTo(cell.width, 0);
 		const byPosition = actionButtons.toSorted((a, b) => a.rect.left - b.rect.left);
 		expect(byPosition.map(({ name }) => name)).toEqual([
 			"Unpublish Post",
 			"Live View",
-			"Settings",
-			"Enter distraction-free mode",
+			"Show settings",
 		]);
 		expect(byPosition[0]!.rect.left).toBeCloseTo(grid.getBoundingClientRect().left, 0);
-		expect(byPosition[3]!.rect.right).toBeCloseTo(grid.getBoundingClientRect().right, 0);
 		expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
 		expect(grid.clientWidth).toBeGreaterThanOrEqual(toolbar.clientWidth - 24);
 	});
@@ -231,18 +234,19 @@ describe("ContentEditor mobile action bar", () => {
 		const { toolbar, screen } = await renderDirectEditor(item(true), "en", {
 			supportsPreview: true,
 		});
+		await screen.getByRole("textbox", { name: "Title" }).fill("Unsaved title");
+		await expect.element(screen.getByRole("button", { name: "Save", exact: true })).toBeVisible();
 		expectFourColumnGrid(toolbar);
 		const buttons = actionRects(toolbar);
 		expect(new Set(buttons.map(({ rect }) => Math.round(rect.top))).size).toBe(2);
 		expect(new Set(buttons.map(({ rect }) => Math.round(rect.width))).size).toBe(1);
-		const settings = screen.getByRole("button", { name: "Settings", exact: true }).first();
+		const settings = screen.getByRole("button", { name: "Show settings", exact: true }).first();
 		await settings.click();
 		await expect.element(screen.getByRole("button", { name: "Close settings" })).toBeVisible();
 		await screen.getByRole("button", { name: "Close settings" }).click();
-		await screen.getByRole("button", { name: /Enter distraction-free/ }).click();
 		await expect
-			.element(screen.getByRole("button", { name: /Exit distraction-free/ }))
-			.toBeVisible();
+			.element(screen.getByRole("navigation", { name: "Settings" }))
+			.not.toBeInTheDocument();
 	});
 
 	it("keeps a narrow tablet toolbar horizontal with square secondary actions", async () => {
@@ -252,7 +256,7 @@ describe("ContentEditor mobile action bar", () => {
 		await expect.poll(() => toolbar.clientWidth).toBe(600);
 		expectSingleRow(toolbar);
 		const settings = screen
-			.getByRole("button", { name: "Settings", exact: true })
+			.getByRole("button", { name: "Show settings", exact: true })
 			.first()
 			.element()
 			.getBoundingClientRect();
@@ -387,5 +391,110 @@ describe("ContentEditor mobile action bar", () => {
 		await expect.element(screen.getByRole("alert")).toBeVisible();
 		await screen.getByRole("button", { name: "Clear error" }).click();
 		expect(document.querySelector('[role="alert"]')).toBeNull();
+	});
+
+	it("keeps the mobile settings sheet open and retains focus inside it when a plugin panel saves", async () => {
+		await page.viewport(390, 800);
+		const manifest: AdminManifest = {
+			version: "1.0.0",
+			hash: "test",
+			authMode: "passkey",
+			collections: {
+				posts: {
+					label: "Posts",
+					labelSingular: "Post",
+					supports: ["drafts"],
+					hasSeo: false,
+					fields: { title: { kind: "string", label: "Title" } },
+				},
+			},
+			taxonomies: [],
+			plugins: {
+				commerce: {
+					enabled: true,
+					adminMode: "blocks",
+					editorPanels: [{ id: "pricing", title: "Pricing", route: "pricing" }],
+				},
+			},
+		};
+		let panelCalls = 0;
+		const fetchMock = vi.fn<typeof fetch>(async (input) => {
+			const url = String(input instanceof Request ? input.url : input);
+			if (url.includes("/plugin-extensions/commerce/panel/pricing")) {
+				panelCalls++;
+				if (panelCalls === 1) {
+					return Response.json({
+						data: {
+							blocks: [
+								{ type: "header", text: "Variant pricing" },
+								{
+									type: "form",
+									block_id: "pricing-v1",
+									fields: [
+										{
+											type: "text_input",
+											action_id: "price",
+											label: "Price",
+											initial_value: "1800",
+										},
+									],
+									submit: { action_id: "save", label: "Save pricing" },
+								},
+							],
+						},
+					});
+				}
+				return Response.json({
+					data: {
+						blocks: [
+							{
+								type: "form",
+								fields: [
+									{
+										type: "text_input",
+										action_id: "price",
+										label: "Price",
+										initial_value: "2400",
+									},
+								],
+								submit: { action_id: "save", label: "Save pricing" },
+							},
+							{ type: "section", text: "Saved: $24.00" },
+						],
+						toast: { type: "success", message: "Pricing saved" },
+					},
+				});
+			}
+			return Response.json({ data: { taxonomies: [], items: [], nextCursor: null } });
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const { screen } = await renderDirectEditor(item(false), "en", { manifest });
+		await userEvent.click(
+			screen.getByRole("button", { name: "Show settings", exact: true }).first(),
+		);
+		const sheet = screen.getByRole("navigation", { name: "Settings" });
+		await expect.element(sheet).toBeVisible();
+
+		await userEvent.click(sheet.getByRole("button", { name: "Pricing" }));
+		const price = sheet.getByRole("textbox", { name: "Price" });
+		await expect.element(price).toBeVisible();
+		await price.fill("2400");
+		await userEvent.keyboard("{Enter}");
+
+		await expect.element(sheet.getByText("Saved: $24.00")).toBeVisible();
+		expect(sheet.element()).not.toHaveAttribute("inert");
+		expect(sheet.element().contains(document.activeElement)).toBe(true);
+
+		await userEvent.tab();
+		const updatedPrice = sheet.getByRole("textbox", { name: "Price" });
+		expect(document.activeElement).toBe(updatedPrice.element());
+
+		const backdrop = document.querySelector<HTMLElement>("[data-sidebar-backdrop]");
+		expect(backdrop).not.toBeNull();
+		await userEvent.click(backdrop!, { position: { x: 20, y: 200 } });
+		await expect
+			.element(screen.getByRole("navigation", { name: "Settings", includeHidden: true }))
+			.toHaveAttribute("inert");
 	});
 });

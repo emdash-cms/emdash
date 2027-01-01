@@ -17,3 +17,4 @@ export { RedirectRepository } from "./database/repositories/redirect.js";
 export { BylineRepository } from "./database/repositories/byline.js";
 export { TaxonomyRepository } from "./database/repositories/taxonomy.js";
 export { saveTaxonomyStructure } from "./database/repositories/taxonomy-def.js";
+export { setDefaultDnsResolver } from "./security/ssrf.js";

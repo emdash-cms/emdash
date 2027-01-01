@@ -92,6 +92,19 @@ describeEachDialect("preview staged slugs", (dialect) => {
 		expect(publicOldSlug.entry).toMatchObject({ data: { slug: "old-slug", title: "Published" } });
 	});
 
+	it("surfaces a staged null slug in previews without clearing the public slug", async () => {
+		const row = await publishedEntry("old-slug", "Published");
+		await addDraft(row.id, { _slug: null, title: "Draft" });
+
+		for (const id of [row.id, "old-slug"]) {
+			const preview = await read(id, { collection: "post", id: row.id });
+			expect(preview.entry).toMatchObject({ data: { slug: null, title: "Draft" } });
+			expect(preview.isPreview).toBe(true);
+		}
+		const published = await read("old-slug");
+		expect(published.entry).toMatchObject({ data: { slug: "old-slug", title: "Published" } });
+	});
+
 	it("does not use a preview token to expose another entry or collection", async () => {
 		const staged = await publishedEntry("staged-old", "Staged published");
 		await addDraft(staged.id, { _slug: "staged-new", title: "Staged draft" });

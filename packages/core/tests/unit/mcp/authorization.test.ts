@@ -73,7 +73,7 @@ function createMockHandlers(ownerId: string = AUTHOR_USER_ID): EmDashHandlers {
 		size: 1024,
 	};
 
-	return {
+	const handlers = {
 		db,
 		invalidateUrlPatternCache: vi.fn(),
 		handleContentGet: vi.fn().mockResolvedValue({
@@ -83,6 +83,10 @@ function createMockHandlers(ownerId: string = AUTHOR_USER_ID): EmDashHandlers {
 		handleContentGetIncludingTrashed: vi.fn().mockResolvedValue({
 			success: true,
 			data: { item: { ...contentItem, status: "trashed" } },
+		}),
+		handleContentGetById: vi.fn().mockResolvedValue({
+			success: true,
+			data: { item: contentItem },
 		}),
 		handleContentList: vi.fn().mockResolvedValue({
 			success: true,
@@ -177,6 +181,13 @@ function createMockHandlers(ownerId: string = AUTHOR_USER_ID): EmDashHandlers {
 			data: { item: contentItem },
 		}),
 	} as unknown as EmDashHandlers;
+	handlers.handleContentGetForWrite = vi.fn(
+		(collection: string, id: string, locale?: string, options?: { includeTrashed?: boolean }) =>
+			options?.includeTrashed
+				? handlers.handleContentGetIncludingTrashed(collection, id)
+				: handlers.handleContentGet(collection, id, locale),
+	) as EmDashHandlers["handleContentGetForWrite"];
+	return handlers;
 }
 
 // ---------------------------------------------------------------------------
@@ -705,7 +716,11 @@ describe("MCP Authorization", () => {
 			});
 
 			expect(result.isError).toBeFalsy();
-			expect(handlers.handleContentPermanentDelete).toHaveBeenCalled();
+			expect(handlers.handleContentPermanentDelete).toHaveBeenCalledWith("post", CONTENT_ID, {
+				id: OTHER_USER_ID,
+				role: Role.ADMIN,
+				source: "mcp",
+			});
 		});
 	});
 
@@ -1108,7 +1123,9 @@ describe("MCP Authorization", () => {
 			expect(result.isError).toBeFalsy();
 			// The mock returns item.id = CONTENT_ID. The tool should resolve
 			// the slug to CONTENT_ID via extractContentId and pass that to the handler.
-			expect(handlers.handleContentRestore).toHaveBeenCalledWith("post", CONTENT_ID);
+			expect(handlers.handleContentRestore).toHaveBeenCalledWith("post", CONTENT_ID, {
+				actor: { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" },
+			});
 		});
 
 		it("content_discard_draft passes resolvedId (not slug) to handler", async () => {
@@ -1129,6 +1146,42 @@ describe("MCP Authorization", () => {
 				_rev: STUB_REV,
 				actor: { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" },
 			});
+		});
+
+		it("content_create and content_update pass the actor with source mcp", async () => {
+			const handlers = createMockHandlers(AUTHOR_USER_ID);
+			({ client, cleanup } = await setupMcpPair({
+				userId: AUTHOR_USER_ID,
+				userRole: Role.AUTHOR,
+				handlers,
+			}));
+			const actor = { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" };
+
+			const created = await client.callTool({
+				name: "content_create",
+				arguments: { collection: "post", data: { title: "New" } },
+			});
+			expect(created.isError).toBeFalsy();
+			expect(handlers.handleContentCreate).toHaveBeenCalledWith(
+				"post",
+				expect.objectContaining({ actor }),
+			);
+
+			const updated = await client.callTool({
+				name: "content_update",
+				arguments: {
+					collection: "post",
+					id: CONTENT_ID,
+					_rev: STUB_REV,
+					data: { title: "Edited" },
+				},
+			});
+			expect(updated.isError).toBeFalsy();
+			expect(handlers.handleContentUpdate).toHaveBeenCalledWith(
+				"post",
+				CONTENT_ID,
+				expect.objectContaining({ actor }),
+			);
 		});
 
 		it("content_update passes resolvedId (not slug) to handler", async () => {

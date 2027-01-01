@@ -9,6 +9,7 @@ import type { Kysely } from "kysely";
 import type { z } from "zod";
 
 import type { EmDashHandlers, HandlerResponse } from "../astro/types.js";
+import { readStagedSlug } from "../content/staged-slug.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { RevisionRepository } from "../database/repositories/revision.js";
 import type { ContentItem } from "../database/repositories/types.js";
@@ -25,7 +26,11 @@ import type { contentUpdateBody } from "./schemas/index.js";
 /** The handlers a save needs: the runtime, or the `emdash` handlers in Astro locals. */
 export interface ContentSaveSite {
 	db: Kysely<Database>;
-	handleContentGet: (collection: string, id: string, locale?: string) => Promise<HandlerResponse>;
+	handleContentGetForWrite: (
+		collection: string,
+		id: string,
+		locale?: string,
+	) => Promise<HandlerResponse>;
 	handleContentUpdate: EmDashHandlers["handleContentUpdate"];
 }
 
@@ -49,6 +54,8 @@ export interface ContentSaveInput {
 	body: ContentSaveBody;
 	/** Users whose edits this save holds, latest first. Defaults to the actor alone. */
 	editedBy?: readonly string[];
+	/** The channel the actor saves through, passed to save hooks as `actor.source`. */
+	source?: "api" | "mcp" | "visual-editor";
 	/**
 	 * Apply the site-write fence, as plugin writes do. A refusal fails the save.
 	 * Leave it off where request middleware already applies the fence.
@@ -83,12 +90,12 @@ function failure(code: string, message: string): ContentSaveResult {
  * - `user` must be the actor's current, enabled account. A caller whose actor
  *   was deleted or disabled treats the save as `FORBIDDEN` instead of calling
  *   this.
- * - Send `data` with every save, `{}` when only the slug changes. A body
- *   without `data` or `references` skips draft staging and writes the live
- *   slug.
- * - `saved` is present only when the save staged a draft revision and wrote no
- *   live metadata. Take the write's `_rev` and stored values from it: reading
- *   the entry again can pick up another write.
+ * - In collections with revisions, field, slug, and reference changes are
+ *   staged in a draft until publication.
+ * - `saved` is present when the save went through the draft path (staging a
+ *   revision, or matching the current draft) and wrote no live metadata. Take
+ *   the write's `_rev` and stored values from it: reading the entry again can
+ *   pick up another write.
  * - Nothing here purges route caches. `liveContentChanged: false` means the
  *   save changed no live content.
  */
@@ -104,7 +111,10 @@ export async function saveContent(
 	// A draft-only grant covers the entry only while it is a draft. Conditioning
 	// the save on the checked revision makes it fail if the entry is published
 	// between this check and the write.
-	const rev = access === "draft" ? (body._rev ?? checkedRev) : body._rev;
+	if (access === "draft" && (!checkedRev || (body._rev && body._rev !== checkedRev))) {
+		return failure("CONFLICT", "Content has been modified since last read (version conflict)");
+	}
+	const rev = access === "draft" ? checkedRev : body._rev;
 
 	// Only EDITOR+ can write publishedAt directly — incl. clearing to null.
 	if (body.publishedAt !== undefined && !hasPermission(user, "content:publish_any")) {
@@ -130,7 +140,7 @@ export async function saveContent(
 		...writeBody,
 		locale,
 		_rev: rev,
-		actor: { id: user.id, role: user.role },
+		actor: { id: user.id, role: user.role, ...(input.source ? { source: input.source } : {}) },
 		editedBy: input.editedBy,
 	});
 	if (result.success) await recordWrite?.();
@@ -146,12 +156,13 @@ export function overlayDraft(
 	draft: Record<string, unknown> | null | undefined,
 ): Omit<ContentWrite, "rev"> {
 	if (!draft) return { data: { ...live.data }, slug: live.slug };
+	const stagedSlug = readStagedSlug(draft);
 	return {
 		data: {
 			...live.data,
 			...Object.fromEntries(Object.entries(draft).filter(([key]) => !key.startsWith("_"))),
 		},
-		slug: typeof draft._slug === "string" ? draft._slug : live.slug,
+		slug: stagedSlug !== undefined ? stagedSlug : live.slug,
 	};
 }
 
@@ -169,7 +180,11 @@ async function checkEditAccess(
 	input: Pick<ContentSaveInput, "collection" | "id" | "locale" | "user">,
 ): Promise<EditGrant | ContentSaveError> {
 	const { collection, id, locale, user } = input;
-	const existing = await site.handleContentGet(collection, id, locale);
+	if (!user) return { code: "UNAUTHORIZED", message: "Authentication required" };
+	if (!hasPermission(user, "content:edit_own") && !hasPermission(user, "content:edit_own_drafts")) {
+		return { code: "FORBIDDEN", message: "Insufficient permissions" };
+	}
+	const existing = await site.handleContentGetForWrite(collection, id, locale);
 	if (!existing.success) {
 		return {
 			code: existing.error?.code ?? "UNKNOWN_ERROR",
@@ -190,7 +205,6 @@ async function checkEditAccess(
 			: existingData;
 	const authorId = typeof existingItem?.authorId === "string" ? existingItem.authorId : "";
 	const entry = { authorId, status: existingItem?.status };
-	if (!user) return { code: "UNAUTHORIZED", message: "Authentication required" };
 	const access = entryEditAccess(user, entry);
 	if (!access) return { code: "FORBIDDEN", message: "Insufficient permissions" };
 	return {

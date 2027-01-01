@@ -18,6 +18,7 @@ declare module "cloudflare:test" {
 	interface ProvidedEnv {
 		DB: D1Database;
 		LOADER: WorkerLoader;
+		MEDIA: R2Bucket;
 	}
 }
 
@@ -26,6 +27,7 @@ const requestScope = new AsyncLocalStorage<string>();
 const PLUGIN = `
 export default {
   routes: {
+    deleteMedia: async ({ input }, ctx) => ctx.media.delete(input.id),
     createOnly: async ({ input }, ctx) => {
       try { return await ctx.content.create("posts", { title: input.title }); }
       catch (error) {
@@ -54,6 +56,7 @@ function loadPlugin() {
 				"content:publish",
 				"taxonomies:write",
 				"comments:moderate",
+				"media:write",
 			],
 		} as never,
 		{ site: { name: "Test", url: "https://example.test", locale: "en" } },
@@ -76,6 +79,7 @@ function loadPlugin() {
 						"content:publish",
 						"taxonomies:write",
 						"comments:moderate",
+						"media:write",
 					],
 					allowedHosts: [],
 					storageCollections: [],
@@ -141,11 +145,66 @@ function runtimeBridge(
 		"rpc-plugin",
 		["content:write", "content:publish", "taxonomies:write", "comments:moderate"],
 		invocationId,
+		env,
 		callbacks,
 	);
 }
 
 describe("sandbox runtime bridge RPC", () => {
+	it("invalidates deleted media through the originating runtime with an unwired loopback map", async () => {
+		const db = new Kysely<Database>({ dialect: new RawBindingD1Dialect({ database: env.DB }) });
+		await resetD1Schema(db);
+		await runMigrations(db);
+		const plugin = loadPlugin();
+		const first: string[] = [];
+		const second: string[] = [];
+		for (const id of ["one", "two"]) {
+			await db
+				.insertInto("media")
+				.values({
+					id,
+					filename: `${id}.png`,
+					mime_type: "image/png",
+					storage_key: `${id}.png`,
+					status: "ready",
+					created_at: new Date().toISOString(),
+				})
+				.execute();
+			await env.MEDIA.put(`${id}.png`, "image bytes");
+		}
+		const results = await Promise.all(
+			(
+				[
+					["one", first],
+					["two", second],
+				] as const
+			).map(async ([id, calls]) =>
+				requestScope.run(id, () =>
+					plugin.invokeRoute(
+						"deleteMedia",
+						{ id },
+						{ method: "POST", meta: {} },
+						id,
+						new PluginRuntimeBridge("rpc-plugin", ["media:write"], id, env, {
+							contentActions: {
+								invalidateMedia: async (pluginId: string, key: string, invocationId: string) => {
+									expect(requestScope.getStore()).toBe(id);
+									calls.push(`${pluginId}:${key}:${invocationId}`);
+								},
+							} as never,
+						}),
+					),
+				),
+			),
+		);
+		expect(results).toEqual([true, true]);
+		expect(await env.MEDIA.head("one.png")).toBeNull();
+		expect(await env.MEDIA.head("two.png")).toBeNull();
+		expect((await env.DB.prepare("SELECT id FROM media").all()).results).toEqual([]);
+		expect(first).toEqual(["rpc-plugin:one.png:one"]);
+		expect(second).toEqual(["rpc-plugin:two.png:two"]);
+	});
+
 	it("forwards callback operations through the RPC invocation parameter", async () => {
 		const plugin = loadPlugin();
 		const first: string[] = [];

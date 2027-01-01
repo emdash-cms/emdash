@@ -63,6 +63,11 @@
 	font-weight: 500;
 }
 
+legend.ec-form-label {
+	padding: 0;
+	margin-bottom: 0.25rem;
+}
+
 .ec-form-required {
 	color: var(--ec-form-required-color);
 	margin-left: 0.125rem;

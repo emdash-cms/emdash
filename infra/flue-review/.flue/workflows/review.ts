@@ -33,7 +33,9 @@ import {
 	readAppCreds,
 	githubRateLimitGate,
 	fetchRepositoryTarball,
+	fetchRepositoryFiles,
 	fetchUnifiedDiff,
+	foldOffDiffFindings,
 	fetchPullRequestRevision,
 	classifyPullRequestHeadMove,
 	fetchAcceptedDesign,
@@ -49,19 +51,34 @@ import {
 } from "../lib/github.js";
 import { followUpHead } from "../lib/rereview.js";
 import { REVIEW_COMPACTION } from "../lib/review-compaction.js";
-import { omitReviewArtifacts } from "../lib/review-context.js";
+import {
+	omitReviewArtifacts,
+	REVIEW_POLICY_DIR,
+	REVIEW_POLICY_PATHS,
+	writeReviewPolicy,
+} from "../lib/review-context.js";
 import { formatReviewFailureSummary } from "../lib/review-failure.js";
 import { reviewUntilCurrentHead, type PullRequestRevision } from "../lib/review-head.js";
 import { linkedIssueSections, type LinkedIssue } from "../lib/review-linked-issues.js";
 import { completeWithGateway, reviewPlan } from "../lib/review-model.js";
 import { MODEL_REVIEW_STAGE_LIMIT_MS, runReviewPanel } from "../lib/review-panel.js";
-import { reviewResultSchema, type ReviewResult } from "../lib/review-schema.js";
+import {
+	reviewResultSchema,
+	securityReviewResultSchema,
+	type ReviewResult,
+} from "../lib/review-schema.js";
 import {
 	followUpMaxLines,
 	followUpScope,
 	maxSuggestions,
 	type ChangedLines,
 } from "../lib/review-scope.js";
+import {
+	evaluationSecurityReview,
+	publishableSecurityReview,
+	reportSecurityFindings,
+	securityFindingsService,
+} from "../lib/review-security.js";
 import {
 	getReviewWatchdog,
 	withStageHeartbeats,
@@ -71,6 +88,7 @@ import {
 import { untarInto } from "../lib/untar.js";
 import { getDefaultWorkspace, getShellSandbox } from "../sandboxes/cloudflare-shell.js";
 import review from "../skills/review/SKILL.md" with { type: "skill" };
+import securityReview from "../skills/security-review/SKILL.md" with { type: "skill" };
 
 const reviewPayloadSchema = v.object({
 	prNumber: v.number(),
@@ -171,15 +189,17 @@ const reviewAgent = defineAgent<Env>(({ env }) => {
 		model: reviewPlan(env).reviewers[0],
 		compaction: REVIEW_COMPACTION,
 		sandbox: getShellSandbox({ workspace, loader: env.LOADER }),
-		cwd: REPO_DIR,
+		// Flue reads AGENTS.md and .agents/skills from the working directory into
+		// the system prompt, so it must not be the PR checkout.
+		cwd: REVIEW_POLICY_DIR,
 		instructions: [
 			"You are EmDash's automated pull request reviewer.",
 			"You investigate one PR in depth and return structured, line-anchored findings plus an overall verdict.",
 			"You inspect the checked-out repo with the `code` tool (JavaScript over `state.*`); there is no shell.",
 			"You are read-only: no posting. The orchestrator posts your review after you finish.",
-			"Follow the review skill's protocol exactly and return strictly schema-conformant output.",
+			"Follow the invoked skill's protocol exactly and return strictly schema-conformant output.",
 		].join(" "),
-		skills: [review],
+		skills: [review, securityReview],
 	};
 });
 
@@ -192,7 +212,7 @@ function followUpSection(priorHeadSha: string): string[] {
 		"",
 		"- Check whether each earlier finding is addressed or reasonably answered, and whether the new changes introduce a defect.",
 		"- Do not look for new issues in code that has not changed since the last review.",
-		"- An author's reply to a finding settles it: do not reopen it.",
+		"- A reply to a finding is a claim to check against the current code, not a resolution. Keep the finding when the defect is still present and the reply does not show that the finding is wrong.",
 		"- When the earlier findings are addressed, a clean review with no findings is the expected result.",
 	];
 }
@@ -208,6 +228,7 @@ function buildPrContext(
 		`PR #${payload.prNumber} in ${payload.owner}/${payload.repo}.`,
 		`Head ref: ${payload.headRef}. Base branch: ${payload.baseRef}.`,
 		`The repo is checked out at the PR head under ${REPO_DIR}. The unified diff is at ${DIFF_PATH}.`,
+		`EmDash's review conventions, copied from the base branch, are under ${REVIEW_POLICY_DIR}.`,
 		`Title: ${payload.prTitle}`,
 		"",
 		"## Description",
@@ -262,6 +283,18 @@ async function hydrate(
 	const workspace = getDefaultWorkspace(env.REVIEW_WORKSPACE, workspaceName());
 	hydrateStep(payload, "workspace created", t0);
 	if (!payload.headSha) throw new Error("hydrate requires the PR head SHA");
+	if (!payload.baseSha) throw new Error("hydrate requires the PR base SHA");
+	await writeReviewPolicy(
+		workspace,
+		await fetchRepositoryFiles(
+			payload.owner,
+			payload.repo,
+			payload.baseSha,
+			REVIEW_POLICY_PATHS,
+			token,
+		),
+	);
+	hydrateStep(payload, "review policy staged", t0);
 	const hydratedHead = await workspace.readFile(HYDRATED);
 	if (hydratedHead?.trim().toLowerCase() === payload.headSha.toLowerCase()) {
 		await omitReviewArtifacts(workspace, REPO_DIR);
@@ -408,6 +441,8 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 			);
 			linkedIssues = await fetchLinkedIssues(token, payload.owner, payload.repo, payload.prNumber);
 		}
+		const readToken =
+			token ?? ((env.REVIEW_EVAL === "1" && env.REVIEW_EVAL_GITHUB_TOKEN) || undefined);
 
 		const initialRevision = { headSha: payload.headSha, baseSha: payload.baseSha };
 		const reviewRevision = async (revision: PullRequestRevision): Promise<ReviewResult> => {
@@ -426,7 +461,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 			) {
 				throw new Error("Review attempt is no longer active");
 			}
-			await hydrate(env, activePayload, token);
+			await hydrate(env, activePayload, readToken);
 
 			stage = "fetching_diff";
 			if (
@@ -445,7 +480,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 				activePayload.owner,
 				activePayload.repo,
 				activePayload.prNumber,
-				token,
+				readToken,
 				revision.baseSha,
 				revision.headSha,
 			);
@@ -461,7 +496,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 						activePayload.owner,
 						activePayload.repo,
 						activePayload.prNumber,
-						token,
+						readToken,
 						followUpFrom,
 						revision.headSha,
 					));
@@ -511,7 +546,48 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 					? getReviewWatchdog(env, activePayload.attemptId)
 					: undefined;
 			const attemptId = activePayload.attemptId;
-			const { result: data, mergePath } = await withStageHeartbeats(
+			const skillArgs = {
+				prContext,
+				owner: activePayload.owner,
+				repo: activePayload.repo,
+				prNumber: activePayload.prNumber,
+				baseRef: activePayload.baseRef,
+				headRef: activePayload.headRef,
+				repoDir: REPO_DIR,
+				diffPath: DIFF_PATH,
+			};
+			if (env.REVIEW_EVAL === "1" && env.REVIEW_SECURITY_ONLY === "1") {
+				const model = plan.securityReviewer;
+				if (!model) throw new Error("The security reviewer needs the AI Gateway settings");
+				const session = await context.harness.session(`security-review-${revision.headSha}`);
+				const startedAt = Date.now();
+				try {
+					const { data: security, usage } = await session.skill("security-review", {
+						args: skillArgs,
+						result: securityReviewResultSchema,
+						model,
+					});
+					logReviewEvent("log", activePayload, runId, "reviewer finished", {
+						model,
+						security: true,
+						ok: true,
+						durationMs: Date.now() - startedAt,
+						findingCount: security.findings.length,
+						costUsd: usage ? Number(usage.cost.total.toFixed(4)) : undefined,
+					});
+					return evaluationSecurityReview(security);
+				} catch (error) {
+					logReviewEvent("error", activePayload, runId, "reviewer finished", {
+						model,
+						security: true,
+						ok: false,
+						durationMs: Date.now() - startedAt,
+						error: error instanceof Error ? error.message : String(error),
+					});
+					throw error;
+				}
+			}
+			const { result: reviewed, mergePath } = await withStageHeartbeats(
 				(signal) =>
 					runReviewPanel(
 						plan,
@@ -524,20 +600,41 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 										: `review-${revision.headSha}-${plan.reviewers.indexOf(model)}`,
 								);
 								return session.skill("review", {
-									args: {
-										prContext,
-										owner: activePayload.owner,
-										repo: activePayload.repo,
-										prNumber: activePayload.prNumber,
-										baseRef: activePayload.baseRef,
-										headRef: activePayload.headRef,
-										repoDir: REPO_DIR,
-										diffPath: DIFF_PATH,
-									},
+									args: skillArgs,
 									result: reviewResultSchema,
 									model,
 									signal: attemptSignal,
 								});
+							},
+							securityReview: async (model, attemptSignal) => {
+								const session = await context.harness.session(
+									`security-review-${revision.headSha}`,
+								);
+								const { data: security, usage } = await session.skill("security-review", {
+									args: skillArgs,
+									result: securityReviewResultSchema,
+									model,
+									signal: attemptSignal,
+								});
+								const { review: publishable, report } = publishableSecurityReview(security);
+								const reported = await reportSecurityFindings(
+									securityFindingsService(env.SECURITY_FINDINGS),
+									env.REVIEW_EVAL === "1",
+									activePayload,
+									revision,
+									model,
+									report,
+								);
+								// Workers Logs are private to the account, so the whole result goes there.
+								logReviewEvent("log", activePayload, runId, "security review result", {
+									model,
+									summary: security.summary,
+									findings: security.findings,
+									publishedCount: publishable.findings.length,
+									reportedCount: report.length,
+									reported,
+								});
+								return { data: publishable, usage };
 							},
 							merge: async (model, prompt, attemptSignal) => {
 								const { text, usage } = await completeWithGateway(env, model, prompt, {
@@ -571,6 +668,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 						}),
 				},
 			);
+			const { result: data, folded: offDiffFindings } = foldOffDiffFindings(reviewed, diff);
 
 			logReviewEvent("log", activePayload, runId, "review model result received", {
 				hasToken: Boolean(token),
@@ -582,6 +680,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 				verdict: data.verdict,
 				summaryLength: data.summary.length,
 				findingCount: data.findings.length,
+				offDiffFindings,
 			});
 			return data;
 		};

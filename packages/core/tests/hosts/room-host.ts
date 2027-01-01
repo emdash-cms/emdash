@@ -33,7 +33,7 @@ export interface ServerOptions {
 	callback?: boolean;
 }
 
-export function useRoomHost() {
+export function useRoomHost(data: Record<string, unknown> = { title: "Hello" }) {
 	let db: Kysely<Database>;
 	let site: FakeSite;
 	let registry: RoomRegistry;
@@ -42,7 +42,7 @@ export function useRoomHost() {
 	beforeEach(async () => {
 		watchServers();
 		db = await setupTestDatabase();
-		site = new FakeSite({ fields: [TITLE], data: { title: "Hello" } });
+		site = new FakeSite({ fields: [TITLE], data });
 		registry = new RoomRegistry({ db, site, build: BUILD });
 		registry.activate();
 		servers = [];

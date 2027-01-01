@@ -10,7 +10,7 @@ import type { APIRoute } from "astro";
 import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
-import { apiError, handleError, requireDb, unwrapResult } from "#api/error.js";
+import { apiError, handleError, unwrapResult } from "#api/error.js";
 import {
 	handleTermCreate,
 	handleTermGet,
@@ -20,6 +20,7 @@ import { isParseError, parseBody, parseQuery } from "#api/parse.js";
 import { localeFilterQuery } from "#api/schemas.js";
 import { taxonomyTag } from "#cache/chrome-tags.js";
 import { invalidateRouteCache } from "#cache/route-cache.js";
+import { decodeSlug } from "#utils/slugify.js";
 
 export const prerender = false;
 
@@ -33,11 +34,14 @@ const createTermTranslationBody = z
 
 export const GET: APIRoute = async ({ params, request, locals }) => {
 	const { emdash, user } = locals;
-	const { name, slug } = params;
+	const { name } = params;
+	// Astro normalizes percent escapes in params; decode the original segment exactly once.
+	const slug = decodeSlug(new URL(request.url).pathname.split("/").filter(Boolean).at(-2));
 	if (!name || !slug) return apiError("VALIDATION_ERROR", "Taxonomy name and slug required", 400);
 
-	const dbErr = requireDb(emdash?.db);
-	if (dbErr) return dbErr;
+	if (!emdash?.db) {
+		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
 
 	const denied = requirePerm(user, "taxonomies:read");
 	if (denied) return denied;
@@ -57,11 +61,14 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
 
 export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 	const { emdash, user } = locals;
-	const { name, slug } = params;
+	const { name } = params;
+	// Astro normalizes percent escapes in params; decode the original segment exactly once.
+	const slug = decodeSlug(new URL(request.url).pathname.split("/").filter(Boolean).at(-2));
 	if (!name || !slug) return apiError("VALIDATION_ERROR", "Taxonomy name and slug required", 400);
 
-	const dbErr = requireDb(emdash?.db);
-	if (dbErr) return dbErr;
+	if (!emdash?.db) {
+		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
 
 	const denied = requirePerm(user, "taxonomies:manage");
 	if (denied) return denied;

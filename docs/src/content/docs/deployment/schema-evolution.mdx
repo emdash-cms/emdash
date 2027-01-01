@@ -14,7 +14,7 @@ A site goes through four distinct workflows. Each one touches a different layer:
 | Workflow                       | What changes                       | How                                                                    |
 | ------------------------------ | ---------------------------------- | ---------------------------------------------------------------------- |
 | Content editing                | Entries, media, settings           | Admin panel or [content API](/reference/api/)                          |
-| Code deploy                    | Templates, config, EmDash version  | `wrangler deploy` — may migrate EmDash-managed database tables         |
+| Code deploy                    | Templates, config, EmDash version  | `cf deploy --prebuilt` (or `wrangler deploy` on v14), which may migrate EmDash-managed database tables |
 | First-time bootstrap           | Everything, from empty             | Migrations + seed file + setup wizard, automatic on first boot         |
 | Schema evolution               | Collections, fields, taxonomies    | Admin panel or `emdash schema` against the live site (this page)       |
 
@@ -88,7 +88,7 @@ The exported seed contains the settings, collections, taxonomies, menus, redirec
 
 ## Rehearse changes on a preview environment
 
-A destructive schema change (removing a field, restructuring a collection) is safest rehearsed against a disposable copy of production.
+A destructive schema change (removing a field, restructuring a collection) is safest rehearsed against a disposable copy of production. The commands below use a named Wrangler environment (`@astrojs/cloudflare` 14). On `@astrojs/cloudflare` 15, configure a `preview` mode in `cloudflare.config.ts` as described in [Mode-based previews](/deployment/cloudflare/#mode-based-previews-astrojscloudflare-15) and deploy with `pnpm exec astro build --mode preview && pnpm exec cf deploy --prebuilt --mode preview`.
 
 <Steps>
 

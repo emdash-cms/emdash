@@ -8,7 +8,6 @@
  */
 
 import type { APIRoute } from "astro";
-import { SchemaRegistry } from "emdash";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
@@ -17,6 +16,7 @@ import { wpPluginAnalyzeBody } from "#api/schemas.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { resolveAndValidateExternalUrl, SsrfError } from "#import/ssrf.js";
 import type { ImportAnalysis } from "#import/types.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { EmDashHandlers } from "#types";
 
 export const prerender = false;

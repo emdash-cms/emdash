@@ -7,7 +7,7 @@
 		"dev": "astro dev",
 		"build": "astro build",
 		"preview": "astro preview",
-		"deploy": "wrangler deploy",
+		"deploy": "cf deploy",
 		"typecheck": "astro check"
 	},
 	"dependencies": {
@@ -22,6 +22,7 @@
 	"devDependencies": {
 		"@astrojs/check": "catalog:",
 		"@cloudflare/workers-types": "catalog:",
+		"cf": "catalog:",
 		"wrangler": "catalog:"
 	},
 	"emdash": {

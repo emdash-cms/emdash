@@ -61,11 +61,16 @@ jobs:
             });
 
             // Reopening a PR can leave two runs of a workflow on the same commit;
-            // re-running the older one would override the newer checks.
+            // re-running the older one would override the newer checks. PR Event
+            // runs once per PR event rather than per commit, so each of its runs
+            // stands alone. Adding ci:run itself starts one, which is still
+            // running here.
+            const prEvent = '.github/workflows/pr-event.yml';
             const newest = new Map();
             for (const run of allRuns) {
-              const seen = newest.get(run.workflow_id);
-              if (!seen || run.run_number > seen.run_number) newest.set(run.workflow_id, run);
+              const key = run.path === prEvent ? run.id : run.workflow_id;
+              const seen = newest.get(key);
+              if (!seen || run.run_number > seen.run_number) newest.set(key, run);
             }
             const runs = [...newest.values()];
 
@@ -79,7 +84,7 @@ jobs:
               core.info(`#${pr.number}: approved ${run.name} (${run.html_url})`);
             }
 
-            const running = runs.filter((run) => run.status !== 'completed');
+            const running = runs.filter((run) => run.status !== 'completed' && run.path !== prEvent);
             for (const run of running) {
               core.warning(`${run.name} is still running; add ci:run again once it finishes.`);
             }

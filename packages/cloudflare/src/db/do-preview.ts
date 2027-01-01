@@ -20,8 +20,15 @@
  * ```
  */
 
-import type { MiddlewareHandler } from "astro";
+import type { APIContext, MiddlewareHandler } from "astro";
 import { env } from "cloudflare:workers";
+import {
+	deleteAuthCookie,
+	getAuthCookie,
+	keepEarlyAuthCookieResponsesUnshared,
+	setAuthCookie,
+	type AuthCookie,
+} from "emdash/internal/auth-cookie";
 import { runWithContext } from "emdash/request-context";
 import { Kysely } from "kysely";
 import { ulid } from "ulidx";
@@ -80,20 +87,27 @@ body { font-family: system-ui, sans-serif; display: flex; align-items: center; j
  */
 export function createPreviewMiddleware(config: PreviewMiddlewareConfig): MiddlewareHandler {
 	const { binding, secret, ttl = 3600, cookieName = "emdash_preview" } = config;
+	const sessionCookie: AuthCookie = { name: cookieName, sameSite: "lax" };
+	const paramsCookie: AuthCookie = { name: `${cookieName}_params`, sameSite: "lax" };
 
-	return async function previewMiddleware(context, next) {
+	return keepEarlyAuthCookieResponsesUnshared(async function previewMiddleware(
+		context: APIContext,
+		next,
+	) {
 		const { url, cookies } = context;
+		const secure = url.protocol === "https:";
 
 		// --- 0a. Reload endpoint ---
 		// The toolbar POSTs here to clear the httpOnly session cookie and
 		// redirect back with the original signed params for a fresh snapshot.
 		if (url.pathname === "/_preview/reload") {
-			cookies.delete(cookieName, { path: "/" });
+			deleteAuthCookie(cookies, sessionCookie);
 			let redirectTo = "/";
-			const paramsCookie = cookies.get(`${cookieName}_params`)?.value;
-			if (paramsCookie) {
-				const parts = decodeURIComponent(paramsCookie).split("\n");
+			const signedParams = getAuthCookie(cookies, paramsCookie, secure);
+			if (signedParams) {
+				const parts = decodeURIComponent(signedParams).split("\n");
 				if (parts.length === 3) {
+					// oxlint-disable-next-line emdash/no-request-origin -- request-local: only the path and query are used
 					const reloadUrl = new URL("/", url.origin);
 					reloadUrl.searchParams.set("source", parts[0]!);
 					reloadUrl.searchParams.set("exp", parts[1]!);
@@ -115,7 +129,7 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 		}
 
 		// --- 1. Resolve session token ---
-		let sessionToken: string | undefined = cookies.get(cookieName)?.value;
+		let sessionToken: string | undefined = getAuthCookie(cookies, sessionCookie, secure);
 		let sourceUrl: string | null = null;
 		let snapshotSignature: string | null = null;
 
@@ -145,19 +159,9 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 			// Build the signature header value for snapshot fetch: "source:exp:sig"
 			snapshotSignature = `${source}:${exp}:${sig}`;
 
-			cookies.set(cookieName, sessionToken, {
-				httpOnly: true,
-				sameSite: "lax",
-				path: "/",
-				maxAge: ttl,
-			});
-			// Store the signed params so the toolbar can trigger a reload.
-			// Not httpOnly — the toolbar script needs to read them.
-			cookies.set(`${cookieName}_params`, `${source}\n${exp}\n${sig}`, {
-				sameSite: "lax",
-				path: "/",
-				maxAge: ttl,
-			});
+			setAuthCookie(cookies, sessionCookie, secure, sessionToken, ttl);
+			// The signed params let /_preview/reload start a fresh snapshot.
+			setAuthCookie(cookies, paramsCookie, secure, `${source}\n${exp}\n${sig}`, ttl);
 		}
 
 		// --- 2. Get DO stub ---
@@ -207,7 +211,7 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 
 				// If this is the initial load (no session yet), show a loading page.
 				// If we already have a session, continue with stale data and show the error in the toolbar.
-				if (!cookies.get(cookieName)?.value) {
+				if (!getAuthCookie(cookies, sessionCookie, secure)) {
 					return new Response(loadingPage(), {
 						status: 503,
 						headers: {
@@ -233,6 +237,7 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 			{
 				editMode: false,
 				db: previewDb,
+				dbIsIsolated: true,
 			},
 			async () => {
 				const response = await next();
@@ -243,7 +248,7 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 				});
 			},
 		);
-	};
+	});
 }
 
 /**

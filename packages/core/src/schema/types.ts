@@ -183,6 +183,11 @@ export interface RepeaterSubField {
 	label: string;
 	required?: boolean;
 	options?: string[]; // For select sub-fields
+	validation?: {
+		allowedMimeTypes?: string[];
+	}; // For image sub-fields
+	/** Image sub-fields only: editors can add a second image that the site shows in dark mode. */
+	darkVariant?: boolean;
 }
 
 /** Allowed types for repeater sub-fields (no nesting, no complex types) */
@@ -233,7 +238,7 @@ export interface FieldValidation {
 export interface FieldWidgetOptions {
 	rows?: number; // For textarea
 	showPreview?: boolean; // For image/file
-	darkVariant?: boolean; // For image: offer a second slot for a dark-color-scheme counterpart
+	darkVariant?: boolean; // For image and portableText images: offer a second slot for a dark-color-scheme counterpart
 	collection?: string; // For reference - which collection to reference
 	allowMultiple?: boolean; // For reference
 	[key: string]: unknown;

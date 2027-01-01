@@ -1,6 +1,7 @@
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import {
 	PortableTextEditor,
@@ -103,7 +104,223 @@ function lastSavedCardsBlock(onChange: ReturnType<typeof vi.fn>) {
 	return blocks?.find((block) => block._type === "test.cards");
 }
 
+async function openOptionsBlock(optionsRoute: string, pluginId = "test-blocks") {
+	const screen = await render(
+		<PortableTextEditor
+			value={[{ _type: "test.options", _key: "options-1", choice: "" }]}
+			onChange={vi.fn()}
+			pluginBlocks={[
+				{
+					type: "test.options",
+					pluginId,
+					label: "Options test",
+					fields: [
+						{
+							type: "select",
+							action_id: "choice",
+							label: "Choice",
+							options: [{ label: "Static", value: "static" }],
+							optionsRoute,
+						},
+					],
+				},
+			]}
+		/>,
+	);
+	await screen.getByRole("button", { name: "Edit" }).click();
+	const dialog = screen.getByRole("dialog");
+	await expect.element(dialog).toBeVisible();
+	return dialog;
+}
+
 describe("plugin block modal", () => {
+	it.each([
+		["a parent segment", "../../settings"],
+		["encoded dots", "%2e%2e/%2e%2e/settings"],
+		["backslashes", "..\\..\\settings"],
+		["a protocol-relative URL", "//example.com/options"],
+		["an absolute URL", "https://example.com/options"],
+		["an absolute path", "/_emdash/api/settings"],
+	])("does not request options from a route with %s", async (_, optionsRoute) => {
+		const fetchSpy = vi.spyOn(globalThis, "fetch");
+		try {
+			const dialog = await openOptionsBlock(optionsRoute);
+			await expect.element(dialog.getByRole("combobox")).toBeVisible();
+			expect(fetchSpy).not.toHaveBeenCalled();
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
+	it.each([
+		["a parent segment", ".."],
+		["a current segment", "."],
+		["a slash and parent segments", "a/../.."],
+		["encoded dots", "%2e%2e"],
+		["a slash", "scope/name"],
+	])("does not request options for a plugin ID with %s", async (_, pluginId) => {
+		const fetchSpy = vi.spyOn(globalThis, "fetch");
+		try {
+			const dialog = await openOptionsBlock("options", pluginId);
+			await expect.element(dialog.getByRole("combobox")).toBeVisible();
+			expect(fetchSpy).not.toHaveBeenCalled();
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
+	it("requests options from a nested route in the plugin's namespace", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(Response.json({ data: { items: [{ id: "one", name: "One" }] } }));
+		try {
+			const dialog = await openOptionsBlock("options/list");
+			await expect.element(dialog.getByRole("combobox")).toBeVisible();
+			expect(fetchSpy).toHaveBeenCalledTimes(1);
+			const requested = fetchSpy.mock.calls[0]?.[0];
+			expect(typeof requested).toBe("string");
+			expect(new URL(requested as string, window.location.origin).href).toBe(
+				`${window.location.origin}/_emdash/api/plugins/test-blocks/options/list`,
+			);
+			expect(fetchSpy.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
+	it.each([
+		["text input", [{ type: "text_input", action_id: "heading", label: "Heading" }], "textbox"],
+		[
+			"multiline input",
+			[{ type: "text_input", action_id: "heading", label: "Heading", multiline: true }],
+			"textbox",
+		],
+		["number input", [{ type: "number_input", action_id: "count", label: "Count" }], "spinbutton"],
+		[
+			"select",
+			[
+				{
+					type: "select",
+					action_id: "choice",
+					label: "Choice",
+					options: [{ label: "One", value: "one" }],
+				},
+			],
+			"combobox",
+		],
+		["toggle", [{ type: "toggle", action_id: "enabled", label: "Enabled" }], "switch"],
+		["URL fallback", undefined, "textbox"],
+	] as const)(
+		"focuses the first %s when inserted from the slash menu",
+		async (_name, fields, role) => {
+			let editor: Editor | null = null;
+			const screen = await render(
+				<PortableTextEditor
+					value={[]}
+					onChange={vi.fn()}
+					onEditorReady={(instance) => {
+						editor = instance;
+					}}
+					pluginBlocks={[
+						{
+							type: "test.focus",
+							pluginId: "test-blocks",
+							label: "Focus test",
+							...(fields ? { fields: [...fields] } : {}),
+						},
+					]}
+				/>,
+			);
+			await vi.waitFor(() => expect(editor).not.toBeNull());
+			editor!.view.dom.focus();
+			await vi.waitFor(() => expect(document.activeElement).toBe(editor!.view.dom));
+			await userEvent.keyboard("/Focus test");
+			await expect.element(screen.getByRole("button", { name: /Focus test/ })).toBeVisible();
+			await userEvent.keyboard("{Enter}");
+
+			const dialog = screen.getByRole("dialog");
+			const control = dialog.getByRole(role);
+			await expect.element(control).toHaveFocus();
+			expect(editor!.view.dom.contains(document.getSelection()?.anchorNode ?? null)).toBe(false);
+			const opened = editor!.getJSON();
+			if (role === "textbox") {
+				await userEvent.keyboard("https://example.com/video typed");
+				await expect.element(control).toHaveValue("https://example.com/video typed");
+			} else {
+				await userEvent.keyboard("{Tab}");
+				expect(dialog.element().contains(document.activeElement)).toBe(true);
+			}
+			expect(editor!.getJSON()).toEqual(opened);
+			await userEvent.keyboard("{Escape}");
+			await expect.element(dialog).not.toBeInTheDocument();
+			await vi.waitFor(() => expect(document.activeElement).toBe(editor!.view.dom));
+		},
+	);
+
+	it("clears the editor selection even while the only field is loading", async () => {
+		const options = Promise.withResolvers<Response>();
+		const fetchOptions = vi.spyOn(globalThis, "fetch").mockReturnValueOnce(options.promise);
+		try {
+			let editor: Editor | null = null;
+			const screen = await render(
+				<PortableTextEditor
+					value={[]}
+					onChange={vi.fn()}
+					onEditorReady={(instance) => {
+						editor = instance;
+					}}
+					pluginBlocks={[
+						{
+							type: "test.loading",
+							pluginId: "test-blocks",
+							label: "Loading test",
+							fields: [
+								{
+									type: "select",
+									action_id: "choice",
+									label: "Choice",
+									options: [],
+									optionsRoute: "choices",
+								},
+							],
+						},
+					]}
+				/>,
+			);
+			await vi.waitFor(() => expect(editor).not.toBeNull());
+			editor!.view.dom.focus();
+			await userEvent.keyboard("/Loading test");
+			await expect.element(screen.getByRole("button", { name: /Loading test/ })).toBeVisible();
+			await userEvent.keyboard("{Enter}");
+			const dialog = screen.getByRole("dialog");
+			await expect.element(dialog.getByText("Loading...")).toBeVisible();
+			await expect.element(dialog).toHaveFocus();
+			expect(editor!.view.dom.contains(document.getSelection()?.anchorNode ?? null)).toBe(false);
+			const opened = editor!.getJSON();
+			await userEvent.keyboard("stray input");
+			expect(editor!.getJSON()).toEqual(opened);
+			options.resolve(Response.json({ data: { items: [{ id: "one", name: "One" }] } }));
+			await expect.element(dialog.getByRole("combobox")).toBeVisible();
+		} finally {
+			options.resolve(Response.json({ data: { items: [] } }));
+			fetchOptions.mockRestore();
+		}
+	});
+
+	it("focuses an existing block's field without changing its stored value", async () => {
+		const { screen, editor } = await openHeroBlock(vi.fn());
+		const field = screen.getByRole("dialog").getByRole("textbox");
+		await expect.element(field).toHaveFocus();
+		await expect.element(field).toHaveValue("Before");
+		const opened = editor.getJSON();
+		await userEvent.keyboard(" after");
+		await expect.element(field).toHaveValue("Before after");
+		expect(editor.getJSON()).toEqual(opened);
+		await userEvent.keyboard("{Escape}");
+		await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+		await vi.waitFor(() => expect(document.activeElement).toBe(editor.view.dom));
+	});
+
 	it("saves an edited block without submitting the surrounding content form", async () => {
 		const onPageSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
 		const onChange = vi.fn<NonNullable<PortableTextEditorProps["onChange"]>>();

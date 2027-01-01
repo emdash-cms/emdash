@@ -118,6 +118,7 @@ describe("Miniflare sandbox route errors", () => {
 			"content-publisher",
 			expect.any(String),
 			invalidateContentCache,
+			undefined,
 		);
 		const invocationId = contentActions.begin.mock.calls[0]?.[1];
 		expect(contentActions.publish).toHaveBeenCalledWith(

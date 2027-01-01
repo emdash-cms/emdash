@@ -354,6 +354,20 @@ export const GalleryNode = Node.create({
 	},
 });
 
+function parseDarkVariantAttribute(value: string | null): Record<string, unknown> | null {
+	if (!value) return null;
+	try {
+		const parsed: unknown = JSON.parse(value);
+		return isPlainObject(parsed) ? parsed : null;
+	} catch {
+		return null;
+	}
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export const ImageNode = Node.create({
 	name: "image",
 
@@ -419,6 +433,14 @@ export const ImageNode = Node.create({
 			},
 			link: {
 				default: null,
+			},
+			/** Image shown in a dark color scheme: `{ src, mediaId?, provider?, width?, height?, blurhash?, dominantColor? }` */
+			darkVariant: {
+				default: null,
+				parseHTML: (el: HTMLElement) =>
+					parseDarkVariantAttribute(el.getAttribute("data-dark-variant")),
+				renderHTML: (attrs: Record<string, unknown>) =>
+					attrs.darkVariant ? { "data-dark-variant": JSON.stringify(attrs.darkVariant) } : {},
 			},
 		};
 	},
@@ -527,6 +549,24 @@ export const PortableTextFilledDefaults = Extension.create({
 });
 
 /**
+ * When the editor is destroyed, empties the wrapping cache of the content
+ * match that ProseMirror shares between the leaf node types of every schema.
+ * Joining a block to an image or divider before it caches the block's node
+ * type there, and through that type's schema the cache would keep the editor
+ * and its document alive. Each entry is a `null` result, cheap to work out
+ * again, so the editors still open lose nothing.
+ */
+export const PortableTextForgetWrappings = Extension.create({
+	name: "emdashPortableTextForgetWrappings",
+
+	onDestroy() {
+		// Text is a leaf, so its content match is the shared one.
+		const cache: unknown = Reflect.get(this.editor.schema.nodes.text!.contentMatch, "wrapCache");
+		if (Array.isArray(cache)) cache.length = 0;
+	},
+});
+
+/**
  * Every extension the schema is built from, in the editor's order. Plugins
  * and keymaps run in this order, and node and mark order is schema order.
  */
@@ -554,6 +594,7 @@ export function portableTextExtensions(): AnyExtension[] {
 		TableIdentity,
 		PortableTextNormalizers,
 		PortableTextKeys,
+		PortableTextForgetWrappings,
 		PortableTextTextAlign,
 	];
 }

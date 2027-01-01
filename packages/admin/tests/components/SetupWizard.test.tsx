@@ -17,7 +17,8 @@ vi.mock("../../src/lib/api/client", async () => {
 	const actual = await vi.importActual("../../src/lib/api/client");
 	return {
 		...actual,
-		apiFetch: vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+		apiFetch: vi.fn().mockImplementation((path: unknown, init?: RequestInit) => {
+			const url = String(path);
 			if (url.includes("/setup/status")) {
 				return Promise.resolve(
 					new Response(

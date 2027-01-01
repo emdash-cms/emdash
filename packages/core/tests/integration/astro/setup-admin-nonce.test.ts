@@ -172,7 +172,7 @@ describe("POST /setup/admin — session nonce binding", () => {
 		const res = await postAdmin(ctx);
 		expect(res.status).toBe(200);
 
-		const cookie = jar.get("emdash_setup_nonce");
+		const cookie = jar.get("__Host-emdash_setup_nonce");
 		expect(cookie).toBeDefined();
 		expect(cookie!.options.secure).toBe(true);
 	});

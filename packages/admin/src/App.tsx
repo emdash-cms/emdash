@@ -13,7 +13,7 @@ import { i18n } from "@lingui/core";
 import type { Messages } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Link, RouterProvider, type LinkProps } from "@tanstack/react-router";
+import { defaultParseSearch, Link, RouterProvider, type LinkProps } from "@tanstack/react-router";
 import * as React from "react";
 
 import { ThemeProvider } from "./components/ThemeProvider";
@@ -53,45 +53,34 @@ export function normalizeAdminHref(href: string): string {
 	return href;
 }
 
-function getAnchorHref(destination: string, routerDestination: string): string {
-	if (routerDestination.startsWith("/") && !routerDestination.startsWith("//")) {
-		if (
-			routerDestination === "/" ||
-			routerDestination.startsWith("/?") ||
-			routerDestination.startsWith("/#")
-		) {
-			return `${ADMIN_BASEPATH}${routerDestination.slice(1)}`;
-		}
-		return `${ADMIN_BASEPATH}${routerDestination}`;
-	}
-	return destination;
-}
-
-const KumoRouterLink = React.forwardRef<HTMLAnchorElement, LinkComponentProps>(
+export const KumoRouterLink = React.forwardRef<HTMLAnchorElement, LinkComponentProps>(
 	({ href, to, target, download, children, ...props }, ref) => {
 		const destination = href ?? to ?? "";
-		const hasSearchOrHash = destination.includes("?") || destination.includes("#");
 		const routerDestination = normalizeAdminHref(destination);
 		const isRouterPath = routerDestination.startsWith("/") && !routerDestination.startsWith("//");
-		const shouldUseAnchor = !isRouterPath || hasSearchOrHash || target || download != null;
+		const shouldUseAnchor = !isRouterPath || target || download != null;
 		const linkProps = props as LinkComponentProps & {
 			"aria-current"?: React.AriaAttributes["aria-current"];
 			"data-active"?: boolean | string;
+			"data-kumo-component"?: string;
 		};
 		const ariaCurrent =
 			linkProps["aria-current"] ?? (linkProps["data-active"] ? "page" : undefined);
 
 		if (shouldUseAnchor) {
-			const anchorHref =
-				hasSearchOrHash && !target && download == null
-					? getAnchorHref(destination, routerDestination)
-					: destination;
 			return (
-				<a ref={ref} href={anchorHref} target={target} download={download} {...props}>
+				<a ref={ref} href={destination} target={target} download={download} {...props}>
 					{children}
 				</a>
 			);
 		}
+
+		const hashIndex = routerDestination.indexOf("#");
+		const hash = hashIndex < 0 ? "" : routerDestination.slice(hashIndex + 1);
+		const pathAndSearch = hashIndex < 0 ? routerDestination : routerDestination.slice(0, hashIndex);
+		const searchIndex = pathAndSearch.indexOf("?");
+		const pathname = searchIndex < 0 ? pathAndSearch : pathAndSearch.slice(0, searchIndex);
+		const search = defaultParseSearch(searchIndex < 0 ? "" : pathAndSearch.slice(searchIndex));
 
 		return (
 			<Link
@@ -99,8 +88,14 @@ const KumoRouterLink = React.forwardRef<HTMLAnchorElement, LinkComponentProps>(
 				{...(props as Omit<LinkProps, "to" | "children">)}
 				ref={ref}
 				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Kumo provides runtime hrefs; TanStack requires literal route types.
-				to={routerDestination as "/"}
+				to={pathname as "/"}
+				search={search}
+				hash={hash}
 				aria-current={ariaCurrent}
+				// A parent crumb's path contains the current page, which the router counts as active.
+				activeOptions={
+					linkProps["data-kumo-component"] === "Breadcrumbs" ? { exact: true } : undefined
+				}
 			>
 				{children}
 			</Link>

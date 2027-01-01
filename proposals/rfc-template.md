@@ -8,6 +8,7 @@ champion: Name (@github-handle)
 sponsor: Name (@github-handle)
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/XXX
+initiative: null
 created: YYYY-MM-DD
 ---
 

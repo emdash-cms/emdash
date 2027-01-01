@@ -350,6 +350,7 @@ export default async function globalSetup(): Promise<void> {
 	// free via its per-run temp database).
 	if (!TARGET.usesTempDb) {
 		rmSync(join(FIXTURE_DIR, ".wrangler"), { recursive: true, force: true });
+		rmSync(join(FIXTURE_DIR, ".cloudflare"), { recursive: true, force: true });
 	}
 
 	// 2. Start dev server (with marketplace URL injected via env)

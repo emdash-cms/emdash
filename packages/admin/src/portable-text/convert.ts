@@ -13,7 +13,9 @@ import {
 	PORTABLE_TEXT_SPAN_MARK,
 } from "../components/editor/portableTextIdentity.js";
 import { htmlBlockFields } from "../html-block.js";
+import { normalizeAdjacentLinks } from "../internal/portable-text-links.js";
 import { isVideoBlock, videoBlockFields, videoNodeAttrs } from "../internal/video-block.js";
+import { equalJsonValues } from "../lib/json-values.js";
 import { canonicalMediaProviderId, localMediaFileUrl } from "../lib/media-utils.js";
 import {
 	UnsupportedPortableTextMarksError,
@@ -26,6 +28,8 @@ import {
 	proseMirrorTableToPortableText,
 	type PortableTextTableProseMirrorNode,
 } from "../portable-text-table.js";
+
+export { equalJsonValues } from "../lib/json-values.js";
 
 interface PortableTextSpan {
 	_type: "span";
@@ -71,6 +75,16 @@ interface PortableTextImageBlock {
 	alignment?: "left" | "center" | "right" | "wide" | "full";
 	/** `{ href, blank? }` from the editor, or a legacy bare string from WordPress imports */
 	link?: string | { href: string; blank?: boolean };
+	/** Image shown instead of this one in a dark color scheme */
+	darkVariant?: ImageDarkVariant;
+}
+
+interface ImageDarkVariant {
+	asset: { _ref: string; url?: string; provider?: string };
+	width?: number;
+	height?: number;
+	blurhash?: string;
+	dominantColor?: string;
 }
 
 interface PortableTextCodeBlock {
@@ -245,6 +259,56 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * The editor attribute for an image's stored `darkVariant`, or `null` when
+ * there is none. Accepts the MediaValue asset that seeded `$media` stores.
+ * Keep in sync with `imageDarkVariantToAttrs` in core's content converters.
+ */
+function imageDarkVariantToAttrs(value: unknown): Record<string, unknown> | null {
+	if (!isRecord(value) || !isRecord(value.asset)) return null;
+	const { asset, width, height } = resolveImageMedia(value);
+	const provider = canonicalMediaProviderId(asset.provider);
+	const src =
+		asset.url ??
+		(provider === "local" && asset._ref ? `/_emdash/api/media/file/${asset._ref}` : "");
+	if (!asset._ref && !src) return null;
+	const blurhash = attrStr(value.blurhash) ?? attrStr(value.asset.blurhash);
+	const dominantColor = attrStr(value.dominantColor) ?? attrStr(value.asset.dominantColor);
+	return {
+		src,
+		...(asset._ref ? { mediaId: asset._ref } : {}),
+		...(provider ? { provider } : {}),
+		...(attrNum(width) ? { width } : {}),
+		...(attrNum(height) ? { height } : {}),
+		...(blurhash ? { blurhash } : {}),
+		...(dominantColor ? { dominantColor } : {}),
+	};
+}
+
+/** The stored `darkVariant` for an editor attribute, or `undefined` when there is none. */
+function imageDarkVariantFromAttrs(value: unknown): ImageDarkVariant | undefined {
+	if (!isRecord(value)) return undefined;
+	const src = attrStr(value.src);
+	const mediaId = attrStr(value.mediaId);
+	if (!src && !mediaId) return undefined;
+	const provider = attrStr(value.provider);
+	const width = attrNum(value.width);
+	const height = attrNum(value.height);
+	const blurhash = attrStr(value.blurhash);
+	const dominantColor = attrStr(value.dominantColor);
+	return {
+		asset: {
+			_ref: mediaId ?? "",
+			...(src ? { url: src } : {}),
+			...(provider && provider !== "local" ? { provider } : {}),
+		},
+		...(width ? { width } : {}),
+		...(height ? { height } : {}),
+		...(blurhash ? { blurhash } : {}),
+		...(dominantColor ? { dominantColor } : {}),
+	};
+}
+
 function attrsWithPortableTextKey(
 	attrs: Record<string, unknown> | undefined,
 	key: string,
@@ -349,25 +413,6 @@ export function withoutTrailingParagraph(doc: { content: unknown[] }): unknown[]
 	return doc.content.length > 1 && last && isUnkeyedEmptyParagraph(last)
 		? doc.content.slice(0, -1)
 		: doc.content;
-}
-
-export function equalJsonValues(left: unknown, right: unknown): boolean {
-	if (Object.is(left, right)) return true;
-	if (Array.isArray(left) || Array.isArray(right)) {
-		return (
-			Array.isArray(left) &&
-			Array.isArray(right) &&
-			left.length === right.length &&
-			left.every((value, index) => equalJsonValues(value, right[index]))
-		);
-	}
-	if (!isRecord(left) || !isRecord(right)) return false;
-	const leftKeys = Object.keys(left).filter((key) => left[key] !== undefined);
-	const rightKeys = Object.keys(right).filter((key) => right[key] !== undefined);
-	return (
-		leftKeys.length === rightKeys.length &&
-		leftKeys.every((key) => Object.hasOwn(right, key) && equalJsonValues(left[key], right[key]))
-	);
 }
 
 const MAX_ORDERED_LIST_START = 2_147_483_647;
@@ -722,6 +767,7 @@ function convertPMNode(
 			const provider = attrStr(attrs.provider);
 			const blurhash = attrStr(attrs.blurhash);
 			const dominantColor = attrStr(attrs.dominantColor);
+			const darkVariant = imageDarkVariantFromAttrs(attrs.darkVariant);
 			const title = attrStr(attrs.title);
 			const caption = Object.hasOwn(attrs, "caption")
 				? (attrStr(attrs.caption) ?? (title ? "" : undefined))
@@ -762,6 +808,7 @@ function convertPMNode(
 				displayHeight: attrNum(attrs.displayHeight),
 				alignment: attrStr(attrs.alignment) as PortableTextImageBlock["alignment"],
 				link,
+				...(darkVariant ? { darkVariant } : {}),
 			};
 		}
 
@@ -1014,7 +1061,18 @@ function convertInlineContent(
 		});
 	}
 
-	return { children, markDefs };
+	return {
+		children,
+		markDefs: normalizeAdjacentLinks(
+			children,
+			markDefs,
+			new Set(
+				typedNodes.flatMap((node) =>
+					portableTextMarkDefsFromMarks(node.marks).map((def) => def._key),
+				),
+			),
+		),
+	};
 }
 
 function convertMark(
@@ -1247,16 +1305,27 @@ function convertPTBlock(
 				const title = typeof malformed.title === "string" ? malformed.title : "";
 				return {
 					type: "image",
-					attrs: {
-						src: typeof malformed.url === "string" ? malformed.url : "",
-						alt: typeof malformed.alt === "string" ? malformed.alt : "",
-						title,
-						caption: Object.hasOwn(malformed, "caption")
-							? typeof malformed.caption === "string"
-								? malformed.caption
-								: ""
-							: title,
-					},
+					attrs: attrsWithPortableTextKey(
+						{
+							src: typeof malformed.url === "string" ? malformed.url : "",
+							alt: typeof malformed.alt === "string" ? malformed.alt : "",
+							title,
+							caption: Object.hasOwn(malformed, "caption")
+								? typeof malformed.caption === "string"
+									? malformed.caption
+									: ""
+								: title,
+							width: attrNum(malformed.width),
+							height: attrNum(malformed.height),
+							blurhash: attrStr(malformed.blurhash) ?? null,
+							dominantColor: attrStr(malformed.dominantColor) ?? null,
+							displayWidth: attrNum(malformed.displayWidth),
+							displayHeight: attrNum(malformed.displayHeight),
+							alignment: attrStr(malformed.alignment),
+							link: normalizeImageLink(malformed.link),
+						},
+						block._key,
+					),
 				};
 			}
 			const imageBlock = block;
@@ -1280,7 +1349,7 @@ function convertPTBlock(
 				type: "image",
 				attrs: attrsWithPortableTextKey(
 					{
-						src: asset.url || `/_emdash/api/media/file/${asset._ref}`,
+						src: asset.url || localMediaFileUrl(asset._ref),
 						alt: alt || "",
 						title: imageBlock.title || "",
 						caption: Object.hasOwn(imageBlock, "caption")
@@ -1296,6 +1365,7 @@ function convertPTBlock(
 						displayHeight: imageBlock.displayHeight,
 						alignment: imageBlock.alignment,
 						link: normalizeImageLink(imageBlock.link),
+						darkVariant: imageDarkVariantToAttrs(imageBlock.darkVariant),
 					},
 					block._key,
 				),
