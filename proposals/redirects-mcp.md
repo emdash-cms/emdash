@@ -30,8 +30,8 @@ A client asks for the ten most frequently requested missing paths.
 
 ```json
 {
-  "name": "redirect_404_summary",
-  "arguments": { "limit": 10 }
+	"name": "redirect_404_summary",
+	"arguments": { "limit": 10 }
 }
 ```
 
@@ -39,8 +39,8 @@ An example item is `{ "path": "/old-events", "count": 42, "lastSeen": "2026-11-1
 
 ```json
 {
-  "name": "redirect_create",
-  "arguments": { "source": "/old-events", "destination": "/events", "type": 301 }
+	"name": "redirect_create",
+	"arguments": { "source": "/old-events", "destination": "/events", "type": 301 }
 }
 ```
 
@@ -48,8 +48,8 @@ If the search instead finds a disabled 301 from `/old-events` to `/events`, insp
 
 ```json
 {
-  "name": "redirect_update",
-  "arguments": { "id": "rule-17", "_rev": "example-revision", "enabled": true }
+	"name": "redirect_update",
+	"arguments": { "id": "rule-17", "_rev": "example-revision", "enabled": true }
 }
 ```
 
@@ -70,14 +70,14 @@ Redirect deletion, bulk operations, automatic redirect suggestions or creation f
 
 Register the six core tools through the server's standard MCP response wrapper.
 
-| Tool | Arguments | Successful payload | Handler |
-| --- | --- | --- | --- |
-| `redirect_list` | Optional `limit`, `cursor`, `search`, `group`, `enabled`, `auto` | `{ items: Redirect[], nextCursor? }` | `handleRedirectList` |
-| `redirect_get` | Non-empty `id` | `{ item: Redirect, _rev }` | Existing versioned redirect lookup |
-| `redirect_create` | `source` and optional `destination`, `type`, `enabled`, `groupName` | `{ item: Redirect }` | `handleRedirectCreate` |
-| `redirect_update` | `id`, `_rev` and at least one of `source`, `destination`, `type`, `enabled`, `groupName` | `{ item: Redirect }` | `handleRedirectUpdate` |
-| `redirect_404_list` | Optional `limit`, `cursor`, `search` | `{ items: [{ path, createdAt }], nextCursor?, notFoundLog: boolean }` | `handleNotFoundList` |
-| `redirect_404_summary` | Optional `limit` | `{ items: [{ path, count, lastSeen }], notFoundLog: boolean }` | `handleNotFoundSummary` |
+| Tool                   | Arguments                                                                                | Successful payload                                                    | Handler                            |
+| ---------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------- |
+| `redirect_list`        | Optional `limit`, `cursor`, `search`, `group`, `enabled`, `auto`                         | `{ items: Redirect[], nextCursor? }`                                  | `handleRedirectList`               |
+| `redirect_get`         | Non-empty `id`                                                                           | `{ item: Redirect, _rev }`                                            | Existing versioned redirect lookup |
+| `redirect_create`      | `source` and optional `destination`, `type`, `enabled`, `groupName`                      | `{ item: Redirect }`                                                  | `handleRedirectCreate`             |
+| `redirect_update`      | `id`, `_rev` and at least one of `source`, `destination`, `type`, `enabled`, `groupName` | `{ item: Redirect }`                                                  | `handleRedirectUpdate`             |
+| `redirect_404_list`    | Optional `limit`, `cursor`, `search`                                                     | `{ items: [{ path, createdAt }], nextCursor?, notFoundLog: boolean }` | `handleNotFoundList`               |
+| `redirect_404_summary` | Optional `limit`                                                                         | `{ items: [{ path, count, lastSeen }], notFoundLog: boolean }`        | `handleNotFoundSummary`            |
 
 Use the existing filter semantics, ordering, and opaque cursor format. `limit` is an integer from 1 to 100 and defaults to 50 for both lists and the summary. The two paginated tools accept cursors up to 2,048 characters and return `nextCursor` only when another page is available. The MCP inputs use JSON booleans for `enabled` and `auto`. `Redirect` uses the existing REST record schema, including the rule's status in `type`, flags, group, and hit counters. The `redirect_list` response contains only the page and its cursor. [Redirect schemas](https://github.com/emdash-cms/emdash/blob/f0c28ef5e6c7f18662f279ff92f2657f6a9c2613/packages/core/src/api/schemas/redirects.ts)
 
