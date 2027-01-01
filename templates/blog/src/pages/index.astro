@@ -25,7 +25,6 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
 // Trim the lookahead post used to detect overflow
 const visiblePosts = posts.slice(0, POSTS_PER_PAGE);
-const hasMorePosts = posts.length > POSTS_PER_PAGE;
 
 // Find the first post with a featured image for the hero
 const featuredPost = visiblePosts.find((p) => p.data.featured_image);
@@ -35,6 +34,7 @@ const featuredIndex = featuredPost ? visiblePosts.indexOf(featuredPost) : -1;
 const gridPosts = visiblePosts
 	.filter((_, i) => i !== featuredIndex)
 	.slice(0, 6);
+const hasMorePosts = posts.length > gridPosts.length + (featuredPost ? 1 : 0);
 
 // Single batched query for tags across the featured post + grid posts.
 // Avoids the N+1 pattern of calling getEntryTerms() per entry.
