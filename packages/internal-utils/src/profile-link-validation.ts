@@ -126,8 +126,8 @@ export function validateProfileLinkValue(
 	if (platform === "mastodon") {
 		const instance = cleanHandle.slice(cleanHandle.indexOf("@") + 1);
 		try {
-			const parsed = new URL(`https://${instance}`);
-			if (parsed.pathname !== "/" || parsed.search || parsed.hash) {
+			const instanceUrl = new URL(`https://${instance}`);
+			if (instanceUrl.pathname !== "/" || instanceUrl.search || instanceUrl.hash) {
 				return { code: "mastodon-format" };
 			}
 		} catch {

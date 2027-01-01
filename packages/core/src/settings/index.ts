@@ -640,7 +640,7 @@ export async function setSiteSettings(
 				deletions.push(`${SETTINGS_PREFIX}social`);
 			}
 		} else if (key === "identity" && isRecord(value)) {
-			identityPatch = value as SiteIdentityInput;
+			identityPatch = value;
 		} else if (NESTED_SETTING_KEYS.has(key) && isRecord(value)) {
 			nestedPatches.push([key, value]);
 		} else {
@@ -668,7 +668,7 @@ export async function setSiteSettings(
 				const titleKey = `${SETTINGS_PREFIX}title`;
 				const logoKey = `${SETTINGS_PREFIX}logo`;
 				const urlKey = `${SETTINGS_PREFIX}url`;
-				const currentOptions = await transactionOptions.getMany<unknown>([
+				const currentOptions = await transactionOptions.getMany([
 					identityKey,
 					socialKey,
 					titleKey,
@@ -681,7 +681,7 @@ export async function setSiteSettings(
 				const storedTitle = currentOptions.get(titleKey);
 				const storedUrl = currentOptions.get(urlKey);
 				const fallbackIdentity: SiteIdentityInput = isRecord(storedIdentity)
-					? (storedIdentity as SiteIdentityInput)
+					? storedIdentity
 					: {
 							type: "Organization",
 							...(typeof storedTitle === "string" ? { name: storedTitle } : {}),
