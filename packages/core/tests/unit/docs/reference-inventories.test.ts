@@ -41,7 +41,9 @@ describe("documentation reference inventories", () => {
 			(match) => ({ name: match[1], title: match[2]?.trim(), scope: match[3] }),
 		).toSorted((a, b) => a.name.localeCompare(b.name));
 		const serverSource = await readFile(mcpServerSourceUrl, "utf8");
-		const registrations = [...serverSource.matchAll(/server\.registerTool\(\s*"([^"]+)"/g)];
+		const registrations = [
+			...serverSource.matchAll(/(?:server\.registerTool|defineTool)\(\s*"([^"]+)"/g),
+		];
 		const scopes = new Map<string, string>();
 		for (const [index, registration] of registrations.entries()) {
 			const registrationName = registration[1];
