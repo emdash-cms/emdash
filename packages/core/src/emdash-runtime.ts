@@ -2202,21 +2202,31 @@ export class EmDashRuntime {
 
 	/** Apply newer generation-tagged snapshots; callers choose their freshness boundary. */
 	async refreshPluginState(requestedPluginId?: string): Promise<void> {
-		const repo = new PluginStateRepository(this.db);
-		const generation = await repo.getGeneration();
+		const generation = await new PluginStateRepository(this.db).getGeneration();
+		await this.refreshPluginStateIfNeeded(generation, requestedPluginId);
+	}
+
+	private async refreshPluginStateIfNeeded(
+		observed: bigint | PluginStateSnapshot,
+		requestedPluginId?: string,
+	): Promise<boolean> {
+		const generation = typeof observed === "bigint" ? observed : observed.generation;
 		const pending = this.pluginStateSnapshot;
-		if (
+		const needsRefresh =
 			generation > this.appliedPluginGeneration ||
 			(pending && pending.generation > this.appliedPluginGeneration) ||
 			this.pluginPipelineDirty ||
 			(requestedPluginId
 				? this.needsPluginRetry(requestedPluginId)
-				: pending?.states.some((state) => this.needsPluginRetry(state.pluginId)))
-		) {
+				: pending?.states.some((state) => this.needsPluginRetry(state.pluginId)) === true);
+		if (needsRefresh) {
 			await this.withPluginStateLock(async (isCurrentClaim) => {
 				let snapshot = this.pluginStateSnapshot;
 				if (!snapshot || generation > snapshot.generation) {
-					snapshot = await repo.getSnapshot();
+					snapshot =
+						typeof observed === "bigint"
+							? await new PluginStateRepository(this.db).getSnapshot()
+							: observed;
 					if (!isCurrentClaim()) return;
 					if (snapshot.generation < generation) {
 						throw new Error("Plugin snapshot precedes its generation");
@@ -2243,6 +2253,7 @@ export class EmDashRuntime {
 				if (failure?.stateKey === this.pluginStateFingerprint(state)) throw failure.error;
 			}
 		}
+		return needsRefresh;
 	}
 
 	private pluginStateFingerprint(state: PluginState): string {
@@ -7603,12 +7614,26 @@ export class EmDashRuntime {
 		return tools;
 	}
 
+	private async readPluginMcpStates(): Promise<PluginState[]> {
+		const repo = new PluginStateRepository(this.db);
+		try {
+			const snapshot = await repo.getSnapshot();
+			const refreshed = await this.refreshPluginStateIfNeeded(snapshot);
+			// Loading plugins can outlive a consent change. Only reuse this request's
+			// read when the runtime was already current.
+			if (!refreshed && snapshot.generation === this.appliedPluginGeneration) {
+				return snapshot.states;
+			}
+		} catch (error) {
+			if (!isMissingTableError(error))
+				console.error("EmDash: Failed to refresh plugin state:", error);
+		}
+		return repo.getAll();
+	}
+
 	async getEnabledPluginMcpTools() {
-		await this.refreshPluginStateIfReady();
-		const [tools, states] = await Promise.all([
-			this.getPluginMcpTools(),
-			new PluginStateRepository(this.db).getAll(),
-		]);
+		const states = await this.readPluginMcpStates();
+		const tools = await this.getPluginMcpTools();
 		const stateByPlugin = new Map(states.map((state) => [state.pluginId, state]));
 		return tools.filter((tool) => {
 			const state = stateByPlugin.get(tool.pluginId);

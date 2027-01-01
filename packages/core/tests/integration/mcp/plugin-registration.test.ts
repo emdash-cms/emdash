@@ -12,6 +12,77 @@ import { GET as getPlugin } from "../../../src/astro/routes/api/admin/plugins/[i
 import { GET as listPlugins } from "../../../src/astro/routes/api/admin/plugins/index.js";
 import { EmDashRuntime, type SandboxedPluginEntry } from "../../../src/emdash-runtime.js";
 import { adaptSandboxEntry } from "../../../src/plugins/adapt-sandbox-entry.js";
+import { PluginStateRepository } from "../../../src/plugins/state.js";
+import { createTestRuntime } from "../../utils/mcp-runtime.js";
+import { countQueries } from "../../utils/room-notifier.js";
+import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
+
+it.each([
+	{ declared: false, granted: false },
+	{ declared: true, granted: false },
+	{ declared: false, granted: true },
+	{ declared: true, granted: true },
+])(
+	"reads plugin state once on warm discovery (tools declared: $declared, stored grant: $granted)",
+	async ({ declared, granted }) => {
+		const db = await setupTestDatabase();
+		try {
+			const entry = pluginEntry();
+			const plugin = builtPlugin(entry);
+			const original = createTestRuntime(db, { plugins: [plugin] });
+			const tools = await original.getPluginMcpTools();
+			expect(tools).toHaveLength(2);
+			await new PluginStateRepository(db).upsert(entry.id, entry.version, "active", {
+				mcpToolsEnabled: granted,
+				mcpToolsConsent: granted ? original.serializePluginMcpConsent(tools, entry.id) : null,
+			});
+
+			const tracked = countQueries(db);
+			const runtime = createTestRuntime(tracked.db, {
+				plugins: [declared ? plugin : builtPlugin({ ...entry, mcp: undefined })],
+			});
+			const expected = declared && granted ? ["broken", "listEvents"] : [];
+			const list = async () => (await runtime.getEnabledPluginMcpTools()).map((tool) => tool.name);
+			expect(await list()).toEqual(expected);
+			const cold = tracked.count();
+			expect(await list()).toEqual(expected);
+			expect(tracked.count() - cold).toBe(1);
+			expect(cold).toBeLessThanOrEqual(2);
+		} finally {
+			await teardownTestDatabase(db);
+		}
+	},
+);
+
+it("rechecks consent if a grant is revoked during plugin refresh", async () => {
+	const db = await setupTestDatabase();
+	try {
+		const entry = pluginEntry();
+		const repo = new PluginStateRepository(db);
+		let revoke = true;
+		const tracked = db.withPlugin({
+			transformQuery: ({ node }) => node,
+			transformResult: async ({ result }) => {
+				if (revoke) {
+					revoke = false;
+					await repo.upsert(entry.id, entry.version, "active", { mcpToolsConsent: null });
+				}
+				return result;
+			},
+		});
+		const runtime = createTestRuntime(tracked, { plugins: [builtPlugin(entry)] });
+		const tools = await runtime.getPluginMcpTools();
+		expect(tools).toHaveLength(2);
+		await repo.upsert(entry.id, entry.version, "active", {
+			mcpToolsEnabled: true,
+			mcpToolsConsent: runtime.serializePluginMcpConsent(tools, entry.id),
+		});
+		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+		expect(revoke).toBe(false);
+	} finally {
+		await teardownTestDatabase(db);
+	}
+});
 
 function pluginEntry(): SandboxedPluginEntry {
 	return {
@@ -41,6 +112,21 @@ function pluginEntry(): SandboxedPluginEntry {
 	};
 }
 
+function builtPlugin(entry: SandboxedPluginEntry) {
+	return adaptSandboxEntry(
+		{
+			routes: {
+				events: {
+					permission: "content:read",
+					methods: ["POST"],
+					handler: async () => ({}),
+				},
+			},
+		},
+		{ ...entry, entrypoint: "@acme/calendar", format: "standard" },
+	);
+}
+
 describe.each(["sandboxed", "built"] as const)("%s plugin MCP registration", (format) => {
 	let activeRuntime: EmDashRuntime | undefined;
 
@@ -51,18 +137,7 @@ describe.each(["sandboxed", "built"] as const)("%s plugin MCP registration", (fo
 	});
 
 	async function runtimeFor(entry: SandboxedPluginEntry) {
-		const plugin = adaptSandboxEntry(
-			{
-				routes: {
-					events: {
-						permission: "content:read",
-						methods: ["POST"],
-						handler: async () => ({}),
-					},
-				},
-			},
-			{ ...entry, entrypoint: "@acme/calendar", format: "standard" },
-		);
+		const plugin = builtPlugin(entry);
 		activeRuntime = await EmDashRuntime.create({
 			config: { database: { entrypoint: randomUUID(), config: {}, type: "sqlite" } },
 			plugins: format === "built" ? [plugin] : [],
@@ -74,6 +149,26 @@ describe.each(["sandboxed", "built"] as const)("%s plugin MCP registration", (fo
 		});
 		return activeRuntime;
 	}
+
+	it("honors consent changes on the next MCP request", async () => {
+		const entry = pluginEntry();
+		const runtime = await runtimeFor(entry);
+		const repo = new PluginStateRepository(runtime.db);
+		const tools = await runtime.getPluginMcpTools();
+		const consent = runtime.serializePluginMcpConsent(tools, entry.id);
+
+		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+		await repo.upsert(entry.id, entry.version, "active", {
+			mcpToolsEnabled: true,
+			mcpToolsConsent: consent,
+		});
+		expect((await runtime.getEnabledPluginMcpTools()).map((tool) => tool.name)).toEqual([
+			"broken",
+			"listEvents",
+		]);
+		await repo.upsert(entry.id, entry.version, "active", { mcpToolsConsent: null });
+		expect(await runtime.getEnabledPluginMcpTools()).toEqual([]);
+	});
 
 	it.each(["inputSchema", "outputSchema"] as const)(
 		"keeps other tools available after an unreadable %s",
