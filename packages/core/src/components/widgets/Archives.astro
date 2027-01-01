@@ -1,7 +1,7 @@
 ---
 import { localePathPrefix } from "../../i18n/resolve.js";
 import { getPublishedDates } from "../../query.js";
-import { groupEntriesByPublishedAt } from "../../widgets/archives.js";
+import { groupPublishedDates } from "../../widgets/archives.js";
 
 interface Props {
 	type?: "monthly" | "yearly";
@@ -15,10 +15,7 @@ const locale = Astro.currentLocale;
 const { dates } = await getPublishedDates("posts", { locale });
 const localePrefix = await localePathPrefix(locale);
 
-const archiveList = groupEntriesByPublishedAt(
-	dates.map((publishedAt) => ({ data: { publishedAt } })),
-	{ type, limit },
-);
+const archiveList = groupPublishedDates(dates, { type, limit });
 ---
 
 <ul class="widget-archives">

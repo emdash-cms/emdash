@@ -27,42 +27,44 @@ export function groupEntriesByPublishedAt(
 	entries: Array<{ data: { publishedAt?: unknown } }>,
 	options: { type?: ArchiveGroupType; limit?: number } = {},
 ): ArchiveGroup[] {
-	const type = options.type ?? "monthly";
-	const limit = options.limit ?? 12;
-	const archives = new Map<string, { date: Date; count: number; url: string }>();
+	return groupPublishedDates(
+		entries.map((entry) => entry.data.publishedAt),
+		options,
+	);
+}
 
-	for (const entry of entries) {
-		const date = toPublishedDate(entry.data.publishedAt);
+export function groupPublishedDates(
+	dates: readonly unknown[],
+	options: { type?: ArchiveGroupType; limit?: number } = {},
+): ArchiveGroup[] {
+	const limit = options.limit ?? 12;
+	if (limit === 0) return [];
+	const archives = new Map<number, { date: Date; count: number }>();
+	const yearly = options.type === "yearly";
+
+	for (const value of dates) {
+		const date = toPublishedDate(value);
 		if (!date) continue;
 
-		let key: string;
-		let url: string;
-
-		if (type === "yearly") {
-			const year = date.getFullYear();
-			key = `${year}`;
-			url = `/archives/${year}`;
-		} else {
-			const year = date.getFullYear();
-			const month = date.getMonth() + 1;
-			key = `${year}-${month.toString().padStart(2, "0")}`;
-			url = `/archives/${year}/${month.toString().padStart(2, "0")}`;
-		}
-
+		const year = date.getFullYear();
+		const key = yearly ? year : year * 12 + date.getMonth();
 		const existing = archives.get(key);
 		if (existing) {
 			existing.count++;
-		} else {
-			archives.set(key, { date, count: 1, url });
+		} else if (limit < 0 || archives.size < limit) {
+			// A later entry can still belong to a visible group.
+			archives.set(key, { date, count: 1 });
 		}
 	}
 
-	return [...archives.values()].slice(0, limit).map(({ date, count, url }) => ({
-		label:
-			type === "yearly"
-				? `${date.getFullYear()}`
-				: date.toLocaleDateString("en-US", { year: "numeric", month: "long" }),
-		count,
-		url,
-	}));
+	return [...archives.values()].slice(0, limit).map(({ date, count }) => {
+		const year = date.getFullYear();
+		if (yearly) return { label: String(year), count, url: `/archives/${year}` };
+		const month = date.getMonth() + 1;
+		return {
+			label: date.toLocaleDateString("en-US", { year: "numeric", month: "long" }),
+			count,
+			url: `/archives/${year}/${month.toString().padStart(2, "0")}`,
+		};
+	});
 }

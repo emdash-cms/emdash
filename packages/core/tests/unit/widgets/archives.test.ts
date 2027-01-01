@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { groupEntriesByPublishedAt } from "../../../src/widgets/archives.js";
+import { groupEntriesByPublishedAt, groupPublishedDates } from "../../../src/widgets/archives.js";
 
 function entry(publishedAt: unknown) {
 	return { data: { publishedAt } };
@@ -98,5 +98,34 @@ describe("groupEntriesByPublishedAt", () => {
 
 		expect(groups).toHaveLength(2);
 		expect(groups.map((group) => group.url)).toEqual(["/archives/2026/01", "/archives/2026/02"]);
+	});
+});
+
+describe("groupPublishedDates", () => {
+	it("keeps local calendar boundaries when timestamps include offsets", () => {
+		const values = ["2026-03-31T23:30:00Z", "2026-04-01T00:30:00+02:00", "2025-12-31T23:30:00Z"];
+		for (const value of values) {
+			const date = new Date(value);
+			const year = date.getFullYear();
+			const month = String(date.getMonth() + 1).padStart(2, "0");
+			expect(groupPublishedDates([value])[0]?.url).toBe(`/archives/${year}/${month}`);
+			expect(groupPublishedDates([value], { type: "yearly" })[0]?.url).toBe(`/archives/${year}`);
+		}
+	});
+
+	it("counts non-adjacent dates after reaching the display limit", () => {
+		const dates = [
+			null,
+			"invalid",
+			new Date(2026, 11, 1),
+			new Date(2027, 0, 1),
+			new Date(2026, 11, 2),
+		];
+		expect(groupPublishedDates(dates, { limit: 1 })).toEqual([
+			{ label: "December 2026", count: 2, url: "/archives/2026/12" },
+		]);
+		expect(groupPublishedDates(dates, { type: "yearly", limit: -1 })).toEqual([
+			{ label: "2026", count: 2, url: "/archives/2026" },
+		]);
 	});
 });
