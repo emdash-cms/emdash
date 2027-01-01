@@ -79,6 +79,14 @@ async function executeMenuWrite(
 	});
 }
 
+// On PostgreSQL, replacements and deletes must lock the menu before any items.
+// A root append uses the same lock so the next statement sees the committed items.
+async function requireMenuForWrite(db: Kysely<Database>, menuId: string): Promise<void> {
+	const query = db.selectFrom("_emdash_menus").select("id").where("id", "=", menuId);
+	const menu = await (isPostgres(db) ? query.forNoKeyUpdate() : query).executeTakeFirst();
+	if (!menu) throw new MenuGoneError(menuId);
+}
+
 function insertItemRows(target: Kysely<Database>, rows: Insertable<MenuItemTable>[]) {
 	const first = rows[0];
 	if (!first) return [];
@@ -526,13 +534,19 @@ export class MenuRepository {
 	 * the same way before and after the migration.
 	 */
 	async delete(id: string): Promise<boolean> {
-		const existing = await this.findById(id);
-		if (!existing) return false;
-
-		await executeMenuWrite(this.db, (target) => [
-			target.deleteFrom("_emdash_menu_items").where("menu_id", "=", id),
-			target.deleteFrom("_emdash_menus").where("id", "=", id),
-		]);
+		try {
+			await executeMenuWrite(
+				this.db,
+				(target) => [
+					target.deleteFrom("_emdash_menu_items").where("menu_id", "=", id),
+					target.deleteFrom("_emdash_menus").where("id", "=", id),
+				],
+				(target) => requireMenuForWrite(target, id),
+			);
+		} catch (error) {
+			if (error instanceof MenuGoneError) return false;
+			throw error;
+		}
 		invalidateMenuObjectCache();
 		return true;
 	}
@@ -590,37 +604,27 @@ export class MenuRepository {
 			await validateItemParents(this.db, menuId, [{ id, parentId: input.parentId }], id);
 		}
 		const insert = (db: Kysely<Database>) =>
-			db
-				.insertInto("_emdash_menu_items")
-				.values({
-					id,
-					menu_id: menuId,
-					parent_id: input.parentId ?? null,
-					sort_order: input.sortOrder ?? nextItemOrder(db, menuId, input.parentId),
-					type: input.type,
-					reference_collection: input.referenceCollection ?? null,
-					reference_id: input.referenceId ?? null,
-					custom_url: input.customUrl ?? null,
-					label: input.label,
-					title_attr: input.titleAttr ?? null,
-					target: input.target ?? null,
-					css_classes: input.cssClasses ?? null,
-					locale,
-					translation_group: id,
-				})
-				.execute();
+			db.insertInto("_emdash_menu_items").values({
+				id,
+				menu_id: menuId,
+				parent_id: input.parentId ?? null,
+				sort_order: input.sortOrder ?? nextItemOrder(db, menuId, input.parentId),
+				type: input.type,
+				reference_collection: input.referenceCollection ?? null,
+				reference_id: input.referenceId ?? null,
+				custom_url: input.customUrl ?? null,
+				label: input.label,
+				title_attr: input.titleAttr ?? null,
+				target: input.target ?? null,
+				css_classes: input.cssClasses ?? null,
+				locale,
+				translation_group: id,
+			});
 
 		if (input.sortOrder === undefined && isPostgres(this.db)) {
-			// Lock the row shared by siblings before reading their maximum position.
-			// Locking the menu for a submenu would invert the item-first order of setItems.
-			await withTransaction(this.db, async (trx) => {
+			const created = await withTransaction(this.db, async (trx) => {
 				if (input.parentId == null) {
-					await trx
-						.selectFrom("_emdash_menus")
-						.select("id")
-						.where("id", "=", menuId)
-						.forNoKeyUpdate()
-						.executeTakeFirstOrThrow();
+					await requireMenuForWrite(trx, menuId);
 				} else {
 					const parent = await trx
 						.selectFrom("_emdash_menu_items")
@@ -631,12 +635,13 @@ export class MenuRepository {
 						.executeTakeFirst();
 					if (!parent) throw new MenuItemParentError("Parent item must exist in the same menu");
 				}
-				await insert(trx);
+				return insert(trx).returningAll().executeTakeFirstOrThrow();
 			});
-		} else {
-			await insert(this.db);
+			invalidateMenuObjectCache();
+			return rowToMenuItem(created);
 		}
 
+		await insert(this.db).execute();
 		invalidateMenuObjectCache();
 
 		const row = await this.db
@@ -790,19 +795,7 @@ export class MenuRepository {
 					.set({ updated_at: new Date().toISOString() })
 					.where("id", "=", menuId),
 			],
-			// The handler resolved the menu before this call; if a concurrent
-			// menu_delete landed in between, inserting new items would
-			// silently orphan them. On SQLite the FK from migration 005 was
-			// removed by migration 036 and not restored, so nothing at the
-			// schema level stops the orphans.
-			async (target) => {
-				const stillThere = await target
-					.selectFrom("_emdash_menus")
-					.select("id")
-					.where("id", "=", menuId)
-					.executeTakeFirst();
-				if (!stillThere) throw new MenuGoneError(menuId);
-			},
+			(target) => requireMenuForWrite(target, menuId),
 		);
 
 		invalidateMenuObjectCache();

@@ -12,6 +12,7 @@ import { sql } from "kysely";
 import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handleMenuItemCreate } from "../../../src/api/handlers/menus.js";
 import {
 	MenuGoneError,
 	MenuItemParentError,
@@ -428,6 +429,19 @@ describeEachDialect("MenuRepository.create() with translationOf", (dialect) => {
 	});
 });
 
+async function waitForBlockedWriter(db: Kysely<Database>, pid: number) {
+	await vi.waitFor(
+		async () => {
+			const waiting = await sql`
+				SELECT pid FROM pg_stat_activity
+				WHERE ${pid}::int = ANY(pg_blocking_pids(pid))
+			`.execute(db);
+			expect(waiting.rows.length).toBeGreaterThan(0);
+		},
+		{ timeout: 3000, interval: 10 },
+	);
+}
+
 describeEachDialect("MenuRepository createItem() default sortOrder", (dialect) => {
 	let ctx: DialectTestContext;
 	let repo: MenuRepository;
@@ -475,6 +489,71 @@ describeEachDialect("MenuRepository createItem() default sortOrder", (dialect) =
 	});
 
 	it.skipIf(dialect !== "postgres")(
+		"replaces a root item appended by an overlapping transaction",
+		async () => {
+			const menu = await repo.create({ name: "primary", label: "Primary" });
+			const item = (label: string) => ({ type: "custom" as const, label, customUrl: "/" });
+			await repo.createItem(menu.id, menu.locale, item("Original"));
+
+			let replacement: Promise<{ itemCount: number }> | undefined;
+			await ctx.db.transaction().execute(async (trx) => {
+				const writer = await sql<{ pid: number }>`select pg_backend_pid() as pid`.execute(trx);
+				await new MenuRepository(trx).createItem(menu.id, menu.locale, item("Appended"));
+				replacement = repo.setItems(menu.id, menu.locale, [item("First"), item("Second")]);
+				await waitForBlockedWriter(ctx.db, writer.rows[0]!.pid);
+			});
+			expect(await replacement).toEqual({ itemCount: 2 });
+			const items = await repo.findItems(menu.id);
+			expect(items.map(({ label, sortOrder }) => [label, sortOrder])).toEqual([
+				["First", 0],
+				["Second", 1],
+			]);
+		},
+	);
+
+	it.skipIf(dialect !== "postgres")(
+		"lets a replacement finish before deleting the same menu",
+		async () => {
+			const menu = await repo.create({ name: "primary", label: "Primary" });
+			const item = { type: "custom" as const, label: "Original", customUrl: "/" };
+			await repo.createItem(menu.id, menu.locale, item);
+
+			let deletion: Promise<unknown> | undefined;
+			await ctx.db.transaction().execute(async (trx) => {
+				const writer = await sql<{ pid: number }>`select pg_backend_pid() as pid`.execute(trx);
+				const writerRepo = new MenuRepository(trx);
+				await writerRepo.createItem(menu.id, menu.locale, { ...item, label: "Appended" });
+				deletion = repo.delete(menu.id).catch((error: unknown) => error);
+				await waitForBlockedWriter(ctx.db, writer.rows[0]!.pid);
+				await writerRepo.setItems(menu.id, menu.locale, [{ ...item, label: "Replacement" }]);
+			});
+			expect(await deletion).toBe(true);
+			expect(await repo.findById(menu.id)).toBeNull();
+			expect(await repo.findItems(menu.id)).toEqual([]);
+		},
+	);
+
+	it.skipIf(dialect !== "postgres")(
+		"reports a missing menu when a root append waits for its deletion",
+		async () => {
+			const menu = await repo.create({ name: "primary", label: "Primary" });
+			let append: ReturnType<typeof handleMenuItemCreate> | undefined;
+			await ctx.db.transaction().execute(async (trx) => {
+				const writer = await sql<{ pid: number }>`select pg_backend_pid() as pid`.execute(trx);
+				await new MenuRepository(trx).delete(menu.id);
+				append = handleMenuItemCreate(ctx.db, menu.name, {
+					type: "custom",
+					label: "New",
+					customUrl: "/",
+				});
+				await waitForBlockedWriter(ctx.db, writer.rows[0]!.pid);
+			});
+			expect(await append).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
+			expect(await repo.findItems(menu.id)).toEqual([]);
+		},
+	);
+
+	it.skipIf(dialect !== "postgres")(
 		"lets a menu replacement finish while a child append waits on its parent",
 		async () => {
 			const menu = await repo.create({ name: "primary", label: "Primary" });
@@ -498,16 +577,7 @@ describeEachDialect("MenuRepository createItem() default sortOrder", (dialect) =
 						parentId: parent.id,
 					})
 					.catch((error: unknown) => error);
-				await vi.waitFor(
-					async () => {
-						const waiting = await sql`
-							SELECT pid FROM pg_stat_activity
-							WHERE ${writer!.pid}::int = ANY(pg_blocking_pids(pid))
-						`.execute(ctx.db);
-						expect(waiting.rows.length).toBeGreaterThan(0);
-					},
-					{ timeout: 3000, interval: 10 },
-				);
+				await waitForBlockedWriter(ctx.db, writer!.pid);
 				await trx
 					.updateTable("_emdash_menus")
 					.set({ updated_at: new Date().toISOString() })
