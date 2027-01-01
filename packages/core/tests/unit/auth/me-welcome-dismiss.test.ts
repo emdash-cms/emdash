@@ -73,7 +73,7 @@ describe("GET/POST /_emdash/api/auth/me – welcome dismiss", () => {
 		expect(staleSession.get).not.toHaveBeenCalled();
 	});
 
-	it("redacts playground user lookup failures", async () => {
+	it("returns an error when the current user lookup fails", async () => {
 		const user = await userRepo.create({
 			email: "scott@example.com",
 			name: "Scott",
@@ -83,7 +83,7 @@ describe("GET/POST /_emdash/api/auth/me – welcome dismiss", () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 
 		const response = await GET({
-			locals: { emdash: { db }, user, __playgroundDb: db },
+			locals: { emdash: { db }, user },
 		} as unknown as Parameters<typeof GET>[0]);
 
 		expect(response.status).toBe(500);

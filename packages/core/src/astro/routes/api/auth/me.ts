@@ -36,9 +36,7 @@ export const GET: APIRoute = async ({ locals }) => {
 				profileLinks = persistedUser.profileLinks;
 			}
 		} catch (error) {
-			if (locals.__playgroundDb) {
-				return handleError(error, "Failed to fetch current user", "CURRENT_USER_ERROR");
-			}
+			return handleError(error, "Failed to fetch current user", "CURRENT_USER_ERROR");
 		}
 	}
 
