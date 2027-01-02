@@ -219,7 +219,7 @@ describe("EmDashHead", () => {
 		expect(html).toContain(
 			'<link rel="alternate" href="https://example.com/blog/post" hreflang="x-default">',
 		);
-		expect(executedSql).toHaveLength(4);
+		expect(executedSql).toHaveLength(3);
 	});
 
 	it("keeps a plugin locale and fills missing locales from core", async () => {
@@ -233,7 +233,7 @@ describe("EmDashHead", () => {
 		expect(html).toContain(
 			'<link rel="alternate" href="https://example.com/blog/post" hreflang="x-default">',
 		);
-		expect(executedSql).toHaveLength(4);
+		expect(executedSql).toHaveLength(3);
 	});
 
 	it("queries when x-default is missing", async () => {
@@ -246,7 +246,7 @@ describe("EmDashHead", () => {
 		expect(html).toContain(
 			'<link rel="alternate" href="https://example.com/blog/post" hreflang="x-default">',
 		);
-		expect(executedSql).toHaveLength(4);
+		expect(executedSql).toHaveLength(3);
 	});
 
 	it.each([
@@ -263,7 +263,7 @@ describe("EmDashHead", () => {
 		expect(html).toContain(
 			'<link rel="alternate" href="https://example.com/blog/post-fr" hreflang="fr">',
 		);
-		expect(executedSql).toHaveLength(4);
+		expect(executedSql).toHaveLength(3);
 	});
 
 	it("fills a legacy locale alias unless the plugin overrides it too", async () => {
@@ -282,7 +282,7 @@ describe("EmDashHead", () => {
 		expect(html).toContain(
 			'<link rel="alternate" href="https://example.com/blog/post-fr" hreflang="fr-FR">',
 		);
-		expect(executedSql).toHaveLength(4);
+		expect(executedSql).toHaveLength(3);
 
 		const overridden = await renderContent([
 			...contributions,
@@ -301,7 +301,7 @@ describe("EmDashHead", () => {
 
 		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
 		await renderContent([]);
-		expect(executedSql).toHaveLength(4);
+		expect(executedSql).toHaveLength(3);
 		executedSql = [];
 		await render({ url: "https://example.com" }, runtimeWithPluginMetadata([]));
 		expect(executedSql).toHaveLength(0);
