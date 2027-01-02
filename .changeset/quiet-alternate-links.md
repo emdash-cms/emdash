@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Reduces database round trips when `EmDashHead` generates alternate language links for multilingual content.
+Reduces database round trips when `EmDashHead` or `getHreflangAlternates()` generates alternate language links for multilingual content.
