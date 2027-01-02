@@ -30,31 +30,28 @@ import type { Database } from "../database/types.js";
 import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
 import { resolveLocalizedContentRoutePath } from "../i18n/resolve.js";
 import { requestCached } from "../request-cache.js";
-import { getCollectionInfoWithDb } from "../schema/query.js";
 import { getSiteSettingsWithDb } from "../settings/index.js";
 
 const ABSOLUTE_URL_RE = /^https?:\/\//i;
 
-/**
- * IDs of variants flagged `noindex` in the SEO panel. Entries without
- * an `_emdash_seo` row are indexable by default (same as the sitemap).
- * The id list is bounded by the number of configured locales, so no
- * chunking is needed.
- */
-async function findNoindexIds(
-	db: Kysely<Database>,
-	collection: string,
-	ids: string[],
-): Promise<Set<string>> {
-	if (ids.length === 0) return new Set();
+async function getHreflangMetadata(db: Kysely<Database>, collection: string, ids: string[]) {
+	// Anchor both joins on the requested slug so a missing pattern row cannot hide noindex flags.
 	const rows = await db
-		.selectFrom("_emdash_seo")
-		.select("content_id")
-		.where("collection", "=", collection)
-		.where("content_id", "in", ids)
-		.where("seo_no_index", "=", 1)
+		.selectFrom(db.selectNoFrom((eb) => eb.val(collection).as("slug")).as("requested"))
+		.leftJoin("_emdash_collections as c", "c.slug", "requested.slug")
+		.leftJoin("_emdash_seo as seo", (join) =>
+			join
+				.onRef("seo.collection", "=", "requested.slug")
+				.on("seo.content_id", "in", ids)
+				.on("seo.seo_no_index", "=", 1),
+		)
+		.select(["c.url_pattern", "seo.content_id"])
 		.execute();
-	return new Set(rows.map((r) => r.content_id));
+	const noindexIds = new Set<string>();
+	for (const row of rows) {
+		if (row.content_id !== null) noindexIds.add(row.content_id);
+	}
+	return { urlPattern: rows[0]?.url_pattern ?? null, noindexIds };
 }
 
 /** A single alternate link, ready to render as `<link rel="alternate">`. */
@@ -151,16 +148,13 @@ export async function getHreflangAlternatesWithDb(
 	// discoverable. When the requested entry itself is noindex, emit
 	// nothing: a page opting out of indexing shouldn't announce an
 	// hreflang set.
-	const noindexIds = await findNoindexIds(
+	const { urlPattern, noindexIds } = await getHreflangMetadata(
 		db,
 		collection,
 		published.map((v) => v.id),
 	);
 	if (noindexIds.has(item.id)) return [];
 	published = published.filter((v) => !noindexIds.has(v.id));
-
-	const info = await getCollectionInfoWithDb(db, collection);
-	const urlPattern = info?.urlPattern ?? null;
 
 	const resolved: Array<{ locale: string; href: string }> = [];
 	for (const variant of published) {
