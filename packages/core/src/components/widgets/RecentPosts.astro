@@ -1,7 +1,12 @@
 ---
 import { getEmDashCollection } from "../../query.js";
 import { getI18nConfig } from "../../i18n/config.js";
-import { localePathPrefix } from "../../i18n/resolve.js";
+import {
+	getHostTrailingSlash,
+	localePathPrefix,
+	resolveContentRoutePath,
+} from "../../i18n/resolve.js";
+import { getCollectionInfo } from "../../schema/query.js";
 import { getSiteSettings } from "../../settings/index.js";
 import { sanitizeHref } from "../../utils/url.js";
 import EmDashImage from "../EmDashImage.astro";
@@ -17,20 +22,25 @@ interface Props {
 	count?: number;
 	showThumbnails?: boolean;
 	showDate?: boolean;
-	/** URL template for post links, e.g. "/blog/:slug" (tokens: :collection, :id, :slug, :path) */
+	/**
+	 * URL template for post links, e.g. "/blog/:slug" (tokens: :collection, :id, :slug, :path).
+	 * Defaults to the posts collection's URL pattern.
+	 */
 	urlTemplate?: string;
 }
 
 const { count = 5, showThumbnails = false, showDate = true, urlTemplate } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const [{ entries: posts }, settings] = await Promise.all([
+const [{ entries: posts }, settings, collection, trailingSlash] = await Promise.all([
 	getEmDashCollection("posts", {
 		limit: count,
 		orderBy: { published_at: "desc" },
 		locale: Astro.currentLocale,
 	}),
 	showDate ? getSiteSettings() : undefined,
+	urlTemplate ? undefined : getCollectionInfo("posts"),
+	getHostTrailingSlash(),
 ]);
 
 const localePrefix = await localePathPrefix(Astro.currentLocale);
@@ -56,13 +66,14 @@ function getTitle(data: Record<string, unknown>): string | undefined {
 			// template uses the same token semantics as LiveSearch's routeMap:
 			// `:id` is the content ULID (`data.id`), `:slug` the bare slug.
 			const slug = typeof post.data.slug === "string" ? post.data.slug : post.id;
+			const id = typeof post.data.id === "string" ? post.data.id : post.id;
 			const href = urlTemplate
 				? sanitizeHref(
 						withLocalePrefix(
 							buildLiveSearchResultUrl(
 								{
 									collection: "posts",
-									id: typeof post.data.id === "string" ? post.data.id : post.id,
+									id,
 									slug,
 								},
 								{ posts: urlTemplate },
@@ -71,7 +82,14 @@ function getTitle(data: Record<string, unknown>): string | undefined {
 							base,
 						),
 					)
-				: `${base}${localePrefix}/posts/${slug}`;
+				: `${base}${localePrefix}${resolveContentRoutePath({
+						pattern: collection?.urlPattern ?? null,
+						collection: "posts",
+						slug,
+						id,
+						date: publishedAt,
+						trailingSlash,
+					})}`;
 			return (
 				<li>
 					{showThumbnails && isThumbnailImage(featuredImage) && (
