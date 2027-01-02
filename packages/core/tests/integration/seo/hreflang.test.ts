@@ -11,26 +11,31 @@
 
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { createDatabase } from "../../../src/database/connection.js";
-import { runMigrations } from "../../../src/database/migrations/runner.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import type { Database } from "../../../src/database/types.js";
 import { setI18nConfig } from "../../../src/i18n/config.js";
 import { _resetAstroI18nCacheForTests } from "../../../src/i18n/resolve.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { getHreflangAlternatesWithDb } from "../../../src/seo/hreflang.js";
+import {
+	describeEachDialect,
+	setupForDialect,
+	teardownForDialect,
+	type DialectTestContext,
+} from "../../utils/test-db.js";
 
 const SITE = "https://example.com";
 
-describe("getHreflangAlternates (#1690)", () => {
+describeEachDialect("getHreflangAlternates (#1690)", (dialect) => {
+	let ctx: DialectTestContext;
 	let db: Kysely<Database>;
 	let repo: ContentRepository;
 
 	beforeEach(async () => {
-		db = createDatabase({ url: ":memory:" });
-		await runMigrations(db);
+		ctx = await setupForDialect(dialect);
+		db = ctx.db;
 		repo = new ContentRepository(db);
 
 		const registry = new SchemaRegistry(db);
@@ -50,7 +55,8 @@ describe("getHreflangAlternates (#1690)", () => {
 		vi.unstubAllEnvs();
 		setI18nConfig(null);
 		_resetAstroI18nCacheForTests();
-		await db.destroy();
+		vi.restoreAllMocks();
+		await teardownForDialect(ctx);
 	});
 
 	async function createPair() {
@@ -81,6 +87,38 @@ describe("getHreflangAlternates (#1690)", () => {
 			{ hreflang: "en", href: `${SITE}/blog/hello` },
 			{ hreflang: "fr", href: `${SITE}/fr/blog/bonjour` },
 			{ hreflang: "x-default", href: `${SITE}/blog/hello` },
+		]);
+	});
+
+	it("resolves the URL pattern and noindex exclusions without a fourth read", async () => {
+		const { en, fr } = await createPair();
+		await db
+			.insertInto("_emdash_seo")
+			.values([
+				{ collection: "post", content_id: fr.id, seo_no_index: 1 },
+				{ collection: "page", content_id: en.id, seo_no_index: 1 },
+			])
+			.execute();
+		const execute = vi.spyOn(db.getExecutor(), "executeQuery");
+		const alternates = await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE });
+		expect(alternates).toEqual([
+			{ hreflang: "en", href: `${SITE}/blog/hello` },
+			{ hreflang: "x-default", href: `${SITE}/blog/hello` },
+		]);
+		expect(execute.mock.calls.length).toBeLessThanOrEqual(3);
+	});
+
+	it("keeps noindex exclusions when the collection metadata is missing", async () => {
+		const { en, fr } = await createPair();
+		await db
+			.insertInto("_emdash_seo")
+			.values({ collection: "post", content_id: fr.id, seo_no_index: 1 })
+			.execute();
+		await db.deleteFrom("_emdash_collections").where("slug", "=", "post").execute();
+		const alternates = await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE });
+		expect(alternates).toEqual([
+			{ hreflang: "en", href: `${SITE}/post/hello` },
+			{ hreflang: "x-default", href: `${SITE}/post/hello` },
 		]);
 	});
 
