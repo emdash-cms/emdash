@@ -527,6 +527,7 @@ export const TOOLBAR_STYLE = `
   .emdash-img-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: max-content;
     gap: 6px;
     max-height: 240px;
     overflow-y: auto;
