@@ -1,5 +1,8 @@
 ---
 import {
+	after,
+	getCollectionInfo,
+	getRequestContext,
 	getEmDashEntry,
 	getEmDashCollection,
 	getTermsForEntries,
@@ -7,6 +10,7 @@ import {
 	decodeSlug,
 	getSiteSettings,
 } from "emdash";
+import { getDb } from "emdash/runtime";
 import { Image, PortableText, WidgetArea } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
 import Base from "../../layouts/Base.astro";
@@ -72,6 +76,14 @@ const readingTime = getReadingTime(post.data.content);
 // This post's tags are already hydrated onto the entry by getEmDashEntry —
 // no extra query needed.
 const tags = post.data.terms?.tag ?? [];
+
+// Both comment components read the collection settings. Start that read with
+// recent posts only when it won't queue ahead of them on a serial D1 session.
+if (getRequestContext()?.db && (await getDb()).getExecutor().adapter.supportsMultipleConnections === true) {
+	after(async () => {
+		await getCollectionInfo("posts");
+	});
+}
 
 // Fetch a few extra recent posts in case the current post is among them.
 const { entries: recentPosts, cacheHint: recentPostsCacheHint } =
