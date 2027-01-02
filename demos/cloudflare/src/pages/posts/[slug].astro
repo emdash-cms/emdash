@@ -1,5 +1,6 @@
 ---
 import {
+	prefetchCollectionInfo,
 	getEmDashEntry,
 	getEmDashCollection,
 	getTermsForEntries,
@@ -72,6 +73,8 @@ const readingTime = getReadingTime(post.data.content);
 // This post's tags are already hydrated onto the entry by getEmDashEntry —
 // no extra query needed.
 const tags = post.data.terms?.tag ?? [];
+
+prefetchCollectionInfo("posts");
 
 // Fetch a few extra recent posts in case the current post is among them.
 const { entries: recentPosts, cacheHint: recentPostsCacheHint } =

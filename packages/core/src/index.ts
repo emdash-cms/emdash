@@ -505,6 +505,7 @@ export {
 	normalizeBlocksData,
 	resolveBlockTypes,
 	getCollectionInfo,
+	prefetchCollectionInfo,
 } from "./schema/index.js";
 export type {
 	FieldType,

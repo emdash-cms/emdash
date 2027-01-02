@@ -6,12 +6,27 @@
 
 import type { Kysely } from "kysely";
 
+import { after } from "../after.js";
 import type { Database } from "../database/types.js";
 import { getDb } from "../loader.js";
 import { cachedQuery, CacheNamespace } from "../object-cache/index.js";
 import { requestCached } from "../request-cache.js";
+import { getRequestContext } from "../request-context.js";
 import { SchemaRegistry } from "./registry.js";
 import type { Collection } from "./types.js";
+
+/** Warm the request cache for a later getCollectionInfo() read. */
+export function prefetchCollectionInfo(slug: string): void {
+	if (!getRequestContext()?.db) return;
+
+	after(async () => {
+		const db = await getDb();
+		// On serial D1 sessions this read would delay the page's foreground queries.
+		if (db.getExecutor().adapter.supportsMultipleConnections === true) {
+			await getCollectionInfo(slug);
+		}
+	});
+}
 
 /**
  * Get collection metadata by slug.
