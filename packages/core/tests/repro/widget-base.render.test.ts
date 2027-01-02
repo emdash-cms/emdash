@@ -11,6 +11,7 @@ vi.mock("../../src/taxonomies/index.js", () => ({
 	],
 }));
 
+vi.mock("../../src/schema/query.js", () => ({ getCollectionInfo: async () => null }));
 vi.mock("../../src/query.js", () => ({
 	getPublishedDates: async () => ({ dates: ["2026-03-15T12:00:00.000Z"] }),
 	getEmDashCollection: async () => ({

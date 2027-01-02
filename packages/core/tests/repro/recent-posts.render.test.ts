@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../src/schema/query.js", () => ({ getCollectionInfo: async () => null }));
 vi.mock("../../src/query.js", () => ({ getEmDashCollection: vi.fn() }));
 vi.mock("../../src/settings/index.js", () => ({ getSiteSettings: vi.fn() }));
 

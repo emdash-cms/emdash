@@ -21,6 +21,7 @@ vi.mock("../../src/taxonomies/index.js", () => ({
 				];
 	},
 }));
+vi.mock("../../src/schema/query.js", () => ({ getCollectionInfo: async () => null }));
 vi.mock("../../src/query.js", () => ({
 	getEmDashCollection: async (_collection: string, options: { locale?: string } = {}) => ({
 		entries: [

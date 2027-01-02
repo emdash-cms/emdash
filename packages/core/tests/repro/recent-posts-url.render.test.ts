@@ -1,7 +1,8 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import RecentPosts from "../../src/components/widgets/RecentPosts.astro";
+import { getCollectionInfo } from "../../src/schema/query.js";
 
 vi.mock("../../src/query.js", () => ({
 	getEmDashCollection: vi.fn(async () => ({
@@ -21,6 +22,11 @@ vi.mock("../../src/query.js", () => ({
 	})),
 }));
 vi.mock("../../src/settings/index.js", () => ({ getSiteSettings: vi.fn(async () => ({})) }));
+vi.mock("../../src/schema/query.js", () => ({ getCollectionInfo: vi.fn() }));
+
+function setUrlPattern(urlPattern: string | undefined) {
+	vi.mocked(getCollectionInfo).mockResolvedValue({ slug: "posts", urlPattern } as never);
+}
 
 async function renderHref(props: Record<string, unknown>): Promise<string> {
 	const container = await AstroContainer.create();
@@ -31,8 +37,20 @@ async function renderHref(props: Record<string, unknown>): Promise<string> {
 }
 
 describe("RecentPosts link URLs", () => {
+	beforeEach(() => setUrlPattern(undefined));
+
 	it("links the bare slug, not the locale-prefixed entry id, without a template", async () => {
 		expect(await renderHref({})).toBe("/posts/hello-world");
+	});
+
+	it("follows the collection's URL pattern, including date tokens", async () => {
+		setUrlPattern("/{year}/{month}/{slug}");
+		expect(await renderHref({})).toBe("/2026/01/hello-world");
+	});
+
+	it("prefers an explicit template over the collection's URL pattern", async () => {
+		setUrlPattern("/{year}/{month}/{slug}");
+		expect(await renderHref({ urlTemplate: "/blog/:slug" })).toBe("/blog/hello-world");
 	});
 
 	it("substitutes the bare slug into :slug", async () => {
