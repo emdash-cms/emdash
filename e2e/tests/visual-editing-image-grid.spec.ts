@@ -1,6 +1,8 @@
 import { test, expect } from "../fixtures";
 
-test("image-field library keeps 30 thumbnails separated and selectable", async ({ page }) => {
+test("image-field library keeps 30 thumbnails separated and selectable @image-grid-cross-engine", async ({
+	page,
+}) => {
 	const count = 30;
 	await page.goto("/_emdash/api/setup/dev-bypass?redirect=/");
 	await page
