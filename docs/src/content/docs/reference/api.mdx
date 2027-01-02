@@ -26,6 +26,7 @@ The maintained templates use these runtime exports:
 | `getSiteSettingsWithCacheHint` | Reading global settings with cache invalidation |
 | `getTaxonomyTermsWithCacheHint` | Rendering taxonomy filters with cache invalidation |
 | `getTermsForEntries` | Batch-loading one taxonomy for a list of entries |
+| `prefetchCollectionInfo` | Loading collection settings early for components such as `<Comments />` |
 | `sanitizeHref` | Rejecting unsafe URL schemes before rendering stored links |
 | `search` | Searching published content across collections |
 | `SearchUnavailableError` | Showing a search-unavailable message when SQLite lacks FTS5 |
@@ -33,6 +34,12 @@ The maintained templates use these runtime exports:
 ## Content queries
 
 EmDash's query functions follow Astro's [live content collections](https://docs.astro.build/en/reference/experimental-flags/live-content-collections/) pattern, returning `{ entries, error }` or `{ entry, error }` for graceful error handling.
+
+### `prefetchCollectionInfo()`
+
+Call `prefetchCollectionInfo("posts")` before an independent query if the page renders `<Comments />` or `<CommentForm />` for posts. Both components use the same collection settings. D1 can batch the settings read with the query when coalescing is enabled.
+
+The function returns `void`. It only starts a read when the request has a database adapter that supports concurrent queries. If you need the settings in your page, use `await getCollectionInfo("posts")` to read them.
 
 ### `getEmDashCollection()`
 
